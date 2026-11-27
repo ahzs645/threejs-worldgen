@@ -155,6 +155,8 @@ const SPECIES_VIA = [
   '#5c4268'
 ]
 
+import { treeTileMask, type TreeTile } from './pgmaps-tree-tiles'
+
 /** The package fields the far forest reads. */
 export interface FarForestPackage {
   trees: { fields: string[]; species: string[]; count: number; data: number[]; ids?: readonly string[] }
@@ -163,6 +165,7 @@ export interface FarForestPackage {
   farTerrain?: (CoverGrid & CoverClassGrid & StandGrid) | null
   skylineTerrain?: (CoverGrid & CoverClassGrid & StandGrid) | null
   treeRadiusMeters?: number
+  liveTreeTiles?: { size: number }
 }
 
 /** A real-density stand for a `final` capture (the request's `stand`). */
@@ -219,6 +222,8 @@ export interface FarForest {
   configure(options: Readonly<RenderOptions>): void
   /** Once a frame: the sun, for the canopy's shaded side. */
   update(sun: THREE.Vector3): void
+  setDetailTiles(tiles: Iterable<TreeTile>): void
+  setViewingGap(x: number, y: number, east: number, north: number, range: number, cosine: number): void
   /**
    * Draws a `final` stand: its stems past `inner` metres from `eye` (package metres) as cards, and hides the slabs and
    * package cards inside its reach. Returns the stems placed and their median height. `groundAt` seats them.
@@ -347,7 +352,7 @@ export function disposeFarForestAtlases(): void {
 
 // ---------------------------------------------------------------- shared shader pieces
 
-function lookUniforms() {
+function lookUniforms(size?: number) {
   const toLinear = (hex: string) => new THREE.Color(hex)
   return {
     via: uniform(1),
@@ -355,6 +360,9 @@ function lookUniforms() {
     viaColours: uniformArray(SPECIES_VIA.map(toLinear), 'color'),
     cutoff: uniform(8000),
     sun: uniform(new THREE.Vector3(0.3, 0.8, 0.2).normalize()),
+    detail: size ? treeTileMask(size) : null,
+    gapEye: uniform(new THREE.Vector2()),
+    gap: uniform(new THREE.Vector4()),
     // The final stand's reach (three.js x, z of the eye; bearing from, width (radians); inner and outer radius).
     finalOn: uniform(0),
     finalEye: uniform(new THREE.Vector2()),
@@ -368,6 +376,16 @@ type Looks = ReturnType<typeof lookUniforms>
 
 // biome-ignore lint/suspicious/noExplicitAny: TSL nodes
 type N = any
+
+const hiddenByPreview = (u: Looks, x: N, z: N): N => {
+  const delta = vec2(x, z).sub(u.gapEye)
+  const distance = length(delta)
+  const gap = distance
+    .greaterThanEqual(0.5)
+    .and(distance.lessThan(u.gap.z))
+    .and(dot(delta, u.gap.xy).greaterThan(distance.mul(u.gap.w)))
+  return u.detail ? gap.or(u.detail.covers(x, z.negate())) : gap
+}
 
 /** A species' foliage colour in the look in force. */
 const speciesColour = (u: Looks, index: N): N =>
@@ -480,7 +498,10 @@ function slabMaterial(u: Looks, atlas: Atlas): THREE.MeshStandardNodeMaterial {
   const species = floor(aInfo.z.div(PATCH_CLOSURES.length)).toInt()
   const shaded = spriteNodes(u, sample, right, toward, speciesColour(u, species).mul(aPar.y))
   material.normalNode = shaded.normal
-  material.colorNode = shaded.color
+  material.colorNode = vec4(
+    shaded.color.rgb,
+    select(hiddenByPreview(u, positionWorld.x, positionWorld.z), float(0), shaded.color.a)
+  )
   material.alphaTest = 0.5
   material.roughness = 0.92
   material.metalness = 0
@@ -536,7 +557,9 @@ function cardMaterial(u: Looks, atlas: Atlas, final: boolean): THREE.MeshStandar
   const sample = texture(atlas.texture, atlasUv)
   const shaded = spriteNodes(u, sample, right, toward, speciesColour(u, species.toInt()).mul(aPar.y))
   material.normalNode = shaded.normal
-  material.colorNode = shaded.color
+  material.colorNode = final
+    ? shaded.color
+    : vec4(shaded.color.rgb, select(hiddenByPreview(u, positionWorld.x, positionWorld.z), float(0), shaded.color.a))
   material.alphaTest = 0.5
   material.roughness = 0.92
   material.metalness = 0
@@ -720,7 +743,10 @@ function canopyMaterial(u: Looks): THREE.MeshStandardNodeMaterial {
   const closure = a.x
   const d = distance(positionWorld.xz, cameraPosition.xz)
   const dither = hash(screenCoordinate.x.add(screenCoordinate.y.mul(4099)))
-  const visible = closure.greaterThan(MIN_CLOSURE).and(d.greaterThan(u.cutoff.mul(dither.mul(0.1).add(0.9))))
+  const visible = closure
+    .greaterThan(MIN_CLOSURE)
+    .and(d.greaterThan(u.cutoff.mul(dither.mul(0.1).add(0.9))))
+    .and(hiddenByPreview(u, positionWorld.x, positionWorld.z).not())
   // Colours: the stand's conifers (spruce/fir) or broadleaves, in the look in force.
   const crown = mix(attribute('aCanopyPhoto', 'vec3'), attribute('aCanopyVia', 'vec3'), u.via)
   const gap = crown.mul(0.22)
@@ -902,7 +928,7 @@ export function buildFarForest(
   nearRadius: number,
   farStems: readonly number[]
 ): FarForest {
-  const u = lookUniforms()
+  const u = lookUniforms(pkg.liveTreeTiles?.size)
   let renderOptions: Readonly<RenderOptions> = DEFAULT_RENDER_OPTIONS
   const object = new THREE.Group()
   object.name = 'far forest'
@@ -967,7 +993,7 @@ export function buildFarForest(
   const info: number[] = []
   const slabReach = Math.min(SLAB_MAX, extent)
   const n = Math.ceil(slabReach / PATCH_SPACING)
-  const start = Math.max(nearRadius, CARD_BAND) + PATCH_RADIUS * 0.5
+  const start = pkg.liveTreeTiles ? 0 : Math.max(nearRadius, CARD_BAND) + PATCH_RADIUS * 0.5
   for (let r = -n; r < n; r++)
     for (let c = -n; c < n; c++) {
       const jitterX = (random() - 0.5) * PATCH_SPACING * 0.5
@@ -1102,7 +1128,7 @@ export function buildFarForest(
     }
     return { species, share, height: n ? height / n : mix6.medianHeight }
   }).filter((m) => m.share > 0)
-  if (nearRadius < CARD_BAND) {
+  if (!pkg.liveTreeTiles && nearRadius < CARD_BAND) {
     const band = syntheticStand(
       [0, 0, 0],
       [0, 360],
@@ -1267,6 +1293,13 @@ export function buildFarForest(
   }
   return {
     object,
+    setDetailTiles(tiles) {
+      u.detail?.set(tiles)
+    },
+    setViewingGap(x, y, east, north, range, cosine) {
+      u.gapEye.value.set(x, -y)
+      u.gap.value.set(east, -north, range, cosine)
+    },
     canopy,
     stats,
     closureAt,
@@ -1422,6 +1455,7 @@ export function buildFarForest(
       u.finalOn.value = 0
     },
     dispose() {
+      u.detail?.dispose()
       this.clearFinal()
       forgetFinal()
       disposeTiled(finalPrimer)

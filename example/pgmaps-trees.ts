@@ -89,7 +89,8 @@ export async function standLayers(
    * ({@link SNAG}, its form from `snagForm`), and left out once fallen (`standingSnagShare`).
    */
   burntAge: (x: number, y: number) => number = () => NaN,
-  check: () => void = () => {}
+  check: () => void = () => {},
+  streaming?: { beforeBake: () => Promise<void> }
 ): Promise<{ layers: ScatterLayer[]; stems: number; snags: number; far: FarStand | null }> {
   const stride = pkg.trees.fields.length
   const data = pkg.trees.data
@@ -155,6 +156,7 @@ export async function standLayers(
     used.add(group)
     const missing = [...bins.keys()].filter((b) => !entry.bins.has(b)).sort((a, b) => a - b)
     if (missing.length) onStatus(`growing ${name} (${missing.map((b) => `${TREE_HEIGHT_LADDER[b]} m`).join(', ')})…`)
+    if (missing.length && renderer) await streaming?.beforeBake()
     for (const bin of missing) {
       check()
       entry.bins.set(
@@ -196,7 +198,7 @@ export async function standLayers(
         farMeshes.push(farStandTiles(built.impostor, farList, far.groundAt, `${name}@${TREE_HEIGHT_LADDER[bin]}`))
         farStems += farList.length / FIXED_INSTANCE_STRIDE
       }
-      const layer = built.layer
+      const layer = streaming ? { ...built.layer } : built.layer
       layer.lods = built.lods
       layer.impostor = built.impostor
       layer.instances = new Float32Array(list)
@@ -205,7 +207,7 @@ export async function standLayers(
     }
   }
   for (const [group, entry] of cache)
-    if (!used.has(group)) {
+    if (!streaming && !used.has(group)) {
       retired.push([...entry.bins.values()].map((b) => b.layer))
       cache.delete(group)
     }

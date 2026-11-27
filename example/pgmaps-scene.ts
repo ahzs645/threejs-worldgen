@@ -65,6 +65,7 @@ import { bloom } from 'three/addons/tsl/display/BloomNode.js'
 import { host } from './pgmaps-host'
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js'
 import { Scatter } from 'threejs-scatter'
+import { tileKey, type TreeTile, type TreeTileUpdate } from './pgmaps-tree-tiles'
 import {
   createAtmosphere,
   DEFAULT_ENVIRONMENT,
@@ -106,6 +107,7 @@ type ScenePackage = GroundInput &
     camera: PackageCamera
     environment?: EnvironmentInput
     treeRadiusMeters: number
+    liveTreeTiles?: { generation: number; size: number }
     treated?: TreatedTable
   }
 type PackageCamera = {
@@ -233,6 +235,8 @@ function applyRenderOptions(input: unknown, liveResize = true, captureOverride =
   current?.farForest.configure(renderOptions)
   if (current) {
     current.scatter.set({ cullMargin: renderOptions.frustumCulling && framesSinceBuild >= 3 ? CULL_MARGIN : 0 })
+    for (const { scatter } of current.tiles.values())
+      scatter.set({ cullMargin: renderOptions.frustumCulling ? CULL_MARGIN : 0 })
     setFarCulling(current.treated.object, renderOptions.frustumCulling)
   }
   if (liveResize) resize()
@@ -281,6 +285,8 @@ type Built = {
   seat: SeatRecord
   maxDistance: number
   metadata: ReturnType<typeof standMetadataSummary>
+  tiles: Map<string, { tile: TreeTile; scatter: Scatter }>
+  applyTiles(message: TreeTileUpdate): Promise<void>
   dispose(): void
 }
 
@@ -322,6 +328,7 @@ function seatRecord(pkg: ScenePackage, ground: Ground): SeatRecord {
  * loop draws nothing until it is done.
  */
 let baking = false
+let tileWork: Promise<void> = Promise.resolve()
 
 async function build(pkg: ScenePackage, key: string | null): Promise<Built> {
   if (pkg?.format !== 'pgmaps-forest-scene' || pkg.version !== 1)
@@ -400,6 +407,8 @@ async function build(pkg: ScenePackage, key: string | null): Promise<Built> {
     cullMargin: 0,
     cullNear: 35
   })
+  const tiles: Built['tiles'] = new Map()
+  let disposed = false
   return {
     pkg,
     key,
@@ -411,7 +420,77 @@ async function build(pkg: ScenePackage, key: string | null): Promise<Built> {
     seat,
     maxDistance,
     metadata: standMetadataSummary(pkg.trees),
+    tiles,
+    async applyTiles(message) {
+      const size = pkg.liveTreeTiles?.size
+      if (!size || message.generation !== pkg.liveTreeTiles?.generation || disposed) return
+      const added: Array<{ tile: TreeTile; scatter: Scatter }> = []
+      let paused = false
+      const beforeBake = async () => {
+        if (paused) return
+        paused = baking = true
+        await pacer.drain()
+      }
+      try {
+        for (const tile of message.add) {
+          if (!tile.data.length || disposed) continue
+          const trees = {
+            fields: [...message.fields],
+            species: [...message.species],
+            data: Array.from(tile.data),
+            count: tile.data.length / message.fields.length
+          }
+          const drawn = await standLayers(
+            { ...pkg, trees },
+            params.has('noimpostors') ? null : renderer,
+            1250,
+            () => {},
+            (x, y) => ground.inWater(x, y) || ground.onBare(x, y),
+            null,
+            (x, y) => ground.burntAge(x, y),
+            () => failure.check(),
+            { beforeBake }
+          )
+          if (drawn.stems === 0 || disposed) continue
+          const detail = Scatter.create({
+            camera,
+            terrain: (x, z) => ground.groundAt(x, -z),
+            layers: drawn.layers,
+            tileSize: size,
+            fixedCell: [tile.x, -1 - tile.y],
+            maxDistance: 1250,
+            seed: 1,
+            cullMargin: renderOptions.frustumCulling ? CULL_MARGIN : 0,
+            cullNear: 220
+          })
+          added.push({ tile, scatter: detail })
+        }
+        if (disposed) {
+          for (const item of added) item.scatter.dispose()
+          return
+        }
+        for (const key of message.remove) {
+          tiles.get(key)?.scatter.dispose()
+          tiles.delete(key)
+        }
+        for (const item of added) {
+          const key = tileKey(item.tile.x, item.tile.y)
+          tiles.get(key)?.scatter.dispose()
+          tiles.set(key, item)
+          ground.group.add(item.scatter.object)
+        }
+        farForest.setDetailTiles([...tiles.values()].map(({ tile }) => tile))
+      } catch (error) {
+        for (const item of added) item.scatter.dispose()
+        throw error
+      } finally {
+        if (paused) baking = false
+      }
+    },
     dispose() {
+      disposed = true
+      for (const { scatter } of tiles.values()) scatter.dispose()
+      tiles.clear()
       scatter.dispose()
       farForest.dispose()
       treated.dispose()
@@ -618,6 +697,7 @@ async function load(pkg: ScenePackage) {
         }
         console.log(`[scene] the same package again: the built scene is kept (hashed in ${hashMs.toFixed(0)} ms)`)
       } else {
+        await tileWork
         const built = await build(next, key)
         if (failure.failed) {
           built.dispose()
@@ -630,7 +710,7 @@ async function load(pkg: ScenePackage) {
         // prepareFrame updates the mounted scatter. A scene hook would chain to the disposed stand on replacement.
         scene.add(built.scatter.object, built.ground.group)
         camera.far =
-          built.ground.farExtent || built.ground.skylineExtent
+          built.pkg.liveTreeTiles || built.ground.farExtent || built.ground.skylineExtent
             ? Math.max(LIVE_FAR, built.ground.apronRadius + 1000)
             : LIVE_FAR
         camera.updateProjectionMatrix()
@@ -702,6 +782,15 @@ addEventListener('message', (event: MessageEvent) => {
       parentCamera = null
       void load(current.pkg)
     } else toParent({ type: 'pgmaps-engine-scene-needed', key: data.key })
+  } else if (data?.type === 'pgmaps-tree-tiles' && current && !building) {
+    const update = event.data as TreeTileUpdate
+    tileWork = current.applyTiles(update).then(
+      () => toParent({ type: 'pgmaps-tree-tiles-applied', generation: update.generation }),
+      (error) => {
+        console.error('tree tiles', error)
+        toParent({ type: 'pgmaps-tree-tiles-applied', generation: update.generation, error: String(error) })
+      }
+    )
   } else if (data?.type === 'pgmaps-camera' && data.position) {
     parentCamera = {
       position: data.position,
@@ -794,7 +883,7 @@ expose({
 })
 if (embedded && !params.get('scene')) {
   status('waiting for a scene from the parent page…')
-  toParent({ type: 'pgmaps-engine-hello', accepts: [...ACCEPTS, 'viewing-gap-v1'] })
+  toParent({ type: 'pgmaps-engine-hello', accepts: [...ACCEPTS, 'viewing-gap-v1', 'live-tree-tiles-v1'] })
 } else {
   fromUrlOrFile()
     .then(load)
@@ -823,8 +912,7 @@ const sunDirection = new THREE.Vector3()
 const bufferSize = new THREE.Vector2()
 /** Half the side of the sun's shadow box round the eye in the live view, metres. */
 const LIVE_SHADOW_HALF = 55
-let gapScatter: Scatter | null = null
-let appliedGapKey = ''
+const gapKeys = new WeakMap<Scatter, string>()
 
 function applyViewingGap(scatter: Scatter) {
   const eye = parentCamera
@@ -839,9 +927,8 @@ function applyViewingGap(scatter: Scatter) {
           Math.round(gap.lengthMeters)
         ].join('/')
       : ''
-  if (scatter === gapScatter && key === appliedGapKey) return
-  gapScatter = scatter
-  appliedGapKey = key
+  if (key === gapKeys.get(scatter)) return
+  gapKeys.set(scatter, key)
   if (!gap || !eye) {
     scatter.setInstanceVisibility(null)
     return
@@ -887,6 +974,20 @@ function prepareFrame(now: number, fit?: { centre: THREE.Vector3; radius: number
     applyViewingGap(current.scatter)
     current.scatter.update()
     const far = current.farForest
+    const gap = capturing ? null : parentCamera?.viewingGap
+    const bearing = THREE.MathUtils.degToRad(gap?.bearingDegrees ?? 0)
+    far.setViewingGap(
+      parentCamera?.position[0] ?? 0,
+      parentCamera?.position[1] ?? 0,
+      Math.sin(bearing),
+      Math.cos(bearing),
+      gap?.lengthMeters ?? 0,
+      Math.cos(THREE.MathUtils.degToRad(gap?.halfAngleDegrees ?? 0))
+    )
+    for (const { scatter } of current.tiles.values()) {
+      applyViewingGap(scatter)
+      scatter.update()
+    }
     far.update(sunDirection)
     // The dissolve distance follows the frame: a median tree under 4 px tall (a capture pins its own).
     if (!far.pinned)
@@ -928,7 +1029,7 @@ renderer.setAnimationLoop(() => {
   // A (new) scene's first full frame: every stem streamed in, or long enough that the rest are out of reach.
   if (!announced && framesSinceBuild > 2 && (streamed || framesSinceBuild > 120)) {
     announced = true
-    toParent({ type: 'pgmaps-engine-ready' })
+    toParent({ type: 'pgmaps-engine-ready', generation: current.pkg.liveTreeTiles?.generation })
   }
   if (now - lastStats > 1000) {
     const completedFps = ((pacer.completed - lastCompleted) * 1000) / Math.max(1, now - lastStats)
@@ -947,7 +1048,7 @@ renderer.setAnimationLoop(() => {
     state.gpu = gpu
     toParent({
       type: 'pgmaps-engine-stats',
-      drawn: s.visible,
+      drawn: s.visible + [...current.tiles.values()].reduce((sum, item) => sum + item.scatter.stats.visible, 0),
       instances: s.instances,
       meshes: s.meshes,
       fps: Math.round(fps),
@@ -957,6 +1058,10 @@ renderer.setAnimationLoop(() => {
       completedFps: gpu.completedFps,
       renderer: { memory: { ...renderer.info.memory }, render: { ...renderer.info.render } },
       farForest: { ...current.farForest.stats, cutoffMeters: current.farForest.cutoff },
+      treeTiles: {
+        count: current.tiles.size,
+        instances: [...current.tiles.values()].reduce((sum, item) => sum + item.scatter.stats.instances, 0)
+      },
       treatedStems: current.treated.stems,
       standMetadata: current.metadata,
       stems: current.stems,

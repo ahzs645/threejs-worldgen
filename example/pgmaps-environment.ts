@@ -41,6 +41,7 @@ export type EnvironmentLook = 'via' | 'photo'
 
 /** What the parent sends (`pgmaps-environment`), all optional; missing fields keep their last value. */
 export interface EnvironmentInput {
+  exposureStops?: number
   /** ISO 8601 with an offset, e.g. `2026-07-15T14:00:00-07:00`. */
   dateTime?: string | null
   latitude?: number | null
@@ -76,6 +77,7 @@ export interface EnvironmentInput {
 
 /** The environment in force: `null` date or position means "the package's default". */
 export interface EnvironmentState {
+  exposureStops?: number
   dateTime: string | null
   latitude: number | null
   longitude: number | null
@@ -123,6 +125,7 @@ const finite = (v: unknown): v is number => typeof v === 'number' && Number.isFi
 /** Merges a message (or URL parameters) into the environment, ignoring fields that are missing or invalid. */
 export function mergeEnvironment(state: EnvironmentState, input: EnvironmentInput): EnvironmentState {
   const next = { ...state }
+  if (finite(input.exposureStops)) next.exposureStops = Math.max(-1, Math.min(2, input.exposureStops))
   if (typeof input.dateTime === 'string' && Number.isFinite(Date.parse(input.dateTime))) next.dateTime = input.dateTime
   else if (input.dateTime === null) next.dateTime = null
   if (finite(input.latitude)) next.latitude = Math.max(-89.9, Math.min(89.9, input.latitude))
@@ -633,9 +636,11 @@ export async function createAtmosphere(
     fill.visible = fill.intensity > 1e-3
     // 'daylight' clamps the sky's exposure suggestion to a day range; 'true' keeps the sky's own figure, and the dull
     // weather's lift (a camera opening up under cloud) fades out with the daylight instead of brightening the night.
-    renderer.toneMappingExposure = trueSun
-      ? sky.exposure * THREE.MathUtils.lerp(1, look.exposure, day)
-      : THREE.MathUtils.clamp(sky.exposure, 0.3, 6) * look.exposure
+    renderer.toneMappingExposure =
+      (trueSun
+        ? sky.exposure * THREE.MathUtils.lerp(1, look.exposure, day)
+        : THREE.MathUtils.clamp(sky.exposure, 0.3, 6) * look.exposure) *
+      2 ** (state.exposureStops ?? 0)
     sunRecord.exposure = Math.round(renderer.toneMappingExposure * 100) / 100
   }
 

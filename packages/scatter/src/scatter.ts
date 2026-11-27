@@ -98,6 +98,8 @@ export interface ScatterOptions extends ScatterInput {
   scene?: Object3D
   /** Mesh/group to scatter on (baked into a heightfield once), a `(x, z) => y` function, or omit for flat ground. */
   terrain?: Terrain
+  /** Use one externally streamed cell instead of generating the camera's whole neighbourhood. */
+  fixedCell?: readonly [number, number]
 }
 
 /** Live counters of a {@link Scatter}, refreshed on every {@link Scatter.update}. */
@@ -236,9 +238,12 @@ export class Scatter {
   }
 
   /** Prefer {@link Scatter.create}, which also builds all tiles up front. */
-  constructor({ camera, scene, terrain, ...input }: ScatterOptions) {
+  private readonly fixedCell?: readonly [number, number]
+
+  constructor({ camera, scene, terrain, fixedCell, ...input }: ScatterOptions) {
     this.camera = camera
     this.sampleHeight = createHeightSampler(terrain)
+    this.fixedCell = fixedCell
     this.object.name = 'Scatter'
     this.set(input)
     if (scene) {
@@ -354,8 +359,10 @@ export class Scatter {
     const pending: { tile: Tile; group: LayerGroup }[] = []
     const h = 1 + s.lodHysteresis
 
-    for (let i = ci - r; i <= ci + r; i++) {
-      for (let j = cj - r; j <= cj + r; j++) {
+    const [west, south] = this.fixedCell ?? [ci - r, cj - r]
+    const [east, north] = this.fixedCell ?? [ci + r, cj + r]
+    for (let i = west; i <= east; i++) {
+      for (let j = south; j <= north; j++) {
         const dist = Math.hypot(
           Math.max(i * ts - cam.x, 0, cam.x - (i + 1) * ts),
           Math.max(j * ts - cam.z, 0, cam.z - (j + 1) * ts)
