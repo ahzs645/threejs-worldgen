@@ -114,6 +114,7 @@ type PackageCamera = {
   pitchDegrees: number
   verticalFovDegrees: number
   projection?: CameraProjection
+  viewingGap?: { bearingDegrees: number; halfAngleDegrees: number; lengthMeters: number } | null
 }
 
 const ENGINE = 'worldgen'
@@ -707,7 +708,8 @@ addEventListener('message', (event: MessageEvent) => {
       bearingDegrees: data.bearingDegrees ?? 0,
       pitchDegrees: data.pitchDegrees ?? 0,
       verticalFovDegrees: data.verticalFovDegrees ?? camera.fov,
-      projection: data.projection
+      projection: data.projection,
+      viewingGap: data.viewingGap
     }
     if (current && !capturing) setCamera(parentCamera)
   } else if (data?.type === 'pgmaps-capture') {
@@ -792,7 +794,7 @@ expose({
 })
 if (embedded && !params.get('scene')) {
   status('waiting for a scene from the parent page…')
-  toParent({ type: 'pgmaps-engine-hello', accepts: [...ACCEPTS] })
+  toParent({ type: 'pgmaps-engine-hello', accepts: [...ACCEPTS, 'viewing-gap-v1'] })
 } else {
   fromUrlOrFile()
     .then(load)
@@ -821,6 +823,42 @@ const sunDirection = new THREE.Vector3()
 const bufferSize = new THREE.Vector2()
 /** Half the side of the sun's shadow box round the eye in the live view, metres. */
 const LIVE_SHADOW_HALF = 55
+let gapScatter: Scatter | null = null
+let appliedGapKey = ''
+
+function applyViewingGap(scatter: Scatter) {
+  const eye = parentCamera
+  const gap = capturing ? null : eye?.viewingGap
+  const key =
+    gap && eye
+      ? [
+          Math.round(eye.position[0]),
+          Math.round(eye.position[1]),
+          Math.round(gap.bearingDegrees * 2),
+          Math.round(gap.halfAngleDegrees * 2),
+          Math.round(gap.lengthMeters)
+        ].join('/')
+      : ''
+  if (scatter === gapScatter && key === appliedGapKey) return
+  gapScatter = scatter
+  appliedGapKey = key
+  if (!gap || !eye) {
+    scatter.setInstanceVisibility(null)
+    return
+  }
+  const bearing = THREE.MathUtils.degToRad(gap.bearingDegrees)
+  const east = Math.sin(bearing),
+    north = Math.cos(bearing)
+  const cosine = Math.cos(THREE.MathUtils.degToRad(gap.halfAngleDegrees))
+  const limit = gap.lengthMeters
+  const [x, y] = eye.position
+  scatter.setInstanceVisibility((px, pz) => {
+    const dx = px - x,
+      dy = -pz - y
+    const distance = Math.hypot(dx, dy)
+    return distance < 0.5 || distance > limit || dx * east + dy * north <= distance * cosine
+  })
+}
 /**
  * Everything drawn before the picture, at the camera as it stands: sky, light, shadows, the stand, the far forest's
  * dissolve distance and the water. `fit` (a capture's `final`) centres the sun's shadow box on the frame's own near
@@ -846,6 +884,7 @@ function prepareFrame(now: number, fit?: { centre: THREE.Vector3; radius: number
   renderer.getDrawingBufferSize(bufferSize)
   const focal = bufferSize.y / 2 / Math.tan(THREE.MathUtils.degToRad(camera.fov) / 2)
   if (current) {
+    applyViewingGap(current.scatter)
     current.scatter.update()
     const far = current.farForest
     far.update(sunDirection)

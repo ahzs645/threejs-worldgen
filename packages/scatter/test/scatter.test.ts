@@ -221,6 +221,16 @@ test('Scatter streams tiles around the camera, pools by LOD and answers queries'
 
   const near = scatter.query(0, 0, 30)
   assert.ok(near.length > 0 && near.every((i) => Math.hypot(i.x, i.z) <= 30 && i.layer === 'box'))
+  const visible = scatter.stats.visible
+  const tiles = scatter.stats.tiles
+  scatter.setInstanceVisibility((x) => x > 0)
+  scatter.update(Infinity)
+  assert.ok(scatter.stats.visible > 0 && scatter.stats.visible < visible)
+  assert.equal(scatter.stats.tiles, tiles)
+  assert.deepEqual(scatter.query(0, 0, 30), near)
+  scatter.setInstanceVisibility(null)
+  scatter.update(Infinity)
+  assert.equal(scatter.stats.visible, visible)
   // Far away (not streamed in) gives the same answer as a fresh scatter would.
   const far = scatter.query(5000, 5000, 15)
   assert.deepEqual(

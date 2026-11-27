@@ -327,6 +327,15 @@ export class Scatter {
     return this
   }
 
+  private instanceVisible: ((x: number, z: number) => boolean) | null = null
+
+  /** Updates drawing and shadows while keeping the existing tiles and their placements. */
+  setInstanceVisibility(visible: ((x: number, z: number) => boolean) | null): void {
+    if (visible === this.instanceVisible) return
+    this.instanceVisible = visible
+    this.dirty = true
+  }
+
   /**
    * Streams tiles in and out around the camera, generates pending ones within the budget and, when the camera has
    * moved far enough or tiles changed, re-sorts instances into levels of detail. Called automatically when a `scene`
@@ -377,7 +386,14 @@ export class Scatter {
       }
     }
 
-    pending.sort((a, b) => a.tile.dist - b.tile.dist)
+    const cone = this.viewCone()
+    const priority = ({ tile }: (typeof pending)[number]) => {
+      if (!cone || tile.dist < ts) return 0
+      const x = (tile.ix + 0.5) * ts - cam.x
+      const z = (tile.iz + 0.5) * ts - cam.z
+      return Number(x * cone.x + z * cone.z + ts * Math.SQRT1_2 < cone.cos * Math.hypot(x, z))
+    }
+    pending.sort((a, b) => priority(a) - priority(b) || a.tile.dist - b.tile.dist)
     const start = performance.now()
     for (const { tile, group } of pending) {
       tile.groups.set(group.key, this.generate(tile.ix, tile.iz, group))
@@ -488,7 +504,7 @@ export class Scatter {
     this.lastFov = cone?.fov ?? 0
     const near2 = s.cullNear * s.cullNear
     /** Whether the instance at offset `o` is inside the view cone (always, without culling). */
-    const inView = cone
+    const inCone = cone
       ? (data: Float32Array, o: number) => {
           const dx = data[o + 12] - cam.x
           const dz = data[o + 14] - cam.z
@@ -498,6 +514,8 @@ export class Scatter {
           return along > 0 && along * along >= cone.cos * cone.cos * d2
         }
       : () => true
+    const inView = (data: Float32Array, offset: number) =>
+      inCone(data, offset) && (!this.instanceVisible || this.instanceVisible(data[offset + 12], data[offset + 14]))
     const layerDistances = s.layers.map(distancesOf)
     const counts = s.layers.map((_, i) => new Int32Array(layerDistances[i].length))
     let instances = 0
