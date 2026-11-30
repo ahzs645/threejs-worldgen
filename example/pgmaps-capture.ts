@@ -78,6 +78,7 @@ import {
   SRGB_TO_LINEAR
 } from './pgmaps-far-forest-math'
 import { sampleDeadline } from './pgmaps-capture-clock'
+import { GPU_STAGE_MS, StageTracker, within } from './pgmaps-stage'
 
 declare const __WORLDGEN_VERSION__: string | undefined
 
@@ -204,6 +205,8 @@ export interface CaptureHost {
    */
   renderOptions(): RenderOptions
   captureOptions(options?: Partial<RenderOptions>): Promise<() => void>
+  /** What the scene's build is doing now (its status line), for the message when the wait for it runs out. */
+  buildStage?(): string
   prepare(now: number, fit?: { centre: THREE.Vector3; radius: number }, keepWater?: boolean): void
 }
 
@@ -249,6 +252,12 @@ const nextFrame = () =>
  * (pgmaps-capture-clock.ts).
  */
 export const CAPTURE_BUDGET_MS = 120_000
+
+/**
+ * Longest a capture waits for a scene still building when its caller does not say how long it waits (`timeLeftMs`),
+ * ms: about PGMaps' own 180 s. The build's stages have limits of their own (pgmaps-stage.ts).
+ */
+const BUILD_WAIT_MS = 170_000
 
 /** Render steps done of the capture's total, with what is being drawn ("frame 2 of 3"). */
 export type CaptureProgress = (done: number, total: number, stage: string) => void
@@ -524,13 +533,33 @@ export function createCapturer(host: CaptureHost) {
       : null
   })
 
+  /** What the capture in progress is doing (`stage`), for a limit's message and the scene's watchdog. */
+  const tracker = new StageTracker()
+  /** The caller's deadline for the capture in progress (`performance.now()` time), or null. */
+  let callerDeadline: number | null = null
+  /**
+   * A wait on the GPU with its own limit, named by the capture's stage and `what` it waits for: `GPU_STAGE_MS`, or what
+   * is left of the caller's time when it says (a slow GPU still finishes a capture its caller waits for).
+   */
+  const gpu = <T>(work: Promise<T>, what: string): Promise<T> =>
+    within(work, stageLimit(), () => `${tracker.current}: ${what}`)
+  const stageLimit = () => (callerDeadline === null ? GPU_STAGE_MS : Math.max(1, callerDeadline - performance.now()))
+
   async function run(
     request: CaptureRequest,
     onProgress: CaptureProgress | undefined,
     replyBy: number | null
   ): Promise<CaptureReply> {
     check(request)
-    const built = await host.settled()
+    callerDeadline = replyBy
+    tracker.set('waiting for the scene')
+    // A build that never ends (a bake or compile that never answers) fails the capture with its stage, rather than
+    // keeping it, and every capture queued behind it, waiting.
+    const built = await within(
+      host.settled(),
+      replyBy === null ? BUILD_WAIT_MS : Math.max(1, replyBy - performance.now()),
+      () => `waiting for the scene's build (${host.buildStage?.() || 'building'})`
+    )
     if (!built) throw new Error('No scene is loaded to capture.')
     const restoreOptions = await host.captureOptions(request.renderOptions)
     const mirror = built.ground.water?.mirror
@@ -960,7 +989,8 @@ export function createCapturer(host: CaptureHost) {
           scatter.update(Infinity) // every tile in reach streamed in and sorted into levels for this camera
           // `final`: the sun's shadow box on this frame's near frustum, every pipeline compiled before the warm-up.
           const fit = final ? frustumSphere(camera, FINAL_SHADOW_REACH) : undefined
-          if (final) await renderer.compileAsync(scene, camera)
+          tracker.set(`frame ${frames.length + 1} of ${request.frames.length}`)
+          if (final) await gpu(renderer.compileAsync(scene, camera), 'compiling its shaders')
           lap('compile')
           const settle = settleRenders
           const stage = `frame ${frames.length + 1} of ${request.frames.length}`
@@ -1005,7 +1035,10 @@ export function createCapturer(host: CaptureHost) {
               renderer.setRenderTarget(drawTarget)
               pipeline.render()
               if (sum) {
-                const raw = await renderer.readRenderTargetPixelsAsync(imageTarget, 0, 0, wide, height)
+                const raw = await gpu(
+                  renderer.readRenderTargetPixelsAsync(imageTarget, 0, 0, wide, height),
+                  `reading back sample ${taken}`
+                )
                 const rows = readbackRows(new Uint8Array((raw as Uint8Array).buffer), wide, height, 4, webgl)
                 for (let i = 0, j = 0; j < sum.length; i += 4, j += 3) {
                   sum[j] += SRGB_TO_LINEAR[rows[i]]
@@ -1027,13 +1060,13 @@ export function createCapturer(host: CaptureHost) {
                 // the budget follow what is drawn, not what is queued.
                 const before = drawn
                 drawn = gpuDone?.() ?? null
-                if (before) await before
+                if (before) await gpu(before, `drawing sample ${taken - 1}`)
               }
               step(stage)
             }
             holdMirror(false)
             waterDraws = Math.max(waterDraws, frameWaterDraws)
-            if (drawn) await drawn
+            if (drawn) await gpu(drawn, 'drawing its last sample')
             // Samples the budget left out still count as done: the frame is finished.
             if (taken < samples) step(stage, samples - taken)
             samplesDrawn = Math.min(samplesDrawn, taken)
@@ -1088,15 +1121,18 @@ export function createCapturer(host: CaptureHost) {
           farDrape.set(null)
           skylineDrape.set(null)
         }
-        const [pictureRaw, classRaw, screenedRaw, zoneRaw] = await Promise.all([
-          // The picture: the frame's own columns of the sum (one readback for all its samples), else the last render.
-          summed
-            ? renderer.readRenderTargetPixelsAsync(sumTarget, guard, 0, width, height)
-            : renderer.readRenderTargetPixelsAsync(imageTarget, 0, 0, wide, height),
-          renderer.readRenderTargetPixelsAsync(classTarget, 0, 0, width, height),
-          renderer.readRenderTargetPixelsAsync(screenedTarget, 0, 0, width, height),
-          request.zones ? renderer.readRenderTargetPixelsAsync(zoneTarget, 0, 0, width, height) : null
-        ])
+        const [pictureRaw, classRaw, screenedRaw, zoneRaw] = await gpu(
+          Promise.all([
+            // The picture: the frame's own columns of the sum (one readback for all its samples), else the last render.
+            summed
+              ? renderer.readRenderTargetPixelsAsync(sumTarget, guard, 0, width, height)
+              : renderer.readRenderTargetPixelsAsync(imageTarget, 0, 0, wide, height),
+            renderer.readRenderTargetPixelsAsync(classTarget, 0, 0, width, height),
+            renderer.readRenderTargetPixelsAsync(screenedTarget, 0, 0, width, height),
+            request.zones ? renderer.readRenderTargetPixelsAsync(zoneTarget, 0, 0, width, height) : null
+          ]),
+          'reading back the picture and its passes'
+        )
         lap('passes')
         const picture = summed
           ? meanSrgbBytes(readbackRows(pictureRaw as Float32Array, width, height, 4, webgl), summedSamples)
@@ -1151,7 +1187,7 @@ export function createCapturer(host: CaptureHost) {
         }
         counts.push({ ground: colourCounts(groundPass, palette), screened: colourCounts(c, palette) })
         lap('figures')
-        const image = await png(picture, width, height)
+        const image = await within(png(picture, width, height), stageLimit(), `${tracker.current}: encoding its PNG`)
         lap('png')
         frames.push({
           width,
@@ -1287,6 +1323,10 @@ export function createCapturer(host: CaptureHost) {
       const result = queue.then(() => run(request, onProgress, replyBy))
       queue = result.catch(() => undefined)
       return result
+    },
+    /** What the capture in progress is doing ("frame 2 of 3: reading back sample 5"), or what the last one did. */
+    get stage() {
+      return tracker.current
     },
     /** Milliseconds the last capture took, from the scene being settled to the reply. */
     get lastTimingMs() {

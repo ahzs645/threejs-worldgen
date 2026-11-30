@@ -91,6 +91,7 @@ import { gpuCompletion } from './pgmaps-gpu-pacing'
 import { standMetadataSummary } from './pgmaps-stand-fields'
 import { EngineFailure } from './pgmaps-engine-failure'
 import { replyDeadline, watchdogDelay } from './pgmaps-capture-clock'
+import { GROUND_STAGE_MS, within } from './pgmaps-stage'
 import {
   alignmentCheck,
   createCapturer,
@@ -132,7 +133,12 @@ let resizePending = false
 const pacer = new FramePacer()
 const failure = new EngineFailure()
 const embedded = host.embedded
-const status = (text: string) => host.status(failure.progress(text))
+/** The last status line: what a build is doing now (a capture waiting on it names it when its limit runs out). */
+let lastStatus = ''
+const status = (text: string) => {
+  lastStatus = text
+  host.status(failure.progress(text))
+}
 const toParent = (message: Record<string, unknown>, transfer: Transferable[] = []) =>
   host.post({ engine: ENGINE, ...message }, transfer)
 /** The global state for checking from the page (`window.pgmaps`; the worker's global in a worker). */
@@ -343,13 +349,18 @@ async function build(pkg: ScenePackage, key: string | null): Promise<Built> {
   // package reaches kilometres: its stems past NEAR_STAND go to the far stand, fixed impostor cards drawn however far.
   const nearStand = pkg.treeRadiusMeters > NEAR_STAND + 50 ? NEAR_STAND : pkg.treeRadiusMeters
   const maxDistance = nearStand + 50
-  const ground = await buildGround(pkg, atmosphere.states, {
-    renderer,
-    camera,
-    sun: atmosphere.sky.sun,
-    treeRadius: nearStand,
-    sky: atmosphere.skyTexture
-  })
+  const ground = await within(
+    buildGround(pkg, atmosphere.states, {
+      renderer,
+      camera,
+      sun: atmosphere.sky.sun,
+      treeRadius: nearStand,
+      sky: atmosphere.skyTexture
+    }),
+    GROUND_STAGE_MS,
+    'building the ground',
+    "the scene's build"
+  )
   if (failure.failed) {
     ground.dispose()
     failure.check()
@@ -561,7 +572,8 @@ const capturer = createCapturer({
       if (pending && !building) void load(pending)
     }
   },
-  prepare: prepareFrame
+  prepare: prepareFrame,
+  buildStage: () => (building ? lastStatus : '')
 })
 
 /**
@@ -826,8 +838,8 @@ addEventListener('message', (event: MessageEvent) => {
           id: request.id,
           error:
             replyBy === null
-              ? `The capture took longer than ${CAPTURE_WATCHDOG_MS / 1000} s.`
-              : `The capture could not finish in the ${Math.round((replyBy - arrivedAt) / 1000)} s its caller still waited.`
+              ? `The capture took longer than ${CAPTURE_WATCHDOG_MS / 1000} s (it was at ${capturer.stage}).`
+              : `The capture could not finish in the ${Math.round((replyBy - arrivedAt) / 1000)} s its caller still waited (it was at ${capturer.stage}).`
         })
       },
       watchdogDelay(arrivedAt, replyBy, CAPTURE_WATCHDOG_MS)

@@ -12,6 +12,7 @@ import { keepStem, stemHash } from './pgmaps-nature'
 import { recipe } from './pgmaps-tree-recipes'
 import { morphology, stemMetadata, type StandTable } from './pgmaps-stand-fields'
 import { farStandTiles, setFarCulling } from './pgmaps-far-cards'
+import { BAKE_STAGE_MS, within } from './pgmaps-stage'
 
 /**
  * The grown kind every stem on burnt ground is drawn as (cover 7, pgmaps-burn.ts): a fire-killed snag, bare grey-black
@@ -159,18 +160,24 @@ export async function standLayers(
     if (missing.length && renderer) await streaming?.beforeBake()
     for (const bin of missing) {
       check()
+      // A bake whose compile or read-back never answers fails the build, named, rather than hanging it.
       entry.bins.set(
         bin,
-        await buildBin(
-          name,
-          bin,
-          crownBase,
-          binCrownWidth(name, bin, crownRatio),
-          entry,
-          renderer,
-          maxDistance,
-          rich ? shape.trunkRatio : undefined,
-          rich ? shape.form : 0
+        await within(
+          buildBin(
+            name,
+            bin,
+            crownBase,
+            binCrownWidth(name, bin, crownRatio),
+            entry,
+            renderer,
+            maxDistance,
+            rich ? shape.trunkRatio : undefined,
+            rich ? shape.form : 0
+          ),
+          BAKE_STAGE_MS,
+          `growing and baking ${name} (${TREE_HEIGHT_LADDER[bin]} m)`,
+          "the scene's build"
         )
       )
       check()
