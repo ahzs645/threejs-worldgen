@@ -13,10 +13,12 @@
 //                                                    taken from it) keeps that scene and is ready at once
 //        { type: 'pgmaps-camera', position: [x, y, z], bearingDegrees, pitchDegrees, verticalFovDegrees }
 //                                                    package local metres, z up; kept until a scene is ready
-//        { type: 'pgmaps-capture', id, position, frames, classes, zones? }
+//        { type: 'pgmaps-capture', id, position, frames, classes, zones?, timeLeftMs? }
 //                                                    the picture, the ground class pass, the screened pass (trees in
 //                                                    front), depth and (with `zones`) a zone pass for each frame
-//                                                    (pgmaps-capture.ts); waits for a package that is building
+//                                                    (pgmaps-capture.ts); waits for a package that is building.
+//                                                    `timeLeftMs` (accepts 'capture-time-left-v1'): how long the
+//                                                    sender still waits; samples stop in time for it
 //        { type: 'pgmaps-environment', dateTime, utc, timeZone, sunPosition, latitude, longitude, ground: 'bare' | 'snow',
 //          weather: 'clear' | 'overcast' | 'rain' | 'snow', sun: 'true' | 'daylight', cloudCover, visibilityKm }
 //                                                    sun from the instant (`utc`, else `dateTime`) and place; with
@@ -88,6 +90,7 @@ import { setFarCulling } from './pgmaps-far-cards'
 import { gpuCompletion } from './pgmaps-gpu-pacing'
 import { standMetadataSummary } from './pgmaps-stand-fields'
 import { EngineFailure } from './pgmaps-engine-failure'
+import { replyDeadline, watchdogDelay } from './pgmaps-capture-clock'
 import {
   alignmentCheck,
   createCapturer,
@@ -499,7 +502,7 @@ async function build(pkg: ScenePackage, key: string | null): Promise<Built> {
   }
 }
 
-/** A capture not answered by now is answered with an error (PGMaps waits 180 s). */
+/** A capture not answered by now is answered with an error (PGMaps waits 180 s; sooner by a request's `timeLeftMs`). */
 const CAPTURE_WATCHDOG_MS = 170_000
 
 /** Stems nearer than this to the package's eye are streamed by the scatter (the road view's own 600 m stand). */
@@ -810,21 +813,31 @@ addEventListener('message', (event: MessageEvent) => {
       source ? source.postMessage(message, { targetOrigin, transfer }) : host.post(message, transfer)
     // Always a reply, and before PGMaps' own 180 s timeout: a capture that has not finished by the watchdog is answered
     // with an error (its late result is dropped).
+    // The caller's own deadline, when the request says how long it still waits (`capture-time-left-v1`): PGMaps' road
+    // view counts its 180 s from posting the scene, so a long build leaves the capture less (pgmaps-capture-clock.ts).
+    const arrivedAt = performance.now()
+    const replyBy = replyDeadline(arrivedAt, request.timeLeftMs)
     let answered = false
-    const watchdog = setTimeout(() => {
-      answered = true
-      reply({
-        type: 'pgmaps-engine-capture',
-        id: request.id,
-        error: `The capture took longer than ${CAPTURE_WATCHDOG_MS / 1000} s.`
-      })
-    }, CAPTURE_WATCHDOG_MS)
+    const watchdog = setTimeout(
+      () => {
+        answered = true
+        reply({
+          type: 'pgmaps-engine-capture',
+          id: request.id,
+          error:
+            replyBy === null
+              ? `The capture took longer than ${CAPTURE_WATCHDOG_MS / 1000} s.`
+              : `The capture could not finish in the ${Math.round((replyBy - arrivedAt) / 1000)} s its caller still waited.`
+        })
+      },
+      watchdogDelay(arrivedAt, replyBy, CAPTURE_WATCHDOG_MS)
+    )
     // Steps done of the total while it renders, for PGMaps' time-left estimate (dropped once answered).
     const progress = (done: number, total: number, stage: string) => {
       if (!answered) reply({ type: 'pgmaps-capture-progress', id: request.id, done, total, stage })
     }
     capturer
-      .capture(request, progress)
+      .capture(request, progress, replyBy)
       .finally(() => clearTimeout(watchdog))
       .then(
         (result) => {
@@ -883,7 +896,10 @@ expose({
 })
 if (embedded && !params.get('scene')) {
   status('waiting for a scene from the parent page…')
-  toParent({ type: 'pgmaps-engine-hello', accepts: [...ACCEPTS, 'viewing-gap-v1', 'live-tree-tiles-v1'] })
+  toParent({
+    type: 'pgmaps-engine-hello',
+    accepts: [...ACCEPTS, 'viewing-gap-v1', 'live-tree-tiles-v1', 'capture-time-left-v1']
+  })
 } else {
   fromUrlOrFile()
     .then(load)

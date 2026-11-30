@@ -75,6 +75,7 @@ import {
   PATCH_SPACING,
   SRGB_TO_LINEAR
 } from './pgmaps-far-forest-math'
+import { sampleDeadline } from './pgmaps-capture-clock'
 
 declare const __WORLDGEN_VERSION__: string | undefined
 
@@ -103,6 +104,11 @@ export interface CaptureRequest {
   stand?: FinalStand
   /** Pixels a median tree is tall where the forest becomes the canopy surface (VNS's dissolve; default 4). */
   canopyCutoffPx?: number
+  /**
+   * How long the caller still waits for the reply, milliseconds, as of posting the request (`capture-time-left-v1`):
+   * a `final` capture's samples stop in time for the reply to arrive before then (pgmaps-capture-clock.ts).
+   */
+  timeLeftMs?: number
 }
 
 export interface CaptureFrameReply {
@@ -230,8 +236,10 @@ const nextFrame = () =>
   })
 
 /**
- * A capture's time budget, milliseconds from the scene being settled: PGMaps gives up at 180 s. A `final` frame stops
- * accumulating samples once its share of the budget is spent (keeping those it has, and saying how many in `final`).
+ * A capture's time budget, milliseconds from the scene being settled. A `final` frame stops accumulating samples once
+ * its share of the budget is spent (keeping those it has, and saying how many in `final`). PGMaps' road view gives up
+ * 180 s after posting the scene, build included: a request's `timeLeftMs` cuts the budget to fit
+ * (pgmaps-capture-clock.ts).
  */
 export const CAPTURE_BUDGET_MS = 120_000
 
@@ -509,7 +517,11 @@ export function createCapturer(host: CaptureHost) {
       : null
   })
 
-  async function run(request: CaptureRequest, onProgress?: CaptureProgress): Promise<CaptureReply> {
+  async function run(
+    request: CaptureRequest,
+    onProgress: CaptureProgress | undefined,
+    replyBy: number | null
+  ): Promise<CaptureReply> {
     check(request)
     const built = await host.settled()
     if (!built) throw new Error('No scene is loaded to capture.')
@@ -517,7 +529,7 @@ export function createCapturer(host: CaptureHost) {
     const mirror = built.ground.water?.mirror
     const mirrorScale = mirror?.reflector.resolutionScale
     try {
-      return await captureBuilt(request, built, onProgress)
+      return await captureBuilt(request, built, onProgress, replyBy)
     } finally {
       built.farForest.clearFinal()
       built.farForest.pin(null)
@@ -530,7 +542,8 @@ export function createCapturer(host: CaptureHost) {
   async function captureBuilt(
     request: CaptureRequest,
     built: NonNullable<Awaited<ReturnType<CaptureHost['settled']>>>,
-    onProgress?: CaptureProgress
+    onProgress: CaptureProgress | undefined,
+    replyBy: number | null
   ): Promise<CaptureReply> {
     const appliedOptions = host.renderOptions()
     const { pkg, scatter, ground, farForest } = built
@@ -581,7 +594,9 @@ export function createCapturer(host: CaptureHost) {
       sentAt = now
       onProgress(stepsDone, totalSteps, stage)
     }
-    const deadline = started + CAPTURE_BUDGET_MS
+    const deadline = sampleDeadline(started, CAPTURE_BUDGET_MS, replyBy, request.frames.length)
+    /** Whether the caller's time left, not the capture's own budget, set the samples' deadline. */
+    const callerBound = deadline < started + CAPTURE_BUDGET_MS
     // The dissolve distance for these frames: where the stand's median tree is under `canopyCutoffPx` pixels tall.
     const cutoffPx =
       Number.isFinite(request.canopyCutoffPx) && request.canopyCutoffPx! > 0
@@ -1166,7 +1181,9 @@ export function createCapturer(host: CaptureHost) {
     lastTimingMs = performance.now() - started
     if (final && samplesDrawn < samples)
       detail.push(
-        `Final render: ${samplesDrawn} of the ${samples} samples asked were accumulated per frame before the capture's ${CAPTURE_BUDGET_MS / 1000} s budget ran out.`
+        callerBound
+          ? `Final render: ${samplesDrawn} of the ${samples} samples asked were accumulated per frame before the time the caller still waited (${Math.round((deadline - started) / 1000)} s for samples once the scene was ready) ran out.`
+          : `Final render: ${samplesDrawn} of the ${samples} samples asked were accumulated per frame before the capture's ${CAPTURE_BUDGET_MS / 1000} s budget ran out.`
       )
     if (standFailed)
       detail.push(
@@ -1227,9 +1244,16 @@ export function createCapturer(host: CaptureHost) {
   }
 
   return {
-    /** Captures one request (queued behind any capture already running). */
-    capture(request: CaptureRequest, onProgress?: CaptureProgress): Promise<CaptureReply> {
-      const result = queue.then(() => run(request, onProgress))
+    /**
+     * Captures one request (queued behind any capture already running). `replyBy` (`performance.now()` time, from
+     * `replyDeadline`) is when the caller stops waiting: the samples stop in time for it.
+     */
+    capture(
+      request: CaptureRequest,
+      onProgress?: CaptureProgress,
+      replyBy: number | null = null
+    ): Promise<CaptureReply> {
+      const result = queue.then(() => run(request, onProgress, replyBy))
       queue = result.catch(() => undefined)
       return result
     },
