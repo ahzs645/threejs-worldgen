@@ -248,6 +248,8 @@ export async function bakeImpostor(
   // Explicit bounds: the material moves and scales the quad per instance.
   geometry.boundingSphere = new Sphere(new Vector3(), Math.SQRT2)
   const albedo = o.mipmaps === 'coverage' ? await coverageAtlas(renderer, albedoTarget, frames, o.alphaTest) : null
+  // The read-back atlas replaces the baked one: nothing samples the render target (its colour and depth) again.
+  if (albedo) albedoTarget.dispose()
   const { material, surface } = createImpostorMaterial(
     albedo ?? albedoTarget.texture,
     normalTarget.texture,
@@ -259,8 +261,8 @@ export async function bakeImpostor(
   const disposeMaterial = material.dispose.bind(material)
   material.dispose = () => {
     disposeMaterial()
-    albedoTarget.dispose()
-    albedo?.dispose()
+    if (albedo) albedo.dispose()
+    else albedoTarget.dispose()
     normalTarget.dispose()
   }
   return {

@@ -361,6 +361,44 @@ test('bakeImpostor: the surface carries normal, roughness and mask, and the mate
   impostor.dispose()
 })
 
+test('bakeImpostor: with coverage mips the baked colour target is freed once its read-back replaces it', async () => {
+  const targets: Array<{ width: number; disposed: boolean; texture: unknown }> = []
+  const renderer = {
+    autoClear: true,
+    getRenderTarget: () => null,
+    setRenderTarget(target: (typeof targets)[number] | null) {
+      if (target && !targets.includes(target)) {
+        targets.push(target)
+        ;(target as unknown as { addEventListener: (t: string, f: () => void) => void }).addEventListener(
+          'dispose',
+          () => (target.disposed = true)
+        )
+      }
+    },
+    getClearColor: (c: unknown) => c,
+    getClearAlpha: () => 1,
+    setClearColor() {},
+    clear() {},
+    compileAsync: async () => {},
+    render() {},
+    // An opaque square atlas, as the GPU would hand it back.
+    readRenderTargetPixelsAsync: async (_t: unknown, _x: number, _y: number, w: number, h: number) =>
+      new Uint8Array(w * h * 4).fill(255)
+  } as unknown as Renderer
+  const impostor = await bakeImpostor(renderer, new Mesh(new BoxGeometry(), new MeshStandardNodeMaterial()), {
+    size: 64,
+    frames: 4,
+    mipmaps: 'coverage'
+  })
+  assert.equal(targets.length, 2, 'albedo and normal targets')
+  const [albedo, normal] = targets
+  assert.notEqual(impostor.texture, albedo.texture, 'drawn from the read-back atlas')
+  assert.ok(albedo.disposed, 'the baked colour target is freed at once')
+  assert.ok(!normal.disposed, 'the normal target is still drawn from')
+  impostor.dispose()
+  assert.ok(normal.disposed)
+})
+
 test('fixed instances: each tile takes the ones inside it, stood on the terrain at their own size', () => {
   // x, z, yaw, width scale, height scale
   const instances = new Float32Array([5, 5, 0.5, 3, 20, 25, 12, 0, 4, 30, 35, 5, 0, 2, 10])
