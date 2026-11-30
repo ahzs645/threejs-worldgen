@@ -31,7 +31,8 @@ test("a build that ate PGMaps' clock cuts the samples so the reply still arrives
 
 test('time left beyond the own budget changes nothing, and a deadline already past keeps the first sample', () => {
   assert.equal(sampleDeadline(1000, 120_000, 1000 + 15 * 60_000, 2), 121_000)
-  assert.equal(watchdogDelay(0, 15 * 60_000, 170_000), 170_000)
+  // A caller that waits longer (PGMaps' background renders: 15 min) is not answered with an error at 170 s.
+  assert.equal(watchdogDelay(0, 15 * 60_000, 170_000), 15 * 60_000 - WATCHDOG_LEAD_MS)
   assert.equal(sampleDeadline(50_000, 120_000, 40_000, 4), 50_000)
   assert.equal(watchdogDelay(50_000, 40_000, 170_000), 0)
 })

@@ -34,10 +34,11 @@ export function sampleDeadline(settledAt: number, budgetMs: number, replyBy: num
 }
 
 /**
- * How long the watchdog waits from the request's arrival before answering with an error: `fallbackMs`, or less, so it
- * answers `WATCHDOG_LEAD_MS` before the caller's deadline when there is one (at once when that has passed).
+ * How long the watchdog waits from the request's arrival before answering with an error: `WATCHDOG_LEAD_MS` before
+ * the caller's deadline when there is one, sooner or later than `fallbackMs` (at once when it has passed: PGMaps'
+ * road view leaves less after a long build, its background renders wait 15 min), else `fallbackMs`.
  */
 export function watchdogDelay(arrivedAt: number, replyBy: number | null, fallbackMs: number): number {
   if (replyBy === null) return fallbackMs
-  return Math.max(0, Math.min(fallbackMs, replyBy - WATCHDOG_LEAD_MS - arrivedAt))
+  return Math.max(0, replyBy - WATCHDOG_LEAD_MS - arrivedAt)
 }
