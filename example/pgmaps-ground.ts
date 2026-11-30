@@ -1017,6 +1017,35 @@ function naturalGround(
 
 /** How far a lake's reflection rays travel, metres: past a far shore and the ridges behind it. */
 const LAKE_REFLECTION_REACH = 20_000
+/** The lakes' scattered (in-water) colour: northern lake water, tea-brown tannins and green. */
+const LAKE_SCATTER = '#0f2a26'
+/** threejs-water's own reflection tint (sRGB 0x41505e): the slate the VIA look pulls its mirror toward. */
+const VIA_REFLECTION_TINT = new THREE.Color(0x41505e)
+/**
+ * The photo look's water, from the Captain Island water trial (doc 22 p. 27, profile "Worldgen Photo match" v6): fitted
+ * so a sea under clear sky at 2 m/s reads as the page's render does from a 4.5 m eye (central luma 85, RGB ≈ 58, 92,
+ * 103, against 124 before). Seen from that eye nearly all the water is at grazing incidence and its colour is the
+ * reflected sky, so the reflection is darkened and pulled toward a deep teal, far water lit a little more than near
+ * (`distantLight` over `distantRamp` metres), far ripples still break the mirror (`distortionFloor`), and the streak blur
+ * is a little shorter. Study-specific: fitted to one render with no measured sea state; the VIA look is not changed.
+ */
+const PHOTO_WATER = {
+  tintAmount: 0.18,
+  darken: 0.415,
+  /** Linear RGB. */
+  tint: new THREE.Color().setRGB(0.2, 0.282, 0.38, THREE.LinearSRGBColorSpace),
+  reflectedScale: [1.01, 1.012, 0.9] as [number, number, number],
+  distantLight: [0.16, 0.22, 0.25] as [number, number, number],
+  distantRamp: [45, 185] as [number, number],
+  distortion: 0.03,
+  distortionFloor: 0.22,
+  planarStrength: 0.74,
+  specular: 1.6,
+  /** Wave detail at full calm-to-breeze (× wind / 4 m/s). */
+  detail: 0.29,
+  blurScale: [0.8, 0.72] as [number, number],
+  scatterColor: '#3b5d60'
+} as const
 
 /** Where the invented apron ends, metres from the origin. */
 const APRON_RADIUS = 7600
@@ -1537,7 +1566,7 @@ async function lakesOf(
     expand: 3,
     // Northern lake water: tea-brown tannins and green, darker than the tropical default.
     absorption: [0.75, 0.42, 0.32],
-    scatterColor: '#0f2a26',
+    scatterColor: LAKE_SCATTER,
     waves: { amplitude: 0.02, wavelength: [0.25, 2.5] },
     roughness: 0.05,
     // Water's own Fresnel: F0 = ((1.333 − 1) / (1.333 + 1))² ≈ 0.02 (three.js's WaterMesh hard-codes 0.3).
@@ -1560,6 +1589,7 @@ async function lakesOf(
     water.expandByPoint(new THREE.Vector3(p.box[2], p.level + 1, -p.box[1]))
   }
   let slopeVariance = 0
+  let blurScale: readonly [number, number] = [1, 1]
   const u = lakes3.uniforms
   return {
     lakes: lakes3,
@@ -1572,22 +1602,32 @@ async function lakesOf(
       const wind = coxMunk(windMs)
       slopeVariance = via ? 0 : wind.slopeVariance
       const calm = Math.min(1, Math.max(0, windMs) / 4)
+      const photo = via ? null : PHOTO_WATER
       lakes3.set({
         roughness: via ? 0.01 : Math.max(0.01, wind.roughness),
-        detail: via ? 0 : 0.28 * calm,
-        waves: { amplitude: via ? 0 : 0.02 * calm }
+        detail: via ? 0 : PHOTO_WATER.detail * calm,
+        waves: { amplitude: via ? 0 : 0.02 * calm },
+        scatterColor: photo?.scatterColor ?? LAKE_SCATTER
       })
       // VIA renders: a mirror darkened toward slate blue, a thin tan band at the shore.
-      u.reflectionTintAmount.value = via ? 0.3 : 0
-      u.reflectionDarken.value = via ? 0.8 : 1
+      u.reflectionTintAmount.value = photo?.tintAmount ?? 0.3
+      u.reflectionDarken.value = photo?.darken ?? 0.8
+      u.reflectionTint.value.copy(photo ? photo.tint : VIA_REFLECTION_TINT)
+      u.reflectionScale.value.set(...(photo?.reflectedScale ?? [1, 1, 1]))
+      u.distantReflectionLight.value.setRGB(...(photo?.distantLight ?? [0, 0, 0]))
+      u.distantReflectionRamp.value.set(...(photo?.distantRamp ?? [45, 185]))
+      u.planarDistortionFloor.value = photo?.distortionFloor ?? 0
+      u.planarStrength.value = photo?.planarStrength ?? 1
+      u.specular.value = photo?.specular ?? 1
       u.shoreBand.value = via ? 1 : 0
       u.shoreBandPixels.value = 2.5
       u.shoreDarkening.value = via ? 0.45 : 0.3
-      u.planarDistortion.value = via ? 0.004 : 0.02
+      u.planarDistortion.value = photo?.distortion ?? 0.004
+      blurScale = photo?.blurScale ?? [1, 1]
     },
     updateView(focalPx) {
       const blur = reflectionBlurPx(slopeVariance, focalPx)
-      u.reflectionBlur.value.set(blur.horizontal, blur.vertical)
+      u.reflectionBlur.value.set(blur.horizontal * blurScale[0], blur.vertical * blurScale[1])
     }
   }
 }

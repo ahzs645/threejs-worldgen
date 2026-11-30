@@ -176,6 +176,19 @@ export function createWaterUniforms() {
     reflectionTint: uniform(new Color(0x41505e)),
     reflectionTintAmount: uniform(0),
     reflectionDarken: uniform(1),
+    /**
+     * Per-channel scale on the reflection after its tint and darkening, and linear light added to it with the
+     * distance from the eye, ramping in between `distantReflectionRamp` (x → y metres): far water reads lighter and
+     * bluer than near water (a photo's grazing sky). The defaults (1, 0) leave the reflection as it is.
+     */
+    reflectionScale: uniform(new Vector3(1, 1, 1)),
+    distantReflectionLight: uniform(new Color(0, 0, 0)),
+    distantReflectionRamp: uniform(new Vector2(45, 185)),
+    /**
+     * The least share of `planarDistortion` far water keeps: the bend falls off as 30 m / distance, and with a floor the
+     * far surface still breaks its mirror image up. 0 (the default): no floor.
+     */
+    planarDistortionFloor: uniform(0),
     /** A band of `shoreBandColor` at the waterline, `shoreBandPixels` wide on screen (0 strength: none). */
     shoreBand: uniform(0),
     shoreBandColor: uniform(new Color(0x9c8a68)),
@@ -594,6 +607,9 @@ const tilt = (v: any, p: any, radius: any) => {
  * procedural mask (foam, whitecaps, rapids, ripples) is filtered by its own screen-space change so it
  * cannot alias at a grazing angle or with distance.
  */
+/** Taps each side of the planar reflection's streak blur (`reflectionBlur`). */
+const PLANAR_BLUR_TAPS = 7
+
 export function createWaterMaterial(
   u: WaterUniforms,
   kind: 'waves' | 'flow',
@@ -894,13 +910,16 @@ export function createWaterMaterial(
       const base = vec2(float(1).sub(screenUV.x), screenUV.y).add(
         vec2(tilt.x.negate(), tilt.y.negate())
           .mul(u.planarDistortion)
-          .mul(min(float(1), float(30).div(dist)))
+          .mul(max(u.planarDistortionFloor, min(float(1), float(30).div(dist))))
       )
-      const step = u.reflectionBlur.div(screenSize).div(3)
+      // A Gaussian of σ = half the blur, in PLANAR_BLUR_TAPS taps each side (7 left a seven-step staircase in a long
+      // streak; a mirror, blur 0, samples one point however many taps).
+      const R = PLANAR_BLUR_TAPS
+      const step = u.reflectionBlur.div(screenSize).div(R)
       let sum: any = vec3(0)
       let total = 0
-      for (let k = -3; k <= 3; k++) {
-        const w = Math.exp(-(k * k) / 4.5)
+      for (let k = -R; k <= R; k++) {
+        const w = Math.exp((-2 * k * k) / (R * R))
         const at = base.add(step.mul(k)).clamp(0.0005, 0.9995)
         sum = sum.add(planar.sample(at).rgb.mul(w))
         total += w
@@ -908,7 +927,17 @@ export function createWaterMaterial(
       reflection = mix(reflection, sum.div(total), onPlane)
     }
     // A stylised lake: the reflection pulled toward a slate tint and darkened.
-    reflection = mix(reflection, u.reflectionTint.mul(day), u.reflectionTintAmount).mul(u.reflectionDarken)
+    reflection = mix(reflection, u.reflectionTint.mul(day), u.reflectionTintAmount)
+      .mul(u.reflectionDarken)
+      .mul(u.reflectionScale)
+      .add(
+        u.distantReflectionLight.mul(
+          dist
+            .sub(u.distantReflectionRamp.x)
+            .div(u.distantReflectionRamp.y.sub(u.distantReflectionRamp.x).max(1e-3))
+            .clamp(0, 1)
+        )
+      )
 
     // Sun glint: GGX distribution with Schlick Fresnel.
     const H = normalize(L.add(V))
