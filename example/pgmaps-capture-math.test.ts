@@ -26,6 +26,8 @@ import {
   SCENE_UNBUILT_FIELDS,
   takeYaws,
   unprojectPixel,
+  WATER_REDRAWS,
+  waterInterval,
   type CaptureFrame,
   type ClassLayer
 } from './pgmaps-capture-math.ts'
@@ -671,4 +673,19 @@ test('a capture codes stems from their own yaws and puts them back exactly', () 
   assert.ok(drifted > 0)
   putYaws(list, 5, 2, yaws)
   assert.deepEqual(list, before)
+})
+
+test("a final frame's samples redraw the water a few times, spread evenly, or every time when asked", () => {
+  const draws = (samples: number, redraws?: number) => {
+    const every = waterInterval(samples, redraws)
+    return Array.from({ length: samples }, (_, k) => k).filter((k) => k % every === 0)
+  }
+  assert.deepEqual(draws(24), [0, 6, 12, 18])
+  assert.equal(draws(24).length, WATER_REDRAWS)
+  assert.deepEqual(draws(8), [0, 2, 4, 6])
+  assert.deepEqual(draws(10), [0, 3, 6, 9])
+  assert.deepEqual(draws(3), [0, 1, 2], 'fewer samples than redraws: every sample')
+  for (const every of [0, -1, 24, 100]) assert.equal(waterInterval(24, every), 1)
+  assert.equal(waterInterval(24, Number.NaN), 6, 'garbage takes the default')
+  assert.deepEqual(draws(24, 1), [0])
 })

@@ -51,6 +51,8 @@ import {
   stemClassPalette,
   takeYaws,
   unprojectPixel,
+  WATER_REDRAWS,
+  waterInterval,
   type CaptureFrame,
   type ClassLayer,
   type ClassRaster,
@@ -104,6 +106,11 @@ export interface CaptureRequest {
   stand?: FinalStand
   /** Pixels a median tree is tall where the forest becomes the canopy surface (VNS's dissolve; default 4). */
   canopyCutoffPx?: number
+  /**
+   * `final`: how many of a frame's samples redraw the lake's mirror and the water's depth prepass (spread evenly; the
+   * others reuse the last ones drawn). Default {@link WATER_REDRAWS}; 0 or at least `samples`: every sample.
+   */
+  waterRedraws?: number
   /**
    * How long the caller still waits for the reply, milliseconds, as of posting the request (`capture-time-left-v1`):
    * a `final` capture's samples stop in time for the reply to arrive before then (pgmaps-capture-clock.ts).
@@ -197,7 +204,7 @@ export interface CaptureHost {
    */
   renderOptions(): RenderOptions
   captureOptions(options?: Partial<RenderOptions>): Promise<() => void>
-  prepare(now: number, fit?: { centre: THREE.Vector3; radius: number }): void
+  prepare(now: number, fit?: { centre: THREE.Vector3; radius: number }, keepWater?: boolean): void
 }
 
 /** Renders the picture this many times at the capture camera before keeping it (shaders, streaming, the sky bake). */
@@ -582,6 +589,8 @@ export function createCapturer(host: CaptureHost) {
     lap('stand')
     /** Samples each frame actually accumulated (fewer than asked when the budget ran out). */
     let samplesDrawn = samples
+    /** The most samples of a frame that redrew the water's mirror and prepass (`waterInterval`). */
+    let waterDraws = 0
     // Progress for PGMaps' time-left estimate (`pgmaps-capture-progress`): one step per warm-up render and sample.
     const settleRenders = final ? FINAL_SETTLE_RENDERS : SETTLE_RENDERS
     const totalSteps = request.frames.length * (settleRenders + (samples > 1 ? samples : 0))
@@ -609,6 +618,11 @@ export function createCapturer(host: CaptureHost) {
     )
     farForest.pin(cutoff)
     const mirror = ground.water?.mirror ?? null
+    const mirrorUpdate = mirror?.reflector.updateBeforeType
+    /** Keeps the mirror's last render (`true`: three skips its update) or lets it render with the picture again. */
+    const holdMirror = (keep: boolean) => {
+      if (mirror && mirrorUpdate !== undefined) mirror.reflector.updateBeforeType = keep ? 'none' : mirrorUpdate
+    }
     const mirrorScale = mirror?.reflector.resolutionScale ?? 0.5
     if (final && mirror) mirror.reflector.resolutionScale = 1
     /** Short phrases for the sheet, and every limit at length. */
@@ -971,15 +985,21 @@ export function createCapturer(host: CaptureHost) {
             let taken = 0
             /** The GPU finishing the sample before the one just sent (`summed`). */
             let drawn: Promise<unknown> | null = null
+            const waterEvery = waterInterval(samples, request.waterRedraws ?? WATER_REDRAWS)
+            let frameWaterDraws = 0
             for (const [jx, jy] of jitterOffsets(samples)) {
               if (taken > 0 && performance.now() > frameDeadline) break
+              // The water's mirror and prepass: drawn on every `waterEvery`th sample, kept for the ones between.
+              const keepWater = taken % waterEvery !== 0 && !!mirror
+              holdMirror(keepWater)
+              if (mirror && !keepWater) frameWaterDraws++
               taken++
               placeWide()
               const m = camera.projectionMatrix.elements
               m[8] += (2 * jx) / wide
               m[9] += (2 * jy) / height
               camera.projectionMatrixInverse.copy(camera.projectionMatrix).invert()
-              host.prepare(performance.now(), fit)
+              host.prepare(performance.now(), fit, keepWater)
               // Read back one by one as well: a sample drawn before the display's next frame would be the last one.
               newFrame()
               renderer.setRenderTarget(drawTarget)
@@ -1011,6 +1031,8 @@ export function createCapturer(host: CaptureHost) {
               }
               step(stage)
             }
+            holdMirror(false)
+            waterDraws = Math.max(waterDraws, frameWaterDraws)
             if (drawn) await drawn
             // Samples the budget left out still count as done: the frame is finished.
             if (taken < samples) step(stage, samples - taken)
@@ -1164,6 +1186,7 @@ export function createCapturer(host: CaptureHost) {
       farForest.clearFinal()
       farForest.pin(null)
       if (mirror) mirror.reflector.resolutionScale = mirrorScale
+      holdMirror(false)
       host.hold(false)
       freeTextures()
     }
@@ -1183,6 +1206,10 @@ export function createCapturer(host: CaptureHost) {
       )
     const atmosphere = host.atmosphere
     lastTimingMs = performance.now() - started
+    if (final && waterDraws > 0 && waterDraws < samplesDrawn)
+      detail.push(
+        `Final render: the lake's mirror and the water's depth prepass were redrawn on ${waterDraws} of each frame's samples, spread over them (each sample moves the camera by under a pixel), and kept for the samples between.`
+      )
     if (final && samplesDrawn < samples)
       detail.push(
         callerBound

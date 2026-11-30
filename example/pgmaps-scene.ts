@@ -967,7 +967,7 @@ function applyViewingGap(scatter: Scatter) {
  * dissolve distance and the water. `fit` (a capture's `final`) centres the sun's shadow box on the frame's own near
  * frustum and sizes it to hold it.
  */
-function prepareFrame(now: number, fit?: { centre: THREE.Vector3; radius: number }) {
+function prepareFrame(now: number, fit?: { centre: THREE.Vector3; radius: number }, keepWater = false) {
   if (fit) follow.copy(fit.centre)
   else {
     // Shadows centre a little ahead of the eye, along the ground: the eye's own surroundings, not the far target.
@@ -1025,7 +1025,8 @@ function prepareFrame(now: number, fit?: { centre: THREE.Vector3; radius: number
       camera.updateMatrixWorld()
       viewProjection.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse)
       frustum.setFromProjectionMatrix(viewProjection, camera.coordinateSystem)
-      if (frustum.intersectsBox(water.box)) water.prepass.update(renderer, scene)
+      // (`keepWater`: a capture's sample that keeps the prepass its neighbour drew, a fraction of a pixel away)
+      if (!keepWater && frustum.intersectsBox(water.box)) water.prepass.update(renderer, scene)
     }
   }
 }

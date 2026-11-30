@@ -761,3 +761,22 @@ export const SCENE_UNBUILT_FIELDS: ReadonlySet<string> = new Set([
 export function scenePackageKey(pkg: unknown, viewYear: number | null): string {
   return `${contentHash(pkg, SCENE_UNBUILT_FIELDS)}/${viewYear ?? 'no year'}`
 }
+
+/**
+ * In `final`, how many of a frame's samples redraw the lake's mirror and the water's depth prepass by default. Each
+ * is a whole-scene render as large as the picture's own; the samples only move the camera by a fraction of a pixel, and
+ * a reflection drawn for one of them is the same for its neighbours to that fraction (it is sampled at the water
+ * pixel's own screen position). A few redraws spread over the samples keep the reflected edges smoothed.
+ */
+export const WATER_REDRAWS = 4
+
+/**
+ * Every how many of a frame's `samples` the water's mirror and prepass are redrawn, for at most `redraws` redraws
+ * (default {@link WATER_REDRAWS}, also for a value that is not a finite number): 1 (every sample) when `redraws` is 0
+ * or less, or not fewer than the samples.
+ */
+export function waterInterval(samples: number, redraws: number | undefined = WATER_REDRAWS): number {
+  const n = Number.isFinite(redraws) ? Math.floor(redraws as number) : WATER_REDRAWS
+  if (!(n > 0) || n >= samples) return 1
+  return Math.ceil(samples / n)
+}
