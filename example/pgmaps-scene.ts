@@ -977,6 +977,13 @@ function prepareFrame(now: number, fit?: { centre: THREE.Vector3; radius: number
   }
   atmosphere.update((now - start) / 1000, follow)
   const sun = atmosphere.sky.sun
+  // One shadow map per picture. three draws a light's shadow once per camera per frame, and the lake's planar mirror
+  // is another camera: every picture with water drew the sun's shadow casters twice, the same light over the same
+  // casters. The map is drawn for the first camera that asks (the picture's own) and kept for the mirror's.
+  for (const light of [sun, atmosphere.sky.dayNight.moon]) {
+    light.shadow.autoUpdate = false
+    light.shadow.needsUpdate = true
+  }
   const half = fit ? fit.radius : LIVE_SHADOW_HALF
   const shadowCamera = sun.shadow.camera
   if (shadowCamera.right !== half) {
