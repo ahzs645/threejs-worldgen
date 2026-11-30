@@ -334,6 +334,36 @@ export const patchSpan = (elevationDegrees: number, standHeight = PATCH_HEIGHT, 
   patchRise(2 * radius, elevationDegrees) + standHeight
 
 /** A small deterministic generator (mulberry32). */
+/**
+ * A generator for one grid cell, from a seed and the cell's column and row: what a cell draws never depends on which
+ * other cells were drawn before it, so a forest built over part of the circle (a capture's bearings) is, cell for
+ * cell, the one built over all of it.
+ */
+export function cellRng(seed: number, column: number, row: number): () => number {
+  let h = (seed ^ Math.imul(column | 0, 0x9e3779b1) ^ Math.imul(row | 0, 0x85ebca77)) >>> 0
+  h = Math.imul(h ^ (h >>> 16), 0x7feb352d) >>> 0
+  h = Math.imul(h ^ (h >>> 15), 0x846ca68b) >>> 0
+  return rng((h ^ (h >>> 16)) >>> 0)
+}
+
+/** Degrees added each side of a capture's bearings before far forest is left out (a card's width, a turn of rounding). */
+export const CAPTURE_BEARING_MARGIN = 8
+
+/**
+ * The bearings a capture package's frames span (`captureBearings`, degrees clockwise from north, `to` may pass 360),
+ * widened by {@link CAPTURE_BEARING_MARGIN} each side; null for none, an invalid one, or one that leaves nothing out.
+ */
+export function captureSpan(value: unknown): [number, number] | null {
+  if (!Array.isArray(value) || value.length !== 2 || !value.every((v) => typeof v === 'number' && Number.isFinite(v)))
+    return null
+  const [from, to] = value as [number, number]
+  let width = to - from
+  if (width < 0) width += 360
+  if (!(width + 2 * CAPTURE_BEARING_MARGIN < 360)) return null
+  const start = (((from - CAPTURE_BEARING_MARGIN) % 360) + 360) % 360
+  return [start, start + width + 2 * CAPTURE_BEARING_MARGIN]
+}
+
 export function rng(seed: number): () => number {
   let s = seed >>> 0
   return () => {
@@ -594,7 +624,7 @@ export function syntheticStand(
 } {
   const inner = options.inner ?? 0
   const density = options.density ?? REAL_STEMS_PER_HA
-  const random = rng(options.seed ?? 7)
+  const seed = options.seed ?? 7
   const species = mix.map((m) => m.species)
   const total = mix.reduce((s, m) => s + m.share, 0) || 1
   const cell = 50
@@ -623,22 +653,26 @@ export function syntheticStand(
       if (!inReach(cx, cy)) continue
       const closure = closureAt(cx, cy)
       if (!(closure > 0.05)) continue
+      const random = cellRng(seed, c, r)
       const count = (density * Math.min(1, closure) * cell * cell * thin) / 10_000
       const stems = Math.floor(count) + (random() < count % 1 ? 1 : 0)
       for (let k = 0; k < stems; k++) {
+        // Every stem draws all of its numbers before it is tested, so the stems after one left out are the same.
         const x = cx + (random() - 0.5) * cell
         const y = cy + (random() - 0.5) * cell
+        let pick = random() * total
+        const size = random()
+        const tone = random()
         const dd = Math.hypot(x - eye[0], y - eye[1])
         if (dd > radius || dd < inner || !inBearings(bearingOf(eye, x, y), bearings)) continue
-        let pick = random() * total
         let s = 0
         while (s < mix.length - 1 && pick > mix[s].share) pick -= mix[s++].share
-        const height = mix[s].height * (0.75 + 0.5 * random())
+        const height = mix[s].height * (0.75 + 0.5 * size)
         const crown =
           (SILHOUETTE_CROWN_RATIO[
             (SPECIES_ORDER as readonly string[]).includes(mix[s].species) ? (mix[s].species as SpeciesName) : 'spruce'
           ] ?? 0.2) * height
-        out.push(x, y, groundAt(x, y), s, height, crown, random())
+        out.push(x, y, groundAt(x, y), s, height, crown, tone)
       }
     }
   return {

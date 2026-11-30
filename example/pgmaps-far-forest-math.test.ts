@@ -28,7 +28,10 @@ import {
   SNAG_SLOT,
   SPECIES_ORDER,
   SRGB_TO_LINEAR,
-  syntheticStand
+  syntheticStand,
+  captureSpan,
+  cellRng,
+  CAPTURE_BEARING_MARGIN
 } from './pgmaps-far-forest-math.ts'
 
 test('the dissolve distance is where a tree is under the pixel count tall', () => {
@@ -399,4 +402,35 @@ test('coverage scales found from byte bins are the ones a texel-by-texel search 
       assert.equal(coverageScale(bytes, 0.3, target), coverageScale(Array.from(bytes), 0.3, target))
     }
   }
+})
+
+test("a capture's bearings, widened by the margin; none that leaves nothing out", () => {
+  const m = CAPTURE_BEARING_MARGIN
+  assert.deepEqual(captureSpan([132.5, 240.5]), [132.5 - m, 240.5 + m])
+  assert.deepEqual(captureSpan([350, 20]), [350 - m, 380 + m], 'across north')
+  assert.deepEqual(captureSpan([350, 380]), [350 - m, 380 + m])
+  for (const bad of [null, undefined, [], [1], [0, Number.NaN], ['0', '30'], [0, 350], [10, 5]])
+    assert.equal(captureSpan(bad), null, JSON.stringify(bad))
+})
+
+test('a cell draws the same numbers whichever cells were drawn before it', () => {
+  const draw = (c: number, r: number) => {
+    const random = cellRng(0x5eed, c, r)
+    return [random(), random(), random()]
+  }
+  const alone = draw(3, -7)
+  for (let r = -10; r < 10; r++) for (let c = -10; c < 10; c++) draw(c, r)
+  assert.deepEqual(draw(3, -7), alone)
+  assert.notDeepEqual(draw(3, -7), draw(-7, 3))
+  assert.notDeepEqual(draw(0, 0), draw(0, 1))
+  // A stand built over part of the circle has the stems of the whole circle there.
+  const ground = () => 0
+  const mix = [{ species: 'spruce', share: 1, height: 20 }]
+  const full = syntheticStand([0, 0, 0], [0, 360], 600, () => 0.5, ground, mix, { density: 100 })
+  const part = syntheticStand([0, 0, 0], [30, 90], 600, () => 0.5, ground, mix, { density: 100 })
+  const key = (d: Float32Array, i: number) =>
+    `${d[i * 7].toFixed(3)},${d[i * 7 + 1].toFixed(3)},${d[i * 7 + 4].toFixed(3)}`
+  const inFull = new Set(Array.from({ length: full.count }, (_, i) => key(full.data, i)))
+  assert.ok(part.count > 50)
+  for (let i = 0; i < part.count; i++) assert.ok(inFull.has(key(part.data, i)), key(part.data, i))
 })

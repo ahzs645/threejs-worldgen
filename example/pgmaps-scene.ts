@@ -49,6 +49,9 @@
 //                                                    the drawn stems, m. sun: degrees, the asked and the drawn sun.
 // With ?embed the status overlay is hidden and the orbit controls take no pointer input: the parent owns the camera.
 //
+// A capture's package may carry `captureBearings: [from, to]` (accepts 'capture-bearings-v1'): the bearings, clockwise
+// from north, its frames span; the far forest is then built only there, 8° wider each side (pgmaps-far-forest.ts).
+//
 // A package may also carry `farTerrain` (the terrain grid's layout, coarser, out to the skyline): it is drawn where
 // `terrain` has no posts, stitched to its edge, and the invented apron only starts past it. Stems past 600 m (a
 // capture's package) are drawn as fixed impostor cards however far they stand.
@@ -404,7 +407,9 @@ async function build(pkg: ScenePackage, key: string | null): Promise<Built> {
     failure.check()
   }
   status('baking the far forest…')
+  const farStarted = performance.now()
   const farForest = buildFarForest(pkg, ground, farReach ? nearStand : pkg.treeRadiusMeters, farStems)
+  console.log(`[far forest] built in ${Math.round(performance.now() - farStarted)} ms`)
   const treated = mountTreated(ground.group, pkg.treated, ground.groundAt, ground.inWater)
   ground.group.add(farForest.object)
   farForest.configure(renderOptions)
@@ -913,7 +918,7 @@ if (embedded && !params.get('scene')) {
   status('waiting for a scene from the parent page…')
   toParent({
     type: 'pgmaps-engine-hello',
-    accepts: [...ACCEPTS, 'viewing-gap-v1', 'live-tree-tiles-v1', 'capture-time-left-v1']
+    accepts: [...ACCEPTS, 'viewing-gap-v1', 'live-tree-tiles-v1', 'capture-time-left-v1', 'capture-bearings-v1']
   })
 } else {
   fromUrlOrFile()

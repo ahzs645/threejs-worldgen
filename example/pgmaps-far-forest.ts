@@ -71,7 +71,10 @@ import {
   patchRise,
   patchStems,
   rasterTree,
-  rng,
+  cellRng,
+  captureSpan,
+  inBearings,
+  bearingOf,
   SILHOUETTE_CROWN_RATIO,
   SNAG_SLOT,
   CROWN_BASE,
@@ -166,6 +169,13 @@ export interface FarForestPackage {
   skylineTerrain?: (CoverGrid & CoverClassGrid & StandGrid) | null
   treeRadiusMeters?: number
   liveTreeTiles?: { size: number }
+  /** The eye (package metres). */
+  camera?: { position: readonly number[] }
+  /**
+   * A capture's package (`capture-bearings-v1`): the bearings its frames span, degrees clockwise from north, `to` may
+   * pass 360. The far forest is built there only.
+   */
+  captureBearings?: readonly [number, number] | null
 }
 
 /** A real-density stand for a `final` capture (the request's `stand`). */
@@ -987,7 +997,12 @@ export function buildFarForest(
 
   // Slabs.
   const patches = patchAtlas()
-  const random = rng(0x5eed)
+  // A capture's package says which bearings its frames span (`captureBearings`): the slabs, the card band and the
+  // package's far cards are only built there (with a margin). Each cell draws from its own generator, so the cells
+  // built are the ones a full circle would have.
+  const span = captureSpan(pkg.captureBearings)
+  const eye = pkg.camera?.position ?? [0, 0, 0]
+  const inSpan = span ? (x: number, y: number) => inBearings(bearingOf(eye, x, y), span) : () => true
   const pos: number[] = []
   const par: number[] = []
   const info: number[] = []
@@ -996,6 +1011,8 @@ export function buildFarForest(
   const start = pkg.liveTreeTiles ? 0 : Math.max(nearRadius, CARD_BAND) + PATCH_RADIUS * 0.5
   for (let r = -n; r < n; r++)
     for (let c = -n; c < n; c++) {
+      if (!inSpan((c + 0.5) * PATCH_SPACING, (r + 0.5) * PATCH_SPACING)) continue
+      const random = cellRng(0x5eed, c, r)
       const jitterX = (random() - 0.5) * PATCH_SPACING * 0.5
       const jitterY = (random() - 0.5) * PATCH_SPACING * 0.5
       const pick = random()
@@ -1071,7 +1088,7 @@ export function buildFarForest(
     const x = pkg.trees.data[o + ix]
     const y = pkg.trees.data[o + iy]
     // `farStems` already leaves out stems on rock and water posts (`ground.onBare`); the rest are the package's own.
-    if (ground.inWater(x, y)) continue
+    if (!inSpan(x, y) || ground.inWater(x, y)) continue
     const age = burntAge(x, y)
     if (Number.isFinite(age)) {
       // Burnt: the card band's and the slabs' snags stand for these; past the slabs, each is its own snag.
@@ -1131,7 +1148,7 @@ export function buildFarForest(
   if (!pkg.liveTreeTiles && nearRadius < CARD_BAND) {
     const band = syntheticStand(
       [0, 0, 0],
-      [0, 360],
+      span ?? [0, 360],
       CARD_BAND,
       (x, y) => {
         // Burnt ground grows the stand it had (its closure, else the regional stand's): those stems stand as snags.
