@@ -33,5 +33,7 @@ export type {
 } from './materials.ts'
 export { drawLeafImage } from './leaf-texture.ts'
 export type { LeafImage } from './leaf-texture.ts'
-export { createVegetationLayers, mergeTreeGeometry } from './layers.ts'
+export { createVegetationLayers, mergeTreeGeometry, VEGETATION_CACHE_VERSION } from './layers.ts'
+export { geometryData, geometryFromData } from './vegetation-cache.ts'
+export type { CachedVariant, GeometryData, VegetationCache } from './vegetation-cache.ts'
 export type { VegetationOptions, VegetationSpecies } from './layers.ts'

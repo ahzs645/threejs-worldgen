@@ -14,6 +14,7 @@ import {
   INSTANCE_STRIDE,
   Scatter,
   bakeImpostor,
+  impostorFromAtlas,
   directionToFrame,
   frameDirection,
   octDecode,
@@ -397,6 +398,60 @@ test('bakeImpostor: with coverage mips the baked colour target is freed once its
   assert.ok(!normal.disposed, 'the normal target is still drawn from')
   impostor.dispose()
   assert.ok(normal.disposed)
+})
+
+test('bakeImpostor keeps its atlases as bytes, and impostorFromAtlas makes the same impostor from them', async () => {
+  let reads = 0
+  const renderer = {
+    autoClear: true,
+    getRenderTarget: () => null,
+    setRenderTarget() {},
+    getClearColor: (c: unknown) => c,
+    getClearAlpha: () => 1,
+    setClearColor() {},
+    clear() {},
+    compileAsync: async () => {},
+    render() {},
+    // Each read-back a different pattern: the colour atlas first, then the surface atlas.
+    readRenderTargetPixelsAsync: async (_t: unknown, _x: number, _y: number, w: number, h: number) => {
+      const k = ++reads
+      return Uint8Array.from({ length: w * h * 4 }, (_, i) => (i % 4 === 3 ? 255 : (i * k) % 251))
+    }
+  } as unknown as Renderer
+  const baked = await bakeImpostor(renderer, new Mesh(new BoxGeometry(), new MeshStandardNodeMaterial()), {
+    size: 64,
+    frames: 4,
+    mipmaps: 'coverage',
+    keepAtlas: true
+  })
+  assert.equal(reads, 2)
+  const atlas = baked.atlas
+  assert.ok(atlas, 'kept')
+  assert.equal(atlas.albedo.length, 3, '16, 8 and 4 px cells')
+  const kept = structuredClone(atlas)
+  const again = impostorFromAtlas(kept, baked.options)
+  assert.deepEqual(
+    (again.texture.image as { data: Uint8Array }).data,
+    (baked.texture.image as { data: Uint8Array }).data
+  )
+  assert.deepEqual(
+    (again.texture as unknown as { mipmaps: Array<{ data: Uint8Array }> }).mipmaps.map((m) => m.data),
+    (baked.texture as unknown as { mipmaps: Array<{ data: Uint8Array }> }).mipmaps.map((m) => m.data)
+  )
+  assert.deepEqual((again.normalTexture.image as { data: Uint8Array }).data, atlas.surface)
+  assert.deepEqual(again.bounds, baked.bounds)
+  assert.equal(again.texture.colorSpace, baked.texture.colorSpace)
+  assert.ok(again.surface.color && again.surface.normal)
+  // Without keepAtlas the surface atlas is not read back.
+  reads = 0
+  const plain = await bakeImpostor(renderer, new Mesh(new BoxGeometry(), new MeshStandardNodeMaterial()), {
+    size: 64,
+    frames: 4,
+    mipmaps: 'coverage'
+  })
+  assert.equal(reads, 1)
+  assert.equal(plain.atlas, undefined)
+  for (const i of [baked, again, plain]) i.dispose()
 })
 
 test('fixed instances: each tile takes the ones inside it, stood on the terrain at their own size', () => {

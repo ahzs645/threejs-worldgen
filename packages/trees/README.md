@@ -137,6 +137,8 @@ All lengths in metres; plain JSON. Spread a preset and override: `{ ...species.o
 | `impostor` | `{ size: 512 }` | `bakeImpostor` options. |
 | `castShadow` | `true` | Mesh levels (impostors never cast). |
 | `weather` | global | Per-material weather nodes, below. |
+| `cache` | — | `{ get(key), put(key, value) }` (IndexedDB, a `Map`, a file): grown variants (mesh levels, impostor atlases as bytes) are read back instead of grown and baked again. |
+| `cacheVersion` | `''` | Your build's version, part of every key, so a changed generator never reads an old tree. |
 
 ## Weather hooks
 

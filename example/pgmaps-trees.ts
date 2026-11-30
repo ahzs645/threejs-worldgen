@@ -13,6 +13,7 @@ import { recipe } from './pgmaps-tree-recipes'
 import { morphology, stemMetadata, type StandTable } from './pgmaps-stand-fields'
 import { farStandTiles, setFarCulling } from './pgmaps-far-cards'
 import { BAKE_STAGE_MS, within } from './pgmaps-stage'
+import { cachedGeometry, TREE_CACHE_VERSION, treeCache } from './pgmaps-tree-cache'
 
 /**
  * The grown kind every stem on burnt ground is drawn as (cover 7, pgmaps-burn.ts): a fire-killed snag, bare grey-black
@@ -280,11 +281,17 @@ async function buildBin(
     renderer,
     // 7 × 7 views of 128 px: power-of-two cells, so each view keeps its own coverage-preserving mipmaps.
     impostor: { size: 896, frames: 7, mipmaps: 'coverage' },
-    castShadow: true
+    castShadow: true,
+    // Grown and baked once per build of the scene, then read back (pgmaps-tree-cache.ts).
+    cache: treeCache(),
+    cacheVersion: TREE_CACHE_VERSION
   })
   // A third, coarse mesh between the simplified one and the impostor: the same tree (the seed
   // createVegetationLayers gives its one variant) with fewer cards.
-  const [coarse] = generateTreeLevels(params, hash(seed, hashString(id), 0), [DETAIL.coarse])
+  const coarseSeed = hash(seed, hashString(id), 0)
+  const coarse = await cachedGeometry(JSON.stringify([params, coarseSeed, DETAIL.coarse]), () =>
+    mergeTreeGeometry(generateTreeLevels(params, coarseSeed, [DETAIL.coarse])[0])
+  )
   const material = layer.lods[0].material
   // Every class of a species has the same bark and leaves, so they share one set of materials (one pipeline).
   if (entry.material) {
@@ -296,7 +303,7 @@ async function buildBin(
     { ...layer.lods[1], distance: TREE_LOD_METRES.simplified, castShadow: false },
     {
       distance: layer.impostor ? TREE_LOD_METRES.coarse : maxDistance,
-      geometry: mergeTreeGeometry(coarse),
+      geometry: coarse,
       material: layer.lods[0].material,
       castShadow: false
     }

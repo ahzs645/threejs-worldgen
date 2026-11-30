@@ -307,3 +307,39 @@ test('impostor parity: per-instance colour and thinning, leaf back-light, per-in
   applyImpostorWeather(rock, surface, { rock: true })
   assert.ok(!rock.emissiveNode, 'rocks do not glow')
 })
+
+test('createVegetationLayers: a cached variant is the grown one, without growing it again', async () => {
+  const store = new Map<string, unknown>()
+  let gets = 0
+  let puts = 0
+  const cache = {
+    get: async (key: string) => {
+      gets++
+      return structuredClone(store.get(key) ?? null) as never
+    },
+    put: async (key: string, value: unknown) => {
+      puts++
+      store.set(key, structuredClone(value))
+    }
+  }
+  const options = { species: [{ name: 'spruce', density: 1 }], variants: 2, cache, cacheVersion: 'test' }
+  const grown = await createVegetationLayers(options)
+  assert.equal(puts, 2, 'both variants kept')
+  const read = await createVegetationLayers(options)
+  assert.equal(gets, 4)
+  assert.equal(puts, 2, 'nothing grown or kept again')
+  for (let v = 0; v < 2; v++)
+    for (let level = 0; level < 2; level++) {
+      const a = grown[v].lods[level].geometry
+      const b = read[v].lods[level].geometry
+      for (const name of Object.keys(a.attributes))
+        assert.deepEqual(b.getAttribute(name).array, a.getAttribute(name).array, `${v}/${level} ${name}`)
+      assert.deepEqual(b.index?.array, a.index?.array)
+      assert.deepEqual(b.groups, a.groups)
+      assert.deepEqual(b.boundingBox, a.boundingBox)
+    }
+  // Another version, other params or another seed is another tree.
+  await createVegetationLayers({ ...options, cacheVersion: 'other' })
+  await createVegetationLayers({ ...options, seed: 2 })
+  assert.equal(puts, 6)
+})

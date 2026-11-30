@@ -92,6 +92,7 @@ import { standMetadataSummary } from './pgmaps-stand-fields'
 import { EngineFailure } from './pgmaps-engine-failure'
 import { replyDeadline, watchdogDelay } from './pgmaps-capture-clock'
 import { GROUND_STAGE_MS, within } from './pgmaps-stage'
+import { stats as treeCacheStats } from './pgmaps-tree-cache'
 import {
   alignmentCheck,
   createCapturer,
@@ -760,6 +761,8 @@ async function load(pkg: ScenePackage) {
             expansion: 'metadata; each record is rendered once',
             morphology: 'crown-base classes of 0.2; six trunk slenderness classes when DBH is known'
           },
+          /** Grown tree classes read from and written to the page's cache (pgmaps-tree-cache.ts). */
+          treeCache: treeCacheStats,
           /** Whether this package kept the scene already built, and what telling took (the content hash), ms. */
           package: { kept, hashMs: Math.round(hashMs) }
         }

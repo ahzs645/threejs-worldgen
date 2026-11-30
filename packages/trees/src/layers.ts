@@ -9,6 +9,7 @@ import {
 } from 'three/webgpu'
 import {
   bakeImpostor,
+  impostorFromAtlas,
   hash,
   hashString,
   type ImpostorOptions,
@@ -30,6 +31,8 @@ import {
 import { generateRock, rocks, type RockParams } from './rock.ts'
 import { DEFAULT_TREE_PARAMS, species as speciesPresets, type TreeParams } from './species.ts'
 import { generateTreeLevels, type TreeGeometry } from './tree.ts'
+import { geometryData, geometryFromData, type CachedVariant, type VegetationCache } from './vegetation-cache.ts'
+import { REVISION } from 'three/webgpu'
 
 /**
  * One kind of plant (or rock) in a vegetation set. Any placement rule left out gets a sensible default for the kind
@@ -74,7 +77,18 @@ export interface VegetationOptions {
   castShadow?: boolean
   /** Weather inputs for every generated material (see `WeatherInputs`); defaults follow the global `treeUniforms`. */
   weather?: WeatherInputs
+  /**
+   * Where grown variants (both mesh levels and the impostor's atlases) are kept between runs: a variant found there is
+   * not grown or baked again. Keyed by everything that shapes it (the species' params, seed, detail, impostor options,
+   * three's revision and {@link VEGETATION_CACHE_VERSION}) plus `cacheVersion`: give your build's version there, so
+   * a changed generator never reads an old tree.
+   */
+  cache?: VegetationCache | null
+  cacheVersion?: string
 }
+
+/** Bumped whenever growing, meshing or baking changes what a given set of params makes. */
+export const VEGETATION_CACHE_VERSION = 1
 
 const DEFAULT_LOD_DISTANCES: [number, number, number] = [35, 110, 600]
 
@@ -125,9 +139,25 @@ export async function createVegetationLayers(options: VegetationOptions): Promis
 
     for (let v = 0; v < variants; v++) {
       const vSeed = hash(seed, hashString(sp.name), v)
+      const cache = options.cache ?? null
+      const key = cache
+        ? JSON.stringify([
+            VEGETATION_CACHE_VERSION,
+            options.cacheVersion ?? '',
+            REVISION,
+            isRock ? rock : tree,
+            vSeed,
+            options.simplifiedDetail ?? 0.35,
+            options.renderer ? { size: 512, ...options.impostor } : null
+          ])
+        : null
+      const kept: CachedVariant | null = key ? ((await cache!.get(key).catch(() => null)) ?? null) : null
       let full: BufferGeometry
       let simple: BufferGeometry
-      if (isRock) {
+      if (kept) {
+        full = geometryFromData(kept.full)
+        simple = geometryFromData(kept.simple)
+      } else if (isRock) {
         full = generateRock(rock, vSeed)
         simple = generateRock({ ...rock, detail: Math.max(1, rock.detail - 2) }, vSeed)
       } else {
@@ -136,7 +166,13 @@ export async function createVegetationLayers(options: VegetationOptions): Promis
         simple = mergeTreeGeometry(b)
       }
       let impostor: ScatterLOD | null = null
-      if (options.renderer && bakeMaterials) {
+      let atlas: CachedVariant['impostor'] = null
+      if (options.renderer && bakeMaterials && kept?.impostor) {
+        const baked = impostorFromAtlas(kept.impostor.atlas, kept.impostor.options)
+        applyImpostorWeather(baked.material, baked.surface, { ...mo, rock: isRock, params: tree })
+        impostor = { distance: farD * k, geometry: baked.geometry, material: baked.material, castShadow: false }
+        atlas = kept.impostor
+      } else if (options.renderer && bakeMaterials) {
         const group = new Group()
         const mats = Array.isArray(bakeMaterials) ? bakeMaterials : [bakeMaterials]
         const mesh = new Mesh(full, mats.length > 1 ? mats : mats[0])
@@ -144,15 +180,25 @@ export async function createVegetationLayers(options: VegetationOptions): Promis
         const wind = treeUniforms.windStrength.value
         treeUniforms.windStrength.value = 0
         try {
-          const baked = await bakeImpostor(options.renderer, group, { size: 512, ...options.impostor }, (m) =>
-            impostorFoliageMask(foliage.has(m))
+          const baked = await bakeImpostor(
+            options.renderer,
+            group,
+            { size: 512, ...options.impostor, keepAtlas: !!cache },
+            (m) => impostorFoliageMask(foliage.has(m))
           )
           applyImpostorWeather(baked.material, baked.surface, { ...mo, rock: isRock, params: tree })
+          if (baked.atlas) atlas = { atlas: baked.atlas, options: baked.options }
           impostor = { distance: farD * k, geometry: baked.geometry, material: baked.material, castShadow: false }
         } finally {
           treeUniforms.windStrength.value = wind
         }
       }
+      // Kept for the next run: grown meshes always, the impostor once it has been baked (a hit without one is baked
+      // now and stored again).
+      if (key && (!kept || (!kept.impostor && atlas)))
+        await cache!
+          .put(key, { full: geometryData(full), simple: geometryData(simple), impostor: atlas })
+          .catch(() => undefined)
       layers.push({
         name: `${sp.name}#${v}`,
         group: sp.group ?? sp.name,

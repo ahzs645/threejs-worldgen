@@ -1,9 +1,7 @@
 import {
   Box3,
   Color,
-  DataTexture,
   LinearFilter,
-  LinearMipmapLinearFilter,
   type Mesh,
   MeshStandardNodeMaterial,
   type NodeMaterial,
@@ -13,8 +11,6 @@ import {
   Scene,
   Sphere,
   SRGBColorSpace,
-  RGBAFormat,
-  UnsignedByteType,
   Vector3,
   type BufferGeometry,
   type Material,
@@ -49,7 +45,7 @@ import {
   vec4
 } from 'three/tsl'
 import { frameDirection } from './octahedral.ts'
-import { coverageMips } from './coverage-mips.ts'
+import { colourLevels, colourTexture, type ImpostorAtlas, readAtlas, surfaceTexture } from './impostor-atlas.ts'
 
 /** How an impostor is baked and drawn. */
 export interface ImpostorOptions {
@@ -99,6 +95,11 @@ export interface Impostor {
   bounds: Sphere
   /** Options used for the bake. */
   options: ImpostorOptions
+  /**
+   * The atlases as bytes (`keepAtlas` with `mipmaps: 'coverage'`): store them and {@link impostorFromAtlas} makes
+   * this impostor again without baking.
+   */
+  atlas?: ImpostorAtlas
   /** Frees the atlases, material and quad. */
   dispose(): void
 }
@@ -149,10 +150,14 @@ export const DEFAULT_IMPOSTOR: ImpostorOptions = {
 export async function bakeImpostor(
   renderer: Renderer,
   object: Object3D,
-  options: Partial<ImpostorOptions> = {},
+  options: Partial<ImpostorOptions> & {
+    /** Also read the surface atlas back and return both atlases as bytes (`Impostor.atlas`; coverage mips only). */
+    keepAtlas?: boolean
+  } = {},
   mask?: (source: Material) => Node<'float'> | number
 ): Promise<Impostor> {
-  const o: ImpostorOptions = { ...DEFAULT_IMPOSTOR, ...options }
+  const { keepAtlas = false, ...rest } = options
+  const o: ImpostorOptions = { ...DEFAULT_IMPOSTOR, ...rest }
   const billboard = o.mode === 'billboard'
   const frames = billboard ? 1 : Math.max(2, Math.round(o.frames))
 
@@ -244,12 +249,15 @@ export async function bakeImpostor(
     renderer.setClearColor(previous.clearColor, previous.clearAlpha)
   }
 
-  const geometry = new PlaneGeometry(2, 2)
-  // Explicit bounds: the material moves and scales the quad per instance.
-  geometry.boundingSphere = new Sphere(new Vector3(), Math.SQRT2)
-  const albedo = o.mipmaps === 'coverage' ? await coverageAtlas(renderer, albedoTarget, frames, o.alphaTest) : null
+  const geometry = quad()
+  // The colour atlas read back and given coverage-preserving mipmaps, each view cell reduced on its own (none when the
+  // cells are not a power of two or the read fails: the atlas stays as baked).
+  const read = o.mipmaps === 'coverage' ? await readAtlas(renderer, albedoTarget) : null
+  const levels = read ? colourLevels(read, o.size, frames, o.alphaTest) : null
+  const albedo = levels ? colourTexture(levels) : null
   // The read-back atlas replaces the baked one: nothing samples the render target (its colour and depth) again.
   if (albedo) albedoTarget.dispose()
+  const surfaceBytes = levels && keepAtlas ? await readAtlas(renderer, normalTarget) : null
   const { material, surface } = createImpostorMaterial(
     albedo ?? albedoTarget.texture,
     normalTarget.texture,
@@ -273,6 +281,16 @@ export async function bakeImpostor(
     geometry,
     bounds,
     options: { ...o, frames },
+    ...(levels && surfaceBytes
+      ? {
+          atlas: {
+            size: o.size,
+            albedo: levels,
+            surface: surfaceBytes,
+            bounds: [bounds.center.x, bounds.center.y, bounds.center.z, bounds.radius]
+          }
+        }
+      : {}),
     dispose() {
       material.dispose()
       geometry.dispose()
@@ -280,40 +298,43 @@ export async function bakeImpostor(
   }
 }
 
+/** The impostor's quad: x, y in −1…1, with explicit bounds (the material moves and scales it per instance). */
+function quad(): PlaneGeometry {
+  const geometry = new PlaneGeometry(2, 2)
+  geometry.boundingSphere = new Sphere(new Vector3(), Math.SQRT2)
+  return geometry
+}
+
 /**
- * The baked colour atlas read back and given coverage-preserving mipmaps, each view cell reduced on its own (no view
- * bleeds into its neighbour); null when the cells are not a power of two or the read fails (the atlas stays as baked).
+ * The impostor a bake kept as bytes (`Impostor.atlas`, with the `options` it was baked with): the same atlases, quad
+ * and material, without drawing anything.
  */
-async function coverageAtlas(
-  renderer: Renderer,
-  target: RenderTarget,
-  frames: number,
-  alphaTest: number
-): Promise<DataTexture | null> {
-  const size = target.width
-  const cell = size / frames
-  if (!Number.isInteger(cell) || (cell & (cell - 1)) !== 0) return null
-  try {
-    const read = (await (renderer as any).readRenderTargetPixelsAsync(target, 0, 0, size, size)) as Uint8Array
-    const raw = new Uint8Array(read.buffer, read.byteOffset, size * size * 4)
-    // Rows as the render target is sampled: WebGPU reads back top row first; WebGL bottom first.
-    const webgl = (renderer as any).backend?.isWebGLBackend === true
-    const data = new Uint8Array(size * size * 4)
-    for (let y = 0; y < size; y++) {
-      const from = (webgl ? size - 1 - y : y) * size * 4
-      data.set(raw.subarray(from, from + size * 4), y * size * 4)
+export function impostorFromAtlas(atlas: ImpostorAtlas, options: ImpostorOptions): Impostor {
+  const albedo = colourTexture(atlas.albedo)
+  const normals = surfaceTexture(atlas.surface, atlas.size)
+  const [x, y, z, r] = atlas.bounds
+  const bounds = new Sphere(new Vector3(x, y, z), r)
+  const geometry = quad()
+  const { material, surface } = createImpostorMaterial(albedo, normals, options, bounds)
+  const disposeMaterial = material.dispose.bind(material)
+  material.dispose = () => {
+    disposeMaterial()
+    albedo.dispose()
+    normals.dispose()
+  }
+  return {
+    texture: albedo,
+    normalTexture: normals,
+    surface,
+    material,
+    geometry,
+    bounds,
+    options: { ...options },
+    atlas,
+    dispose() {
+      material.dispose()
+      geometry.dispose()
     }
-    const levels = coverageMips({ data, width: size, height: size }, cell, cell, alphaTest, 4)
-    const texture = new DataTexture(levels[0].data, size, size, RGBAFormat, UnsignedByteType)
-    texture.mipmaps = levels.map((l) => ({ data: l.data, width: l.width, height: l.height })) as any
-    texture.generateMipmaps = false
-    texture.minFilter = LinearMipmapLinearFilter
-    texture.magFilter = LinearFilter
-    texture.colorSpace = SRGBColorSpace
-    texture.needsUpdate = true
-    return texture
-  } catch {
-    return null
   }
 }
 
