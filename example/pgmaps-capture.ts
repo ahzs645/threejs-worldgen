@@ -453,7 +453,7 @@ export function createCapturer(host: CaptureHost) {
   /**
    * three's node frame. A pass (the pipeline's scene pass, the bloom) redraws once per frame id, and the id only moves
    * on with the animation loop: samples drawn faster than the display's frames would all be the first one's picture.
-   * Each sample added on the GPU starts a frame of its own.
+   * Each warm-up render and sample starts a frame of its own.
    */
   // This reaches into three (`renderer._nodes.nodeFrame`, r186: there is no public call that starts a frame outside
   // the animation loop), so it is checked by what it does, not only that it is there: `newFrame` says whether the
@@ -953,6 +953,9 @@ export function createCapturer(host: CaptureHost) {
           for (let k = 0; k < settle; k++) {
             placeWide()
             host.prepare(performance.now(), fit)
+            // A render of its own: in the same node frame as the live view's last one, three's scene pass is not
+            // drawn again and the first warm-up only copied the live picture (see `newFrame`).
+            newFrame()
             renderer.setRenderTarget(drawTarget)
             pipeline.render()
             step(stage)
@@ -977,7 +980,8 @@ export function createCapturer(host: CaptureHost) {
               m[9] += (2 * jy) / height
               camera.projectionMatrixInverse.copy(camera.projectionMatrix).invert()
               host.prepare(performance.now(), fit)
-              if (summed) newFrame()
+              // Read back one by one as well: a sample drawn before the display's next frame would be the last one.
+              newFrame()
               renderer.setRenderTarget(drawTarget)
               pipeline.render()
               if (sum) {
