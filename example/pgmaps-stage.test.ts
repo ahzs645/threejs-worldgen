@@ -40,3 +40,17 @@ test('a stage that answers in time gives its value or its own error, and its tim
   assert.equal(within(work, 0, 'x'), work)
   assert.equal(within(work, Number.POSITIVE_INFINITY, 'x'), work)
 })
+
+test("the default timers work where setTimeout must not be called as another object's method (browsers)", async () => {
+  const real = globalThis.setTimeout
+  // A browser's setTimeout throws "Illegal invocation" when `this` is neither the global object nor undefined.
+  globalThis.setTimeout = function (this: unknown, ...args: Parameters<typeof setTimeout>) {
+    if (this !== undefined && this !== globalThis) throw new TypeError('Illegal invocation')
+    return real(...args)
+  } as typeof setTimeout
+  try {
+    assert.equal(await within(Promise.resolve(3), 1000, 'x'), 3)
+  } finally {
+    globalThis.setTimeout = real
+  }
+})

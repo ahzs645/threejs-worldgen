@@ -35,7 +35,11 @@ export function within<T>(
   ms: number,
   stage: string | (() => string),
   what?: string,
-  timers: { set: typeof setTimeout; clear: typeof clearTimeout } = { set: setTimeout, clear: clearTimeout }
+  // (wrapped: a browser's setTimeout called as another object's method throws "Illegal invocation")
+  timers: { set: typeof setTimeout; clear: typeof clearTimeout } = {
+    set: ((fn: () => void, ms: number) => setTimeout(fn, ms)) as typeof setTimeout,
+    clear: ((t: ReturnType<typeof setTimeout>) => clearTimeout(t)) as typeof clearTimeout
+  }
 ): Promise<T> {
   if (!(ms > 0) || !Number.isFinite(ms)) return work
   return new Promise<T>((resolve, reject) => {
