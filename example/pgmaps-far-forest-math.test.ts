@@ -376,3 +376,27 @@ test('samples added up in linear light average to the mean picture, opaque', () 
   const back = meanSrgbBytes(one, 1)
   for (let v = 0; v < 256; v++) assert.deepEqual([...back.subarray(v * 4, v * 4 + 4)], [v, v, v, 255])
 })
+
+test('coverage scales found from byte bins are the ones a texel-by-texel search finds', () => {
+  // coverageScale counts a level's alpha bytes into 256 bins once; plain numbers take the texel-by-texel path.
+  for (const [species, seed] of [
+    ['spruce', 3],
+    ['aspen', 11],
+    ['pine', 29]
+  ] as const) {
+    const tree = rasterTree(species, 32, 64, 0.45, seed, 2)
+    const bytes = Uint8Array.from({ length: 32 * 64 }, (_, i) => tree.data[i * 4 + 3])
+    // A box-filtered copy (thinner alpha), as a mip level is.
+    const half = Uint8Array.from({ length: 16 * 32 }, (_, i) => {
+      const x = (i % 16) * 2
+      const y = Math.floor(i / 16) * 2
+      return Math.round(
+        (bytes[y * 32 + x] + bytes[y * 32 + x + 1] + bytes[(y + 1) * 32 + x] + bytes[(y + 1) * 32 + x + 1]) / 4
+      )
+    })
+    for (const target of [0.05, alphaCoverage(bytes, 0.5), 0.5, 0.9]) {
+      assert.equal(coverageScale(half, 0.5, target), coverageScale(Array.from(half), 0.5, target))
+      assert.equal(coverageScale(bytes, 0.3, target), coverageScale(Array.from(bytes), 0.3, target))
+    }
+  }
+})

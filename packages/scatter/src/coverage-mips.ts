@@ -19,7 +19,11 @@ export function alphaCoverage(alpha: ArrayLike<number>, threshold: number, scale
  */
 export function coverageScale(alpha: ArrayLike<number>, threshold: number, target: number): number {
   if (!(target > 0) || !alpha.length) return 1
-  const at = (scale: number) => alphaCoverage(alpha, threshold, scale)
+  // Bytes (a mip level's alpha) are counted once into 256 bins, and each of the bisection's ~25 trials reads the bins,
+  // not every texel again: the same counts, so the same scale.
+  const bins = alpha instanceof Uint8Array ? histogram(alpha) : null
+  const at = (scale: number) =>
+    bins ? binnedCoverage(bins, alpha.length, threshold, scale) : alphaCoverage(alpha, threshold, scale)
   const here = at(1)
   // Already as covered as the base (to half a texel): leave the level alone, so opaque texels stay opaque.
   if (Math.abs(here - target) <= 0.5 / alpha.length) return 1
@@ -47,6 +51,21 @@ export function coverageScale(alpha: ArrayLike<number>, threshold: number, targe
   }
   // Coverage moves in steps (texels share an alpha): keep whichever side of the target is nearer.
   return Math.abs(at(lo) - target) < Math.abs(here - target) ? lo : 1
+}
+
+/** How many of `alpha`'s bytes take each value. */
+function histogram(alpha: Uint8Array): Uint32Array {
+  const bins = new Uint32Array(256)
+  for (let i = 0; i < alpha.length; i++) bins[alpha[i]]++
+  return bins
+}
+
+/** {@link alphaCoverage} of `count` bytes from their {@link histogram}: the same test per value, so the same share. */
+function binnedCoverage(bins: Uint32Array, count: number, threshold: number, scale: number): number {
+  const cut = threshold * 255
+  let n = 0
+  for (let a = 0; a < 256; a++) if (bins[a] && Math.min(255, a * scale) > cut) n += bins[a]
+  return n / count
 }
 
 /** One mip level: RGBA bytes, row-major from the top. */
@@ -84,43 +103,34 @@ export function coverageMips(
     const w = prev.width / 2
     const h = prev.height / 2
     const data = new Uint8Array(w * h * 4)
+    const src = prev.data
+    const row = prev.width * 4
     for (let y = 0; y < h; y++)
       for (let x = 0; x < w; x++) {
-        let r = 0
-        let g = 0
-        let b = 0
-        let a = 0
-        for (const [dx, dy] of [
-          [0, 0],
-          [1, 0],
-          [0, 1],
-          [1, 1]
-        ]) {
-          const o = ((2 * y + dy) * prev.width + 2 * x + dx) * 4
-          const al = prev.data[o + 3]
-          r += prev.data[o] * al
-          g += prev.data[o + 1] * al
-          b += prev.data[o + 2] * al
-          a += al
-        }
+        // The 2 × 2 texels under this one, unrolled (no arrays per texel: this loop runs over every atlas a bake makes).
+        const o00 = (2 * y * prev.width + 2 * x) * 4
+        const o10 = o00 + 4
+        const o01 = o00 + row
+        const o11 = o01 + 4
+        const a00 = src[o00 + 3]
+        const a10 = src[o10 + 3]
+        const a01 = src[o01 + 3]
+        const a11 = src[o11 + 3]
+        const a = a00 + a10 + a01 + a11
         const o = (y * w + x) * 4
         if (a > 0) {
-          data[o] = Math.round(r / a)
-          data[o + 1] = Math.round(g / a)
-          data[o + 2] = Math.round(b / a)
+          data[o] = Math.round((src[o00] * a00 + src[o10] * a10 + src[o01] * a01 + src[o11] * a11) / a)
+          data[o + 1] = Math.round(
+            (src[o00 + 1] * a00 + src[o10 + 1] * a10 + src[o01 + 1] * a01 + src[o11 + 1] * a11) / a
+          )
+          data[o + 2] = Math.round(
+            (src[o00 + 2] * a00 + src[o10 + 2] * a10 + src[o01 + 2] * a01 + src[o11 + 2] * a11) / a
+          )
         } else {
           // Transparent: keep the plain average so filtering into it does not darken.
-          for (let k = 0; k < 3; k++) {
-            let s = 0
-            for (const [dx, dy] of [
-              [0, 0],
-              [1, 0],
-              [0, 1],
-              [1, 1]
-            ])
-              s += prev.data[((2 * y + dy) * prev.width + 2 * x + dx) * 4 + k]
-            data[o + k] = Math.round(s / 4)
-          }
+          data[o] = Math.round((src[o00] + src[o10] + src[o01] + src[o11]) / 4)
+          data[o + 1] = Math.round((src[o00 + 1] + src[o10 + 1] + src[o01 + 1] + src[o11 + 1]) / 4)
+          data[o + 2] = Math.round((src[o00 + 2] + src[o10 + 2] + src[o01 + 2] + src[o11 + 2]) / 4)
         }
         data[o + 3] = Math.round(a / 4)
       }
@@ -160,5 +170,6 @@ function cellAlpha(level: MipLevel, x0: number, y0: number, w: number, h: number
 }
 
 function cellCoverage(level: MipLevel, x0: number, y0: number, w: number, h: number, threshold: number): number {
-  return alphaCoverage(cellAlpha(level, x0, y0, w, h), threshold)
+  const alpha = cellAlpha(level, x0, y0, w, h)
+  return binnedCoverage(histogram(alpha), alpha.length, threshold, 1)
 }
