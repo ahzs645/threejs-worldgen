@@ -1,3 +1,4 @@
+import { applyForestLight, readForestLight } from './pgmaps-forest-light'
 // A PGMaps forest scene package (https://github.com/ahzs645/PGMaps, src/pages/dev-forestry/scenePackage.ts) drawn
 // with threejs-trees, threejs-scatter, threejs-sky, threejs-water and threejs-weathering: the inventory's own stems,
 // on the package's own ground, from its eye, under the sky of a given date and place.
@@ -205,6 +206,7 @@ let environment: EnvironmentState = mergeEnvironment(DEFAULT_ENVIRONMENT, enviro
 let environmentOverridden = Object.values(environmentFromParams(params)).some((value) => value !== undefined)
 let origin: { lat: number; lng: number } | null = null
 const applyEnvironment = () => {
+  applyForestLight(environment.forestLight)
   atmosphere.apply(environment, origin)
   current?.farForest.setLook(environment.look)
   current?.ground.setLook(environment.look)
@@ -918,7 +920,7 @@ if (embedded && !params.get('scene')) {
   status('waiting for a scene from the parent page…')
   toParent({
     type: 'pgmaps-engine-hello',
-    accepts: [...ACCEPTS, 'viewing-gap-v1', 'live-tree-tiles-v1', 'capture-time-left-v1', 'capture-bearings-v1']
+    accepts: [...ACCEPTS, 'viewing-gap-v1', 'live-tree-tiles-v1', 'capture-time-left-v1', 'capture-bearings-v1', 'forest-light-v1']
   })
 } else {
   fromUrlOrFile()
@@ -1112,6 +1114,7 @@ renderer.setAnimationLoop(() => {
       seatAdjustMaxM: current.seat.maxM,
       seatAdjustMeanM: current.seat.meanM,
       sun: { ...atmosphere.sunRecord },
+      forestLight: readForestLight(environment.forestLight),
       environment: {
         weather: atmosphere.applied.state.weather,
         cloudCover: atmosphere.applied.cloudCover,

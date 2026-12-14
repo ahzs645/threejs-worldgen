@@ -1,3 +1,4 @@
+import { readForestLight, type ForestLight } from './pgmaps-forest-light'
 // The PGMaps scene's sky, light, haze and weather: threejs-sky placed at the package's date, latitude and longitude,
 // aerial perspective that follows that sky, and threejs-weathering's rain and snow with wet and snowy materials.
 // Driven by the parent's `pgmaps-environment` message (or URL parameters); never rebuilds the stand.
@@ -41,6 +42,7 @@ export type EnvironmentLook = 'via' | 'photo'
 
 /** What the parent sends (`pgmaps-environment`), all optional; missing fields keep their last value. */
 export interface EnvironmentInput {
+  forestLight?: ForestLight
   exposureStops?: number
   /** ISO 8601 with an offset, e.g. `2026-07-15T14:00:00-07:00`. */
   dateTime?: string | null
@@ -77,6 +79,7 @@ export interface EnvironmentInput {
 
 /** The environment in force: `null` date or position means "the package's default". */
 export interface EnvironmentState {
+  forestLight?: ForestLight
   exposureStops?: number
   dateTime: string | null
   latitude: number | null
@@ -125,6 +128,7 @@ const finite = (v: unknown): v is number => typeof v === 'number' && Number.isFi
 /** Merges a message (or URL parameters) into the environment, ignoring fields that are missing or invalid. */
 export function mergeEnvironment(state: EnvironmentState, input: EnvironmentInput): EnvironmentState {
   const next = { ...state }
+  if (input.forestLight !== undefined) next.forestLight = readForestLight(input.forestLight)
   if (finite(input.exposureStops)) next.exposureStops = Math.max(-1, Math.min(2, input.exposureStops))
   if (typeof input.dateTime === 'string' && Number.isFinite(Date.parse(input.dateTime))) next.dateTime = input.dateTime
   else if (input.dateTime === null) next.dateTime = null

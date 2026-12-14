@@ -1,3 +1,4 @@
+import { canopyGain } from './pgmaps-forest-light'
 import { standSampler, type StandGrid } from './pgmaps-stand-fields'
 import { DEFAULT_RENDER_OPTIONS, boundedDissolve, type RenderOptions } from './pgmaps-render-options'
 // The PGMaps far forest: what stands past the scatter's own stems (the road view's 600 m stand).
@@ -509,7 +510,7 @@ function slabMaterial(u: Looks, atlas: Atlas): THREE.MeshStandardNodeMaterial {
   const shaded = spriteNodes(u, sample, right, toward, speciesColour(u, species).mul(aPar.y))
   material.normalNode = shaded.normal
   material.colorNode = vec4(
-    shaded.color.rgb,
+    shaded.color.rgb.mul(canopyGain),
     select(hiddenByPreview(u, positionWorld.x, positionWorld.z), float(0), shaded.color.a)
   )
   material.alphaTest = 0.5
@@ -568,8 +569,8 @@ function cardMaterial(u: Looks, atlas: Atlas, final: boolean): THREE.MeshStandar
   const shaded = spriteNodes(u, sample, right, toward, speciesColour(u, species.toInt()).mul(aPar.y))
   material.normalNode = shaded.normal
   material.colorNode = final
-    ? shaded.color
-    : vec4(shaded.color.rgb, select(hiddenByPreview(u, positionWorld.x, positionWorld.z), float(0), shaded.color.a))
+    ? vec4(shaded.color.rgb.mul(canopyGain), shaded.color.a)
+    : vec4(shaded.color.rgb.mul(canopyGain), select(hiddenByPreview(u, positionWorld.x, positionWorld.z), float(0), shaded.color.a))
   material.alphaTest = 0.5
   material.roughness = 0.92
   material.metalness = 0
@@ -782,7 +783,7 @@ function canopyMaterial(u: Looks): THREE.MeshStandardNodeMaterial {
   // the switch shows no step: a patch's pixels average about half its lit crown colour.
   const colour: N = mix(gap, crown, crowns).mul(mosaic.mul(0.12).add(1)).mul(hotspot).mul(CANOPY_TONE)
   const material = new THREE.MeshStandardNodeMaterial({ roughness: 0.95, metalness: 0 })
-  material.colorNode = vec4(colour, select(visible, float(1), float(0)))
+  material.colorNode = vec4(colour.mul(canopyGain), select(visible, float(1), float(0)))
   material.alphaTest = 0.5
   material.name = 'far forest: canopy surface'
   return material

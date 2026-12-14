@@ -149,6 +149,12 @@ Known palettes supply local far-forest heights and mixtures while the existing c
 Measured crown widths are preserved for additive packages. Near-tree crown bases and DBH use bounded morphology
 classes; DBH is a visual approximation after crown scaling. Expansion is metadata, never extra visual stems.
 
+The worker advertises `forest-light-v1`. The environment accepts a `forestLight` object with
+`canopyEV` and `groundEV` between −2 and +2 stops, and an optional `floor` holding `litter`, `moss`
+and `cut` as 24-bit sRGB integers. Send zero stops and a null floor to restore the defaults.
+The mesh and impostor materials apply gain after baking. The far forest and terrain use the same
+controls. Stats echo the material settings. Weather, the sun and visibility remain independent.
+
 Live controls arrive as `{ type: 'pgmaps-render-options', options: { ... } }`. The adapter defaults are
 `resolutionScale: 1`, `maxFps: 0` (unlimited), `maxInFlight: 2`, `dissolveMode: 'pixels'`, `dissolvePixels: 4`,
 `dissolveReferenceHeight: 1080`, `frustumCulling: true`. Standalone URLs support `renderScale`, `maxfps`, `gpuqueue`,

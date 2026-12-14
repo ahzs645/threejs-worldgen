@@ -3,6 +3,8 @@
 // whatever other stems a harvest removes), drawn as
 // full, simplified and coarse meshes out to a few hundred metres and as baked impostors beyond.
 import * as THREE from 'three/webgpu'
+import { vec3, vec4 } from 'three/tsl'
+
 import { disposeLayers, FIXED_INSTANCE_STRIDE, hash, hashString, type ScatterLayer } from 'threejs-scatter'
 import { createVegetationLayers, generateTreeLevels, mergeTreeGeometry } from 'threejs-trees'
 import { binCrownWidth, binSeed, heightBin, TREE_HEIGHT_LADDER } from './pgmaps-tree-bins'
@@ -14,6 +16,18 @@ import { morphology, stemMetadata, type StandTable } from './pgmaps-stand-fields
 import { farStandTiles, setFarCulling } from './pgmaps-far-cards'
 import { BAKE_STAGE_MS, within } from './pgmaps-stage'
 import { cachedGeometry, TREE_CACHE_VERSION, treeCache } from './pgmaps-tree-cache'
+
+import { canopyGain } from './pgmaps-forest-light'
+
+// Bake the atlas at neutral exposure. Apply gain to the displayed material
+// once, even when a species reuses it across height bins and live tiles.
+function lightStand(material: THREE.Material | THREE.Material[]) {
+  for (const m of Array.isArray(material) ? material : [material]) {
+    if (!(m instanceof THREE.MeshStandardNodeMaterial)) continue
+    if (m.colorNode) m.colorNode = vec4(m.colorNode as THREE.Node<'vec4'>).mul(vec4(vec3(canopyGain), 1))
+    if (m.emissiveNode) m.emissiveNode = vec3(m.emissiveNode as THREE.Node<'vec3'>).mul(canopyGain)
+  }
+}
 
 /**
  * The grown kind every stem on burnt ground is drawn as (cover 7, pgmaps-burn.ts): a fire-killed snag, bare grey-black
@@ -297,7 +311,11 @@ async function buildBin(
   if (entry.material) {
     for (const m of Array.isArray(material) ? material : [material]) m.dispose()
     for (const lod of layer.lods) lod.material = entry.material
-  } else entry.material = material
+  } else {
+    lightStand(material)
+    entry.material = material
+  }
+  if (layer.impostor) lightStand(layer.impostor.material)
   layer.lods = [
     { ...layer.lods[0], distance: TREE_LOD_METRES.full },
     { ...layer.lods[1], distance: TREE_LOD_METRES.simplified, castShadow: false },

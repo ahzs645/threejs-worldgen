@@ -1,3 +1,4 @@
+import { canopyGain, groundGain, floorMix, litterRGB, mossRGB, cutRGB } from './pgmaps-forest-light'
 import type { StandGrid } from './pgmaps-stand-fields'
 // A PGMaps package's ground: the terrain with forest floor, harvested ground (soil, duff, dry grass) inside openings
 // and exposed mineral soil on road scars, weathered (wet, snow) through threejs-weathering; stumps and slash on the cut
@@ -727,8 +728,8 @@ function groundMaterial(states: MaterialStateUniforms, treeRadius: number, via: 
   const n7 = mx_noise_float(p.mul(0.028)).mul(float(1).sub(smoothstep(9000, 16000, d)))
 
   // Under the stand: brown needle litter with mossy patches.
-  const litter = vec3(0.095, 0.07, 0.044)
-  const moss = vec3(0.06, 0.085, 0.032)
+  const litter = mix(vec3(0.095, 0.07, 0.044), litterRGB, floorMix)
+  const moss = mix(vec3(0.06, 0.085, 0.032), mossRGB, floorMix)
   const floor = mix(litter, moss, smoothstep(-0.25, 0.45, n1.add(n2.mul(0.4)))).mul(n3.mul(0.18).add(1))
   // The forest seen from afar: dark crowns and their shadows, mottled by crown clumps (fading out with distance) and by
   // the stand mosaic, never a lit lawn.
@@ -737,7 +738,7 @@ function groundMaterial(states: MaterialStateUniforms, treeRadius: number, via: 
   const clumps = smoothstep(-0.55, 0.55, n5.mul(0.6).add(n7.mul(0.5)).add(n1.mul(0.3)))
   // The far forest's trees (pgmaps-far-forest.ts) stand on this ground: what shows between them is the stand's own
   // shade, so it is kept darker than the crowns lit above it.
-  const canopy = crowns.mul(clumps.mul(0.9).add(0.55)).mul(0.3)
+  const canopy = crowns.mul(clumps.mul(0.9).add(0.55)).mul(0.3).mul(canopyGain.div(groundGain))
   // Open ground far off (closure 0, not cut): grass and low shrubs, grey rock where it is steep.
   const herbs = mix(vec3(0.045, 0.05, 0.028), vec3(0.06, 0.058, 0.036), smoothstep(-0.2, 0.5, n1.add(n6.mul(0.5))))
   const rock = vec3(0.11, 0.105, 0.095)
@@ -777,8 +778,8 @@ function groundMaterial(states: MaterialStateUniforms, treeRadius: number, via: 
   const retained = cover.w.div(kind.x.max(1e-3)).clamp(0, 1)
   const fresh = float(1).sub(smoothstep(0.5, 2.5, age))
   // Fresh: grey-brown churned soil and duff, grey weathering slash, rust-red needles on the newest slash.
-  const soil = vec3(0.08, 0.056, 0.042)
-  const duff = vec3(0.05, 0.038, 0.03)
+  const soil = mix(vec3(0.08, 0.056, 0.042), cutRGB, floorMix)
+  const duff = mix(vec3(0.05, 0.038, 0.03), cutRGB.mul(0.65), floorMix)
   const slashGrey = vec3(0.1, 0.084, 0.072)
   const rust = vec3(0.075, 0.05, 0.036)
   let bare = mix(soil, duff, smoothstep(-0.3, 0.45, n5.add(n2.mul(0.6))))
@@ -822,7 +823,7 @@ function groundMaterial(states: MaterialStateUniforms, treeRadius: number, via: 
   // Water on the skyline grid (`aWater`: its sea and lakes, which have no polygons there): dark and smooth, so it takes
   // the sky's sheen as the lakes do; the VIA look slate blue, a photograph's a deeper blue.
   const wet = attribute('aWater', 'float')
-  color = mix(color, mix(vec3(0.018, 0.04, 0.075), vec3(0.03, 0.045, 0.08), via), wet)
+  color = mix(color.mul(groundGain), mix(vec3(0.018, 0.04, 0.075), vec3(0.03, 0.045, 0.08), via), wet)
   const material = new THREE.MeshStandardNodeMaterial({ roughness: 0.96 })
   material.roughnessNode = mix(float(0.96), float(0.3), wet)
   material.colorNode = color
