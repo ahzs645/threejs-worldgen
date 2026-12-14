@@ -50,7 +50,7 @@ import {
   vec4,
   vertexColor
 } from 'three/tsl'
-import { scatterParamsNode, type ImpostorSurface } from 'threejs-scatter'
+import { coverageMips, scatterParamsNode, type ImpostorSurface } from 'threejs-scatter'
 import { drawLeafImage } from './leaf-texture.ts'
 import { DEFAULT_TREE_PARAMS, type LeafShape, type TreeParams } from './species.ts'
 
@@ -338,7 +338,13 @@ export function getLeafTexture(shape: LeafShape): DataTexture {
     tex.wrapS = tex.wrapT = RepeatWrapping
     tex.minFilter = LinearMipmapLinearFilter
     tex.magFilter = LinearFilter
-    tex.generateMipmaps = true
+    tex.generateMipmaps = shape !== 'needle'
+    if (shape === 'needle') {
+      // Use the same coverage criterion as the leaf cutout. A complete
+      // chain is necessary for a mipmapped texture on the WebGL backend.
+      const levels = coverageMips({ data, width: size, height: size }, size, size, 0.5, 1)
+      tex.mipmaps = levels as unknown as typeof tex.mipmaps
+    }
     tex.anisotropy = 4
     tex.needsUpdate = true
     leafTextures.set(shape, tex)

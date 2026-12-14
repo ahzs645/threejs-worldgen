@@ -8,6 +8,7 @@ import {
   applyImpostorWeather,
   createVegetationLayers,
   drawLeafImage,
+  getLeafTexture,
   generateRock,
   generateTree,
   generateTreeLevels,
@@ -342,4 +343,17 @@ test('createVegetationLayers: a cached variant is the grown one, without growing
   await createVegetationLayers({ ...options, cacheVersion: 'other' })
   await createVegetationLayers({ ...options, seed: 2 })
   assert.equal(puts, 6)
+})
+
+test('needle cutouts keep their area down to eight texels and have a complete mip chain', () => {
+  const needle = getLeafTexture('needle')
+  assert.equal(needle.generateMipmaps, false)
+  const levels = needle.mipmaps as unknown as { data: Uint8Array; width: number }[]
+  assert.deepEqual(
+    levels.map((l) => l.width),
+    [256, 128, 64, 32, 16, 8, 4, 2, 1]
+  )
+  const cover = levels.map((l) => l.data.filter((a, i) => i % 4 === 3 && a >= 128).length / (l.width * l.width))
+  for (const c of cover.slice(1, 6)) assert.ok(Math.abs(c - cover[0]) < 0.04, JSON.stringify(cover))
+  assert.equal(getLeafTexture('broad').generateMipmaps, true)
 })

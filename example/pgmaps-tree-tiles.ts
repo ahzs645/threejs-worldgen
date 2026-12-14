@@ -14,6 +14,8 @@ export type TreeTileUpdate = {
   species: readonly string[]
   add: TreeTile[]
   remove: string[]
+  /** More tiles for this camera are queued after the acknowledgement. */
+  more?: boolean
 }
 
 export const tileKey = (x: number, y: number): string => `${x}/${y}`

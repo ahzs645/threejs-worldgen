@@ -71,6 +71,7 @@ import { bloom } from 'three/addons/tsl/display/BloomNode.js'
 import { host } from './pgmaps-host'
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js'
 import { Scatter } from 'threejs-scatter'
+import { tileSwap } from './pgmaps-tile-swap'
 import { tileKey, type TreeTile, type TreeTileUpdate } from './pgmaps-tree-tiles'
 import {
   createAtmosphere,
@@ -300,6 +301,7 @@ type Built = {
   seat: SeatRecord
   maxDistance: number
   metadata: ReturnType<typeof standMetadataSummary>
+  publishTiles(now: number, force: boolean): void
   tiles: Map<string, { tile: TreeTile; scatter: Scatter }>
   applyTiles(message: TreeTileUpdate): Promise<void>
   dispose(): void
@@ -430,6 +432,12 @@ async function build(pkg: ScenePackage, key: string | null): Promise<Built> {
     cullNear: 35
   })
   const tiles: Built['tiles'] = new Map()
+  const swap = tileSwap(
+    tiles,
+    (item) => ground.group.add(item.scatter.object),
+    (item) => item.scatter.dispose(),
+    () => farForest.setDetailTiles([...tiles.values()].map(({ tile }) => tile))
+  )
   let disposed = false
   return {
     pkg,
@@ -443,6 +451,7 @@ async function build(pkg: ScenePackage, key: string | null): Promise<Built> {
     maxDistance,
     metadata: standMetadataSummary(pkg.trees),
     tiles,
+    publishTiles: swap.publish,
     async applyTiles(message) {
       const size = pkg.liveTreeTiles?.size
       if (!size || message.generation !== pkg.liveTreeTiles?.generation || disposed) return
@@ -491,17 +500,12 @@ async function build(pkg: ScenePackage, key: string | null): Promise<Built> {
           for (const item of added) item.scatter.dispose()
           return
         }
-        for (const key of message.remove) {
-          tiles.get(key)?.scatter.dispose()
-          tiles.delete(key)
-        }
-        for (const item of added) {
-          const key = tileKey(item.tile.x, item.tile.y)
-          tiles.get(key)?.scatter.dispose()
-          tiles.set(key, item)
-          ground.group.add(item.scatter.object)
-        }
-        farForest.setDetailTiles([...tiles.values()].map(({ tile }) => tile))
+        swap.stage(
+          message.remove,
+          added.map((item) => [tileKey(item.tile.x, item.tile.y), item] as const),
+          message.more === true,
+          performance.now()
+        )
       } catch (error) {
         for (const item of added) item.scatter.dispose()
         throw error
@@ -511,6 +515,7 @@ async function build(pkg: ScenePackage, key: string | null): Promise<Built> {
     },
     dispose() {
       disposed = true
+      swap.dispose()
       for (const { scatter } of tiles.values()) scatter.dispose()
       tiles.clear()
       scatter.dispose()
@@ -1023,6 +1028,7 @@ function prepareFrame(now: number, fit?: { centre: THREE.Vector3; radius: number
   renderer.getDrawingBufferSize(bufferSize)
   const focal = bufferSize.y / 2 / Math.tan(THREE.MathUtils.degToRad(camera.fov) / 2)
   if (current) {
+    current.publishTiles(now, capturing)
     applyViewingGap(current.scatter)
     current.scatter.update()
     const far = current.farForest
