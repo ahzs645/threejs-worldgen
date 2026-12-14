@@ -570,7 +570,10 @@ function cardMaterial(u: Looks, atlas: Atlas, final: boolean): THREE.MeshStandar
   material.normalNode = shaded.normal
   material.colorNode = final
     ? vec4(shaded.color.rgb.mul(canopyGain), shaded.color.a)
-    : vec4(shaded.color.rgb.mul(canopyGain), select(hiddenByPreview(u, positionWorld.x, positionWorld.z), float(0), shaded.color.a))
+    : vec4(
+        shaded.color.rgb.mul(canopyGain),
+        select(hiddenByPreview(u, positionWorld.x, positionWorld.z), float(0), shaded.color.a)
+      )
   material.alphaTest = 0.5
   material.roughness = 0.92
   material.metalness = 0

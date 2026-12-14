@@ -920,7 +920,14 @@ if (embedded && !params.get('scene')) {
   status('waiting for a scene from the parent page…')
   toParent({
     type: 'pgmaps-engine-hello',
-    accepts: [...ACCEPTS, 'viewing-gap-v1', 'live-tree-tiles-v1', 'capture-time-left-v1', 'capture-bearings-v1', 'forest-light-v1']
+    accepts: [
+      ...ACCEPTS,
+      'viewing-gap-v1',
+      'live-tree-tiles-v1',
+      'capture-time-left-v1',
+      'capture-bearings-v1',
+      'forest-light-v1'
+    ]
   })
 } else {
   fromUrlOrFile()
