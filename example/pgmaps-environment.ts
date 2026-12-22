@@ -523,6 +523,11 @@ export async function createAtmosphere(
     height: 32,
     override: { precipitation: 0, snowFraction: 0, wind: [0, 0] }
   })
+  // Its distant rain shafts are flat sheets round the camera: they cut a visible line across any slope they meet, and
+  // the scene has its own haze.
+  for (const part of [...precipitation.object.children])
+    if (((part as THREE.Mesh).material as THREE.Material | undefined)?.name === 'PrecipitationCurtains')
+      precipitation.object.remove(part)
   scene.add(precipitation.object)
 
   let look = WEATHER.clear

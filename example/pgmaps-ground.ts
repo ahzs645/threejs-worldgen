@@ -32,7 +32,7 @@ import {
 } from 'three/tsl'
 import { hash, mulberry32 } from 'threejs-scatter'
 import { Lakes, WaterPrepass, type HydrologyResult } from 'threejs-water'
-import { applyMaterialStatesTo, type MaterialStateUniforms } from 'threejs-weathering'
+import { applyMaterialStatesTo, StateLook, type MaterialStateUniforms } from 'threejs-weathering'
 import { openingSeed, pileSeed } from './pgmaps-tree-bins'
 import {
   coverSampler,
@@ -648,8 +648,8 @@ export async function buildGround(
   for (const m of [stumps, ...slash])
     applyMaterialStatesTo(
       m.material as THREE.MeshStandardNodeMaterial,
-      { wetness: states.wetness, snow: states.snow.mul(0.6) },
-      { streaks: false, puddles: false }
+      { wetness: states.wetness, snow: coveringSnow(states.snow.mul(0.6)) },
+      { look: snowLook(), streaks: false, puddles: false }
     )
   group.add(stumps, ...slash)
 
@@ -710,6 +710,16 @@ export async function buildGround(
  */
 // biome-ignore lint/suspicious/noExplicitAny: TSL nodes
 type Node = any
+
+/**
+ * PGMaps' `ground: 'snow'` is ground under snow. threejs-weathering lets full snow stop short of what faces away from
+ * the sky, and its noise then opens bare patches on an ordinary slope, so the scene asks for the furthest reach it
+ * takes (`SNOW_REACH`) and gets there from about 60% snow on, the share the ground under a stand carries.
+ */
+const SNOW_REACH = 0.92
+let sharedSnowLook: StateLook | undefined
+const snowLook = () => (sharedSnowLook ??= new StateLook({ snowReach: SNOW_REACH }))
+const coveringSnow = (snow: Node): Node => snow.mul(1.55 / SNOW_REACH).min(1)
 
 function groundMaterial(states: MaterialStateUniforms, treeRadius: number, via: Node) {
   const kind = attribute('aGround', 'vec4')
@@ -832,8 +842,8 @@ function groundMaterial(states: MaterialStateUniforms, treeRadius: number, via: 
   material.aoNode = float(1).sub(mix(shaded, smoothstep(12, 30, age).mul(0.8), kind.x).mul(0.6))
   applyMaterialStatesTo(
     material,
-    { wetness: states.wetness, snow: states.snow.mul(kind.w) },
-    { streaks: false, puddles: true }
+    { wetness: states.wetness, snow: coveringSnow(states.snow.mul(kind.w)) },
+    { look: snowLook(), streaks: false, puddles: true }
   )
   return material
 }
