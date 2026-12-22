@@ -4,9 +4,9 @@
 
 **Blocked by:** None (can start immediately).
 
-**Status:** ready-for-agent
+**Status:** resolved
 
-- [ ] Behaviour described in the imported issue body is implemented
+- [x] Behaviour described in the imported issue body is implemented
 
 **Type:** task · imported from GitHub
 
@@ -37,8 +37,12 @@ Split from #5 in triage (2026-10-12). The homepage hero is a still image because
 - It falls back to the still image without WebGPU, with reduced motion, or on small screens.
 
 **Acceptance criteria:**
-- [ ] The homepage hero is live on WebGPU browsers and stays a still image otherwise.
-- [ ] Rendering pauses while the hero is off-screen (no GPU work).
-- [ ] Headless check: no console errors, and the hero is ready within 10 s.
+- [x] The homepage hero is live on WebGPU browsers and stays a still image otherwise.
+- [x] Rendering pauses while the hero is off-screen (no GPU work).
+- [x] Headless check: no console errors, and the hero is ready within 10 s.
 
 **Out of scope:** changes to terrain visuals.
+
+## Comments
+
+- **2026-11-30** — Added `?embed` mode to `example/biomes/vanilla/terrain.ts` (hides panel/HUD/map/help, runs a slow deterministic orbit, skips HUD/map work, posts `threejs-biomes:ready` once chunks are visible, and stops `setAnimationLoop` on `threejs-biomes:pause` or `document.hidden`) and wired it into the homepage hero in `landing/build.mjs` (checking `navigator.gpu` + `requestAdapter()`, reduced motion, and viewport width > 700). Verified on the built `site/` in headless Chrome: live WebGPU hero ready in ~1.8 s with 0 console errors and pauses when scrolled off-screen; non-WebGPU fallback keeps the still image with no iframe and 0 errors. Closing as resolved.

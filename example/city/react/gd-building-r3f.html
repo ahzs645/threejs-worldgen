@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="icon" href="data:," />
+    <title>threejs-city · Gradient-Descent Building (React Three Fiber)</title>
+    <style>
+      html, body {
+        margin: 0;
+        height: 100%;
+        overflow: hidden;
+        background: #c3d6e8;
+        font: 12px/1.45 ui-monospace, SFMono-Regular, Menlo, monospace;
+      }
+      #hud {
+        position: fixed;
+        left: 12px;
+        top: 12px;
+        z-index: 10;
+        color: #fff;
+        background: rgba(16, 20, 26, 0.78);
+        padding: 8px 10px;
+        border-radius: 6px;
+        white-space: pre;
+        pointer-events: none;
+      }
+      #hud:empty {
+        display: none;
+      }
+      body.hide-ui #hud,
+      body.hide-ui #leva__root {
+        display: none;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root" style="height:100%"></div>
+    <div id="hud">loading…</div>
+    <script type="module" src="./gd-building-r3f.tsx"></script>
+  </body>
+</html>

@@ -1,19 +1,27 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { Matrix4, Quaternion, Vector3 } from 'three/webgpu'
-import { float } from 'three/tsl'
+import { DynamicDrawUsage, Matrix4, type MeshStandardNodeMaterial, Quaternion, Vector3 } from 'three/webgpu'
+import { float, normalView, time } from 'three/tsl'
 import { World, createSample } from 'threejs-biomes'
 import {
   buildProp,
+  bump,
   catenaryParameter,
   catenaryPoints,
   CENTRE_LINES,
+  createPropMaterial,
+  createPropUniforms,
   decorateRoads,
+  DEFAULT_PROPS,
+  DEFAULT_ROAD_SURFACE,
   planPowerLine,
   propAssets,
   PROP_KIND_IDS,
   PROP_KINDS,
+  PROP_MATERIALS,
   Props,
+  resolvePropsOptions,
+  RoadPath,
   roadRibbon,
   ROAD_PART,
   RoadSurface,
@@ -264,6 +272,8 @@ test('Props: one instanced mesh per (shape, material), cables per span, damage l
     assert.ok(!Array.isArray(m.material), 'multi-material mesh')
     assert.equal(m.instanceColor, null, 'instanceColor tints snow')
     assert.ok(m.geometry.getAttribute('aTint') && m.geometry.getAttribute('aStates'))
+    // three re-uploads dynamic attributes every frame; matrices only change on update().
+    assert.notEqual(m.instanceMatrix.usage, DynamicDrawUsage, `${m.name} matrices re-upload every frame`)
   }
   // The middle pole's top before and after full damage.
   const poleTop = () => {
@@ -276,8 +286,13 @@ test('Props: one instanced mesh per (shape, material), cables per span, damage l
     return new Vector3(0, 1, 0).applyQuaternion(q)
   }
   assert.ok(poleTop().y > 0.9999)
+  const matrices = () => props.meshes.get('cylinder|wood')?.instanceMatrix.version ?? -1
+  const version = matrices()
+  props.update()
+  assert.equal(matrices(), version, 'unchanged props re-upload')
   props.states.set(1, { damage: 1, snow: 0.5 })
   props.update()
+  assert.ok(matrices() > version, 'changed props not re-uploaded')
   assert.ok(Math.acos(poleTop().y) > 0.3, 'damaged pole does not lean')
   const st = props.meshes.get('cylinder|wood')!.geometry.getAttribute('aStates').array
   assert.equal(st[4 + 3], 1)
@@ -333,4 +348,350 @@ test('RoadSurface: marking options reach the uniforms, per-edge inputs override 
   assert.equal(edge.uniforms.lanes.value, 1, 'the look is still the fallback')
   assert.equal(edge.uniforms.centre.value, 0)
   edge.dispose()
+})
+
+test('cables: segments >= 16 by default and castShadow stays false', () => {
+  assert.ok(DEFAULT_PROPS.cables.segments >= 16, `expected segments >= 16, got ${DEFAULT_PROPS.cables.segments}`)
+  const placements: PropPlacement[] = [
+    { kind: 'power-pole', x: 0, y: 0, z: 0, yaw: 0, seed: 1, line: 1 },
+    { kind: 'power-pole', x: 0, y: 0, z: 40, yaw: 0, seed: 2, line: 1 }
+  ]
+  const props = new Props({ placements, castShadow: true })
+  const cables = props.meshes.get('cables')
+  assert.ok(cables)
+  assert.equal(cables.count, 3 * DEFAULT_PROPS.cables.segments)
+  assert.equal(cables.castShadow, false)
+  assert.equal(props.meshes.get('cylinder|wood')?.castShadow, true)
+  props.set({ castShadow: true })
+  assert.equal(cables.castShadow, false, 'set({ castShadow: true }) must keep cable shadows disabled')
+  props.dispose()
+})
+
+test('createPropMaterial: bump normals, dielectric glass, and cable snow attenuation', () => {
+  const uniforms = createPropUniforms()
+  const ctx = { uniforms, night: uniforms.night, time }
+  const baseScalar = (node: unknown): number | undefined => {
+    let cur = node as Record<string, unknown> | undefined
+    while (cur && typeof cur === 'object') {
+      if ('value' in cur && typeof cur.value === 'number') return cur.value
+      cur = (cur.aNode ?? cur.node ?? cur.xNode) as Record<string, unknown> | undefined
+    }
+    return undefined
+  }
+  const hasConst = (root: unknown, target: number): boolean => {
+    const seen = new Set<unknown>()
+    const stack = [root]
+    while (stack.length) {
+      const cur = stack.pop()
+      if (!cur || typeof cur !== 'object' || seen.has(cur)) continue
+      seen.add(cur)
+      if ('value' in cur && cur.value === target) return true
+      for (const v of Object.values(cur)) stack.push(v)
+    }
+    return false
+  }
+  for (const id of ['wood', 'stone', 'hay', 'concrete', 'steel', 'adobe', 'paint', 'glass'] as const) {
+    const mat = createPropMaterial(id, ctx)
+    assert.equal(mat.name, `props/${id}`)
+    assert.ok(mat.normalNode, `${id} should set normalNode bump relief`)
+    if (id === 'glass') {
+      const mVal = baseScalar(mat.metalnessNode)
+      const rVal = baseScalar(mat.roughnessNode)
+      assert.equal(mVal, 0.05, `glass metalness should be dielectric (0.05), got ${mVal}`)
+      assert.ok(rVal !== undefined && rVal <= 0.1, `glass roughness should be low, got ${rVal}`)
+    }
+    mat.dispose()
+  }
+  const cable = createPropMaterial('cable', ctx)
+  assert.ok(hasConst(cable.colorNode, 0.25), 'cable snow should attenuate by 0.25')
+  cable.dispose()
+  for (const id of PROP_MATERIALS) {
+    const mat = createPropMaterial(id, ctx)
+    assert.ok(mat.colorNode && mat.normalNode)
+    mat.dispose()
+  }
+  assert.ok(bump(normalView, float(0)))
+})
+
+test('RoadSurface & RoadPath: bump normalNode, crosswalk and stopBar uniforms/context', () => {
+  assert.equal(DEFAULT_ROAD_SURFACE.crosswalk, false)
+  assert.equal(DEFAULT_ROAD_SURFACE.stopBar, false)
+  const r = new RoadSurface({ crosswalk: true, stopBar: true })
+  assert.ok(r.material.normalNode, 'RoadSurface should compute bump normalNode')
+  assert.equal(r.uniforms.crosswalk.value, 1)
+  assert.equal(r.uniforms.stopBar.value, 1)
+  r.set({ crosswalk: false, stopBar: false })
+  assert.equal(r.uniforms.crosswalk.value, 0)
+  assert.equal(r.uniforms.stopBar.value, 0)
+  r.set({ crosswalk: true })
+  r.reset()
+  assert.equal(r.uniforms.crosswalk.value, 0)
+  assert.equal(r.uniforms.stopBar.value, 0)
+  r.dispose()
+
+  const path = new RoadPath({
+    points: [
+      [0, 0],
+      [0, 40]
+    ],
+    width: 10,
+    surface: { crosswalk: true, stopBar: true },
+    part: float(ROAD_PART.junction)
+  })
+  assert.equal(path.surface.uniforms.crosswalk.value, 1)
+  assert.equal(path.surface.uniforms.stopBar.value, 1)
+  path.dispose()
+})
+
+test('ticket 01 photoreal street props: signal state, visors, stop border/text, hydrant nuts, lamp/bench/bin/bus-stop/fence details', () => {
+  // R38: Traffic light has exactly ONE lit lens per head (1 for post, 2 matching for mast), visors, and base bolts.
+  for (const seed of [1, 2, 3, 7, 15]) {
+    const post = buildProp({ kind: 'traffic-light', variant: 'post', seed })
+    const postLit = post.parts.filter((p) => p.glow && p.glow[0] > 0)
+    const postUnlit = post.parts.filter((p) => p.shape === 'dome' && p.material === 'glass' && !p.glow)
+    assert.equal(postLit.length, 1, `post seed ${seed}: expected 1 lit lens, got ${postLit.length}`)
+    assert.equal(postLit[0].shape, 'dome', `post seed ${seed}: lit lens should be domed lens geometry`)
+    assert.equal(postUnlit.length, 2, `post seed ${seed}: expected 2 unlit dark glass lenses`)
+    assert.equal(post.parts.filter((p) => p.shape === 'visor').length, 3, 'post missing 3 visors')
+    assert.ok(
+      post.parts.some((p) => p.shape === 'cylinder6'),
+      'post missing anchor bolts'
+    )
+
+    const mast = buildProp({ kind: 'traffic-light', variant: 'mast', seed })
+    const mastLit = mast.parts.filter((p) => p.glow && p.glow[0] > 0)
+    assert.equal(mastLit.length, 2, `mast seed ${seed}: expected 2 lit lenses (1 per head), got ${mastLit.length}`)
+    assert.equal(mastLit[0].glow![0], mastLit[1].glow![0], 'mast heads should share active signal state')
+    assert.equal(mast.parts.filter((p) => p.shape === 'visor').length, 6, 'mast missing 6 visors')
+  }
+
+  // R39: Stop sign has U-channel post, inset white border ring8 proud of red face, and raised geometric STOP lettering.
+  const stop = buildProp({ kind: 'sign', variant: 'stop', seed: 1 })
+  assert.ok(
+    stop.parts.some((p) => p.shape === 'u-channel'),
+    'stop sign missing U-channel post'
+  )
+  const border = stop.parts.find((p) => p.shape === 'ring8')
+  const redOct = stop.parts.find((p) => p.shape === 'cylinder8' && p.material === 'paint')
+  assert.ok(border && redOct, 'stop sign missing border or red octagon')
+  assert.ok(border.p[2] > redOct.p[2], 'stop sign white border must sit in front of red face')
+  const textBoxes = stop.parts.filter((p) => p.shape === 'box' && p.material === 'paint' && p.p[2] > redOct.p[2])
+  assert.ok(textBoxes.length >= 12, `stop sign missing STOP lettering strokes (got ${textBoxes.length})`)
+
+  // R40: Hydrant has smooth dome bonnet, pentagonal nuts (top + 3 nozzles), hex flange bolts, and retaining chains.
+  const hydrant = buildProp({ kind: 'hydrant', variant: 'us', seed: 1 })
+  assert.ok(
+    hydrant.parts.some((p) => p.shape === 'dome'),
+    'hydrant missing smooth dome bonnet'
+  )
+  assert.equal(hydrant.parts.filter((p) => p.shape === 'cylinder5').length, 4, 'hydrant needs 4 pentagonal nuts')
+  assert.ok(
+    hydrant.parts.filter((p) => p.shape === 'cylinder6').length >= 14,
+    'hydrant needs base + bonnet flange bolts'
+  )
+
+  // R41: Street lamp has tapered pole, anchor bolts, cooling fins, photocell, and prismatic glass refractor.
+  const lamp = buildProp({ kind: 'street-light', variant: 'cobra', seed: 2 })
+  assert.ok(
+    lamp.parts.some((p) => p.shape === 'taper'),
+    'street lamp missing tapered pole'
+  )
+  assert.ok(
+    lamp.parts.some((p) => p.shape === 'cylinder6'),
+    'street lamp missing base anchor bolts'
+  )
+  assert.ok(
+    lamp.parts.some((p) => p.material === 'glass'),
+    'street lamp missing glass refractor'
+  )
+
+  // R42: Mailbox has arched barrel, door pull handle, red flag, and post brace.
+  const mb = buildProp({ kind: 'mailbox-us', variant: 'post', seed: 1 })
+  assert.ok(mb.parts.filter((p) => p.shape === 'arch').length >= 2, 'mailbox missing body + front door arch')
+  assert.ok(
+    mb.parts.some((p) => p.color[0] > 0.65 && p.color[1] < 0.25),
+    'mailbox missing red outgoing flag'
+  )
+
+  // R43: Bench has bevelled wood slats and steel carriage bolts.
+  const bench = buildProp({ kind: 'bench', variant: 'wood', seed: 1 })
+  assert.ok(
+    bench.parts.filter((p) => p.shape === 'bevel-box' && p.material === 'wood').length >= 9,
+    'bench missing bevelled slats'
+  )
+  assert.ok(
+    bench.parts.some((p) => p.shape === 'cylinder8' && p.material === 'steel'),
+    'bench missing carriage bolts'
+  )
+
+  // R44: Metal bin has hooded rain dome, slatted body, and interior liner.
+  const bin = buildProp({ kind: 'bin', variant: 'metal', seed: 1 })
+  assert.ok(
+    bin.parts.some((p) => p.shape === 'dome'),
+    'bin missing hooded rain dome'
+  )
+  assert.ok(bin.parts.filter((p) => p.shape === 'bevel-box').length >= 16, 'bin missing slatted body')
+
+  // R45: Bus stop has glass panels, route sign lettering, and slatted shelter bench.
+  const bus = buildProp({ kind: 'bus-stop', variant: 'shelter', seed: 1 })
+  assert.ok(bus.parts.filter((p) => p.material === 'glass').length >= 5, 'bus stop missing glass panels')
+  assert.ok(
+    bus.parts.some((p) => p.material === 'wood'),
+    'bus stop missing slatted bench'
+  )
+
+  // R46: Picket fence uses dog-eared pickets and weathered organic variation; rail fence has per-rail variation.
+  const picketFence = buildProp({ kind: 'fence', variant: 'picket', seed: 4, length: 3 })
+  assert.ok(
+    picketFence.parts.filter((p) => p.shape === 'picket').length >= 15,
+    'picket fence missing dog-eared pickets'
+  )
+  const railFence = buildProp({ kind: 'fence', variant: 'rail', seed: 3, length: 3 })
+  const railCols = new Set(railFence.parts.filter((p) => p.material === 'wood').map((p) => p.color.join(',')))
+  assert.ok(railCols.size >= 4, 'rail fence should vary wood tint across posts and rails')
+})
+
+test('ticket 02 street-clutter props: all new kinds, variants, transformer pole, and Props instancing', () => {
+  const expectedNewKinds = [
+    'storm-drain',
+    'manhole',
+    'street-name-sign',
+    'speed-limit-sign',
+    'curbside-bin',
+    'hedge-block',
+    'garden-bed'
+  ] as const
+  for (const kind of expectedNewKinds) {
+    assert.ok(PROP_KIND_IDS.includes(kind), `missing kind ${kind}`)
+    const info = PROP_KINDS[kind]
+    assert.ok(info.variants.length >= 2, `${kind} should have at least 2 variants`)
+    const variantShapes = new Set(
+      info.variants.map((v) => JSON.stringify(buildProp({ kind, variant: v, seed: 5 }).parts.length))
+    )
+    assert.ok(variantShapes.size >= 1)
+    for (const variant of info.variants) {
+      const m = buildProp({ kind, variant, seed: 5 })
+      assert.ok(m.parts.length >= 8, `${kind}/${variant}: expected detailed geometry, got ${m.parts.length} parts`)
+    }
+  }
+  // Power pole extended with transformer variant (always mounts transformer, keeps 3 wire attach points).
+  assert.ok(PROP_KINDS['power-pole'].variants.includes('transformer'))
+  const poleX = buildProp({ kind: 'power-pole', variant: 'transformer', seed: 1 })
+  assert.equal(poleX.attach.length, 3)
+  assert.ok(
+    poleX.parts.some((p) => p.material === 'cable'),
+    'transformer pole missing jumper cables'
+  )
+  assert.ok(
+    poleX.parts.some((p) => p.shape === 'taper'),
+    'transformer pole missing HV bushings'
+  )
+
+  // Curbside bin uses tapered molded body & thin flush lid with muted weathered HDPE colours.
+  for (const variant of ['trash', 'recycling', 'compost'] as const) {
+    const bin = buildProp({ kind: 'curbside-bin', variant, seed: 1 })
+    const bodyPart = bin.parts.find((p) => p.shape === 'bin-body')
+    const lidPart = bin.parts.find((p) => p.shape === 'bin-lid')
+    assert.ok(bodyPart && lidPart, `curbside-bin/${variant}: missing molded bin-body or bin-lid`)
+    assert.ok(lidPart.s[1] < 0.08, `curbside-bin/${variant}: lid too thick (${lidPart.s[1]})`)
+    const maxC = Math.max(...bodyPart.color)
+    const minC = Math.min(...bodyPart.color)
+    const sat = maxC > 0 ? (maxC - minC) / maxC : 0
+    assert.ok(sat < 0.55, `curbside-bin/${variant}: HDPE colour too saturated (${sat.toFixed(2)})`)
+  }
+
+  // Hedge block and garden bed honour length and use foliage/soil materials.
+  const hedgeShort = buildProp({ kind: 'hedge-block', variant: 'trimmed', seed: 2, length: 1.5 })
+  const hedgeLong = buildProp({ kind: 'hedge-block', variant: 'trimmed', seed: 2, length: 4.0 })
+  assert.ok(hedgeLong.parts.length > hedgeShort.parts.length, 'longer hedge should have more clusters')
+  assert.ok(hedgeShort.parts.some((p) => p.material === 'foliage'))
+  const bed = buildProp({ kind: 'garden-bed', variant: 'stone', seed: 3, length: 2.4 })
+  assert.ok(bed.parts.some((p) => p.material === 'soil'))
+  assert.ok(bed.parts.some((p) => p.material === 'foliage'))
+
+  // Every new kind instantiates cleanly through Props with zero errors.
+  const placements: PropPlacement[] = expectedNewKinds.map((kind, i) => ({
+    kind,
+    x: i * 4,
+    y: 0,
+    z: 0,
+    yaw: 0,
+    seed: i + 10
+  }))
+  placements.push({ kind: 'power-pole', variant: 'transformer', x: 40, y: 0, z: 0, yaw: 0, seed: 99, line: 7 })
+  const props = new Props({ placements })
+  assert.equal(props.count, placements.length)
+  assert.ok(props.meshes.size > 0)
+  props.dispose()
+})
+
+test('threejs-sky shading & contact AO integration: Props aBase/aoNode/roughnessNode and RoadSurface nodes', () => {
+  const placements: PropPlacement[] = [
+    { kind: 'power-pole', variant: 'wood', x: 10, y: 12.5, z: -4, yaw: 0, seed: 1, line: 1 },
+    { kind: 'power-pole', variant: 'concrete', x: 10, y: 15.25, z: 36, yaw: 0, seed: 2, line: 1 },
+    { kind: 'fence', variant: 'stone', x: 20, y: 8.5, z: 2, yaw: 0, seed: 3, length: 2.5 },
+    { kind: 'fence', variant: 'adobe', x: 25, y: 9.25, z: 2, yaw: 0, seed: 4, length: 2.5 },
+    { kind: 'hay-bale', x: 30, y: 6.5, z: 2, yaw: 0, seed: 5 },
+    { kind: 'bus-stop', x: 35, y: 11.0, z: 2, yaw: 0, seed: 6 },
+    { kind: 'street-light', x: 40, y: 11.0, z: 2, yaw: 0, seed: 7 },
+    { kind: 'curbside-bin', x: 45, y: 11.0, z: 2, yaw: 0, seed: 8 },
+    { kind: 'garden-bed', variant: 'stone', x: 50, y: 11.0, z: 2, yaw: 0, seed: 9, length: 2.4 }
+  ]
+  const props = new Props({ placements })
+  const seenMaterials = new Map<string, MeshStandardNodeMaterial>()
+  for (const [key, mesh] of props.meshes) {
+    const baseAttr = mesh.geometry.getAttribute('aBase')
+    assert.ok(baseAttr, `${key} missing aBase attribute`)
+    assert.equal(baseAttr.itemSize, 3, `${key} aBase should be vec3`)
+    assert.equal(baseAttr.count, mesh.count, `${key} aBase count should match instance count`)
+    if (key !== 'cables') {
+      const matId = key.split('|')[1]
+      seenMaterials.set(matId, mesh.material as MeshStandardNodeMaterial)
+      for (let i = 0; i < baseAttr.count; i++) {
+        assert.ok(baseAttr.getY(i) >= 6.5, `${key} instance ${i} expected elevated ground y in aBase`)
+      }
+    } else {
+      seenMaterials.set('cable', mesh.material as MeshStandardNodeMaterial)
+    }
+  }
+
+  const groundedOpaque = ['concrete', 'stone', 'adobe', 'soil', 'hay', 'wood', 'steel', 'paint', 'plastic', 'foliage']
+  for (const id of groundedOpaque) {
+    const mat = seenMaterials.get(id)
+    assert.ok(mat, `expected mesh for material ${id}`)
+    assert.ok(mat.aoNode, `${id} should wire applyContactAO into aoNode`)
+    assert.ok(mat.roughnessNode, `${id} should wire specularAARoughnessNode into roughnessNode`)
+    assert.ok(mat.colorNode && mat.normalNode, `${id} should wire colorNode and normalNode`)
+  }
+  for (const id of ['cable', 'lamp', 'glass'] as const) {
+    const mat = seenMaterials.get(id)
+    assert.ok(mat, `expected mesh for material ${id}`)
+    assert.equal(mat.aoNode, null, `${id} should not apply ground contact AO`)
+    assert.ok(mat.roughnessNode, `${id} should wire specularAARoughnessNode into roughnessNode`)
+  }
+  props.dispose()
+
+  const roadDefault = new RoadSurface()
+  assert.ok(roadDefault.material.aoNode, 'RoadSurface should wire applyContactAO into aoNode')
+  assert.ok(roadDefault.material.roughnessNode, 'RoadSurface should wire specularAARoughnessNode into roughnessNode')
+  assert.ok(roadDefault.material.colorNode && roadDefault.material.normalNode)
+  roadDefault.dispose()
+
+  const roadEdge = new RoadSurface(
+    { surface: 'gravel' },
+    { part: float(ROAD_PART.curb), halfWidth: float(4.5), surfaceIndex: float(2) }
+  )
+  assert.ok(roadEdge.material.aoNode && roadEdge.material.roughnessNode && roadEdge.material.normalNode)
+  roadEdge.dispose()
+})
+
+test('a __proto__ key in options leaves the resolved prototype alone', () => {
+  const road = new RoadSurface(JSON.parse('{"__proto__": {"polluted": 1}, "width": 9}'))
+  assert.equal(road.options.width, 9)
+  assert.equal(Object.getPrototypeOf(road.options), Object.prototype)
+  const placements = [] as never[]
+  const props = resolvePropsOptions({ ...JSON.parse('{"__proto__": {"polluted": 1}}'), placements })
+  assert.equal(Object.getPrototypeOf(props), Object.prototype)
+  assert.equal(props.placements, placements, 'placements stay by reference')
+  assert.equal(({} as Record<string, unknown>).polluted, undefined)
 })

@@ -3,7 +3,9 @@ import assert from 'node:assert/strict'
 import { PerspectiveCamera, Vector3 } from 'three/webgpu'
 // world.ts directly: the threejs-biomes barrel also exports DOM/terrain code.
 import { World } from '../../biomes/src/world.ts'
-import { Ocean, createRingGeometry } from '../src/ocean.ts'
+import { DEFAULT_OCEAN, Ocean, createRingGeometry } from '../src/ocean.ts'
+import { FftOcean } from '../src/fft.ts'
+import { createWaves, sampleWaves } from '../src/waves.ts'
 import { Lakes } from '../src/lakes.ts'
 import { computeHydrology } from '../src/hydrology.ts'
 
@@ -83,6 +85,31 @@ test('ocean: the first frame is the steady state — no time-sliced wave or norm
   ocean.dispose()
 })
 
+test('ocean: waveModel picks the FFT spectrum or the Gerstner sum, and the FFT maps are ready for frame one', async () => {
+  const camera = new PerspectiveCamera()
+  camera.position.set(0, 3, 0)
+  camera.updateMatrixWorld()
+  const ocean = await Ocean.create({ camera })
+  assert.equal(ocean.settings.waveModel, 'fft')
+  const maps = (ocean as any).fftMaps
+  for (const t of [...maps.displacement, ...maps.slope, ...maps.moments]) {
+    assert.equal(t.mipmaps.length, 7, 'the whole 64² mip chain is built on the CPU')
+    assert.ok(t.version > 0, 'and queued for upload before the first frame renders')
+  }
+  ocean.time = 2
+  ocean.update(0)
+  const fft = new FftOcean(DEFAULT_OCEAN.waves)
+  fft.update(2)
+  assert.ok(Math.abs(ocean.waterAt(5, 0, 7).height - fft.sample(5, 7).height) < 1e-9)
+
+  const fftMaterial = ocean.object.material
+  ocean.set({ waveModel: 'gerstner' })
+  assert.notEqual(ocean.object.material, fftMaterial, 'the material is rebuilt for the other model')
+  const g = sampleWaves(createWaves(DEFAULT_OCEAN.waves), 5, 7, 2)
+  assert.ok(Math.abs(ocean.waterAt(5, 0, 7).height - g.height) < 1e-9)
+  ocean.dispose()
+})
+
 test('ring grid: rings map onto rings under ×2 scaling', () => {
   const g = createRingGeometry(128, 1e4)
   const pos = g.attributes.position
@@ -141,4 +168,133 @@ test('lakes: river ribbons stop at the lake, so no two water surfaces overlap th
     assert.ok(!inLake(nearest[0], nearest[1]), `river vertex ${i} comes from a point inside the lake`)
   }
   lakes.dispose()
+})
+
+test('visual FFT follows elapsed time, skips hidden frames and keeps patch offsets current', () => {
+  const camera = new PerspectiveCamera()
+  const ocean = new Ocean({ camera })
+  const maps = ocean['fftMaps']!
+  const displacement = maps.displacement[0]
+  const initial = displacement.version
+  camera.position.x = 1
+  ocean.update(1 / 120)
+  assert.equal(displacement.version, initial)
+  assert.equal(maps.patch[0].value.x, 1)
+  for (let i = 1; i < 120; i++) ocean.update(1 / 120)
+  assert.equal(displacement.version - initial, 30)
+  ocean.object.visible = false
+  ocean.update(2)
+  assert.equal(displacement.version - initial, 30)
+  ocean.object.visible = true
+  ocean.update(0)
+  assert.equal(displacement.version - initial, 31)
+  ocean.set({ fftRate: 0 })
+  ocean.update(1 / 120)
+  assert.equal(displacement.version - initial, 32)
+  ocean.dispose()
+})
+
+test('the visual FFT slows with the distance to the nearest sea in view and stops behind terrain above it', () => {
+  const camera = new PerspectiveCamera(50, 1.5, 0.1, 1e6)
+  const ocean = new Ocean({ camera })
+  const displacement = ocean['fftMaps']!.displacement[0]
+  const run = (seconds: number) => {
+    const before = displacement.version
+    for (let i = 0; i < seconds * 60; i++) ocean.update(1 / 60)
+    return (displacement.version - before) / seconds
+  }
+  const look = (height: number) => {
+    camera.position.set(0, height, 0)
+    camera.lookAt(0, 0, -height)
+    camera.updateMatrixWorld()
+  }
+  look(10)
+  assert.equal(run(2), 30, 'near the sea: fftRate')
+  // From 5 km up a 42 m crest (8 m/s) crosses a 4K pixel (2.2 m there) in about 0.27 s.
+  look(5000)
+  ocean.update(0)
+  const pixel = (2 * Math.tan((25 * Math.PI) / 180)) / 2160
+  const expected = Math.sqrt((9.81 * 42) / (2 * Math.PI)) / ((5000 - ocean['waveRoom']()) * pixel)
+  assert.ok(Math.abs(ocean.stats.fftRate - expected) < 1e-9, `${ocean.stats.fftRate} updates/s at 5 km`)
+  assert.ok(Math.abs(run(4) - expected) <= 0.5)
+  // Inland, terrain drawn over the sea keeps it away: 30 km off is as slow as 30 km up; none drawn below it, none.
+  look(10)
+  ocean.terrain = { distanceBelow: () => 30_000 }
+  ocean.update(0)
+  assert.ok(ocean.stats.fftRate > 0 && ocean.stats.fftRate < 1, `${ocean.stats.fftRate} updates/s`)
+  ocean.terrain = { distanceBelow: () => Infinity }
+  assert.equal(run(1), 0)
+  assert.equal(ocean.stats.fftRate, 0)
+  ocean.terrain = { distanceBelow: () => 0 }
+  ocean.update(1 / 60) // catches up at once
+  assert.equal(run(1), 30)
+  ocean.dispose()
+})
+
+test('the visual FFT pauses while every draw of the sea is hidden', () => {
+  const camera = new PerspectiveCamera(50, 1.5, 0.1, 1e6)
+  camera.position.set(0, 10, 0)
+  camera.lookAt(0, 0, -10)
+  camera.updateMatrixWorld()
+  const ocean = new Ocean({ camera })
+  const displacement = ocean['fftMaps']!.displacement[0]
+  // What WebGPURenderer does per draw: the mesh's onBeforeRender, where isOccluded holds that pass's last query.
+  const draw = (hidden: boolean) =>
+    ocean.object.onBeforeRender({ isOccluded: () => hidden } as any, null!, camera, null!, null!, null!)
+  const run = (...hidden: boolean[]) => {
+    const before = displacement.version
+    for (let i = 0; i < 60; i++) {
+      ocean.update(1 / 60)
+      for (const h of hidden) draw(h)
+    }
+    return displacement.version - before
+  }
+  assert.equal(run(false), 30)
+  assert.ok(run(true) <= 1, 'stops once a frame drew nothing')
+  assert.equal(ocean.stats.occluded, true)
+  assert.equal(run(true, false), 30, 'any pass that drew some of it counts')
+  run(true)
+  assert.equal(run(), 0, 'no draws since: the last answer stands')
+  assert.equal(run(false), 30)
+  ocean.dispose()
+})
+
+test('the FFT is not re-synthesised while the whole view is above the horizon', () => {
+  const camera = new PerspectiveCamera(50, 1.5, 0.1, 1000)
+  camera.position.y = 40
+  const ocean = new Ocean({ camera })
+  const displacement = ocean['fftMaps']!.displacement[0]
+  camera.lookAt(0, 140, -100)
+  ocean.update(1)
+  const before = displacement.version
+  assert.equal(ocean.stats.inView, false)
+  ocean.update(1)
+  assert.equal(displacement.version, before)
+  // Buoyancy still follows the clock.
+  const fft = new FftOcean(DEFAULT_OCEAN.waves)
+  fft.update(2)
+  assert.ok(Math.abs(ocean.waterAt(5, 0, 7).height - fft.sample(5, 7).height) < 1e-9)
+  camera.lookAt(0, 30, -100)
+  ocean.update(1)
+  assert.equal(ocean.stats.inView, true)
+  assert.equal(displacement.version, before + 1)
+  // From under water looking down there is no surface to see; looking up there is.
+  camera.position.y = -40
+  camera.lookAt(0, -140, -100)
+  ocean.update(1)
+  assert.equal(ocean.stats.inView, false)
+  camera.lookAt(0, 0, -100)
+  ocean.update(1)
+  assert.equal(ocean.stats.inView, true)
+  // On a planet the horizon dips about 20° at 400 km: a level view (bottom edge 25° down) still holds sea.
+  const planet = new Ocean({ camera, radius: 6371000 })
+  camera.position.set(0, 6371000 + 400000, 0)
+  camera.lookAt(0, 6371000 + 400000, -100000)
+  planet.update(1)
+  assert.equal(planet.stats.inView, true)
+  camera.lookAt(0, 6371000 + 400000 + 100000, -100000)
+  planet.update(1)
+  assert.equal(planet.stats.inView, false)
+  ocean.dispose()
+  planet.dispose()
 })

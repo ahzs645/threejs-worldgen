@@ -151,10 +151,15 @@ footer a:hover { color: var(--ink); }
 .card h3 i { font-style: normal; color: var(--accent); }
 .card p { margin: 0; color: var(--muted); font-size: 15px; flex: 1; }
 .card code { color: var(--ink); font-size: 13px; }
-.card .links { position: relative; z-index: 1; display: flex; flex-wrap: wrap; gap: 6px 16px; margin-top: 6px; font-size: 14px; font-weight: 600; }
-.card .links a { color: var(--accent); text-decoration: none; }
-.card .links a:hover { text-decoration: underline; }
-.card .links span { color: var(--muted); font-weight: 500; }
+.card .links { position: relative; z-index: 1; }
+/* The link row on the homepage cards and the foundations note: Overview, "Demo three.js · R3F", "Docs three.js · R3F". */
+.card .links, .foundations .links { display: flex; flex-wrap: wrap; gap: 6px 16px; margin-top: 6px; font-size: 14px; font-weight: 600; }
+.foundations .links { margin-top: 10px; }
+.links a { color: var(--accent); text-decoration: none; }
+.links a:hover { text-decoration: underline; }
+.links .variant { display: inline-flex; align-items: baseline; gap: 8px; }
+.links .variant b { display: inline; margin: 0; color: var(--ink); font: inherit; font-weight: 650; }
+.links .variant .off { color: var(--muted); font-weight: 500; opacity: .6; cursor: default; }
 .card .badge { position: absolute; top: 12px; left: 12px; margin: 0; }
 .card.featured { grid-column: span 2; }
 .card.featured .thumb { aspect-ratio: 21 / 9; }

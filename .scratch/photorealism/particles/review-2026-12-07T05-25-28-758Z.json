@@ -1,0 +1,236 @@
+{
+  "shotId": "particles/fg-mpm-water-waterfall",
+  "pkg": "particles",
+  "scene": "particles/vanilla/mpm-water.html",
+  "url": "particles/vanilla/mpm-water.html?view=fall&pause=2.8",
+  "kind": "foreground",
+  "subject": "MPM fluid waterfall plunging over earth ledge with screen-space refraction, foam, rocks, and twigs",
+  "sourceFiles": [
+    "packages/particles/src/system.ts",
+    "packages/particles/src/fluid-surface.ts",
+    "packages/particles/src/mpm-snow.ts",
+    "packages/particles/src/mpm-water.ts",
+    "packages/particles/src/mpm-lava.ts",
+    "example/particles/shared/mpm-scene.ts",
+    "example/particles/shared/mpm-snow-scene.ts",
+    "example/particles/shared/mpm-water-scene.ts",
+    "example/particles/shared/mpm-lava-scene.ts",
+    "example/particles/vanilla/particles.ts"
+  ],
+  "roundId": "round-001",
+  "timestamp": "2026-12-07T05:25:28.750Z",
+  "reviewTimestamp": "2026-12-07T05-25-28-758Z",
+  "photo": "review-2026-12-07T05-25-28-758Z-photo.jpg",
+  "averageScoreOutOf50": 15.5,
+  "reviewsByModel": {
+    "gemini-4-neon": {
+      "model": "gemini-4-neon",
+      "timestamp": "2026-12-07T05:25:28.750Z",
+      "scoreOutOf50": 15.5,
+      "maxScore": 50,
+      "percent": 31,
+      "questions": [
+        {
+          "id": "lighting_contrast_shadow",
+          "factor": "Lighting & Shadow Contrast",
+          "maxScore": 5,
+          "score": 2,
+          "rationale": "Overcast storm lighting (sunIntensity 1.6, environmentIntensity 0.6) produces gentle ambient shadowing under the earth ledge and subtle wetness darkening along the streambed. However, twigs and pebbles lack crisp contact shadows, and strong sky-vs-ground IBL contrast on wet boulders creates harsh specular highlights alongside pitch-black undersides."
+        },
+        {
+          "id": "grounding_contact_shadows",
+          "factor": "Grounding & Contact AO",
+          "maxScore": 5,
+          "score": 1.5,
+          "rationale": "Several boulders flanking lip(x) sit embedded in the steep vertical cliff wall without soil skirts or crevice AO, looking stuck onto the sheer face. Scattered twigs are placed at sink = -0.004 (4 mm above terrain height) with zero contact shadow, causing them to appear subtly detached and floating over the ground."
+        },
+        {
+          "id": "material_pbr_response",
+          "factor": "PBR Material Differentiation",
+          "maxScore": 5,
+          "score": 1,
+          "rationale": "Two major PBR failures undermine the shot: the refractive liquid body of the waterfall and plunge pool (FluidSurface bulk coverage) failed to appear, leaving only faint mist streaks; and rockMat pairs wet darkening (0.46x) and very low roughness (0.14) with extreme Worley+noise bumpNormal perturbation (strength 0.14 at high frequencies), making river boulders read like shiny Voronoi-pitted chrome/mercury blobs rather than wet stone."
+        },
+        {
+          "id": "micro_detail_texture_scale",
+          "factor": "Micro-Detail & Texture Scale",
+          "maxScore": 5,
+          "score": 2,
+          "rationale": "The CC0 forest-floor texture (forrest_ground_01) provides believable leaf-litter and soil detail on flat terraces at close range. Conversely, groundMaterial fades out normal mapping on steep slopes (mix(textured, geometric, steep)) and mip-biases triplanar albedo, leaving the 0.62 m cliff face smeared and flat, while twigMat has no bark bump map."
+        },
+        {
+          "id": "geometry_silhouette_proportions",
+          "factor": "Geometry & Silhouette Fidelity",
+          "maxScore": 5,
+          "score": 1.5,
+          "rationale": "The 0.05 m terrain grid in terrainMesh() under-samples the narrow waterfall notch (width 0.07 m) and 0.012-variance streambed Gaussian, producing visible polygonal triangle facets and a hard wedge ridge across the bottom-center bed. Foreground boulders use detail-2 displaced icosahedra with noticeable polygonal edges, and twigs read as simple bent low-segment tubes."
+        },
+        {
+          "id": "anti_tiling_artifact_freedom",
+          "factor": "Anti-Tiling & Artifact Freedom",
+          "maxScore": 5,
+          "score": 2,
+          "rationale": "Two-scale rotated ground UVs (uvA and uvB) avoid flat-ground texture tiling. However, the steep polygonal V-crease ridge in the foreground streambed mesh, awkward mid-wall boulder placements, and prominent Voronoi-cell mirror distortion across every boulder surface act as strong synthetic artifacts."
+        },
+        {
+          "id": "atmosphere_sky_depth",
+          "factor": "Atmosphere & Aerial Depth",
+          "maxScore": 5,
+          "score": 1,
+          "rationale": "The downward-pitched fall camera shows zero sky, horizon, or distant backdrop, compressing the scene into an isolated 4.8 m soil box without depth separation. The additive mistParticles streaks near the pool read as thin blurry tan smudges over dirt rather than lit volumetric waterfall spray."
+        },
+        {
+          "id": "color_albedo_tonemapping",
+          "factor": "Natural Albedos & Tonemapping",
+          "maxScore": 5,
+          "score": 2,
+          "rationale": "Soil and dry litter albedos look reasonably natural and grounded under AgX tonemapping, but the overly glossy darkened boulders collapse into unnatural charcoal/silver high-contrast patches, and the absence of clear blue-green refracted water and bright aerated whitewater removes essential tonal balance."
+        },
+        {
+          "id": "scene_density_composition",
+          "factor": "Scene Detail Density & Transitions",
+          "maxScore": 5,
+          "score": 1.5,
+          "rationale": "Although rocks, pebbles, and twigs are scattered along the banks, the missing waterfall stream leaves the carved notch and plunge basin looking strangely dry, and the complete absence of riparian vegetation (moss pads, grass clumps, ferns, overhanging roots) makes the earth bank look barren."
+        },
+        {
+          "id": "photographic_plausibility",
+          "factor": "Overall Photographic Plausibility",
+          "maxScore": 5,
+          "score": 1,
+          "rationale": "With no visible liquid waterfall or pool (only faint mist streaks), river boulders resembling metallic Worley-faceted mercury globs clinging to a cliff face, and faceted ground ridges, the image reads clearly as a malfunctioning procedural WebGL test rather than a photograph."
+        }
+      ],
+      "specificQuestions": [
+        {
+          "question": "Does the FluidSurface waterfall render as a continuous plunging stream and aerated plunge pool with credible screen-space refraction and foam streaks?",
+          "score": 0.5,
+          "answer": "No. The bulk liquid surface (depthRT/thickRT/smoothRT coverage) is completely missing from the notch, waterfall fall, and plunge pool; only faint mistParticles streaks (mistRT) appear near the pool base and foreground bed."
+        },
+        {
+          "question": "Do the river boulders (rockMat) and pebbles exhibit realistic wet-stone PBR shading and moss integration?",
+          "score": 0.5,
+          "answer": "No. High-frequency Worley and noise bumpNormal perturbation (strength 0.14 at p * 22 / p * 9.5) combined with wet roughness dropping to 0.14 turns every boulder into a mirror-like Voronoi-dimpled metallic blob."
+        },
+        {
+          "question": "How organic and artifact-free are the sculpted earth ledge and streambed geometry at close range?",
+          "score": 1.5,
+          "answer": "Weak. The 0.05 m terrainMesh grid facets visibly across the narrow notch and foreground streambed channel, and the steep cliff face looks overly smooth and smeared without rocky stratification."
+        }
+      ],
+      "summary": "Severely compromised waterfall shot: the liquid MPM water stream and plunge pool (FluidSurface coverage) are absent from the render—leaving only faint mist streaks—while excessive bumpNormal strength and low wet roughness make every river boulder look like a faceted Voronoi chrome blob.",
+      "defectsObserved": [
+        "Bulk FluidSurface waterfall sheet, upper channel stream, and plunge pool are completely missing, leaving only translucent mistParticles streaks near the cliff base.",
+        "Every river boulder (bouldersA/bouldersB) renders like a glossy metallic/mercury Worley-dimpled blob due to rockMat wet roughness (0.14) combined with extreme bumpNormal strength (0.14 on p * 22 and Worley p * 9.5).",
+        "Several boulders placed along lip(x) cling awkwardly halfway down the near-vertical dirt cliff face without crevice AO.",
+        "Foreground streambed and cliff lip exhibit sharp polygonal triangulation creases from under-sampling narrow Gaussian channels on the 0.05 m terrainMesh grid.",
+        "Twigs (sink: -0.004) hover slightly above the ground with no contact shadows, bark bump relief, or side twigs, and there is zero riparian foliage or visible sky."
+      ]
+    }
+  },
+  "suggestions": [
+    {
+      "id": "sugg-particles-04623a29fd",
+      "shotId": "particles/fg-mpm-water-waterfall",
+      "title": "Fix FluidSurface reversed-depth writing and thicken the waterfall jet",
+      "category": "shader",
+      "targetFiles": [
+        "example/particles/shared/mpm-water-scene.ts",
+        "packages/particles/src/fluid-surface.ts"
+      ],
+      "description": "example/particles/vanilla/mpm-water.ts uses reversedDepthBuffer: hasWebGPU, while FluidSurface.particleMesh() hardcodes viewZToPerspectiveDepth(...) and samples FloatType RedFormat textures. Only mistRT (HalfFloatType with depthTest: false) appeared in the screenshot while bulk coverage culled completely. Additionally, the waterfall emitter size [0.06, 0.035, DX / 4] is only a few particles thick.",
+      "codebaseChange": "In packages/particles/src/fluid-surface.ts (particleMesh), replace viewZToPerspectiveDepth(...) with a Fn((builder) => ...) check for builder.renderer?.reversedDepthBuffer using viewZToReversedPerspectiveDepth(...) (mirroring packages/particles/src/mpm.ts), and ensure depthRT/smoothRT work cleanly with reversed depth. In example/particles/shared/mpm-water-scene.ts (waterfall), increase emitter cross-section to size: [0.11, 0.055, DX / 4] so the plunging sheet stays coherent and aerated.",
+      "expectedBenefit": 10,
+      "effort": 2,
+      "proposedByModels": [
+        "gemini-4-neon"
+      ],
+      "firstSeenRound": "round-001",
+      "lastSeenRound": "round-001",
+      "lastUpdated": "2026-12-07T07:20:46.939Z",
+      "seenCount": 1,
+      "status": "done",
+      "rank": 7,
+      "fileGroup": "group-03-particles-59e4a6",
+      "implementedInCommit": null,
+      "mergedIntoId": "sugg-particles-d9d9c0b98e",
+      "implementedInRound": "round-002"
+    },
+    {
+      "id": "sugg-particles-d368e203b7",
+      "shotId": "particles/fg-mpm-water-waterfall",
+      "title": "Calibrate rockMat wet roughness, bumpNormal strength, and boulder placement",
+      "category": "material",
+      "targetFiles": [
+        "example/particles/shared/mpm-water-scene.ts"
+      ],
+      "description": "rockMat drives wet roughness down to 0.14 while bumpNormal(..., 0.14) on p * 22 and Worley p * 9.5 tilts normals past 70 degrees inside each Voronoi cell, turning wet stones into chrome-like blobs, and detail-2 icosahedra perched on lip(x) protrude from the sheer face.",
+      "codebaseChange": "In example/particles/shared/mpm-water-scene.ts: clamp wet stone roughness in rockMat to 0.30-0.45 (moss 0.58-0.75), reduce bumpNormal strength from 0.14 to 0.025-0.035 while de-emphasizing cell.x Worley edges, increase rockGeometry detail from 2 to 3 with sharper ridged stone planes, and shift lip boulders slightly onto the upper shelf (dz = -0.14 to -0.22) with deeper sink (r * 0.45) and base AO darkening.",
+      "expectedBenefit": 9,
+      "effort": 1,
+      "proposedByModels": [
+        "gemini-4-neon"
+      ],
+      "firstSeenRound": "round-001",
+      "lastSeenRound": "round-001",
+      "lastUpdated": "2026-12-07T05:25:28.750Z",
+      "seenCount": 1,
+      "status": "open",
+      "rank": 46,
+      "fileGroup": null,
+      "implementedInCommit": null,
+      "mergedIntoId": null
+    },
+    {
+      "id": "sugg-particles-1587ddd353",
+      "shotId": "particles/fg-mpm-water-waterfall",
+      "title": "Refine streambed terrain resolution and restore steep-face triplanar normals",
+      "category": "geometry",
+      "targetFiles": [
+        "example/particles/shared/mpm-water-scene.ts"
+      ],
+      "description": "The 0.05 m terrainMesh grid produces sharp diagonal triangle creases in the bottom-center bed and notch lip, while groundMaterial mixes normalNode down to flat geometric normals on steep slopes, leaving the cliff wall smudged.",
+      "codebaseChange": "In example/particles/shared/mpm-water-scene.ts: sample an inner high-density terrainMesh (e.g. step = 0.025 over [-2.8, 2.8]) or broaden the bed/channel Gaussian widths (0.012 -> 0.028) to eliminate triangular ridges; in groundMaterial(), blend triplanar normalMap(texture(nor, ...)) on P.zy and P.xy for steep faces rather than fading normalNode out to flat transformNormalToView(G).",
+      "expectedBenefit": 7,
+      "effort": 2,
+      "proposedByModels": [
+        "gemini-4-neon"
+      ],
+      "firstSeenRound": "round-001",
+      "lastSeenRound": "round-001",
+      "lastUpdated": "2026-12-07T05:25:28.750Z",
+      "seenCount": 1,
+      "status": "open",
+      "rank": 132,
+      "fileGroup": null,
+      "implementedInCommit": null,
+      "mergedIntoId": null
+    },
+    {
+      "id": "sugg-particles-fa205f33ce",
+      "shotId": "particles/fg-mpm-water-waterfall",
+      "title": "Seat twigs with bark detail and add riparian grass, moss, and sky framing",
+      "category": "scene-detail",
+      "targetFiles": [
+        "example/particles/shared/mpm-water-scene.ts",
+        "example/particles/vanilla/mpm-water.ts"
+      ],
+      "description": "Twigs currently sit at sink = -0.004 (hovering above terrain) with no bark normal detail, the banks have zero grass or ferns, and VIEWS.fall crops out all sky and distant context.",
+      "codebaseChange": "In bankProps (mpm-water-scene.ts), change twig sink from -0.004 to +0.002 and add longitudinal bark bumpNormal detail to twigMat. Add instanced bank fern/grass tufts and moss cushions along the dry shelf and upper rim outside the stream/pool, and slightly lower/level the VIEWS.fall camera pitch to reveal a band of overcast storm sky and background trees.",
+      "expectedBenefit": 6,
+      "effort": 2,
+      "proposedByModels": [
+        "gemini-4-neon"
+      ],
+      "firstSeenRound": "round-001",
+      "lastSeenRound": "round-001",
+      "lastUpdated": "2026-12-07T05:25:28.750Z",
+      "seenCount": 1,
+      "status": "open",
+      "rank": 99,
+      "fileGroup": null,
+      "implementedInCommit": null,
+      "mergedIntoId": null
+    }
+  ]
+}

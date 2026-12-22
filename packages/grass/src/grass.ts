@@ -1,5 +1,6 @@
 import {
   Group,
+  Matrix4,
   Vector3,
   type Camera,
   type DirectionalLight,
@@ -10,18 +11,23 @@ import {
 import {
   createGrassMaterial,
   createGrassUniforms,
+  lodDensityNode,
   sampleGrassMap,
   type GrassMapSample,
   type GrassUniforms
 } from './material.ts'
-import { createHeightSampler, type HeightFn, type Terrain } from 'threejs-heightfield'
+import { createHeightSampler, subscribeScene, type HeightFn, type Terrain } from 'threejs-heightfield'
 import type { GrassMap } from './grass-map.ts'
 import {
   layoutKey as computeLayoutKey,
   materialKey as computeMaterialKey,
+  frameKey as computeFrameKey,
+  normalizeOrigin,
   resolveSettings,
   writeSettings,
+  type GrassFrame,
   type GrassInput,
+  type GrassOrigin,
   type GrassSettings,
   type ObjectRef,
   type WindOptions
@@ -29,7 +35,7 @@ import {
 import { TileGeometryStore } from './grass-geometry.ts'
 import { TileStream } from './grass-tiles.ts'
 import { Retirement } from './retirement.ts'
-import { findSun, resolveTerrain, subscribeScene, writeInteractors, writeSun } from './grass-scene.ts'
+import { findSun, resolveTerrain, writeInteractors, writeSun } from './grass-scene.ts'
 
 /** Minimal renderer shape Grass needs. Pass a `WebGPURenderer` from `three/webgpu`. */
 export interface GrassRenderer {
@@ -63,6 +69,8 @@ export interface GrassOptions extends GrassInput {
    * mounts (and dropped again if it unmounts) — the same rule in the vanilla and React entry points.
    */
   terrain?: Terrain | ObjectRef<Object3D>
+  /** Optional progress callback invoked during initial time-sliced tile warmup. */
+  onProgress?: (fraction: number, detail: string) => void
 }
 
 /**
@@ -117,17 +125,21 @@ export class Grass {
   private layoutKey = ''
   private layoutTileSize = 0
   private layoutType = ''
+  private frameKey = ''
   /** `settings.type` resolved once per apply; decides geometry, density, clumping and material. */
   private billboard = false
   private materialKey = ''
+  private lastUpdateMs = -Infinity
   private unhook = () => {}
+  /** Set by {@link Grass.dispose}: a late `update()` (scene hook, frame loop) must not stream tiles back in. */
+  private disposed = false
 
   /**
    * Creates a grass field and builds every visible tile so the first frame is complete.
    * @throws If `renderer` is not a WebGPURenderer.
    */
   static async create(options: GrassOptions): Promise<Grass> {
-    const { renderer } = options
+    const { renderer, onProgress } = options
     if (renderer && !renderer.isWebGPURenderer) {
       throw new Error(
         'Grass requires WebGPURenderer from "three/webgpu" (it uses WebGL2 automatically when WebGPU is unavailable).'
@@ -135,12 +147,27 @@ export class Grass {
     }
     if (renderer?.hasInitialized?.() === false) await renderer.init?.()
     const grass = new Grass(options)
-    grass.update(Infinity) // build every tile up front so the first frame is complete
+    let pending = grass.stepWarmup(12)
+    const total = Math.max(1, pending + grass.stats.tiles)
+    let spent = 12
+    const maxWarmupMs = 1200
+    while (pending > 0 && spent < maxWarmupMs) {
+      const done = Math.max(0, total - pending)
+      onProgress?.(
+        Math.min(0.95, Math.max(spent / maxWarmupMs, done / total)),
+        `Populating grass (${grass.stats.tiles} tiles)…`
+      )
+      if (typeof setTimeout === 'function') await new Promise<void>((resolve) => setTimeout(resolve, 0))
+      const t0 = performance.now()
+      pending = grass.stepWarmup(12)
+      spent += Math.max(1, performance.now() - t0)
+    }
+    onProgress?.(1, 'Grass ready…')
     return grass
   }
 
   /** Prefer {@link Grass.create}, which also validates/initialises the renderer and pre-builds tiles. */
-  constructor({ camera, scene, renderer: _renderer, terrain, ...input }: GrassOptions) {
+  constructor({ camera, scene, renderer: _renderer, terrain, onProgress: _onProgress, ...input }: GrassOptions) {
     this.camera = camera
     this.terrain = terrain
     this.resolvedTerrain = resolveTerrain(terrain)
@@ -149,7 +176,10 @@ export class Grass {
     this.set(input)
     if (scene) {
       scene.add(this.object)
-      this.unhook = subscribeScene(scene, () => this.update())
+      this.unhook = subscribeScene(scene, () => {
+        if (performance.now() - this.lastUpdateMs < 4) return
+        this.update()
+      })
     }
   }
 
@@ -178,14 +208,42 @@ export class Grass {
     return this.set(input)
   }
 
+  /** Moves the floating origin (and optionally updates the tangent frame). Keeps cached tiles unless `frame` changed. */
+  setOrigin(origin: GrassOrigin, frame?: GrassFrame | null): this {
+    const norm = normalizeOrigin(origin)
+    const cur = this.settings?.origin
+    const sameOrigin =
+      cur !== undefined &&
+      Math.abs(norm[0] - cur[0]) < 1e-9 &&
+      Math.abs(norm[1] - cur[1]) < 1e-9 &&
+      Math.abs(norm[2] - cur[2]) < 1e-9
+    const sameFrame =
+      frame === undefined || frame === this.settings?.frame || computeFrameKey(frame ?? null) === this.frameKey
+    if (sameOrigin && sameFrame) return this
+    const input: GrassInput = { origin: norm }
+    if (frame !== undefined) input.frame = frame
+    return this.set(input)
+  }
+
   private apply(): this {
+    this.lastUpdateMs = -Infinity
     const s = resolveSettings(this.input)
     this.settings = s
     this.billboard = s.type === 'billboards'
     writeSettings(this.uniforms, s)
 
+    const nextFrameKey = computeFrameKey(s.frame)
+    const frameChanged = nextFrameKey !== this.frameKey
+    this.frameKey = nextFrameKey
+    this.applyFrameTransform(s)
+
     const layoutKey = computeLayoutKey(s)
-    if (layoutKey !== this.layoutKey) {
+    if (frameChanged) {
+      this.layoutKey = layoutKey
+      this.layoutTileSize = s.tileSize
+      this.layoutType = s.type
+      this.stream.clear()
+    } else if (layoutKey !== this.layoutKey) {
       const tileSizeChanged = this.layoutTileSize !== s.tileSize
       const typeChanged = this.layoutType !== s.type
       this.layoutKey = layoutKey
@@ -216,6 +274,15 @@ export class Grass {
     return this
   }
 
+  /**
+   * Rebuilds every tile, keeping its old blades on screen until it is rebuilt. `terrain`, `density` and
+   * `sampleColor` are read when a tile builds; call this after one of them changed what it returns.
+   */
+  regenerate(): void {
+    this.lastUpdateMs = -Infinity
+    this.stream.resetCells()
+  }
+
   /** Swaps the terrain (mesh/group, ref to one, or height function) and regenerates all tiles. */
   setTerrain(terrain?: Terrain | ObjectRef<Object3D>): void {
     this.terrain = terrain
@@ -227,25 +294,27 @@ export class Grass {
    * here once it mounts (and dropped again if it unmounts); see {@link Grass.update}.
    */
   private adoptTerrain(terrain: Terrain | undefined): void {
+    this.lastUpdateMs = -Infinity
     this.resolvedTerrain = terrain
     this.sampleHeight = createHeightSampler(terrain)
     this.stream.clear()
   }
 
-  /**
-   * Re-centres the tiles on the camera, streams tiles in/out and refreshes interactors and the sun.
-   * Called automatically when a `scene` was given (and by the `<Grass>` component); otherwise call it once per frame.
-   * @param budget Milliseconds allowed for tile (re)builds this frame. Defaults to `settings.buildBudget`.
-   */
-  update(budget: number = this.settings.buildBudget): void {
+  private stepWarmup(budget: number): number {
+    if (this.disposed) return 0
+    this.lastUpdateMs = performance.now()
     const s = this.settings
     // A terrain ref's object mounts (or unmounts) without a render, so the frame loop is where it is adopted.
     // Both entry points share this rule: the React wrapper hands refs straight through.
     const terrain = resolveTerrain(this.terrain)
     if (terrain !== this.resolvedTerrain) this.adoptTerrain(terrain)
     this.retirement.beginFrame()
+    if (this.camera.matrixAutoUpdate) this.camera.updateMatrixWorld()
+    this.object.updateMatrixWorld(true)
+    this.syncFrameUniforms()
     const cam = this.camera.getWorldPosition(_cam)
-    const { tiles, instances } = this.stream.update(cam, budget)
+    const camLocal = this.worldToLocal(cam, _camLocal)
+    const { tiles, instances, pending } = this.stream.update(camLocal, budget)
 
     this.uniforms.viewPosition.value.copy(cam)
     const sun = s.sun
@@ -257,12 +326,69 @@ export class Grass {
     writeInteractors(this.uniforms, s.interactors)
     this.stats.tiles = tiles
     this.stats.instances = instances
+    return pending
   }
 
-  /** Removes the grass from the scene and frees its GPU resources. */
+  /**
+   * Re-centres the tiles on the camera, streams tiles in/out and refreshes interactors and the sun.
+   * Called automatically when a `scene` was given (and by the `<Grass>` component); otherwise call it once per frame.
+   * @param budget Milliseconds allowed for tile (re)builds this frame. Defaults to `settings.buildBudget`.
+   */
+  update(budget: number = this.settings.buildBudget): void {
+    this.stepWarmup(budget)
+  }
+
+  private applyFrameTransform(s: GrassSettings): void {
+    const [ox, oy, oz] = s.origin
+    if (s.frame) {
+      const { origin: fo, east: e, up: u, north: n } = s.frame
+      this.object.position.set(fo[0] - ox, fo[1] - oy, fo[2] - oz)
+      _frameMat.makeBasis(
+        _fx.set(e[0], e[1], e[2]).normalize(),
+        _fy.set(u[0], u[1], u[2]).normalize(),
+        _fz.set(-n[0], -n[1], -n[2]).normalize()
+      )
+      this.object.quaternion.setFromRotationMatrix(_frameMat)
+    } else {
+      this.object.position.set(ox ? -ox : 0, oy ? -oy : 0, oz ? -oz : 0)
+      this.object.quaternion.identity()
+    }
+    this.object.updateMatrix()
+    this.object.updateMatrixWorld(true)
+    this.syncFrameUniforms()
+  }
+
+  private syncFrameUniforms(): void {
+    const m = this.object.matrixWorld
+    this.uniforms.frameOrigin.value.setFromMatrixPosition(m)
+    m.extractBasis(this.uniforms.frameEast.value, this.uniforms.frameUp.value, this.uniforms.frameSouth.value)
+    this.uniforms.frameEast.value.normalize()
+    this.uniforms.frameUp.value.normalize()
+    this.uniforms.frameSouth.value.normalize()
+  }
+
+  private worldToLocal(world: Vector3, out: Vector3): Vector3 {
+    const m = this.object.matrixWorld.elements
+    const dx = world.x - m[12]
+    const dy = world.y - m[13]
+    const dz = world.z - m[14]
+    const sx = m[0] * m[0] + m[1] * m[1] + m[2] * m[2] || 1
+    const sy = m[4] * m[4] + m[5] * m[5] + m[6] * m[6] || 1
+    const sz = m[8] * m[8] + m[9] * m[9] + m[10] * m[10] || 1
+    return out.set(
+      (dx * m[0] + dy * m[1] + dz * m[2]) / sx,
+      (dx * m[4] + dy * m[5] + dz * m[6]) / sy,
+      (dx * m[8] + dy * m[9] + dz * m[10]) / sz
+    )
+  }
+
+  /** Removes the grass from the scene and frees its GPU resources. Later `update()` calls do nothing. */
   dispose(): void {
+    this.disposed = true
     this.unhook()
     this.stream.clear()
+    this.stats.tiles = 0
+    this.stats.instances = 0
     if (this.material) {
       const material = this.material
       this.retirement.retire(() => material.dispose())
@@ -315,8 +441,22 @@ export class Grass {
     return sampleGrassMap(this.uniforms, worldXZ)
   }
 
+  /**
+   * TSL node of {@link densityAt}: the fraction of blades kept at `dist` metres (3D) from the camera, read
+   * from the same LOD uniforms as the blades. Fade your terrain's under-grass soil towards the grass colour
+   * by `1 - density` so soil never shows through where blades thin out.
+   */
+  densityNode(dist: Node<'float'>): Node<'float'> {
+    return lodDensityNode(this.uniforms, dist)
+  }
+
   private sunSearched = false
   private autoSun: DirectionalLight | null = null
 }
 
 const _cam = new Vector3()
+const _camLocal = new Vector3()
+const _frameMat = new Matrix4()
+const _fx = new Vector3()
+const _fy = new Vector3()
+const _fz = new Vector3()

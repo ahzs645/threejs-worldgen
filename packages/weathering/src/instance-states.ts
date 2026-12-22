@@ -56,38 +56,43 @@ export class InstanceStates {
 
   /** Sets states of instance `i` (clamped to 0…1); missing channels are kept. */
   set(i: number, values: Partial<MaterialStates>): this {
+    let changed = false
     for (let c = 0; c < 4; c++) {
       const v = values[STATE_CHANNELS[c]]
-      if (v !== undefined) this.array[i * 4 + c] = clamp01(v)
+      if (v !== undefined && this.write(i * 4 + c, clamp01(v))) changed = true
     }
-    return this.changed()
+    return changed ? this.changed() : this
   }
 
   /** Adds `amount` to one state of instance `i` (clamped to 0…1). */
   add(i: number, channel: StateChannel, amount: number): this {
     const k = i * 4 + STATE_CHANNELS.indexOf(channel)
-    this.array[k] = clamp01(this.array[k] + amount)
-    return this.changed()
+    return this.write(k, clamp01(this.array[k] + amount)) ? this.changed() : this
   }
 
   /** Sets the given channels on every instance. */
   setAll(values: Partial<MaterialStates>): this {
+    let changed = false
     for (let c = 0; c < 4; c++) {
       const v = values[STATE_CHANNELS[c]]
       if (v === undefined) continue
-      for (let k = c; k < this.array.length; k += 4) this.array[k] = clamp01(v)
+      const next = clamp01(v)
+      for (let k = c; k < this.array.length; k += 4) if (this.write(k, next)) changed = true
     }
-    return this.changed()
+    return changed ? this.changed() : this
   }
 
   /** Relaxes states towards 0 at `rates` per second (e.g. drying: `{ wetness: 1 / 7200 }`). */
   decay(dt: number, rates: Partial<MaterialStates>): this {
+    let changed = false
     for (let c = 0; c < 4; c++) {
       const r = rates[STATE_CHANNELS[c]]
       if (!r) continue
-      for (let k = c; k < this.array.length; k += 4) this.array[k] = Math.max(0, this.array[k] - r * dt)
+      const amount = r * dt
+      for (let k = c; k < this.array.length; k += 4)
+        if (this.write(k, Math.max(0, this.array[k] - amount))) changed = true
     }
-    return this.changed()
+    return changed ? this.changed() : this
   }
 
   /**
@@ -95,6 +100,7 @@ export class InstanceStates {
    * from `positions` with `stride`), so trees pick up fire scars, storm damage, wetness and snow.
    */
   sampleField(field: StateField, positions: ArrayLike<number>, options: Partial<SampleFieldOptions> = {}): this {
+    let changed = false
     const { stride = 3, channels = STATE_CHANNELS, mode = 'max' } = options
     const idx = channels.map((c) => STATE_CHANNELS.indexOf(c))
     for (let i = 0; i < this.count; i++) {
@@ -103,10 +109,10 @@ export class InstanceStates {
       for (let n = 0; n < channels.length; n++) {
         const k = i * 4 + idx[n]
         const v = field.value(channels[n], x, z)
-        this.array[k] = mode === 'max' ? Math.max(this.array[k], v) : v
+        if (this.write(k, mode === 'max' ? Math.max(this.array[k], v) : v)) changed = true
       }
     }
-    return this.changed()
+    return changed ? this.changed() : this
   }
 
   /** Adds the attribute to a geometry under `name` (for `InstancedBufferGeometry` setups). */
@@ -122,6 +128,14 @@ export class InstanceStates {
       this.nodes = { wetness: s.x, snow: s.y, burn: s.z, damage: s.w }
     }
     return this.nodes
+  }
+
+  // Compare at storage precision. Repeating e.g. 0.3 must not invalidate every dependent mesh.
+  private write(k: number, value: number): boolean {
+    const next = Math.fround(value)
+    if (this.array[k] === next) return false
+    this.array[k] = next
+    return true
   }
 
   // ponytail: re-uploads the whole buffer on change (16 bytes/instance); add update ranges if 100k+ instances change often.

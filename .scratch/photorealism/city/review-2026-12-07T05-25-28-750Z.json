@@ -1,0 +1,237 @@
+{
+  "shotId": "city/env-metropolis-night",
+  "pkg": "city",
+  "scene": "city/vanilla/city.html",
+  "url": "city/vanilla/city.html#JTdCJTIydGhyZWVqcy1jaXR5JTJGQ2l0eSUyMiUzQSU3QiUyMnNpemUlMjIlM0ElMjJtZXRyb3BvbGlzJTIyJTJDJTIyZmFjYWRlLm5pZ2h0JTIyJTNBMSU3RCU3RA==",
+  "kind": "environment",
+  "subject": "Dusk/night metropolis towers with emissive window grids, streetlamps, and vehicle headlights",
+  "sourceFiles": [
+    "packages/city/src/city.ts",
+    "packages/city/src/buildings.ts",
+    "packages/city/src/wfc-buildings.ts",
+    "packages/city/src/blender-assets.ts",
+    "packages/city/src/materials.ts",
+    "packages/city/src/roads.ts",
+    "example/city/vanilla/city.ts"
+  ],
+  "roundId": "round-001",
+  "timestamp": "2026-12-07T05:25:28.750Z",
+  "reviewTimestamp": "2026-12-07T05-25-28-750Z",
+  "photo": "review-2026-12-07T05-25-28-750Z-photo.jpg",
+  "averageScoreOutOf50": 15,
+  "reviewsByModel": {
+    "gemini-4-neon": {
+      "model": "gemini-4-neon",
+      "timestamp": "2026-12-07T05:25:28.750Z",
+      "scoreOutOf50": 15,
+      "maxScore": 50,
+      "percent": 30,
+      "questions": [
+        {
+          "id": "lighting_contrast_shadow",
+          "factor": "Lighting & Shadow Contrast",
+          "maxScore": 5,
+          "score": 1.5,
+          "rationale": "At facade.night = 1, downtown skyscrapers glow as uniformly lit warm-beige boxes with almost no directional key/shadow sculpting, while surrounding neighborhoods are murky dark terrain punctuated only by isolated un-bloomed orange streetlamp dots. Streetlamps cast zero illumination pools onto asphalt or sidewalks, and there is no HDR bloom or urban skyglow."
+        },
+        {
+          "id": "grounding_contact_shadows",
+          "factor": "Grounding & Contact AO",
+          "maxScore": 5,
+          "score": 1.5,
+          "rationale": "Because tower facades emit a constant beige glow across the full wall height and simpleWalls LOD strips plinth/setback articulation at 3.6 km distance, the central downtown mass reads like a detached beige block island pasted onto dark terrain. Wall-base AO (smoothstep(0.2, 2.4, v) in facade-material.ts) is overpowered by uniform additive emissive output, and the lower-left coastline shows a harsh pale rim transition."
+        },
+        {
+          "id": "material_pbr_response",
+          "factor": "PBR Material Differentiation",
+          "maxScore": 5,
+          "score": 1,
+          "rationale": "Distance prefiltering in facade-material.ts averages glassMask to ~0.58 and replaces window shading with uniform emission, eliminating all PBR contrast between specular curtain-wall glass, matte stone/concrete piers, metallic mullions, and dark rooftops. The bay water also reads as flat matte slate with zero specular reflection of the adjacent illuminated skyline."
+        },
+        {
+          "id": "micro_detail_texture_scale",
+          "factor": "Micro-Detail & Texture Scale",
+          "maxScore": 5,
+          "score": 1,
+          "rationale": "No individual windows, floor bands, mullions, spandrels, or masonry relief resolve anywhere in the downtown core because fwidth-based prefiltering collapses both lit occupancy and glass variance to constants at metropolis overview distance. Without visible storey cadence, the skyscrapers lose metric scale and resemble miniature untextured architectural massing blocks."
+        },
+        {
+          "id": "geometry_silhouette_proportions",
+          "factor": "Geometry & Silhouette Fidelity",
+          "maxScore": 5,
+          "score": 1.5,
+          "rationale": "With DEFAULT_CITY.lod.simple = 450 and the camera ~3.6 km out, City.updateLod switches every procedural tower to simpleWalls/simpleRoofs, collapsing multi-tier podium/shaft/crown setbacks into single full-lot rectangular prisms and hiding all rooftop antennas, HVAC units, and tanks. Combined with a hard downtown radius cutoff (downtown: 0.3), the skyline forms an abrupt square plateau rather than a tapered metropolitan silhouette, and the distant ridge shows coarse polygonal sawtooths."
+        },
+        {
+          "id": "anti_tiling_artifact_freedom",
+          "factor": "Anti-Tiling & Artifact Freedom",
+          "maxScore": 5,
+          "score": 2,
+          "rationale": "Classic tiled brick repetition and Z-fighting are absent, but the distance-prefilter collapse itself creates a uniform flat-shaded block artifact across the core, the upper terrain horizon has angular low-poly silhouette peaks against a dark cloud-edge band, and there is a small orange sliver artifact in the extreme upper-left corner."
+        },
+        {
+          "id": "atmosphere_sky_depth",
+          "factor": "Atmosphere & Aerial Depth",
+          "maxScore": 5,
+          "score": 1.5,
+          "rationale": "Using skyFog: true with fogDensity: 0.00028 coats the midground, mountains, and horizon in flat muddy grey haze rather than deep twilight/night atmospheric scattering. There is no starry night sky gradient, no nocturnal light-pollution dome above the city center, and poor depth separation between distant ridges and cloud deck."
+        },
+        {
+          "id": "color_albedo_tonemapping",
+          "factor": "Natural Albedos & Tonemapping",
+          "maxScore": 5,
+          "score": 1.5,
+          "rationale": "The image is dominated by monotonous flat khaki-beige emissive cubes (#ffd59a averaged at lit = 0.45) surrounded by desaturated charcoal terrain and grey fog. There is no architectural color-temperature diversity (cool cyan/white office bands vs. warm tungsten interiors vs. amber sodium avenues), and omitting bloom leaves streetlights and headlights dim and flat."
+        },
+        {
+          "id": "scene_density_composition",
+          "factor": "Scene Detail Density & Transitions",
+          "maxScore": 5,
+          "score": 2,
+          "rationale": "The macro urban layout shows a credible coastal peninsula site, arterial/minor road network, streetlights, and outer sprawl extending toward the bays. Compositionally, however, the center is a stark square island of uniform beige blocks with an abrupt cliff into nearly invisible dark low-rise suburbs, and outer highways/waterfronts lack illuminated corridors or harbor activity."
+        },
+        {
+          "id": "photographic_plausibility",
+          "factor": "Overall Photographic Plausibility",
+          "maxScore": 5,
+          "score": 1.5,
+          "rationale": "Reads unmistakably as a synthetic procedural CG massing blockout rather than a night metropolis photograph: featureless tan cuboids sit inside uniform grey fog with faint pinpoints along outer streets and zero skyline glow, reflections, or storey detail."
+        }
+      ],
+      "specificQuestions": [
+        {
+          "question": "At metropolis overview distance (~3.6 km), do skyscrapers resolve distinct lit/unlit window patterns, storey bands, and color-temperature variation instead of solid uniform slabs?",
+          "score": 0.5,
+          "answer": "No. In packages/city/src/facade-material.ts, once fwidth pixel footprints aax/aay exceed bayW (1.6 m) and fh (3.7 m) so px=1 and py=1, avgGlass, lit (collapsing step(h1, litShare) to constant litShare = 0.45), and glassVar (collapsing to 0.5) eliminate all spatial variation, making every tower wall emit a solid uniform warm-beige color."
+        },
+        {
+          "question": "Does the metropolis skyline preserve tapered tower setbacks, rooftop crowns/spires, and a gradual height transition into surrounding districts?",
+          "score": 1.5,
+          "answer": "No. DEFAULT_CITY.lod.simple = 450 in packages/city/src/options.ts causes City.updateLod to replace every skyscraper with simpleWalls (building-mesh.ts), which extrudes only the widest ground-floor polygon to full height and hides all details (antennas/HVAC). Meanwhile placement.ts and districts.ts drop abruptly from downtown [8, 80] floors to residential [1, 7] at reach = 0.3, creating a sharp rectangular block plateau."
+        },
+        {
+          "question": "Do streetlamps, vehicle headlights, HDR bloom, and harbor water reflections create cohesive nocturnal light integration across the city and coastline?",
+          "score": 1.5,
+          "answer": "Poorly. example/city/vanilla/city.ts omits bloom in createDemoWorld, road-material.ts adds no streetlight illumination pools on asphalt/sidewalks, and Ocean shows no skyline light reflection—leaving outer streets dark except for isolated orange lamp pixels under uniform grey skyFog."
+        }
+      ],
+      "summary": "Overall 15.0/50. The metropolis night overview fails photographic plausibility primarily because distance prefiltering in facade-material.ts averages out all window grids and occupancy randomness beyond ~1 km into a solid uniform beige emissive sheet, while simpleWalls LOD (lod.simple = 450) collapses multi-tier skyscraper setbacks and rooftop details into full-lot rectangular cuboids. Combined with an abrupt downtown-to-residential floor cliff, missing bloom and streetlight road pools, unreflective water, and flat grey skyFog, the skyline reads as a floating square cluster of untextured tan blocks.",
+      "defectsObserved": [
+        "Downtown skyscrapers render as solid, unpatterned warm-beige cuboids with zero visible floor lines, spandrels, or window grids due to fwidth prefilter collapse in createFacadeMaterial.",
+        "LOD simpleWalls/simpleRoofs (triggered beyond 450 m in City.updateLod) flattens stepped tower podium/shaft/crown geometry into boxy prisms and hides all rooftop antennas and mechanical plant.",
+        "Sharp, unnatural square/diamond plateau boundary around the downtown cluster where floors jump discontinuously from 8-80 storeys to 1-7 storeys at reach = 0.3.",
+        "Missing HDR bloom and road/sidewalk streetlight pools: outer streets look dark and sparse, and streetlights/vehicles read only as tiny isolated pixel specks.",
+        "Flat murky grey skyFog (0.00028) washes out depth contrast, distant mountain ridges appear as coarse sawtooth silhouettes, and an orange artifact appears at the extreme upper-left edge.",
+        "Adjacent bay water shows zero reflection or warm light bounce from the illuminated metropolis shoreline."
+      ]
+    }
+  },
+  "suggestions": [
+    {
+      "id": "sugg-city-7dba8a06d3",
+      "shotId": "city/env-metropolis-night",
+      "title": "Preserve macro floor bands and clustered window occupancy in distant facade prefiltering",
+      "category": "shader",
+      "targetFiles": [
+        "packages/city/src/facade-material.ts",
+        "packages/city/src/options.ts"
+      ],
+      "description": "At metropolis overview distances (~3.6 km), aax/aay exceeds bayW (1.6 m) and fh (3.7 m), driving px and py to 1 in createFacadeMaterial. That replaces step(h1, litShare) with constant litShare and glassVar with constant 0.5, turning every tower facade into a solid uniform beige slab with zero storey cadence or per-room brightness contrast.",
+      "codebaseChange": "In packages/city/src/facade-material.ts (createFacadeMaterial), replace the flat lit/glassVar collapse when max(px, py) -> 1 with hierarchical macro-grid modulation: compute coarse floor-band occupancy hash(floorIdx.add(wallHash.mul(131))), 3-bay x 2-floor cluster hashes, dark mechanical/spandrel floor bands every ~14 floors, and per-building lighting intensity/color-temperature variation using attribute('bid', 'float') (blending cool office white vec3(0.76, 0.88, 1.0) and warm tungsten/amber). Keep vertical floor-stripe contrast in avgGlass so unlit dark spandrels remain clearly separated from lit office bands at arbitrary camera distances, and attenuate emissive glow slightly toward ground/top corners for subtle architectural depth.",
+      "expectedBenefit": 9,
+      "effort": 3,
+      "proposedByModels": [
+        "gemini-4-neon"
+      ],
+      "firstSeenRound": "round-001",
+      "lastSeenRound": "round-001",
+      "lastUpdated": "2026-12-07T05:25:28.750Z",
+      "seenCount": 1,
+      "status": "open",
+      "rank": 20,
+      "fileGroup": null,
+      "implementedInCommit": null,
+      "mergedIntoId": null
+    },
+    {
+      "id": "sugg-city-f5ee36baed",
+      "shotId": "city/env-metropolis-night",
+      "title": "Preserve multi-tier tower silhouettes and scale LOD distance by building height",
+      "category": "geometry",
+      "targetFiles": [
+        "packages/city/src/building-mesh.ts",
+        "packages/city/src/city.ts",
+        "packages/city/src/options.ts"
+      ],
+      "description": "DEFAULT_CITY.lod.simple = 450 forces every downtown tower at overview distance into simpleWalls/simpleRoofs, which extrudes only part.tiers[0] (widest) to full height and hides all rooftop details in City.updateLod. This erases stepped podiums, chamfered/round shafts, crowns, and spires, leaving bulky rectangular boxes jammed edge-to-edge.",
+      "codebaseChange": "In packages/city/src/building-mesh.ts (buildingGeometry), build simpleWalls and simpleRoofs across all tiers of part (or preserve podium + shaft + crown massing transitions) rather than extruding a single prism from widest, and retain tall rooftop antennas/spires in a non-culled landmark tier or simpleRoofs pass. In packages/city/src/city.ts (updateLod) and packages/city/src/options.ts (DEFAULT_CITY.lod), raise default lod.simple (e.g. 450 -> 1400) and scale the effective threshold per building by height (lod.simple * (1 + b.height * 0.035)) so skyscraper silhouettes and rooftop clutter remain legible across the metropolis skyline.",
+      "expectedBenefit": 8,
+      "effort": 3,
+      "proposedByModels": [
+        "gemini-4-neon"
+      ],
+      "firstSeenRound": "round-001",
+      "lastSeenRound": "round-001",
+      "lastUpdated": "2026-12-07T05:25:28.750Z",
+      "seenCount": 1,
+      "status": "open",
+      "rank": 76,
+      "fileGroup": null,
+      "implementedInCommit": null,
+      "mergedIntoId": null
+    },
+    {
+      "id": "sugg-city-576561d5a3",
+      "shotId": "city/env-metropolis-night",
+      "title": "Smooth the downtown-to-suburban height gradient and break up the square CBD plateau",
+      "category": "scene-detail",
+      "targetFiles": [
+        "packages/city/src/buildings.ts",
+        "packages/city/src/districts.ts",
+        "packages/city/src/placement.ts"
+      ],
+      "description": "Metropolis settings use a binary reach < 0.3 cutoff in DistrictMap.at where floors drop abruptly from [8, 80] in downtown to [1, 7] in residential, producing an unnatural square island of tall blocks surrounded by near-invisible sprawl.",
+      "codebaseChange": "In packages/city/src/districts.ts (DistrictMap) and packages/city/src/buildings.ts (planBuilding), introduce a continuous density-driven mid-rise transition zone around downtown (interpolating floor ceilings smoothly across reach in [s.downtown * 0.75, s.downtown * 1.65] plus arterial-corridor and secondary sub-center density boosts) instead of a hard step at reach < s.downtown. In packages/city/src/placement.ts (DEFAULT_SIZE_CLASSES.metropolis), raise residential inner-ring floor range and slightly increase downtown boundary wobble (DistrictOptions.noise) so high-rises step down organically into mid-rise apartments and suburban avenues.",
+      "expectedBenefit": 7,
+      "effort": 3,
+      "proposedByModels": [
+        "gemini-4-neon"
+      ],
+      "firstSeenRound": "round-001",
+      "lastSeenRound": "round-001",
+      "lastUpdated": "2026-12-07T05:25:28.750Z",
+      "seenCount": 1,
+      "status": "open",
+      "rank": 170,
+      "fileGroup": null,
+      "implementedInCommit": null,
+      "mergedIntoId": null
+    },
+    {
+      "id": "sugg-city-e649092ebb",
+      "shotId": "city/env-metropolis-night",
+      "title": "Enable night HDR bloom, streetlight road illumination pools, and depth-layered night fog",
+      "category": "lighting",
+      "targetFiles": [
+        "example/city/vanilla/city.ts",
+        "packages/city/src/road-material.ts"
+      ],
+      "description": "Omitting bloom in example/city/vanilla/city.ts makes glowing windows, headlights, and streetlamps flat without light bleed or haloing, while asphalt roads have zero night illumination pools under streetlights and skyFog: true washes the entire horizon in uniform flat grey.",
+      "codebaseChange": "In example/city/vanilla/city.ts, enable bloom in createDemoWorld (e.g. bloom: { strength: 0.16, radius: 0.42, threshold: 1.05 }) and disable skyFog: true (using demo-world.ts altitude-faded fogNode with cool nocturnal indigo tint and calibrated fogDensity) so foreground/midground stay crisp while the distant skyline gets realistic nocturnal aerial depth and subtle urban light-dome glow. In packages/city/src/road-material.ts (createRoadMaterial), add periodic warm streetlight illumination pools along paved primary/secondary carriageways and sidewalks driven by u.night and longitudinal UV spacing (~40 m), so arterial roads read as illuminated ribbons connecting downtown to the outer suburbs.",
+      "expectedBenefit": 8,
+      "effort": 3,
+      "proposedByModels": [
+        "gemini-4-neon"
+      ],
+      "firstSeenRound": "round-001",
+      "lastSeenRound": "round-001",
+      "lastUpdated": "2026-12-07T05:25:28.750Z",
+      "seenCount": 1,
+      "status": "open",
+      "rank": 77,
+      "fileGroup": null,
+      "implementedInCommit": null,
+      "mergedIntoId": null
+    }
+  ]
+}

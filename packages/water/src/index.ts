@@ -1,7 +1,7 @@
 /**
  * Oceans, lakes and rivers for three.js (WebGPU / TSL), from an ant on the beach to orbit:
  *
- * - {@link Ocean}: a sea-level surface for flat worlds and planets, Gerstner waves, refraction,
+ * - {@link Ocean}: a sea-level surface for flat worlds and planets, an FFT wind sea ({@link FftOcean}) or Gerstner waves, refraction,
  *   depth-based absorption of the bed, foam (whitecaps from the wave Jacobian, shoreline and around
  *   obstacles), one draw call at every altitude.
  * - {@link Rivers}: streamed river surfaces for a `threejs-biomes` world, with flow-mapped water.
@@ -14,6 +14,7 @@
  * @module threejs-water
  */
 export * from './waves.ts'
+export * from './fft.ts'
 export * from './material.ts'
 export * from './ocean.ts'
 export * from './rivers.ts'

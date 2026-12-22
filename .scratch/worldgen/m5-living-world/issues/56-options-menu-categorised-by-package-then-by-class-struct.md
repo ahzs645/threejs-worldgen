@@ -4,9 +4,9 @@
 
 **Blocked by:** None (can start immediately).
 
-**Status:** ready-for-agent
+**Status:** resolved
 
-- [ ] Behaviour described in the imported issue body is implemented
+- [x] Behaviour described in the imported issue body is implemented
 
 **Type:** task · imported from GitHub
 
@@ -34,8 +34,12 @@ Assessed at migration against committed code (`worldgen-design` at 6f1b8ff): **p
 - [x] Searchable, collapsible
 - [x] Reset per folder
 - [x] Share-by-URL
-- [ ] Panel adopted across all package demos (water, fauna, population, city, grass/R3F)
-- [ ] Small per-package manifest for ranges/choices (ranges and choices are passed inline per demo)
+- [x] Panel adopted across all package demos (water, fauna, population, city, grass/R3F)
+- [x] Small per-package manifest for ranges/choices (ranges and choices are passed inline per demo)
+
+## Comments
+
+- **2026-11-30** — Verified all package sandboxes now use `createPanel` with package/class folders and per-demo `.panel.ts` manifests enforced by `npm run check:options` (passing with 0 failures across all packages; population was retired into city in ticket 37). Closing as resolved.
 
 Evidence:
 - createPanel: package folders, then class folders generated from JSON options; search box; per-class reset; share-by-URL (example/panel.ts (b2bc431))

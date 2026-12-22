@@ -19,7 +19,7 @@ export default {
   },
   thumb: 'weathering/thumb.jpg',
   thumbAlt: 'A wildfire spreading across a forested hillside, scorched ground in front',
-  demos: [{ label: 'three.js demo', href: 'weathering.html' }],
+  demos: [{ label: 'three.js demo', href: 'weathering/vanilla/weathering.html' }],
   stats: [
     ['4', 'material states'],
     ['24k', 'raindrops, one draw call'],

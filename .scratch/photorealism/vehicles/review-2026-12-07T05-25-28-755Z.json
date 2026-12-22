@@ -1,0 +1,232 @@
+{
+  "shotId": "vehicles/fg-live-harbour-carrier",
+  "pkg": "vehicles",
+  "scene": "vehicles/vanilla/vehicles.html",
+  "url": "vehicles/vanilla/vehicles.html?scene",
+  "kind": "foreground",
+  "subject": "Aircraft carrier with parked fighter jets, harbour vessels, and wake-synced ocean waves",
+  "sourceFiles": [
+    "packages/vehicles/src/vehicle.ts",
+    "packages/vehicles/src/meshes.ts",
+    "packages/vehicles/src/exhaust.ts",
+    "example/vehicles/vanilla/vehicles.ts"
+  ],
+  "roundId": "round-001",
+  "timestamp": "2026-12-07T05:25:28.750Z",
+  "reviewTimestamp": "2026-12-07T05-25-28-755Z",
+  "photo": "review-2026-12-07T05-25-28-755Z-photo.jpg",
+  "averageScoreOutOf50": 17.2,
+  "reviewsByModel": {
+    "gemini-4-neon": {
+      "model": "gemini-4-neon",
+      "timestamp": "2026-12-07T05:25:28.750Z",
+      "scoreOutOf50": 17.2,
+      "maxScore": 50,
+      "percent": 34.4,
+      "questions": [
+        {
+          "id": "lighting_contrast_shadow",
+          "factor": "Lighting & Shadow Contrast",
+          "maxScore": 5,
+          "score": 2.2,
+          "rationale": "Strong directional sunlight creates an unambiguous key/fill split and a readable island shadow across the deck, plus a large carrier shadow cast onto the ground. However, the entire sunlit 300 m flight deck is marred by dense 1-2 px salt-and-pepper shadow-acne stippling (caused by sky.sun.shadow.bias = -0.0005 and normalBias = 0.25 over a 450 m shadowRange on a 2048 map), while the flat vertical stern transom receives uniform unoccluded ambient fill."
+        },
+        {
+          "id": "grounding_contact_shadows",
+          "factor": "Grounding & Contact AO",
+          "maxScore": 5,
+          "score": 0.8,
+          "rationale": "Critical grounding failure: instead of sitting displaced inside ocean water with hull-waterline contact foam, both the aircraft carrier and background cruise liner sit stranded on dry olive-brown terrain with a sharp ground shadow cast across dirt/mud and red antifouling lower hull exposed. Additionally, parked fighterJet instances lack landing gear and sit directly on their fuselage bellies."
+        },
+        {
+          "id": "material_pbr_response",
+          "factor": "PBR Material Differentiation",
+          "maxScore": 5,
+          "score": 1.6,
+          "rationale": "Hull plates, deck, island, and jets share uniform plain/matte paint response in createVehicleMaterial (roughness 0.7, metalness 0, no clearcoat or non-skid anisotropy on deck surfaces). The wake shader outputs clipped bright white (vec3(1.15, 1.18, 1.22)) over brown ground, and missing surrounding ocean removes water Fresnel reflections and sun glint."
+        },
+        {
+          "id": "micro_detail_texture_scale",
+          "factor": "Micro-Detail & Texture Scale",
+          "maxScore": 5,
+          "score": 1.2,
+          "rationale": "Zero intentional micro-detail exists on the carrier deck, hull plating, flat grey stern transom, or island walls. The only high-frequency variation visible on the flight deck is unintended shadow-acne noise rather than realistic non-skid aggregate, tie-down padeyes, tire skid marks, or panel plating seams."
+        },
+        {
+          "id": "geometry_silhouette_proportions",
+          "factor": "Geometry & Silhouette Fidelity",
+          "maxScore": 5,
+          "score": 2,
+          "rationale": "Overall supercarrier planform (angled landing runway, twin catapult tracks with raised blast deflectors, three deck-edge elevators, island silhouette, and parked jets) reads well at medium range, but close inspection reveals crude 12-segment loft faceting ending in a giant flat grey octagonal stern wall, blocky solid radar slabs on the island, proud 0.04 m deck-stripe boxes, and gearless low-poly jets."
+        },
+        {
+          "id": "anti_tiling_artifact_freedom",
+          "factor": "Anti-Tiling & Artifact Freedom",
+          "maxScore": 5,
+          "score": 1.5,
+          "rationale": "Severe 1-2 px shadow-acne stipple covers the entire sunlit flight deck (vanishing inside the island umbra), deck stripe boxes show jagged raster aliasing, and the missing ocean basin around the ship causes WorldTerrain hills and a dry river valley to cut across the ship's route while the wake floats over mud."
+        },
+        {
+          "id": "atmosphere_sky_depth",
+          "factor": "Atmosphere & Aerial Depth",
+          "maxScore": 5,
+          "score": 2.6,
+          "rationale": "threejs-sky provides soft horizon aerial perspective and distant pale mountain silhouettes on the left, though volumetric cumulus clouds show slightly noisy stepped edges and fogDensity = 0.00018 provides very little foreground-to-midground depth separation between the carrier and cruise liner."
+        },
+        {
+          "id": "color_albedo_tonemapping",
+          "factor": "Natural Albedos & Tonemapping",
+          "maxScore": 5,
+          "score": 2.1,
+          "rationale": "ACESFilmicToneMapping (0.86) prevents harsh sky clipping, but the muddy yellow-olive terrain dominating the frame looks unnaturally flat, ship hull greys and red antifouling appear unweathered and toy-like, and the white wake foam clips above 1.0 RGB against dark brown dirt."
+        },
+        {
+          "id": "scene_density_composition",
+          "factor": "Scene Detail Density & Transitions",
+          "maxScore": 5,
+          "score": 1.8,
+          "rationale": "Includes the hero carrier with 6 parked jets, a distant cruise liner, and faint town silhouettes at the left horizon, but the surrounding scene reads as a barren brown expanse devoid of ocean whitecaps, escort vessels, deck support tractors/crew gear, or harbour infrastructure."
+        },
+        {
+          "id": "photographic_plausibility",
+          "factor": "Overall Photographic Plausibility",
+          "maxScore": 5,
+          "score": 1.4,
+          "rationale": "Immediately reads as a synthetic/broken WebGL scene: a 300 m aircraft carrier and cruise liner appear to sail across dry brown hills and a curved river gully with a speckled shadow-acne flight deck and floating white wake."
+        }
+      ],
+      "specificQuestions": [
+        {
+          "question": "Does the aircraft carrier sit convincingly inside ocean water with wave-synced heave/pitch and hull-waterline interaction?",
+          "score": 0.5,
+          "answer": "No. Because example/vehicles/vanilla/vehicles.ts leaves 'terrain' enabled in createDemoWorld while flatPad only covers radius 950 (+400 falloff) and FleetSim keeps sea vessels flat at y = -1.0 while Ocean drops ~39.7 m onto DEMO_GLOBE_RADIUS at the carrier's 3086 m distance, WorldTerrain hills rise to y ~ -1 m and completely bury Ocean under the carrier and cruise liner."
+        },
+        {
+          "question": "Are the flight deck non-skid surface, markings, and shadow reception free of shadow-map acne and aliasing?",
+          "score": 1.2,
+          "answer": "No. The entire sunlit flight deck exhibits dense 1-2 px salt-and-pepper shadow-acne stippling from sky.sun.shadow.bias = -0.0005 and normalBias = 0.25 over shadowRange = 450, and the 0.04 m raised stripe boxes show stair-stepped edges."
+        },
+        {
+          "question": "Do the carrier superstructure, stern transom, and parked deck jets hold up geometrically at foreground distance?",
+          "score": 1.6,
+          "answer": "Weakly. The 12-segment hull loft ends in a flat featureless grey octagon at the stern, the island uses solid unfeatured box radars, and parked fighterJet units lack landing gear and sit directly on their bellies."
+        }
+      ],
+      "summary": "Critically compromised by a coordinate/terrain bug that leaves the aircraft carrier and cruise liner sailing across dry brown WorldTerrain hills instead of blue Ocean water, compounded by severe 1-2 px shadow-acne stippling across the entire sunlit flight deck and low-poly stern/island/jet geometry.",
+      "defectsObserved": [
+        "Ocean is buried beneath WorldTerrain hills outside flatPad (radius 950) and drops ~39.7 m via globeDrop at the carrier's 3086 m radius while FleetSim stays flat at y = -1.0, stranding both the carrier and cruise liner on dry muddy terrain with a solid ground shadow.",
+        "Dense 1-2 px salt-and-pepper shadow-acne stipple across the entire sunlit carrier flight deck (absent inside the island's shadow) due to sky.sun.shadow.bias = -0.0005 / normalBias = 0.25 at shadowRange = 450.",
+        "Carrier hull terminates in a huge flat featureless grey octagonal stern wall with no stern gallery, hangar opening, deck support sponsons, or hull plating detail.",
+        "Parked fighterJet models on the bow lack tricycle landing gear and rest directly on their fuselage bellies.",
+        "Wake foam (vec3(1.15, 1.18, 1.22)) reads as an over-bright white strip with brown terrain showing through gaps and stops abruptly at the stern without bow/hull-side foam."
+      ]
+    }
+  },
+  "suggestions": [
+    {
+      "id": "sugg-vehicles-8eedb22988",
+      "shotId": "vehicles/fg-live-harbour-carrier",
+      "title": "Isolate coastal sea basin from WorldTerrain and align sea vessel elevation with spherical globeDrop",
+      "category": "physics",
+      "targetFiles": [
+        "example/vehicles/vanilla/vehicles.ts",
+        "packages/vehicles/src/fleet.ts",
+        "packages/vehicles/src/sim.ts"
+      ],
+      "description": "The carrier and cruise liner appear stranded on dry olive-brown WorldTerrain hills with a dry river channel because createDemoWorld does not omit 'terrain' (whose hills rise above SEA_LEVEL outside flatPad radius 950 m) and Ocean bends downward onto DEMO_GLOBE_RADIUS = 120_000 m (~39.7 m drop at r = 3086 m) whereas FleetSim and Fleet.updateWakes place ships at flat y = -1.0.",
+      "codebaseChange": "In example/vehicles/vanilla/vehicles.ts, add 'terrain' to createDemoWorld({ omit: [...] }) so coastalTerrain is the sole ground mesh (and ensure coastalTerrain spans smoothly below -20 m east of SHORE + 80 m). Additionally, add an optional planetRadius/globeDrop projection in FleetSim.placeVehicle (packages/vehicles/src/sim.ts) and Fleet.updateWakes (packages/vehicles/src/fleet.ts) — or keep Ocean flat in this coastal demo via radius: 0 — so ships, wakes, and Ocean wave surfaces align within millimetres across the entire harbour and open sea.",
+      "expectedBenefit": 10,
+      "effort": 3,
+      "proposedByModels": [
+        "gemini-4-neon"
+      ],
+      "firstSeenRound": "round-001",
+      "lastSeenRound": "round-001",
+      "lastUpdated": "2026-12-07T05:25:28.750Z",
+      "seenCount": 1,
+      "status": "open",
+      "rank": 9,
+      "fileGroup": "group-04-vehicles-b9d032",
+      "implementedInCommit": null,
+      "mergedIntoId": null
+    },
+    {
+      "id": "sugg-vehicles-18dfb7216c",
+      "shotId": "vehicles/fg-live-harbour-carrier",
+      "title": "Eliminate flight-deck shadow acne and add procedural non-skid deck and steel hull weathering",
+      "category": "shader",
+      "targetFiles": [
+        "example/vehicles/vanilla/vehicles.ts",
+        "packages/vehicles/src/fleet.ts",
+        "packages/vehicles/src/material.ts"
+      ],
+      "description": "The entire sunlit carrier flight deck is covered in distracting 1-2 px shadow-acne stippling and looks like a flat untextured grey polygon without non-skid asphalt grit, landing tire marks, or naval steel variation.",
+      "codebaseChange": "In example/vehicles/vanilla/vehicles.ts, replace sky.sun.shadow.bias = -0.0005 / normalBias = 0.25 with bias = -0.0016, normalBias = 0.05, and dynamically tighten demoWorld.setShadowExtent(220) when following CARRIER_GROUP so shadow texels over the 300 m deck sharpen ~2x. In packages/vehicles/src/material.ts (createVehicleMaterial), add multi-scale mx_noise_float(positionGeometry) albedo/roughness/normal micro-grain for plain painted steel surfaces so large naval decks and hulls read with authentic matte non-skid and painted-plate relief.",
+      "expectedBenefit": 8,
+      "effort": 2,
+      "proposedByModels": [
+        "gemini-4-neon"
+      ],
+      "firstSeenRound": "round-001",
+      "lastSeenRound": "round-001",
+      "lastUpdated": "2026-12-07T05:25:28.750Z",
+      "seenCount": 1,
+      "status": "open",
+      "rank": 92,
+      "fileGroup": null,
+      "implementedInCommit": null,
+      "mergedIntoId": null
+    },
+    {
+      "id": "sugg-vehicles-41b2d7f60c",
+      "shotId": "vehicles/fg-live-harbour-carrier",
+      "title": "Refine aircraftCarrier stern/island architecture and add landing gear to parked fighterJets",
+      "category": "geometry",
+      "targetFiles": [
+        "packages/vehicles/src/models.ts"
+      ],
+      "description": "The carrier hull ends in a crude 12-segment flat grey transom slab, island radars are solid boxes, raised 0.04 m deck stripes alias, and parked fighter jets sit directly on their bellies with no landing gear.",
+      "codebaseChange": "In aircraftCarrier (packages/vehicles/src/models.ts), increase m.loft(..., 20, ...) hull segment count, inset a stern boat/hangar gallery recess with fantail catwalk and sponsons/support struts under the overhang, replace solid radar blocks on the island with thinner lattice cross-beams and bridge wings, and embed flush (0.008 m) deck markings plus dark weathered rubber touchdown streaks on the angled runway. In fighterJet (models.ts), add retracted/extended gear struts with small roadWheel tires when parked on carrier HostSpots.",
+      "expectedBenefit": 8,
+      "effort": 3,
+      "proposedByModels": [
+        "gemini-4-neon"
+      ],
+      "firstSeenRound": "round-001",
+      "lastSeenRound": "round-001",
+      "lastUpdated": "2026-12-07T05:25:28.750Z",
+      "seenCount": 1,
+      "status": "open",
+      "rank": 93,
+      "fileGroup": null,
+      "implementedInCommit": null,
+      "mergedIntoId": null
+    },
+    {
+      "id": "sugg-vehicles-2a7f38b9e2",
+      "shotId": "vehicles/fg-live-harbour-carrier",
+      "title": "Naturalize wake shader albedo with aerated water-trough tint and bow spray",
+      "category": "material",
+      "targetFiles": [
+        "packages/vehicles/src/fleet.ts",
+        "packages/vehicles/src/material.ts"
+      ],
+      "description": "The wake foam clips above 1.0 RGB (vec3(1.15, 1.18, 1.22)) and cuts straight off at the stern transom without a bow wave or aerated turquoise subsurface blending.",
+      "codebaseChange": "In createWakeMaterial (packages/vehicles/src/material.ts), tone peak foam down to vec3(0.86, 0.91, 0.95) blended through an aerated teal-blue wash vec3(0.14, 0.42, 0.48) in the prop-wash core, soften the longitudinal start/end fades, and in Fleet.updateWakes (packages/vehicles/src/fleet.ts) start the wake plane forward toward midships/bow so a subtle Kelvin bow-wave collar wraps around the hull waterline.",
+      "expectedBenefit": 7,
+      "effort": 2,
+      "proposedByModels": [
+        "gemini-4-neon"
+      ],
+      "firstSeenRound": "round-001",
+      "lastSeenRound": "round-001",
+      "lastUpdated": "2026-12-07T05:25:28.750Z",
+      "seenCount": 1,
+      "status": "open",
+      "rank": 197,
+      "fileGroup": null,
+      "implementedInCommit": null,
+      "mergedIntoId": null
+    }
+  ]
+}

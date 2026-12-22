@@ -20,8 +20,8 @@ export default {
   thumb: 'props/thumb.jpg',
   thumbAlt: 'A crossroads with traffic lights and street lights on open ground, power pylons in the distance',
   demos: [
-    { label: 'three.js demo', href: 'props.html' },
-    { label: 'React Three Fiber demo', href: 'props-r3f.html' }
+    { label: 'three.js demo', href: 'props/vanilla/props.html' },
+    { label: 'React Three Fiber demo', href: 'props/react/props-r3f.html' }
   ],
   stats: [
     ['14', 'prop kinds'],

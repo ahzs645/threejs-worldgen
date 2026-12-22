@@ -1,0 +1,440 @@
+{
+  "shotId": "wave-function-collapse/fg-grammar-building",
+  "pkg": "wave-function-collapse",
+  "scene": "wave-function-collapse/vanilla/grammar.html",
+  "url": "wave-function-collapse/vanilla/grammar.html?preset=chamfered-manor",
+  "kind": "foreground",
+  "subject": "Grid-free Merrell graph-grammar 45°-chamfered manor building with continuous walls and tile trim",
+  "sourceFiles": [
+    "packages/wave-function-collapse/src/core/socket-coherence.ts",
+    "packages/wave-function-collapse/src/three/instancing.ts",
+    "packages/wave-function-collapse/src/three/assets.ts",
+    "packages/wave-function-collapse/src/volume/rendering.ts",
+    "packages/wave-function-collapse/src/grammar/model.ts",
+    "example/wave-function-collapse/vanilla/wfc.ts",
+    "example/wave-function-collapse/vanilla/volume-editor.ts",
+    "example/wave-function-collapse/vanilla/grammar.ts"
+  ],
+  "roundId": "round-001",
+  "timestamp": "2026-12-07T04:50:05.257Z",
+  "reviewTimestamp": "2026-12-07T04-50-05-257Z",
+  "photo": "review-2026-12-07T04-50-05-257Z-photo.jpg",
+  "averageScoreOutOf50": 17,
+  "reviewsByModel": {
+    "claude-fable-5-2": {
+      "model": "claude-fable-5-2",
+      "timestamp": "2026-12-07T04:50:05.257Z",
+      "scoreOutOf50": 17.5,
+      "maxScore": 50,
+      "percent": 35,
+      "questions": [
+        {
+          "id": "lighting_contrast_shadow",
+          "factor": "Lighting & Shadow Contrast",
+          "maxScore": 5,
+          "score": 1.5,
+          "rationale": "No visible cast shadow on the ground and almost no shading difference between facades; the building looks ambient-lit. The DirectionalLight sits on the camera side so its shadow is hidden and the form is front-lit flat."
+        },
+        {
+          "id": "grounding_contact_shadows",
+          "factor": "Grounding & Contact AO",
+          "maxScore": 5,
+          "score": 1.5,
+          "rationale": "Building rests on an infinite untextured grey plane with no contact shadow at all; only the thin plinth line separates wall from ground."
+        },
+        {
+          "id": "material_pbr_response",
+          "factor": "PBR Material Differentiation",
+          "maxScore": 5,
+          "score": 1.5,
+          "rationale": "Cream wall, grey-blue roof and tiny shopfront are flat colours; roof has no slate/metal response; RoomEnvironment at 0.48 gives no readable reflections."
+        },
+        {
+          "id": "micro_detail_texture_scale",
+          "factor": "Micro-Detail & Texture Scale",
+          "maxScore": 5,
+          "score": 1,
+          "rationale": "Walls and roof are effectively untextured solid colour. No masonry, no roofing courses."
+        },
+        {
+          "id": "geometry_silhouette_proportions",
+          "factor": "Geometry & Silhouette Fidelity",
+          "maxScore": 5,
+          "score": 3,
+          "rationale": "The chamfered footprint, corner pilasters, bay projection, arched windows with surrounds and mansard cap give a genuinely good silhouette; the mansard itself is a faceted blob without ridge, dormers or eave."
+        },
+        {
+          "id": "anti_tiling_artifact_freedom",
+          "factor": "Anti-Tiling & Artifact Freedom",
+          "maxScore": 5,
+          "score": 3.5,
+          "rationale": "Clean: no seams, tiling or Z-fighting visible. The compass ring is a debug-like artefact."
+        },
+        {
+          "id": "atmosphere_sky_depth",
+          "factor": "Atmosphere & Aerial Depth",
+          "maxScore": 5,
+          "score": 1,
+          "rationale": "Flat blue-grey background, hard horizon line of the 240 m plane, no sky, no depth cues beyond linear fog."
+        },
+        {
+          "id": "color_albedo_tonemapping",
+          "factor": "Natural Albedos & Tonemapping",
+          "maxScore": 5,
+          "score": 2.5,
+          "rationale": "Soft pastel palette, nothing clipped, but low contrast and washed out; ACES at 1.04 with heavy hemisphere fill flattens everything."
+        },
+        {
+          "id": "scene_density_composition",
+          "factor": "Scene Detail Density & Transitions",
+          "maxScore": 5,
+          "score": 1,
+          "rationale": "Sterile stage: one building on an empty plane with a ring. No roof props visible, no context."
+        },
+        {
+          "id": "photographic_plausibility",
+          "factor": "Overall Photographic Plausibility",
+          "maxScore": 5,
+          "score": 1,
+          "rationale": "Unmistakably an architectural massing preview / clay render."
+        }
+      ],
+      "specificQuestions": [
+        {
+          "question": "Do the 45° chamfered walls and corner pilasters join continuously?",
+          "score": 3.5,
+          "answer": "Yes. Pilasters bridge the non-orthogonal corners cleanly and wall bands wrap without gaps; this is the technical highlight."
+        },
+        {
+          "question": "Does the mansard roof read as a constructed roof?",
+          "score": 1.5,
+          "answer": "No. It is a smooth faceted cap in a single flat colour with no courses, ridge caps, dormers or gutter."
+        },
+        {
+          "question": "Does tile trim (windows, storefront) sit correctly on the grid-free walls?",
+          "score": 3,
+          "answer": "Windows are evenly spaced and upright on each wall segment; the single storefront pair looks arbitrary and small."
+        }
+      ],
+      "summary": "Geometrically the most interesting shot (grid-free chamfered manor) but presented as an unshaded clay model on an empty plane: no sky, no visible shadow, no textures.",
+      "defectsObserved": [
+        "No visible cast or contact shadow",
+        "Untextured walls and roof",
+        "Flat solid-colour background with hard ground horizon",
+        "Debug compass ring on ground",
+        "Mansard has no eave/ridge detail"
+      ]
+    },
+    "gemini-4-neon": {
+      "model": "gemini-4-neon",
+      "timestamp": "2026-12-07T05:25:28.750Z",
+      "scoreOutOf50": 16.5,
+      "maxScore": 50,
+      "percent": 33,
+      "questions": [
+        {
+          "id": "lighting_contrast_shadow",
+          "factor": "Lighting & Shadow Contrast",
+          "maxScore": 5,
+          "score": 1.5,
+          "rationale": "The shot is front-lit because frameCameraToModel() places the camera in the (+X, +Z) quadrant directly along sun.position (34, 44, 24) in example/wave-function-collapse/vanilla/grammar.ts. Combined with intense ambient fill (HemisphereLight 0.85 plus RoomEnvironment IBL at 0.48), all camera-facing limestone walls sit in nearly flat direct light and the building's ground shadow falls hidden behind it."
+        },
+        {
+          "id": "grounding_contact_shadows",
+          "factor": "Grounding & Contact AO",
+          "maxScore": 5,
+          "score": 1.5,
+          "rationale": "The manor base meets a completely flat untextured #8f928f PlaneGeometry(240, 240) with zero foundation curb, sidewalk apron, plinth step overhang, or crevice AO, making the cream masonry look pasted onto grey paper."
+        },
+        {
+          "id": "material_pbr_response",
+          "factor": "PBR Material Differentiation",
+          "maxScore": 5,
+          "score": 2,
+          "rationale": "Loaded storefront and arched window GLBs show distinct dark framing and glazing reflections, but the extruded shell (matMasonry, matPlinth, matTrim, matMansard in buildExtrudedShellGroup) and procedural octagonal corner pilasters (buildCornerPilasterAsset) are flat untextured MeshStandardNodeMaterials; the mansard roof reads as matte blue-grey plastic/clay (roughness 0.65, metalness 0.25) with no shingle specular breakup."
+        },
+        {
+          "id": "micro_detail_texture_scale",
+          "factor": "Micro-Detail & Texture Scale",
+          "maxScore": 5,
+          "score": 1.5,
+          "rationale": "Masonry joint relief on the WFC limestone wall tiles is largely washed out by over-bright front lighting, while buildRoofPolyhedronGeometry generates only position and normal buffers with zero UVs—leaving the entire mansard cap, parapet walls, and corner pilasters completely smooth and textureless."
+        },
+        {
+          "id": "geometry_silhouette_proportions",
+          "factor": "Geometry & Silhouette Fidelity",
+          "maxScore": 5,
+          "score": 2.5,
+          "rationale": "The 45-degree chamfered footprint and faceted bay projection give an authentic non-orthogonal massing silhouette, yet DEFAULT_BUILDING_EXTRUSION_OPTIONS.facadeDepthScale = 0.24 compresses all window reveals, sills, and cornices to ~24% depth so facades read almost sticker-flat, corner pilasters vertically stretch baked base/cap moldings across 3 floors, and the mansard crown lacks eaves, dormers, ridge caps, or rooftop clutter."
+        },
+        {
+          "id": "anti_tiling_artifact_freedom",
+          "factor": "Anti-Tiling & Artifact Freedom",
+          "maxScore": 5,
+          "score": 2.5,
+          "rationale": "No severe Z-fighting appears, but graphResultToPlacements scales bays by 0.985—exposing narrow vertical gaps showing the untextured core shell between bays—repeated window bays look identical without per-instance tint/wear variation, and the inset mansard slope zig-zags abruptly behind the perimeter parapet on the upper-left chamfers."
+        },
+        {
+          "id": "atmosphere_sky_depth",
+          "factor": "Atmosphere & Aerial Depth",
+          "maxScore": 5,
+          "score": 0.5,
+          "rationale": "There is no physical sky, cloud layer, terrain horizon, or aerial scattering: scene.background is a flat #bfd2e4 fill with linear Fog('#bfd2e4', 95, 280) terminating a bare 240x240 grey ground plane."
+        },
+        {
+          "id": "color_albedo_tonemapping",
+          "factor": "Natural Albedos & Tonemapping",
+          "maxScore": 5,
+          "score": 2,
+          "rationale": "Colors avoid cartoon saturation, but the limestone palette (seed 7 -> pickMaterialVariantForSeed -> 'limestone') under sun intensity 3.25, hemi 0.85, and toneMappingExposure 1.04 pushes sunlit stone toward chalky bleached cream (#e8e4dc), compressing midtone masonry contrast."
+        },
+        {
+          "id": "scene_density_composition",
+          "factor": "Scene Detail Density & Transitions",
+          "maxScore": 5,
+          "score": 1,
+          "rationale": "The scene is an empty CAD turntable stage containing only the lone building, a flat grey plane, and a thin compass RingGeometry(24.0, 24.18, 72)—missing sidewalks, curbs, entrance steps, vegetation, or rooftop fixtures (rooftop props are skipped whenever roofStyle !== 'flat')."
+        },
+        {
+          "id": "photographic_plausibility",
+          "factor": "Overall Photographic Plausibility",
+          "maxScore": 5,
+          "score": 1.5,
+          "rationale": "Reads unmistakably as a clean procedural CAD/WebGL architectural massing study rather than a photograph of a real limestone manor."
+        }
+      ],
+      "specificQuestions": [
+        {
+          "question": "Do the recessed windows, sills, and storefronts exhibit convincing 3D depth on the 45-degree chamfered walls?",
+          "score": 1.5,
+          "answer": "No—graphResultToPlacements applies scale.z = facadeDepthScale (0.24), squashing 27 cm window reveals down to ~6.5 cm and making sills, cornices, and storefront transoms look nearly flat against the wall."
+        },
+        {
+          "question": "Does the mansard roof polyhedron integrate cleanly with the perimeter parapet and exhibit realistic slate roofing detail?",
+          "score": 1.5,
+          "answer": "No—buildRoofPolyhedronGeometry outputs an untextured, UV-less solid (#4d5861) recessed inside the parapet wall, creating an awkward empty moat/trough and jagged low-poly facets on the upper-left chamfer with no dormers, ridge trim, or roof equipment."
+        },
+        {
+          "question": "Do the octagonal corner pilasters tie wall angles together cleanly across multiple stories?",
+          "score": 2,
+          "answer": "They seal the 45-degree corner seams cleanly, but scaling a single 3.2 m CylinderGeometry pilaster asset (with baked base and cap rings) by full building height stretches the capital/base moldings ~3x vertically and leaves the shaft untextured."
+        }
+      ],
+      "summary": "The 45-degree chamfered manor footprint and WFC storefront/window GLB placements establish clear non-orthogonal architectural massing, but front-aligned sunlight, heavy ambient fill, squashed 0.24 facade depth, an untextured UV-less mansard cap inside a parapet moat, and a barren grey CAD turntable plane with a compass ring pull photorealism down to a synthetic preview level (16.5/50).",
+      "defectsObserved": [
+        "Front-lit camera/sun alignment in grammar.ts (camera (+X,+Z) aligned with sun (34,44,24)) hides ground shadows behind the building and flattens facade relief.",
+        "Excessive fill lighting (HemisphereLight 0.85 + RoomEnvironment 0.48 + DirectionalLight 3.25 at exposure 1.04) washes out the limestone masonry texture into chalky off-white.",
+        "DEFAULT_BUILDING_EXTRUSION_OPTIONS.facadeDepthScale = 0.24 squashes window reveals, cornices, and sills to ~24% depth, making facades appear flat.",
+        "buildRoofPolyhedronGeometry lacks UVs and textures, creating a smooth clay-like blue-grey mansard inside an empty parapet trough, while extrude.ts skips rooftop props whenever roofStyle !== 'flat'.",
+        "buildCornerPilasterAsset bakes base and cap into one 3.2 m cylinder scaled vertically by floor count, stretching moldings and leaving shafts untextured.",
+        "Studio void stage (flat #8f928f PlaneGeometry(240, 240), CAD RingGeometry(24, 24.18), solid #bfd2e4 background) provides zero terrain, sky, sidewalks, landscaping, or grounding AO."
+      ]
+    }
+  },
+  "suggestions": [
+    {
+      "id": "sugg-wavefunctioncollapse-388eb9709e",
+      "shotId": "wave-function-collapse/fg-grammar-building",
+      "title": "Light the grammar demo with the shared sky/sun world instead of a bare hemisphere rig",
+      "category": "lighting",
+      "targetFiles": [
+        "example/wave-function-collapse/vanilla/grammar.ts"
+      ],
+      "description": "The scene uses a solid `#bfd2e4` background, RoomEnvironment at 0.48 and a 0.85 HemisphereLight that fills every shadow; the sun at (34,44,24) is on the camera side so no shadow is seen.",
+      "codebaseChange": "Replace the hand-rolled renderer/sun/hemi/fog block with `createDemoWorld({ flatPad, clearRadius, sky: { elevation: 30, azimuth: 220 } })` as wfc.ts and volume-editor.ts do (or at minimum move `sun.position` to rake across the facade ~60° off the view axis, drop hemi intensity to ~0.3, and add a physical sky dome + PMREM from it). Remove `ringMesh` from shot captures.",
+      "expectedBenefit": 8,
+      "effort": 2,
+      "proposedByModels": [
+        "claude-fable-5-2"
+      ],
+      "firstSeenRound": "round-001",
+      "lastSeenRound": "round-001",
+      "lastUpdated": "2026-12-07T04:50:05.257Z",
+      "seenCount": 1,
+      "status": "open",
+      "rank": 89,
+      "fileGroup": null,
+      "implementedInCommit": null,
+      "mergedIntoId": null
+    },
+    {
+      "id": "sugg-wavefunctioncollapse-0fa1654dab",
+      "shotId": "wave-function-collapse/fg-grammar-building",
+      "title": "Texture the extruded masonry, plinth and mansard with metric-scale procedural materials",
+      "category": "material",
+      "targetFiles": [
+        "packages/wave-function-collapse/src/grammar/model.ts"
+      ],
+      "description": "`matMasonry`, `matPlinth`, `matRoof`, `matMansard` are bare MeshStandardNodeMaterials with a single colour, so the continuous walls are featureless.",
+      "codebaseChange": "In the shell builder that creates `matMasonry`/`matMansard`, generate UVs in `addExtruded` from wall arc-length (u) and height (v) in metres, then assign TSL nodes: ashlar/brick coursing with mortar normal for masonry, overlapping slate/zinc standing-seam pattern for mansard (`colorNode`, `normalNode`, `roughnessNode`), and a darker dirt gradient on `matPlinth`.",
+      "expectedBenefit": 8,
+      "effort": 3,
+      "proposedByModels": [
+        "claude-fable-5-2"
+      ],
+      "firstSeenRound": "round-001",
+      "lastSeenRound": "round-001",
+      "lastUpdated": "2026-12-07T04:50:05.257Z",
+      "seenCount": 1,
+      "status": "open",
+      "rank": 90,
+      "fileGroup": null,
+      "implementedInCommit": null,
+      "mergedIntoId": null
+    },
+    {
+      "id": "sugg-wavefunctioncollapse-3b0ab3bd51",
+      "shotId": "wave-function-collapse/fg-grammar-building",
+      "title": "Add eave, gutter, ridge caps and dormers to the mansard polyhedron",
+      "category": "geometry",
+      "targetFiles": [
+        "packages/wave-function-collapse/src/grammar/model.ts"
+      ],
+      "description": "The mansard cap meets the wall with a thin brown line and has no overhang, ridge or dormers, so it reads as a lid.",
+      "codebaseChange": "In `buildRoofPolyhedronGeometry` offset the contour outward ~0.35 m for an eave, sweep a gutter/cornice profile along the contour (reuse the `gram_cornice` asset placement logic), emit ridge-cap strips along `roof_slope` shared edges, and place `gram_`-style dormer assets on slopes whose run exceeds one bay.",
+      "expectedBenefit": 6,
+      "effort": 3,
+      "proposedByModels": [
+        "claude-fable-5-2"
+      ],
+      "firstSeenRound": "round-001",
+      "lastSeenRound": "round-001",
+      "lastUpdated": "2026-12-07T04:50:05.257Z",
+      "seenCount": 1,
+      "status": "open",
+      "rank": 251,
+      "fileGroup": null,
+      "implementedInCommit": null,
+      "mergedIntoId": null
+    },
+    {
+      "id": "sugg-wavefunctioncollapse-cee517a9a3",
+      "shotId": "wave-function-collapse/fg-grammar-building",
+      "title": "Bake ground-contact AO under the building footprint",
+      "category": "shader",
+      "targetFiles": [
+        "example/wave-function-collapse/vanilla/grammar.ts",
+        "packages/wave-function-collapse/src/grammar/model.ts"
+      ],
+      "description": "No darkening where walls meet the plaza.",
+      "codebaseChange": "Emit a blurred footprint-offset AO decal (contour offset 0-1.5 m, alpha falloff) from the grammar shell builder and multiply it into the plaza `groundMat.colorNode`; also darken the first 0.5 m of `matPlinth` by world height.",
+      "expectedBenefit": 5,
+      "effort": 2,
+      "proposedByModels": [
+        "claude-fable-5-2"
+      ],
+      "firstSeenRound": "round-001",
+      "lastSeenRound": "round-001",
+      "lastUpdated": "2026-12-07T04:50:05.257Z",
+      "seenCount": 1,
+      "status": "open",
+      "rank": 288,
+      "fileGroup": null,
+      "implementedInCommit": null,
+      "mergedIntoId": null
+    },
+    {
+      "id": "sugg-wavefunctioncollapse-a7cc5c60ff",
+      "shotId": "wave-function-collapse/fg-grammar-building",
+      "title": "Add world-space procedural stone/slate TSL textures and UVs to extruded shell & mansard roof",
+      "category": "shader",
+      "targetFiles": [
+        "packages/wave-function-collapse/src/grammar/model.ts"
+      ],
+      "description": "The mansard roof, parapet coping, ground plinth, courtyard slab, and exposed core walls are flat untextured MeshStandardNodeMaterials, and buildRoofPolyhedronGeometry emits no UV attribute at all.",
+      "codebaseChange": "In buildRoofPolyhedronGeometry, compute slope-aligned planar UVs (u along edge tangent, v along slope/elevation) and separate ridge/hip trim edges. In buildExtrudedShellGroup, attach TSL world-space colorNode/roughnessNode/normalNode weathering and slate shingle/ashlar courses (using positionWorld, normalWorld, mx_noise_float, and height-based crevice AO darkening near y = 0 and parapet inner joints) onto matMansard, matMasonry, matPlinth, matTrim, and matRoof.",
+      "expectedBenefit": 8,
+      "effort": 3,
+      "proposedByModels": [
+        "gemini-4-neon"
+      ],
+      "firstSeenRound": "round-001",
+      "lastSeenRound": "round-001",
+      "lastUpdated": "2026-12-07T05:25:28.750Z",
+      "seenCount": 1,
+      "status": "open",
+      "rank": 91,
+      "fileGroup": null,
+      "implementedInCommit": null,
+      "mergedIntoId": null
+    },
+    {
+      "id": "sugg-wavefunctioncollapse-df797baa27",
+      "shotId": "wave-function-collapse/fg-grammar-building",
+      "title": "Restore realistic facade depth scale, non-stretching corner pilasters, and mansard crown props",
+      "category": "geometry",
+      "targetFiles": [
+        "packages/wave-function-collapse/src/grammar/extrude.ts",
+        "packages/wave-function-collapse/src/grammar/model.ts"
+      ],
+      "description": "Window reveals and cornices look paper-thin due to facadeDepthScale = 0.24, bays show thin 1.5% vertical seam gaps, corner pilaster moldings stretch with building height, and mansard flat crowns remain completely bare.",
+      "codebaseChange": "Increase DEFAULT_BUILDING_EXTRUSION_OPTIONS.facadeDepthScale from 0.24 to ~0.55–0.75 (adjusting facadeInset proportionally so inner backing embeds inside the extruded masonry shell) and widen straight-bay scaleX factor from 0.985 to 1.002 to eliminate core gaps. Split buildCornerPilasterAsset into unstretched base/capital placements at y=0 and y=top plus a tiled/stone-coursed shaft, and allow extrude.ts rooftop props to populate the flat top crown of mansard volumes inset safely inside the sloped hip margin.",
+      "expectedBenefit": 7,
+      "effort": 3,
+      "proposedByModels": [
+        "gemini-4-neon"
+      ],
+      "firstSeenRound": "round-001",
+      "lastSeenRound": "round-001",
+      "lastUpdated": "2026-12-07T05:25:28.750Z",
+      "seenCount": 1,
+      "status": "open",
+      "rank": 194,
+      "fileGroup": null,
+      "implementedInCommit": null,
+      "mergedIntoId": null
+    },
+    {
+      "id": "sugg-wavefunctioncollapse-9590076aa7",
+      "shotId": "wave-function-collapse/fg-grammar-building",
+      "title": "Replace front-lit CAD turntable void with three-quarter raking sunlight and grounded outdoor plaza",
+      "category": "lighting",
+      "targetFiles": [
+        "example/wave-function-collapse/vanilla/grammar.ts"
+      ],
+      "description": "The building floats on a flat grey plane with a CAD compass ring under front-aligned lighting and a flat #bfd2e4 background, erasing shadow grounding and aerial depth.",
+      "codebaseChange": "Switch grammar.ts to use createDemoWorld (or Sky atmosphere + clouds + elevated flatPad above seaLevel) with a cross-lit raking sun angle (~65-95 deg azimuth offset from camera position), lower HemisphereLight/IBL fill ratio (hemi ~0.42, environmentIntensity ~0.32, exposure ~0.88) for crisp masonry relief, remove the CAD RingGeometry, and add a stepped limestone apron/sidewalk curb with subtle perimeter planters and ambient contact shadow around the footprint.",
+      "expectedBenefit": 9,
+      "effort": 3,
+      "proposedByModels": [
+        "gemini-4-neon"
+      ],
+      "firstSeenRound": "round-001",
+      "lastSeenRound": "round-001",
+      "lastUpdated": "2026-12-07T05:25:28.750Z",
+      "seenCount": 1,
+      "status": "open",
+      "rank": 27,
+      "fileGroup": null,
+      "implementedInCommit": null,
+      "mergedIntoId": null
+    },
+    {
+      "id": "sugg-wavefunctioncollapse-695caa878e",
+      "shotId": "wave-function-collapse/fg-grammar-building",
+      "title": "Wire per-instance tint, weathering, and subtle glass emission into grammar InstancedSynthesisView",
+      "category": "material",
+      "targetFiles": [
+        "packages/wave-function-collapse/src/grammar/extrude.ts",
+        "packages/wave-function-collapse/src/grammar/model.ts",
+        "packages/wave-function-collapse/src/three/instancing.ts"
+      ],
+      "description": "Every repeated window bay and storefront across the manor renders with identical albedo and roughness, reinforcing procedural uniformity.",
+      "codebaseChange": "In graphResultToPlacements, populate deterministic per-bay meta.tintR/G/B, meta.wear (higher on ground plinth and top cornice bays), and meta.emission. In loadGrammarDecorationLibrary and createSyntheticGrammarAssetLibrary, convert loaded MeshStandardMaterial instances to MeshStandardNodeMaterial (or attach TSL colorNode/roughnessNode hooks marked with VOLUME_ATTR_TAG) so InstancedSynthesisView.mountChunkMerged emits aTint/aWear/aEmission variation across bays.",
+      "expectedBenefit": 6,
+      "effort": 2,
+      "proposedByModels": [
+        "gemini-4-neon"
+      ],
+      "firstSeenRound": "round-001",
+      "lastSeenRound": "round-001",
+      "lastUpdated": "2026-12-07T05:25:28.750Z",
+      "seenCount": 1,
+      "status": "open",
+      "rank": 250,
+      "fileGroup": null,
+      "implementedInCommit": null,
+      "mergedIntoId": null
+    }
+  ]
+}

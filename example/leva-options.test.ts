@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { changed, levaSchema, nest, schemaValues, specSchema } from './leva-options.ts'
+import { changed, levaSchema, nest, schemaValues, specSchema } from './shared/leva-options.ts'
 
 // Stand-in for leva's `folder()`, which only wraps its arguments.
 const folder = (schema: Record<string, unknown>, settings: object) => ({ folder: schema, settings })

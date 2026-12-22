@@ -66,7 +66,7 @@ import { applyForestLight, readForestLight } from './pgmaps-forest-light'
 // so a package point (x, y, z) is drawn at (x, z, −y). An optional `water` block lists water bodies:
 // `[{ rings: [[[x, y], …], …holes], elevationMeters: number | null }]` (null = the lowest ground on the shore).
 import * as THREE from 'three/webgpu'
-import { pass } from 'three/tsl'
+import { pass, vec4 } from 'three/tsl'
 import { bloom } from 'three/addons/tsl/display/BloomNode.js'
 import { host } from './pgmaps-host'
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js'
@@ -198,7 +198,9 @@ const atmosphere = await createAtmosphere(renderer, scene, camera)
 
 const pipeline = new THREE.RenderPipeline(renderer)
 const color = pass(scene, camera).getTextureNode('output')
-pipeline.outputNode = color.add(bloom(color, 0.08, 0.3, 4)) // subtle: the HDR threshold keeps it to the sun and glints
+// Subtle bloom: the HDR threshold keeps it to the sun and glints. Opaque: leaves and impostors write their coverage as
+// alpha, and through a canvas with alpha the page's own background would show in every crown.
+pipeline.outputNode = vec4(color.add(bloom(color, 0.08, 0.3, 4)).rgb, 1)
 
 /** The scene drawn now (one package's ground, stand, far forest and water). */
 let current: Built | null = null
@@ -426,6 +428,11 @@ async function build(pkg: ScenePackage, key: string | null): Promise<Built> {
     layers: stand.layers,
     seed: 1,
     maxDistance,
+    // One tile size at every distance: a stem is in one tile however far its level reaches, so `stats.instances` is the
+    // package's stem count (the frame loop waits for it).
+    tileReach: [Infinity],
+    // The lake's mirror draws the stand too, and sees tiles above the camera's frame.
+    cullTiles: false,
     // Drawn whole for its first frames, so every level of every species gets its pipeline compiled at load rather than
     // on the first turn of the head (a 0.6 s stall); then culled to the view (CULL_MARGIN, in the frame loop).
     cullMargin: 0,
@@ -490,6 +497,7 @@ async function build(pkg: ScenePackage, key: string | null): Promise<Built> {
             tileSize: size,
             fixedCell: [tile.x, -1 - tile.y],
             maxDistance: 1250,
+            cullTiles: false,
             seed: 1,
             cullMargin: renderOptions.frustumCulling ? CULL_MARGIN : 0,
             cullNear: 220

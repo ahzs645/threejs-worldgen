@@ -1,0 +1,151 @@
+{
+  "pkg": "vehicles",
+  "updatedAt": "2026-12-07T07:20:47.031Z",
+  "screenshots": [
+    {
+      "shotId": "vehicles/env-live-town",
+      "latestRoundId": "round-001",
+      "latestReviewFile": "review-2026-12-07T05-25-28-750Z.json",
+      "latestPhotoFile": "review-2026-12-07T05-25-28-750Z-photo.jpg",
+      "latestScoreOutOf50": 22.7,
+      "openSuggestions": 4
+    },
+    {
+      "shotId": "vehicles/fg-gallery-cars",
+      "latestRoundId": "round-001",
+      "latestReviewFile": "review-2026-12-07T05-25-28-751Z.json",
+      "latestPhotoFile": "review-2026-12-07T05-25-28-751Z-photo.jpg",
+      "latestScoreOutOf50": 19.5,
+      "openSuggestions": 4
+    },
+    {
+      "shotId": "vehicles/fg-gallery-overview",
+      "latestRoundId": "round-001",
+      "latestReviewFile": "review-2026-12-07T05-25-28-752Z.json",
+      "latestPhotoFile": "review-2026-12-07T05-25-28-752Z-photo.jpg",
+      "latestScoreOutOf50": 18,
+      "openSuggestions": 4
+    },
+    {
+      "shotId": "vehicles/fg-gallery-rvs",
+      "latestRoundId": "round-001",
+      "latestReviewFile": "review-2026-12-07T05-25-28-753Z.json",
+      "latestPhotoFile": "review-2026-12-07T05-25-28-753Z-photo.jpg",
+      "latestScoreOutOf50": 21.8,
+      "openSuggestions": 3
+    },
+    {
+      "shotId": "vehicles/fg-gallery-trucks",
+      "latestRoundId": "round-001",
+      "latestReviewFile": "review-2026-12-07T05-25-28-754Z.json",
+      "latestPhotoFile": "review-2026-12-07T05-25-28-754Z-photo.jpg",
+      "latestScoreOutOf50": 19.3,
+      "openSuggestions": 4
+    },
+    {
+      "shotId": "vehicles/fg-live-harbour-carrier",
+      "latestRoundId": "round-001",
+      "latestReviewFile": "review-2026-12-07T05-25-28-755Z.json",
+      "latestPhotoFile": "review-2026-12-07T05-25-28-755Z-photo.jpg",
+      "latestScoreOutOf50": 17.2,
+      "openSuggestions": 4
+    }
+  ],
+  "reviews": [
+    {
+      "shotId": "vehicles/env-live-town",
+      "roundId": "round-001",
+      "timestamp": "2026-12-07T05:25:28.750Z",
+      "reviewFile": "review-2026-12-07T05-25-28-750Z.json",
+      "photoFile": "review-2026-12-07T05-25-28-750Z-photo.jpg",
+      "scoreOutOf50": 22.7,
+      "models": [
+        "gemini-4-neon"
+      ],
+      "openSuggestions": 4,
+      "doneSuggestions": 0
+    },
+    {
+      "shotId": "vehicles/fg-gallery-cars",
+      "roundId": "round-001",
+      "timestamp": "2026-12-07T05:25:28.750Z",
+      "reviewFile": "review-2026-12-07T05-25-28-751Z.json",
+      "photoFile": "review-2026-12-07T05-25-28-751Z-photo.jpg",
+      "scoreOutOf50": 19.5,
+      "models": [
+        "gemini-4-neon"
+      ],
+      "openSuggestions": 4,
+      "doneSuggestions": 0
+    },
+    {
+      "shotId": "vehicles/fg-gallery-overview",
+      "roundId": "round-001",
+      "timestamp": "2026-12-07T05:25:28.750Z",
+      "reviewFile": "review-2026-12-07T05-25-28-752Z.json",
+      "photoFile": "review-2026-12-07T05-25-28-752Z-photo.jpg",
+      "scoreOutOf50": 18,
+      "models": [
+        "gemini-4-neon"
+      ],
+      "openSuggestions": 4,
+      "doneSuggestions": 0
+    },
+    {
+      "shotId": "vehicles/fg-gallery-rvs",
+      "roundId": "round-001",
+      "timestamp": "2026-12-07T05:25:28.750Z",
+      "reviewFile": "review-2026-12-07T05-25-28-753Z.json",
+      "photoFile": "review-2026-12-07T05-25-28-753Z-photo.jpg",
+      "scoreOutOf50": 21.8,
+      "models": [
+        "gemini-4-neon"
+      ],
+      "openSuggestions": 3,
+      "doneSuggestions": 1
+    },
+    {
+      "shotId": "vehicles/fg-gallery-trucks",
+      "roundId": "round-001",
+      "timestamp": "2026-12-07T05:25:28.750Z",
+      "reviewFile": "review-2026-12-07T05-25-28-754Z.json",
+      "photoFile": "review-2026-12-07T05-25-28-754Z-photo.jpg",
+      "scoreOutOf50": 19.3,
+      "models": [
+        "gemini-4-neon"
+      ],
+      "openSuggestions": 4,
+      "doneSuggestions": 0
+    },
+    {
+      "shotId": "vehicles/fg-live-harbour-carrier",
+      "roundId": "round-001",
+      "timestamp": "2026-12-07T05:25:28.750Z",
+      "reviewFile": "review-2026-12-07T05-25-28-755Z.json",
+      "photoFile": "review-2026-12-07T05-25-28-755Z-photo.jpg",
+      "scoreOutOf50": 17.2,
+      "models": [
+        "gemini-4-neon"
+      ],
+      "openSuggestions": 4,
+      "doneSuggestions": 0
+    }
+  ],
+  "rounds": [
+    {
+      "roundId": "round-001",
+      "timestamp": "2026-12-07T05:25:28.750Z",
+      "shotCount": 6,
+      "averageScoreOutOf50": 19.8,
+      "averageSpecificOutOf10": 3,
+      "averageTotalOutOf60": 22.7,
+      "averageByModel": {
+        "gemini-4-neon": 19.8
+      }
+    }
+  ],
+  "totals": {
+    "openSuggestions": 23,
+    "doneSuggestions": 1
+  }
+}

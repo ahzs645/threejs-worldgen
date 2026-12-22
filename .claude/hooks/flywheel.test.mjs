@@ -85,6 +85,7 @@ test('each side-flow rule matches its example signals', () => {
     confused: 'what do you mean by floating origin here',
     idea: 'should we split the sky package in two',
     review: 'please review this before i merge it',
+    'world-feature': 'we need a way to have forests with variable level of detail throughout the demos',
   }
   for (const r of rules) assert.deepEqual(fw.matchRules(examples[r.id], rules).map((x) => x.id).includes(r.id), true, r.id)
   assert.equal(fw.matchRules('add a debugger option', rules).some((r) => r.id === 'hard-bug'), false) // whole words only

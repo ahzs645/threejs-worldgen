@@ -6,7 +6,7 @@
  *
  * @module threejs-vehicles/react
  */
-import { useEffect, useImperativeHandle, useMemo, type Ref } from 'react'
+import { useEffect, useImperativeHandle, useRef, useState, type Ref } from 'react'
 import { useFrame, useThree } from '@react-three/fiber'
 import type { Renderer } from 'three/webgpu'
 import { Fleet as FleetImpl, Vehicle as VehicleImpl, type VehicleSettings } from './fleet.ts'
@@ -44,18 +44,28 @@ export interface FleetProps extends FleetInput {
  * <Fleet roads={city.graph} groups={[{ type: 'car', count: 300, route: { kind: 'roads' } }]} lights={night} exposure={{ rain: 1 }} />
  * ```
  */
-export function Fleet({ ref, roads = null, height, env, look, ...settings }: FleetProps): React.JSX.Element {
-  const fleet = useMemo(() => new FleetImpl(settings, { roads, height, look }), [look])
-  useEffect(() => () => fleet.dispose(), [fleet])
+export function Fleet({ ref, roads = null, height, env, look, ...settings }: FleetProps): React.JSX.Element | null {
+  const [fleet, setFleet] = useState<FleetImpl | null>(null)
+  const latest = useRef({ settings, roads, height })
+  latest.current = { settings, roads, height }
   useEffect(() => {
-    fleet.setRoads(roads)
+    const { settings: s, roads: r, height: h } = latest.current
+    const f = new FleetImpl(s, { roads: r, height: h, look })
+    setFleet(f)
+    return () => {
+      f.dispose()
+      setFleet(null)
+    }
+  }, [look])
+  useEffect(() => {
+    fleet?.setRoads(roads)
   }, [fleet, roads])
   useEffect(() => {
-    fleet.reset(settings)
+    fleet?.reset(settings)
   })
-  useImperativeHandle(ref, () => fleet, [fleet])
-  useFrame((_, delta) => fleet.update(delta, env))
-  return <primitive object={fleet.object} />
+  useImperativeHandle(ref, () => fleet!, [fleet])
+  useFrame((_, delta) => fleet?.update(delta, env))
+  return fleet ? <primitive object={fleet.object} /> : null
 }
 
 /** Props of `<Traffic>`: every {@link TrafficSettings} setting plus the ones below. */
@@ -81,19 +91,29 @@ export interface TrafficProps extends Partial<TrafficSettings> {
  * <Traffic roads={city.graph} max={150} population={0.7} trains={2} rail={railLoop} />
  * ```
  */
-export function Traffic({ ref, roads = null, height, env, look, ...settings }: TrafficProps): React.JSX.Element {
+export function Traffic({ ref, roads = null, height, env, look, ...settings }: TrafficProps): React.JSX.Element | null {
   const camera = useThree((state) => state.camera)
-  const traffic = useMemo(() => new TrafficImpl(settings, { roads, height, look }), [look])
-  useEffect(() => () => traffic.dispose(), [traffic])
+  const [traffic, setTraffic] = useState<TrafficImpl | null>(null)
+  const latest = useRef({ settings, roads, height })
+  latest.current = { settings, roads, height }
   useEffect(() => {
-    traffic.setRoads(roads)
+    const { settings: s, roads: r, height: h } = latest.current
+    const t = new TrafficImpl(s, { roads: r, height: h, look })
+    setTraffic(t)
+    return () => {
+      t.dispose()
+      setTraffic(null)
+    }
+  }, [look])
+  useEffect(() => {
+    traffic?.setRoads(roads)
   }, [traffic, roads])
   useEffect(() => {
-    traffic.reset(settings)
+    traffic?.reset(settings)
   })
-  useImperativeHandle(ref, () => traffic, [traffic])
-  useFrame((_, delta) => traffic.update(delta, camera))
-  return <primitive object={traffic.object} />
+  useImperativeHandle(ref, () => traffic!, [traffic])
+  useFrame((_, delta) => traffic?.update(delta, camera))
+  return traffic ? <primitive object={traffic.object} /> : null
 }
 
 /** Props of `<Vehicle>`: every {@link VehicleSettings} setting plus a ref and an environment. */
@@ -112,15 +132,24 @@ export interface VehicleProps extends Partial<VehicleSettings> {
  * <group position={[0, 0, 5]}><Vehicle type="car" params={{ style: 'suv' }} speed={6} states={{ snow: 0.7 }} /></group>
  * ```
  */
-export function Vehicle({ ref, env, ...settings }: VehicleProps): React.JSX.Element {
-  const vehicle = useMemo(() => new VehicleImpl(settings), [])
-  useEffect(() => () => vehicle.dispose(), [vehicle])
+export function Vehicle({ ref, env, ...settings }: VehicleProps): React.JSX.Element | null {
+  const [vehicle, setVehicle] = useState<VehicleImpl | null>(null)
+  const latest = useRef(settings)
+  latest.current = settings
   useEffect(() => {
-    vehicle.reset(settings)
+    const v = new VehicleImpl(latest.current)
+    setVehicle(v)
+    return () => {
+      v.dispose()
+      setVehicle(null)
+    }
+  }, [])
+  useEffect(() => {
+    vehicle?.reset(settings)
   })
-  useImperativeHandle(ref, () => vehicle, [vehicle])
-  useFrame((_, delta) => vehicle.update(delta, env))
-  return <primitive object={vehicle.object} />
+  useImperativeHandle(ref, () => vehicle!, [vehicle])
+  useFrame((_, delta) => vehicle?.update(delta, env))
+  return vehicle ? <primitive object={vehicle.object} /> : null
 }
 
 /** Props of `<Exhaust>`: every {@link ExhaustInput} setting plus the fleet it smokes for. */
@@ -144,12 +173,21 @@ export interface ExhaustProps extends ExhaustInput {
  */
 export function Exhaust({ fleet, ref, ...settings }: ExhaustProps): null {
   const { gl, camera } = useThree()
-  const exhaust = useMemo(() => new VehicleExhaust(fleet, settings), [fleet])
-  useEffect(() => () => exhaust.dispose(), [exhaust])
+  const [exhaust, setExhaust] = useState<VehicleExhaust | null>(null)
+  const latest = useRef(settings)
+  latest.current = settings
   useEffect(() => {
-    exhaust.reset(settings)
+    const e = new VehicleExhaust(fleet, latest.current)
+    setExhaust(e)
+    return () => {
+      e.dispose()
+      setExhaust(null)
+    }
+  }, [fleet])
+  useEffect(() => {
+    exhaust?.reset(settings)
   })
-  useImperativeHandle(ref, () => exhaust, [exhaust])
-  useFrame((_, delta) => exhaust.update(gl as unknown as Renderer, delta, camera)) // after the fleet (mounted after it); a positive priority would take over rendering
+  useImperativeHandle(ref, () => exhaust!, [exhaust])
+  useFrame((_, delta) => exhaust?.update(gl as unknown as Renderer, delta, camera)) // after the fleet (mounted after it); a positive priority would take over rendering
   return null
 }

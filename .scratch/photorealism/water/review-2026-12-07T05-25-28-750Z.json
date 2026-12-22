@@ -1,0 +1,232 @@
+{
+  "shotId": "water/env-coast-breeze",
+  "pkg": "water",
+  "scene": "water/vanilla/water.html",
+  "url": "water/vanilla/water.html?preset=breeze",
+  "kind": "environment",
+  "subject": "Coastal bay under breeze waves showing Gerstner swells, shallow-water absorption, foam, and sailboat",
+  "sourceFiles": [
+    "packages/water/src/ocean.ts",
+    "packages/water/src/rivers.ts",
+    "packages/water/src/lakes.ts",
+    "packages/water/src/prepass.ts",
+    "example/water/vanilla/water.ts"
+  ],
+  "roundId": "round-001",
+  "timestamp": "2026-12-07T05:25:28.750Z",
+  "reviewTimestamp": "2026-12-07T05-25-28-750Z",
+  "photo": "review-2026-12-07T05-25-28-750Z-photo.jpg",
+  "averageScoreOutOf50": 5.3,
+  "reviewsByModel": {
+    "gemini-4-neon": {
+      "model": "gemini-4-neon",
+      "timestamp": "2026-12-07T05:25:28.750Z",
+      "scoreOutOf50": 5.3,
+      "maxScore": 50,
+      "percent": 10.6,
+      "questions": [
+        {
+          "id": "lighting_contrast_shadow",
+          "factor": "Lighting & Shadow Contrast",
+          "maxScore": 5,
+          "score": 0.5,
+          "rationale": "The lower 92% of the frame is a dark, nearly uniform olive-brown surface (RGB ~28–45) with almost no directional key/fill contrast, cast shadows, wave specular glints, or lit landform separation. In planet mode, HemisphereLight in example/water/vanilla/water.ts uses world +Y while local up.y at (-10, -150) is -0.174, inverting sky/ground bounce, while cloudShadowStrength (0.78) and null scene.environment crush surface lighting."
+        },
+        {
+          "id": "grounding_contact_shadows",
+          "factor": "Grounding & Contact AO",
+          "maxScore": 5,
+          "score": 0,
+          "rationale": "Zero scene objects, sailboat, rocks, trees, or water-to-land shoreline transitions appear in the image; the sailboat placed at seaLevel + 0.35 m is buried ~34 m underground beneath the inland hillside, leaving nothing grounded in frame."
+        },
+        {
+          "id": "material_pbr_response",
+          "factor": "PBR Material Differentiation",
+          "maxScore": 5,
+          "score": 0.3,
+          "rationale": "No water surface, Fresnel sky reflection, GGX glint, or shallow-water Beer-Lambert refraction is visible at all; the entire lower 92% reads as a flat, dull matte brown-olive gradient with negligible specular or roughness differentiation."
+        },
+        {
+          "id": "micro_detail_texture_scale",
+          "factor": "Micro-Detail & Texture Scale",
+          "maxScore": 5,
+          "score": 0.3,
+          "rationale": "Only faint low-contrast noise (local 3x3 high-pass std ~0.5/255) is present on the dark terrain slope, with no readable soil grit, grass blades, rock strata, capillary ripples, or real-world metric scale cues."
+        },
+        {
+          "id": "geometry_silhouette_proportions",
+          "factor": "Geometry & Silhouette Fidelity",
+          "maxScore": 5,
+          "score": 0.5,
+          "rationale": "Only a gently bowed planetary horizon arc with a slight terrain rise on the far upper-left edge is visible; there are no coastal cliffs, beach contours, wave crests, or sailboat hull/mast/sail silhouettes."
+        },
+        {
+          "id": "anti_tiling_artifact_freedom",
+          "factor": "Anti-Tiling & Artifact Freedom",
+          "maxScore": 5,
+          "score": 1.5,
+          "rationale": "No repeating UV grid tiling is visible on the dim slope, but severe geometric occlusion/clipping hides the entire ocean mesh and sailboat beneath inland terrain, and faint 1-pixel bright edge specks appear near the curved horizon seam."
+        },
+        {
+          "id": "atmosphere_sky_depth",
+          "factor": "Atmosphere & Aerial Depth",
+          "maxScore": 5,
+          "score": 1,
+          "rationale": "Only a narrow 6–8% strip of flat grey-blue sky appears above the curved horizon because SurfaceControls pitches down 0.45 rad (25.8 deg), cropping the clouds. Moreover, scene.fog.density is forced to 0 when WeatherAtmosphere is enabled even though WeatherAtmosphere's aerialVeil fades to 0 below 2420 m altitude, leaving no aerial perspective across the ground."
+        },
+        {
+          "id": "color_albedo_tonemapping",
+          "factor": "Natural Albedos & Tonemapping",
+          "maxScore": 5,
+          "score": 0.6,
+          "rationale": "Severe exposure mismatch between the pale grey sky strip (RGB ~170–192) and the severely underlit dark muddy jungle floor (RGB ~27–45, median [33, 32, 24]). Natural coastal sand, sunlit foliage, and turquoise-to-navy water colors are completely absent."
+        },
+        {
+          "id": "scene_density_composition",
+          "factor": "Scene Detail Density & Transitions",
+          "maxScore": 5,
+          "score": 0.2,
+          "rationale": "The frame is ~92% empty dark brown ground and ~8% featureless sky strip, with zero water, zero sailboat, zero shoreline foam, zero grass/trees/rocks, and a downward camera pitch that misses the coastal horizon composition."
+        },
+        {
+          "id": "photographic_plausibility",
+          "factor": "Overall Photographic Plausibility",
+          "maxScore": 5,
+          "score": 0.4,
+          "rationale": "Reads as a misframed, dark synthetic terrain test rather than a coastal bay photograph; the intended subject (breeze ocean waves, shallow-water absorption, foam, and sailboat) is completely missing from the render."
+        }
+      ],
+      "specificQuestions": [
+        {
+          "question": "Are Gerstner swells, shallow-water Beer-Lambert absorption, and shoreline/whitecap foam visible and physically legible?",
+          "score": 0,
+          "answer": "No ocean water is visible anywhere in the frame. findCoast() in example/water/vanilla/water.ts lands at (-10, -150) at 34.51 m elevation ~1.5 km inland, so the sea-level Ocean mesh is occluded underground across the camera's field of view."
+        },
+        {
+          "question": "Is the moored sailboat properly positioned at the waterline and casting credible screen-space reflections?",
+          "score": 0,
+          "answer": "No; boatWorldPos in example/water/vanilla/water.ts is placed 50 m from the findCoast() origin at seaLevel + 0.35 m (0.35 m) where terrain elevation is ~34 m, burying the boat completely underground."
+        },
+        {
+          "question": "Is the coastal sky, horizon curvature, and terrain relief balanced cleanly in the composition?",
+          "score": 0.8,
+          "answer": "No; SurfaceControls default elevation (0.45 rad) aims the camera steep downward at the hillside, leaving only a 6–8% sky strip at the top while WeatherAtmosphere aerialVeil is faded out at surface altitude and scene.fog is disabled."
+        }
+      ],
+      "summary": "Critical scene framing and lighting failure (5.3/50): findCoast() in example/water/vanilla/water.ts steps on a coarse 5-degree grid and picks an inland jungle hillside (-10, -150 at 34.51 m elevation, ~1.5 km from sea level), so both the Ocean mesh and the moored sailboat are buried beneath dark terrain while SurfaceControls pitches down 25.8 deg onto a dim, featureless brown-olive slope (RGB ~33, 32, 24) with no aerial fog, inverted HemisphereLight, and null environment IBL.",
+      "defectsObserved": [
+        "Complete absence of ocean water, Gerstner waves, shallow-water absorption, and shoreline foam because findCoast() picks an inland point at 34.51 m elevation with no water within 600+ m.",
+        "Sailboat buried ~33 m underground because boatWorldPos assumes seaLevel + 0.35 m exists 50 m from findCoast() without verifying bathymetry/terrain height.",
+        "Severe underexposure of the visible jungle terrain (RGB [27..45]) due to dark mud/grass groundTint, cloudShadowStrength (0.78), null scene.environment in planet mode, and world-+Y HemisphereLight shining groundColor upward where local up.y = -0.174.",
+        "Camera pitch (elevation = 0.45 rad) crops sky and clouds down to a thin 6–8% top strip; scene.fog.density = 0 and WeatherAtmosphere aerialVeil altFade = 0 below 2420 m yield zero surface haze.",
+        "Scattered 1-pixel bright edge specks along the curved distant horizon ridge."
+      ]
+    }
+  },
+  "suggestions": [
+    {
+      "id": "sugg-water-16af29904a",
+      "shotId": "water/env-coast-breeze",
+      "title": "Fix findCoast(), camera framing, and bathymetry-verified boat mooring",
+      "category": "scene-detail",
+      "targetFiles": [
+        "example/water/vanilla/water.ts"
+      ],
+      "description": "findCoast() scans on a 5-degree (~10.5 km) grid checking only 1 < elevation < 45 and continentalness < 0.08, landing 1.5 km inland at (-10, -150) where terrain is 34.5 m high; SurfaceControls then looks down at 0.45 rad from 260 m, hiding the ocean and burying boatWorldPos underground.",
+      "codebaseChange": "In example/water/vanilla/water.ts, refine findCoast() to scan at ~1-degree resolution (and step radially toward lower ground) for a true coastal crossing where cf.height(0,0) is between 0.5 m and 8 m and a sample within 120 m drops below seaLevel - 2 m while another rises above +3 m. Aim SurfaceControls across the shoreline toward open water at a lower grazing elevation (~0.16–0.22 rad) so the bay, shoreline, sailboat, and sky/clouds share the frame, and place boatWorldPos only at a verified offshore coordinate where cf.height < seaLevel - 2.5 m.",
+      "expectedBenefit": 10,
+      "effort": 2,
+      "proposedByModels": [
+        "gemini-4-neon"
+      ],
+      "firstSeenRound": "round-001",
+      "lastSeenRound": "round-001",
+      "lastUpdated": "2026-12-07T07:20:46.954Z",
+      "seenCount": 1,
+      "status": "done",
+      "rank": 2,
+      "fileGroup": "group-02-biomes-bcafa0",
+      "implementedInCommit": null,
+      "mergedIntoId": "sugg-water-c03f66f7eb",
+      "implementedInRound": "round-002"
+    },
+    {
+      "id": "sugg-water-bd84450daa",
+      "shotId": "water/env-coast-breeze",
+      "title": "Fix spherical HemisphereLight orientation, planet-mode sky IBL, and low-altitude aerial fog",
+      "category": "lighting",
+      "targetFiles": [
+        "example/water/vanilla/water.ts",
+        "packages/weathering/src/atmosphere.ts"
+      ],
+      "description": "In planet mode, HemisphereLight stays world-+Y aligned (shining groundColor #2b241c onto southern-hemisphere terrain), scene.environment is left null (starving PBR terrain/boat of sky bounce and forcing Water onto a 2-color fallback gradient), and scene.fog.density is zeroed while WeatherAtmosphere aerialVeil fades to zero below 2420 m.",
+      "codebaseChange": "In example/water/vanilla/water.ts, replace or supplement the world-Y HemisphereLight with a local-up-aligned sky fill (or ambient + directional sky-bounce oriented along local frame up) and generate a lightweight sky PMREM environment texture for scene.environment and ocean.set({ environment }) in planet mode. Re-enable distance fog in water.ts below cloud altitude (or adjust altFade in WeatherAtmosphere.createAerialMaterial in packages/weathering/src/atmosphere.ts so low-altitude horizon haze remains active until ground fog takes over).",
+      "expectedBenefit": 9,
+      "effort": 3,
+      "proposedByModels": [
+        "gemini-4-neon"
+      ],
+      "firstSeenRound": "round-001",
+      "lastSeenRound": "round-001",
+      "lastUpdated": "2026-12-07T07:20:46.954Z",
+      "seenCount": 1,
+      "status": "done",
+      "rank": 5,
+      "fileGroup": "group-02-biomes-bcafa0",
+      "implementedInCommit": null,
+      "mergedIntoId": "sugg-water-4ff9d04425",
+      "implementedInRound": "round-002"
+    },
+    {
+      "id": "sugg-water-954ca2e60a",
+      "shotId": "water/env-coast-breeze",
+      "title": "Replace boxy sailboat primitives with curved hull/sail geometry, wave buoyancy, and coastal scatter",
+      "category": "geometry",
+      "targetFiles": [
+        "example/water/vanilla/water.ts",
+        "packages/water/src/ocean.ts"
+      ],
+      "description": "The boat is built from two BoxGeometry blocks, an 8-sided cylinder, and two flat triangles, does not sample ocean.waterAt() for wave heave/tilt in planet mode, and the coast has no grass, rocks, or coastal vegetation for WaterPrepass SSR or shoreline contact foam.",
+      "codebaseChange": "In example/water/vanilla/water.ts, construct a tapered curved hull BufferGeometry with deck trim, boom, rigging stays, and a cambered multi-segment cloth sail; in the planet render loop call ocean.waterAt(boat.position.x, boat.position.y, boat.position.z) to update boat vertical heave and quaternion alignment to the wave normal; and place shoreline boulders/coastal props around the beach headland to anchor SSR reflections and contact foam.",
+      "expectedBenefit": 8,
+      "effort": 3,
+      "proposedByModels": [
+        "gemini-4-neon"
+      ],
+      "firstSeenRound": "round-001",
+      "lastSeenRound": "round-001",
+      "lastUpdated": "2026-12-07T05:25:28.750Z",
+      "seenCount": 1,
+      "status": "open",
+      "rank": 41,
+      "fileGroup": null,
+      "implementedInCommit": null,
+      "mergedIntoId": null
+    },
+    {
+      "id": "sugg-water-3d07c085ef",
+      "shotId": "water/env-coast-breeze",
+      "title": "Add directional solar aureole and wind-slick roughness variation to fallback sky reflections",
+      "category": "shader",
+      "targetFiles": [
+        "packages/water/src/material.ts"
+      ],
+      "description": "When environment is null (planet mode in water.ts), createWaterMaterial reflects a purely vertical 2-color skyGradient lacking solar horizon glow or directional wind-band contrast across breeze swells.",
+      "codebaseChange": "In packages/water/src/material.ts inside createWaterMaterial, enhance skyGradient with a directional Mie forward-scatter lobe around u.sunDirection tinted by u.sunColor and modulated by sunUp, and strengthen windSlick roughness contrast along u.detailDirection so open-bay breeze swells show natural calm/rippled slick bands.",
+      "expectedBenefit": 7,
+      "effort": 3,
+      "proposedByModels": [
+        "gemini-4-neon"
+      ],
+      "firstSeenRound": "round-001",
+      "lastSeenRound": "round-001",
+      "lastUpdated": "2026-12-07T05:25:28.750Z",
+      "seenCount": 1,
+      "status": "open",
+      "rank": 72,
+      "fileGroup": null,
+      "implementedInCommit": null,
+      "mergedIntoId": null
+    }
+  ]
+}

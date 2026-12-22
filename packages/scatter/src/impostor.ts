@@ -2,8 +2,13 @@ import {
   Box3,
   Color,
   LinearFilter,
-  type Mesh,
+  LinearMipmapLinearFilter,
+  Mesh,
+  MeshBasicNodeMaterial,
   MeshStandardNodeMaterial,
+  NearestFilter,
+  NoBlending,
+  NoColorSpace,
   type NodeMaterial,
   OrthographicCamera,
   PlaneGeometry,
@@ -28,12 +33,20 @@ import {
   cos,
   cross,
   diffuseColor,
+  dot,
   float,
+  floor,
+  Fn,
+  If,
+  int,
+  Loop,
   max,
+  min,
+  modelWorldMatrix,
+  modelWorldMatrixInverse,
   normalize,
   normalWorld,
   positionGeometry,
-  round,
   select,
   sin,
   step,
@@ -65,10 +78,10 @@ export interface ImpostorOptions {
   /** Alpha below which impostor pixels are discarded. */
   alphaTest: number
   /**
-   * `'none'`: the colour atlas is sampled at full resolution at any distance (bright texels such as pale bark alias
-   * into speckle once a view is a few pixels across). `'coverage'`: the atlas is read back after the bake and given
-   * mipmaps, each view reduced on its own and its alpha scaled so the alpha test keeps the base level's coverage
-   * (Castaño); needs `size / frames` to be a power of two (`size: 896, frames: 7`), else it falls back to `'none'`.
+   * `'none'`: the colour atlas has plain (box filtered) mipmaps, so a far view's thin parts fall under the alpha test
+   * and the crown wears away. `'coverage'`: the atlas is read back after the bake and given its own mipmaps, each view
+   * reduced on its own and its alpha scaled so the alpha test keeps the base level's coverage (Castaño); needs
+   * `size / frames` to be a power of two (`size: 896, frames: 7`), else it falls back to `'none'`.
    */
   mipmaps: 'none' | 'coverage'
 }
@@ -111,8 +124,9 @@ export interface ImpostorSurface {
   /** Baked coverage (alpha-tested against `options.alphaTest`). */
   alpha: Node<'float'>
   /**
-   * World-space normal of the surface pixel shown (the mesh's `normalWorld` at that pixel, turned by the instance's
-   * `scatterParams.x` yaw). It does not change with the view, so weather driven by it (snow on upward faces) is the
+   * Normal of the surface pixel shown (the mesh's `normalWorld` at that pixel, turned by the instance's
+   * `scatterParams.x` yaw), in the impostor mesh's local space: world space unless the Scatter has a `frame` (then up
+   * is the frame's up). It does not change with the view, so weather driven by it (snow on upward faces) is the
    * same at every view and matches the mesh levels.
    */
   normal: Node<'vec3'>
@@ -178,18 +192,22 @@ export async function bakeImpostor(
   scene.add(root)
   const camera = new OrthographicCamera(-R, R, R, -R, R * 0.5, R * 3.5)
 
-  const makeTarget = (srgb: boolean) => {
+  const makeTarget = (srgb: boolean, mipmaps: boolean, depth: boolean) => {
     const rt = new RenderTarget(o.size, o.size, {
-      depthBuffer: true,
-      generateMipmaps: false,
-      minFilter: LinearFilter,
-      magFilter: LinearFilter
+      depthBuffer: depth,
+      generateMipmaps: mipmaps,
+      minFilter: mipmaps ? LinearMipmapLinearFilter : NearestFilter,
+      magFilter: mipmaps ? LinearFilter : NearestFilter
     })
-    if (srgb) rt.texture.colorSpace = SRGBColorSpace
+    rt.texture.colorSpace = srgb ? SRGBColorSpace : NoColorSpace
     return rt
   }
-  const albedoTarget = makeTarget(true)
-  const normalTarget = makeTarget(false)
+  // Bake crisp un-interpolated frames first, then dilate into the mipmapped atlases so transparent clear-colour
+  // texels (0, 0, 0, 0) never bleed dark fringes at silhouette boundaries or lower mip levels.
+  const rawAlbedoTarget = makeTarget(true, false, true)
+  const rawNormalTarget = makeTarget(false, false, true)
+  const albedoTarget = makeTarget(true, true, false)
+  const normalTarget = makeTarget(false, true, false)
 
   const previous = {
     target: renderer.getRenderTarget(),
@@ -206,15 +224,35 @@ export async function bakeImpostor(
     return b
   }
   const passes: [RenderTarget, (m: Material) => Material][] = [
-    [albedoTarget, convertFor('albedo')],
-    [normalTarget, convertFor('normal')]
+    [rawAlbedoTarget, convertFor('albedo')],
+    [rawNormalTarget, convertFor('normal')]
   ]
+  const dilateGeo = new PlaneGeometry(2, 2)
+  const dilateCamera = new OrthographicCamera(-1, 1, 1, -1, 0, 2)
+  dilateCamera.position.set(0, 0, 1)
+  dilateCamera.lookAt(0, 0, 0)
+  dilateCamera.updateMatrixWorld()
+  const dilatePasses: [RenderTarget, MeshBasicNodeMaterial][] = [
+    [albedoTarget, createDilateMaterial(rawAlbedoTarget.texture, rawAlbedoTarget.texture, o.size, frames, false)],
+    [normalTarget, createDilateMaterial(rawNormalTarget.texture, rawAlbedoTarget.texture, o.size, frames, true)]
+  ]
+  const dilateScene = new Scene()
+  const dilateMesh = new Mesh(dilateGeo, dilatePasses[0][1])
+  dilateScene.add(dilateMesh)
+  // The bake can run while the page's render loop is live (lazy impostors, common 105): hand the renderer back in its
+  // own state before every await, so a frame drawn meanwhile goes to the canvas and not into a bake target.
+  const compileBetweenFrames = (s: Scene, c: OrthographicCamera) => {
+    renderer.setRenderTarget(previous.target)
+    renderer.autoClear = previous.autoClear
+    renderer.setClearColor(previous.clearColor, previous.clearAlpha)
+    return renderer.compileAsync(s, c)
+  }
   try {
     for (const [target, convert] of passes) {
       for (const { mesh, material } of meshes) {
         mesh.material = Array.isArray(material) ? material.map(convert) : convert(material)
       }
-      await renderer.compileAsync(scene, camera)
+      await compileBetweenFrames(scene, camera)
       renderer.setRenderTarget(target)
       renderer.setClearColor(0x000000, 0)
       renderer.clear()
@@ -239,23 +277,35 @@ export async function bakeImpostor(
       }
       renderer.autoClear = previous.autoClear
     }
+    for (const [target, mat] of dilatePasses) {
+      dilateMesh.material = mat
+      await compileBetweenFrames(dilateScene, dilateCamera)
+      renderer.setRenderTarget(target)
+      renderer.setClearColor(0x000000, 0)
+      renderer.clear()
+      renderer.render(dilateScene, dilateCamera)
+    }
   } finally {
     for (const { mesh, material } of meshes) mesh.material = material
     // Free the bake's render objects (pipelines, per-object binding buffers): the renderer keeps them alive until their
     // material is disposed. They are only used by this bake and every draw has been submitted, so this is safe.
     for (const m of baked.values()) m.dispose()
+    for (const [, mat] of dilatePasses) mat.dispose()
+    dilateGeo.dispose()
+    rawAlbedoTarget.dispose()
+    rawNormalTarget.dispose()
     renderer.setRenderTarget(previous.target)
     renderer.autoClear = previous.autoClear
     renderer.setClearColor(previous.clearColor, previous.clearAlpha)
   }
 
   const geometry = quad()
-  // The colour atlas read back and given coverage-preserving mipmaps, each view cell reduced on its own (none when the
-  // cells are not a power of two or the read fails: the atlas stays as baked).
+  // The dilated colour atlas read back and given coverage-preserving mipmaps, each view cell reduced on its own (none
+  // when the cells are not a power of two or the read fails: the atlas stays as baked).
   const read = o.mipmaps === 'coverage' ? await readAtlas(renderer, albedoTarget) : null
   const levels = read ? colourLevels(read, o.size, frames, o.alphaTest) : null
   const albedo = levels ? colourTexture(levels) : null
-  // The read-back atlas replaces the baked one: nothing samples the render target (its colour and depth) again.
+  // The read-back atlas replaces the baked one: nothing samples the render target again.
   if (albedo) albedoTarget.dispose()
   const surfaceBytes = levels && keepAtlas ? await readAtlas(renderer, normalTarget) : null
   const { material, surface } = createImpostorMaterial(
@@ -408,8 +458,76 @@ function basisNode(d: any) {
   return { right, up: cross(d, right) }
 }
 
+/** Border dilation radius in texels inside each atlas cell before mipmap generation. */
+const DILATE_RADIUS = 5
+
 /**
- * The impostor material. Per instance it reads `scatterPosition` (xyz = world base position, w = scale) and
+ * Fullscreen post-bake dilation pass: preserves opaque texels verbatim and fills transparent background texels within
+ * {@link DILATE_RADIUS} pixels from the nearest opaque texel inside the same atlas cell. Coverage comes from the
+ * albedo pass so normal-atlas pixels with `mask === 0` (trunks, rocks) are still treated as solid surface.
+ */
+function createDilateMaterial(
+  source: Texture,
+  coverage: Texture,
+  size: number,
+  frames: number,
+  isNormal: boolean
+): MeshBasicNodeMaterial {
+  const texel = float(1).div(size)
+  const dilate = Fn(() => {
+    const gridUv = uv() as any
+    const cell = min(floor(gridUv.mul(frames)), vec2(frames - 1))
+    const cellMin = cell.div(frames).add(texel.mul(0.5))
+    const cellMax = cell.add(1).div(frames).sub(texel.mul(0.5))
+    const toAtlasUv = (p: any) => vec2(p.x, float(1).sub(p.y))
+
+    const centerUv = toAtlasUv(clamp(gridUv, cellMin, cellMax))
+    const cov = texture(coverage, centerUv, 0)
+    const center = isNormal ? texture(source, centerUv, 0) : cov
+    const out = (isNormal ? vec4(0.5, 0.5, 0.85, 0) : vec4(0, 0, 0, 0)).toVar()
+
+    If(cov.a.greaterThanEqual(0.5), () => {
+      out.assign(center)
+    }).Else(() => {
+      const bestDist = float(1e6).toVar()
+      Loop(
+        { start: int(-DILATE_RADIUS), end: int(DILATE_RADIUS), type: 'int', condition: '<=' },
+        { start: int(-DILATE_RADIUS), end: int(DILATE_RADIUS), type: 'int', condition: '<=' },
+        ({ i: dy, j: dx }: any) => {
+          const d2 = float(dx.mul(dx).add(dy.mul(dy)))
+          If(
+            d2
+              .greaterThan(0)
+              .and(d2.lessThanEqual(DILATE_RADIUS * DILATE_RADIUS))
+              .and(d2.lessThan(bestDist)),
+            () => {
+              const sampleUv = toAtlasUv(clamp(gridUv.add(vec2(float(dx), float(dy)).mul(texel)), cellMin, cellMax))
+              const sCov = texture(coverage, sampleUv, 0)
+              If(sCov.a.greaterThanEqual(0.5), () => {
+                bestDist.assign(d2)
+                out.assign(isNormal ? texture(source, sampleUv, 0) : vec4(sCov.rgb, float(0)))
+              })
+            }
+          )
+        }
+      )
+    })
+    return out
+  })
+
+  const material = new MeshBasicNodeMaterial()
+  material.fragmentNode = dilate()
+  material.transparent = false
+  material.blending = NoBlending
+  material.depthTest = false
+  material.depthWrite = false
+  material.fog = false
+  material.toneMapped = false
+  return material
+}
+
+/**
+ * The impostor material. Per instance it reads `scatterPosition` (xyz = base position in the mesh's local space, w = scale) and
  * `scatterParams` (x = yaw in radians, y = brightness tint, w = width ÷ height, 1 for a uniform scale), which
  * `Scatter` fills for impostor LODs.
  */
@@ -424,23 +542,17 @@ function createImpostorMaterial(albedo: Texture, normals: Texture, o: ImpostorOp
   const rot = (v: any) => vec3(v.x.mul(c).add(v.z.mul(s)), v.y, v.z.mul(c).sub(v.x.mul(s)))
   const unrot = (v: any) => vec3(v.x.mul(c).sub(v.z.mul(s)), v.y, v.z.mul(c).add(v.x.mul(s)))
 
-  // Across (x, z) the instance may be scaled apart from its height: `scatterParams.w` is width ÷ height (1, or 0
-  // from an older writer, for a uniform scale).
+  // Across (x, z) the instance may be scaled apart from its height: `scatterParams.w` is width ÷ height (0, from
+  // an older writer, counts as a uniform scale).
   const across = aPos.w.mul(select(aPar.w.greaterThan(0), aPar.w, float(1)))
   const scaled = (v: any) => vec3(v.x.mul(across), v.y.mul(aPos.w), v.z.mul(across))
   const center = aPos.xyz.add(scaled(rot(vec3(bounds.center.x, bounds.center.y, bounds.center.z))))
-  const toCamRaw = cameraPosition.sub(center)
+  // `scatterPosition` is in the mesh's local space, which a Scatter on a tangent frame or floating origin rotates and
+  // moves away from world space: face the camera in that space, or the quads turn edge-on (common 132).
+  const toCamRaw = modelWorldMatrixInverse.mul(vec4(cameraPosition, 1)).xyz.sub(center)
   const toCam = billboard ? normalize(vec3(toCamRaw.x, 0, toCamRaw.z).add(vec3(0, 0, 1e-5))) : normalize(toCamRaw)
   const view = basisNode(toCam)
-
-  let cell: any = vec2(0)
-  if (!billboard) {
-    const n = float(N - 1)
-    cell = clamp(round(octEncodeNode(unrot(toCam), o.hemisphere).mul(n)), 0, n)
-  }
   const v = (node: any, name: string): any => varying(node, name)
-  const vCell = v(cell, 'vImpostorCell')
-  const vTint = v(aPar.y, 'vImpostorTint')
 
   const material = new MeshStandardNodeMaterial({ roughness: 0.85, metalness: 0 })
   material.alphaTest = o.alphaTest
@@ -449,26 +561,83 @@ function createImpostorMaterial(albedo: Texture, normals: Texture, o: ImpostorOp
   )
 
   const inset = 0.5 / Math.max(1, o.size / N)
-  // The bake stacks cells bottom-up in NDC (cell row j from the frustum's bottom), but three.js samples a render
-  // target top-down on both backends (WebGL flips render-target UVs to match WebGPU), so the atlas row is read from
-  // the top: without the flip every impostor was drawn upside down (trunks above, crowns hanging under them).
-  const cellUv = vCell.add(clamp(uv() as any, inset, 1 - inset)).div(N)
-  const atlasUv = vec2(cellUv.x, float(1).sub(cellUv.y))
-  const sample = texture(albedo, atlasUv)
-  const normalSample = texture(normals, atlasUv)
+  const cellUv = clamp(uv() as any, inset, 1 - inset)
+  // Both albedo and normal atlases come from `RenderTarget`s: WGSL samples top-down directly while GLSL flips Y inside
+  // `TextureNode` whenever `isRenderTargetTexture` is true, so `1 - rawUv.y` stays right-side up on both backends.
+  const sampleAt = (cellCoord: any) => {
+    const rawUv = cellCoord.add(cellUv).div(N)
+    const atlasUv = vec2(rawUv.x, float(1).sub(rawUv.y))
+    return {
+      color: texture(albedo, atlasUv),
+      surface: texture(normals, atlasUv)
+    }
+  }
+
+  let rgb: any
+  let alpha: any
+  let n: any
+  let roughness: any
+  let mask: any
+  const vTint = v(aPar.y, 'vImpostorTint')
+
+  if (billboard) {
+    const single = sampleAt(vec2(0, 0))
+    rgb = single.color.rgb
+    alpha = single.color.a
+    n = rot(octDecodeNode(single.surface.rg, false))
+    roughness = single.surface.b
+    mask = single.surface.a
+  } else {
+    // 3-frame barycentric blending across the octahedral triangle containing `unrot(toCam)` prevents orbit popping.
+    const nGrid = float(N - 1)
+    const grid = clamp(octEncodeNode(unrot(toCam), o.hemisphere), 0, 1).mul(nGrid)
+    const base = min(floor(grid), vec2(nGrid.sub(1)))
+    const f = grid.sub(base)
+    const c0 = base
+    const c1 = base.add(select(f.x.greaterThanEqual(f.y), vec2(1, 0), vec2(0, 1)))
+    const c2 = base.add(vec2(1, 1))
+    const w0 = float(1).sub(max(f.x, f.y))
+    const w1 = abs(f.x.sub(f.y))
+    const w2 = min(f.x, f.y)
+
+    const vCells01 = v(vec4(c0, c1), 'vImpostorCells01')
+    const vCell2 = v(c2, 'vImpostorCell2')
+    const vWeights = v(vec3(w0, w1, w2), 'vImpostorWeights')
+
+    const t0 = sampleAt(vCells01.xy)
+    const t1 = sampleAt(vCells01.zw)
+    const t2 = sampleAt(vCell2)
+    alpha = t0.color.a.mul(vWeights.x).add(t1.color.a.mul(vWeights.y)).add(t2.color.a.mul(vWeights.z))
+
+    // Weight colour, normal, roughness and mask by coverage * barycentric weight so empty frames do not dilute silhouettes.
+    const cw0 = vWeights.x.mul(t0.color.a)
+    const cw1 = vWeights.y.mul(t1.color.a)
+    const cw2 = vWeights.z.mul(t2.color.a)
+    const invCw = float(1).div(max(cw0.add(cw1).add(cw2), 1e-4))
+    rgb = t0.color.rgb.mul(cw0).add(t1.color.rgb.mul(cw1)).add(t2.color.rgb.mul(cw2)).mul(invCw)
+
+    const n0 = octDecodeNode(t0.surface.rg, false)
+    const n1 = octDecodeNode(t1.surface.rg, false)
+    const n2 = octDecodeNode(t2.surface.rg, false)
+    const blendedNormal = n0.mul(cw0).add(n1.mul(cw1)).add(n2.mul(cw2))
+    const safeNormal = select(dot(blendedNormal, blendedNormal).greaterThan(1e-6), blendedNormal, vec3(0, 1, 0))
+    n = rot(normalize(safeNormal))
+    roughness = t0.surface.b.mul(cw0).add(t1.surface.b.mul(cw1)).add(t2.surface.b.mul(cw2)).mul(invCw)
+    mask = t0.surface.a.mul(cw0).add(t1.surface.a.mul(cw1)).add(t2.surface.a.mul(cw2)).mul(invCw)
+  }
+
   // The bake stores object-space normals; yaw is the only instance rotation, so turning it by yaw gives the world
   // normal of the surface pixel the chosen view shows. It is the same normal at every view, so lighting and the
   // weather states driven by it (snow on upward faces) do not shift as the camera moves.
-  const n: any = rot(octDecodeNode(normalSample.rg, false))
   const surface: ImpostorSurface = {
-    color: sample.rgb.mul(vTint),
-    alpha: sample.a,
+    color: rgb.mul(vTint),
+    alpha,
     normal: n,
-    roughness: normalSample.b,
-    mask: normalSample.a
+    roughness,
+    mask
   }
   material.colorNode = vec4(surface.color, surface.alpha)
-  material.normalNode = cameraViewMatrix.mul(vec4(n, 0)).xyz.normalize()
+  material.normalNode = cameraViewMatrix.mul(modelWorldMatrix.mul(vec4(n, 0))).xyz.normalize()
   material.roughnessNode = surface.roughness
   return { material, surface }
 }

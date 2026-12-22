@@ -9,21 +9,25 @@ import {
   type MeshBasicNodeMaterial,
   type Object3D
 } from 'three/webgpu'
-import type { World } from 'threejs-biomes'
+import type { World, WorldTerrain } from 'threejs-biomes'
 import { Clock, hookScene, mergeInput, prepareRenderer, type WaterRenderer } from './common.ts'
 import {
   DEFAULT_APPEARANCE,
   applyAppearance,
   applyWaves,
+  createFftMaps,
   createWaterMaterial,
   createWaterUniforms,
   setWavePhases,
   updateSun,
+  uploadFft,
+  type FftMaps,
   type WaterAppearance,
   type WaterUniforms
 } from './material.ts'
+import { FFT_CASCADES, FftOcean } from './fft.ts'
 import type { WaterPrepass } from './prepass.ts'
-import { MAX_WAVES, createWaves, sampleWaves, type Wave, type WaveOptions, type WaveSample } from './waves.ts'
+import { GRAVITY, MAX_WAVES, createWaves, sampleWaves, type Wave, type WaveOptions, type WaveSample } from './waves.ts'
 
 /** Every setting of an {@link Ocean}. All optional on input; see {@link OceanInput}. */
 export interface OceanSettings extends WaterAppearance {
@@ -35,6 +39,18 @@ export interface OceanSettings extends WaterAppearance {
   origin: [x: number, y: number, z: number]
   /** The wind sea. */
   waves: WaveOptions
+  /**
+   * How the wind sea is made from `waves`. `'fft'`: a Tessendorf spectrum (Pierson–Moskowitz, wind-spread)
+   * re-synthesised at fftRate by inverse FFTs on the CPU (three 64² cascades, about 2 ms), irregular like
+   * a real sea, with mip-filtered slopes and foam that outlives its crest. `'gerstner'`: a sum of `waves.count`
+   * Gerstner waves evaluated on the GPU (no per-frame CPU work, more regular). Both have the same height variance.
+   */
+  waveModel: 'fft' | 'gerstner'
+  /**
+   * Most visual FFT updates per second, or 0 for every frame. Fewer while the nearest sea in view is so far that a
+   * crest moves less than a pixel between updates; none while no sea is in view. Buoyancy always uses the current time.
+   */
+  fftRate: number
   /** 0 … 1 foam on the steepest crests. Calm water cannot whitecap however high this is; a steeper sea breaks at lower settings. */
   whitecaps: number
   /** Vertices around each ring. Vertex spacing ≈ distance × 2π / segments, so the grid looks the same at every scale. */
@@ -61,6 +77,11 @@ export interface OceanOptions extends OceanInput {
   camera: Camera
   /** World whose `seaLevel`, `surface` and `radius` to use (read every frame, so world edits apply live). */
   world?: World | null
+  /**
+   * Terrain drawn over the sea, if any: where it stays above the sea the visual FFT slows down or stops (see
+   * `fftRate`), as for a camera far inland.
+   */
+  terrain?: Pick<WorldTerrain, 'distanceBelow'> | null
   /** If given, the ocean is added to it and updates itself whenever it renders. */
   scene?: Object3D
   /** A WebGPURenderer; initialised if needed. */
@@ -82,6 +103,12 @@ export interface OceanStats {
   extent: number
   /** Vertices in the ring grid. */
   vertices: number
+  /** Whether any of the sea can fall inside the camera's view (false: looking above the horizon, or up from below the surface). */
+  inView: boolean
+  /** Whether every draw of the surface last frame was hidden (the renderer's occlusion query found no sample drawn). */
+  occluded: boolean
+  /** Visual FFT updates per second this frame (see `fftRate`): Infinity for every frame, 0 while no sea is in view. */
+  fftRate: number
 }
 
 /** The sea surface at a point, from {@link Ocean.waterAt}. */
@@ -112,6 +139,8 @@ export const DEFAULT_OCEAN: OceanSettings = {
     choppiness: 0.75,
     speed: 1
   },
+  waveModel: 'fft',
+  fftRate: 30,
   whitecaps: 0.3,
   segments: 128,
   range: 1e7,
@@ -128,8 +157,9 @@ export const DEFAULT_OCEAN: OceanSettings = {
  * are dense under the camera and sparse at the horizon, and the grid scales with the camera's height.
  * It is built in the local tangent plane under the camera and, on planets, bent onto the sea sphere in
  * the vertex shader (with float32-exact series), clamped at the horizon — so the same mesh covers a
- * beach and a whole hemisphere seen from orbit. Waves are a sum of Gerstner waves whose phases are
- * computed on the CPU in float64, so they stay smooth and stable millions of metres from the origin.
+ * beach and a whole hemisphere seen from orbit. Waves come from an FFT wind-sea spectrum (`waveModel: 'fft'`,
+ * the default) or a sum of Gerstner waves; either way their phases or patch offsets are computed on the CPU in
+ * float64, so they stay smooth and stable millions of metres from the origin.
  *
  * @example
  * ```ts
@@ -144,11 +174,21 @@ export class Ocean {
   /** Shader uniforms (for advanced tweaks). */
   readonly uniforms: WaterUniforms = createWaterUniforms()
   /** Live counters, refreshed by {@link Ocean.update}. */
-  readonly stats: OceanStats = { altitude: 0, innerRadius: 0, extent: 0, vertices: 0 }
+  readonly stats: OceanStats = {
+    altitude: 0,
+    innerRadius: 0,
+    extent: 0,
+    vertices: 0,
+    inView: true,
+    occluded: false,
+    fftRate: 0
+  }
   /** Camera the grid follows. Can be swapped at any time. */
   camera: Camera
   /** World providing sea level and planet radius, or `null` to use the `seaLevel`/`radius` settings. */
   world: World | null
+  /** Terrain drawn over the sea (see {@link OceanOptions.terrain}), or `null`. */
+  terrain: Pick<WorldTerrain, 'distanceBelow'> | null
   /** Resolved settings. Change them with {@link Ocean.set} / {@link Ocean.reset}. */
   settings!: OceanSettings
   /** Seconds of wave time. Advanced by {@link Ocean.update}; set it to sync clients. */
@@ -159,6 +199,15 @@ export class Ocean {
   private input: OceanInput = {}
   private waves: Wave[] = []
   private waveKey = ''
+  private fft: FftOcean | null = null
+  private fftTime = 0
+  /** Draws of the surface since the last update, and how many of them its occlusion query found hidden. */
+  private draws = 0
+  private hiddenDraws = 0
+  private fftMaps: FftMaps | null = null
+  private materialFft: FftMaps | null | undefined = undefined
+  /** Per cascade, the float64 grid origin added to the shader's patch coordinates (x at 2c, z at 2c + 1). */
+  private fftOffset = new Float64Array(FFT_CASCADES * 2)
   private geometryKey = ''
   private environment: unknown = undefined
   private materialPrepass: WaterPrepass | null = null
@@ -172,7 +221,9 @@ export class Ocean {
     point: [0, 0, 0],
     east: [1, 0, 0],
     south: [0, 0, 1],
-    phase: new Float64Array(MAX_WAVES)
+    phase: new Float64Array(MAX_WAVES),
+    /** Tangent-plane metres the anchor has moved since it was set, in the frames it was carried through (FFT patch offset). */
+    shift: [0, 0]
   }
   private phases = new Float64Array(MAX_WAVES)
   private grid = { u: 0, v: 0, sphere: false, rs: 0, sea: 0, east: [1, 0, 0], up: [0, 1, 0], south: [0, 0, 1] }
@@ -186,14 +237,31 @@ export class Ocean {
   }
 
   /** Prefer {@link Ocean.create}. */
-  constructor({ camera, world = null, scene, renderer: _renderer, prepass = null, ...input }: OceanOptions) {
+  constructor({
+    camera,
+    world = null,
+    terrain = null,
+    scene,
+    renderer: _renderer,
+    prepass = null,
+    ...input
+  }: OceanOptions) {
     this.camera = camera
     this.world = world
+    this.terrain = terrain
     this.prepass = prepass
     this.object = new Mesh(new BufferGeometry(), undefined as unknown as MeshBasicNodeMaterial)
     this.object.name = 'Ocean'
     this.object.frustumCulled = false // vertices move in the shader; the grid always surrounds the camera
     this.object.matrixAutoUpdate = false
+    // WebGPURenderer runs an occlusion query on each draw (either backend) and reports the last result here: while
+    // terrain, or a material's discard, hides all of the sea, the visual FFT pauses.
+    this.object.occlusionTest = true
+    this.object.onBeforeRender = (renderer) => {
+      this.draws++
+      if ((renderer as { isOccluded?: (object: Mesh) => boolean }).isOccluded?.(this.object)) this.hiddenDraws++
+    }
+    this.object.onAfterRender = (renderer) => endOcclusionQuery(renderer, this.object)
     this.set(input)
     if (scene) {
       scene.add(this.object)
@@ -233,7 +301,16 @@ export class Ocean {
       this.waveKey = waveKey
       this.waves = createWaves(s.waves)
       applyWaves(u, this.waves, s.waves.direction[0], s.waves.direction[1])
+      this.fft = null
     }
+    if (s.waveModel === 'fft' && !this.fft) {
+      this.fft = new FftOcean(s.waves)
+      this.fftMaps ??= createFftMaps()
+      this.fft.update(this.time)
+      this.fftTime = this.time
+      uploadFft(this.fftMaps, this.fft, this.fftOffset)
+    }
+    const fftMaps = s.waveModel === 'fft' ? this.fftMaps : null
     const geometryKey = JSON.stringify([s.segments, s.range])
     if (geometryKey !== this.geometryKey) {
       this.geometryKey = geometryKey
@@ -241,11 +318,24 @@ export class Ocean {
       this.object.geometry = createRingGeometry(s.segments, s.range)
       this.stats.vertices = this.object.geometry.attributes.position.count
     }
-    if (s.environment !== this.environment || this.prepass !== this.materialPrepass) {
-      this.environment = s.environment
-      this.materialPrepass = this.prepass
-      this.object.material?.dispose()
-      this.object.material = createWaterMaterial(u, 'waves', s.environment, this.prepass)
+    if (s.environment !== this.environment || this.prepass !== this.materialPrepass || fftMaps !== this.materialFft) {
+      const envNode = this.object.material?.userData?.environmentNode as { value?: unknown } | null | undefined
+      if (
+        this.prepass === this.materialPrepass &&
+        fftMaps === this.materialFft &&
+        this.environment &&
+        s.environment &&
+        envNode
+      ) {
+        this.environment = s.environment
+        envNode.value = s.environment
+      } else {
+        this.environment = s.environment
+        this.materialPrepass = this.prepass
+        this.materialFft = fftMaps
+        this.object.material?.dispose()
+        this.object.material = createWaterMaterial(u, 'waves', s.environment, this.prepass, fftMaps)
+      }
     }
     return this
   }
@@ -312,6 +402,7 @@ export class Ocean {
       if (a.valid) {
         a.valid = false
         a.phase.fill(0)
+        a.shift = [0, 0]
       }
       altitude = py - sea
       g.u = px
@@ -334,8 +425,7 @@ export class Ocean {
     let extent = inner * s.range
     if (sphere) {
       // Clamp at the horizon (with room for waves and a margin): the sea beyond it is hidden by the sea itself.
-      const waveRoom = this.waves.reduce((sum, wv) => sum + wv.amplitude, 0) * 2 + 1
-      const h = Math.max(altitude, waveRoom)
+      const h = Math.max(altitude, this.waveRoom())
       const horizon = rs * Math.atan(Math.sqrt(h * (2 * rs + h)) / rs)
       extent = Math.min(extent, horizon * 1.25 + inner * 8, rs * Math.PI * 0.5)
     }
@@ -348,11 +438,87 @@ export class Ocean {
       ph[i] = wrap(wv.k * (wv.dirX * g.u + wv.dirZ * g.v) + a.phase[i] - wv.omega * this.time)
     }
     setWavePhases(u, ph)
+    this.stats.inView = this.seaInView(altitude, rs)
+    if (this.draws > 0) {
+      this.stats.occluded = this.hiddenDraws === this.draws
+      this.draws = this.hiddenDraws = 0
+    }
+    this.stats.fftRate = this.fftRateNow(altitude, sea)
+    if (s.waveModel === 'fft' && this.fft && this.fftMaps) {
+      const off = this.fftOffset
+      for (let c = 0; c < FFT_CASCADES; c++) {
+        off[c * 2] = a.shift[0] + g.u
+        off[c * 2 + 1] = a.shift[1] + g.v
+      }
+      // Compare clock ticks so fractional frame times don't accumulate drift. Never replay missed ticks.
+      const rate = this.stats.fftRate
+      const tick = (t: number) => Math.floor(t * rate + 1e-8)
+      const due =
+        this.object.visible &&
+        rate > 0 &&
+        this.time !== this.fftTime &&
+        (rate === Number.POSITIVE_INFINITY || tick(this.time) !== tick(this.fftTime))
+      if (due) {
+        this.fft.update(this.time)
+        this.fftTime = this.time
+      }
+      // Keep the grid anchored in world space even between texture uploads.
+      uploadFft(this.fftMaps, this.fft, off, due)
+    }
     updateSun(u, s.sun, this.object, this.sunCache)
 
     this.stats.altitude = altitude
     this.stats.innerRadius = inner
     this.stats.extent = extent
+  }
+
+  /**
+   * Whether any sea can fall inside the camera's frustum: false when every view ray stays above the
+   * horizon (or, from under water, below it). Conservative; terrain in front of the sea is not considered.
+   */
+  private seaInView(altitude: number, rs: number): boolean {
+    const camera = this.camera as Camera & { isPerspectiveCamera?: boolean }
+    if (!camera.isPerspectiveCamera) return true
+    const room = this.waveRoom()
+    if (Math.abs(altitude) <= room) return true
+    const up = this.grid.up
+    // Sine of the horizon's dip below horizontal, from the crests' sphere; 0 on a flat sea.
+    const ratio = rs > 0 && altitude > 0 ? (rs + room) / (rs + altitude) : 1
+    const dip = Math.sqrt(Math.max(0, 1 - ratio * ratio))
+    // Frustum corners and edge midpoints; the margin covers the edges between them.
+    for (let i = 0; i < 8; i++) {
+      _x.set(NDC[i * 2], NDC[i * 2 + 1], 0.5).applyMatrix4(camera.projectionMatrixInverse)
+      const d = _x.transformDirection(camera.matrixWorld)
+      const sin = d.x * up[0] + d.y * up[1] + d.z * up[2]
+      if (altitude > 0 ? sin < 0.03 - dip : sin > -0.03) return true
+    }
+    return false
+  }
+
+  /**
+   * Visual FFT updates per second this frame (Infinity: every frame): `fftRate`, none while no sea is in view or the
+   * last frame drew none of it, and fewer while the nearest sea in view is so far that the fastest crests move less
+   * than a pixel (at 4K) between them.
+   */
+  private fftRateNow(altitude: number, sea: number): number {
+    if (!this.stats.inView || this.stats.occluded) return 0
+    const s = this.settings
+    const most = s.fftRate > 0 ? s.fftRate : Number.POSITIVE_INFINITY
+    const camera = this.camera as Camera & { isPerspectiveCamera?: boolean; fov?: number; zoom?: number }
+    if (!camera.isPerspectiveCamera || camera.fov === undefined) return most
+    // The nearest sea in view is no nearer than the crests below the camera, nor than terrain that stays above them.
+    const room = this.waveRoom()
+    const distance = Math.max(Math.abs(altitude) - room, this.terrain?.distanceBelow(sea + room) ?? 0)
+    if (distance <= 0) return most
+    const pixel = (2 * Math.tan((camera.fov * Math.PI) / 360)) / ((camera.zoom ?? 1) * PIXEL_ROWS)
+    // Crests move at most at the phase speed of the longest waves.
+    const speed = Math.sqrt((GRAVITY * Math.max(...s.waves.wavelength)) / (2 * Math.PI)) * s.waves.speed
+    return Math.min(most, speed / (distance * pixel))
+  }
+
+  /** Metres the crests can reach above (and troughs below) the undisturbed sea, with a margin. */
+  private waveRoom(): number {
+    return this.waves.reduce((sum, wv) => sum + wv.amplitude, 0) * 2 + 1
   }
 
   private reanchor(up: number[], rs: number, keepPhase: boolean, du = 0, dv = 0) {
@@ -361,11 +527,13 @@ export class Ocean {
       // Carry the phase at the new anchor point over, so waves don't jump.
       for (let i = 0; i < this.waves.length; i++)
         a.phase[i] = wrap(a.phase[i] + this.waves[i].k * (this.waves[i].dirX * du + this.waves[i].dirZ * dv))
+      a.shift = [a.shift[0] + du, a.shift[1] + dv]
       const e = sub3(a.east, scale3(up, dot3(a.east, up)))
       const l = Math.hypot(e[0], e[1], e[2]) || 1
       a.east = [e[0] / l, e[1] / l, e[2] / l]
     } else {
       a.phase.fill(0)
+      a.shift = [0, 0]
       const e = [up[2], 0, -up[0]] // local east (Y × up), as threejs-biomes frames use
       const l = Math.hypot(e[0], e[2])
       a.east = l > 1e-6 ? [e[0] / l, 0, e[2] / l] : [1, 0, 0]
@@ -395,8 +563,18 @@ export class Ocean {
       pz = z + oz
     const extra = _extra
     for (let i = 0; i < this.waves.length; i++) extra[i] = a.phase[i] - this.waves[i].omega * this.time
+    const fft = this.settings.waveModel === 'fft' ? this.fft : null
+    if (fft) {
+      fft.update(this.time)
+      for (let c = 0; c < FFT_CASCADES; c++) {
+        _shift[c * 2] = g.sphere ? a.shift[0] : 0
+        _shift[c * 2 + 1] = g.sphere ? a.shift[1] : 0
+      }
+    }
+    const wave = (x: number, z: number): WaveSample =>
+      fft ? fft.sample(x, z, _shift, _ws) : sampleWaves(this.waves, x, z, 0, _ws, extra)
     if (!g.sphere) {
-      const ws = sampleWaves(this.waves, px, pz, 0, _ws, extra)
+      const ws = wave(px, pz)
       out.height = ws.height
       out.depth = g.sea + ws.height - py
       out.surface = [x, g.sea + ws.height - oy, z]
@@ -407,7 +585,7 @@ export class Ocean {
     const up = [px / len, py / len, pz / len]
     const u = dot3(up, a.east) * g.rs - dot3(a.point, a.east),
       v = dot3(up, a.south) * g.rs - dot3(a.point, a.south)
-    const ws = sampleWaves(this.waves, u, v, 0, _ws, extra)
+    const ws = wave(u, v)
     const e = sub3(a.east, scale3(up, dot3(a.east, up)))
     const el = Math.hypot(e[0], e[1], e[2]) || 1
     const east = [e[0] / el, e[1] / el, e[2] / el]
@@ -426,6 +604,8 @@ export class Ocean {
     this.object.removeFromParent()
     this.object.geometry.dispose()
     this.object.material.dispose()
+    const m = this.fftMaps
+    if (m) for (const t of [...m.displacement, ...m.slope, ...m.moments]) t.dispose()
   }
 }
 
@@ -478,6 +658,28 @@ const cross3 = (a: number[], b: number[]) => [
   a[0] * b[1] - a[1] * b[0]
 ]
 
+const NDC = [-1, -1, 1, -1, -1, 1, 1, 1, 0, -1, 0, 1, -1, 0, 1, 0]
+/** Screen rows the visual FFT rate assumes (4K), so a crest's step between updates stays under a pixel there. */
+const PIXEL_ROWS = 2160
+
+/**
+ * Ends `object`'s occlusion query right after its draw. three r186's WebGPU backend leaves it open until the next
+ * draw, and a framebuffer copy in between (a later material sampling the viewport) ends the render pass with the
+ * query still open: a validation error that drops the whole frame.
+ */
+function endOcclusionQuery(renderer: unknown, object: Object3D): void {
+  const r = renderer as {
+    backend?: { isWebGPUBackend?: boolean; get(key: object): any }
+    _currentRenderContext?: object | null
+  }
+  if (!r.backend?.isWebGPUBackend || !r._currentRenderContext) return
+  const data = r.backend.get(r._currentRenderContext)
+  if (data.lastOcclusionObject !== object || typeof data.currentPass?.endOcclusionQuery !== 'function') return
+  data.currentPass.endOcclusionQuery()
+  data.occlusionQueryIndex++
+  data.lastOcclusionObject = null
+}
+
 const _v = new Vector3()
 const _x = new Vector3()
 const _y = new Vector3()
@@ -485,3 +687,4 @@ const _z = new Vector3()
 const _m = new Matrix4()
 const _ws: WaveSample = { height: 0, nx: 0, ny: 1, nz: 0 }
 const _extra = new Float64Array(MAX_WAVES)
+const _shift = new Float64Array(FFT_CASCADES * 2)

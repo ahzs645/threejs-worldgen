@@ -1,5 +1,7 @@
 import type { LocalFrame, WorldSample } from 'threejs-biomes'
 
+const frameFns = new WeakMap<SiteFn, LocalFrame>()
+
 /** Ground under one point: terrain height and the water surface there (`NaN` where dry). */
 export interface SitePoint {
   /** Terrain height (local y), metres. */
@@ -43,10 +45,23 @@ export class Site {
   /** Samples one grid row (`j`) from `fn`; {@link Site.fill} calls it for every row. */
   fillRow(fn: SiteFn, j: number): void {
     const n = this.count
+    const frame = frameFns.get(fn)
+    if (frame) {
+      if (!this.radialHeights) this.radialHeights = new Float32Array(n * n)
+      this.sphereFrame = frame
+    } else if (j === 0 && this.radialHeights) {
+      this.radialHeights = null
+      this.sphereFrame = null
+    }
+    const radial = this.radialHeights
+    const z = this.minZ + j * this.cell
     for (let i = 0; i < n; i++) {
-      const p = fn(this.minX + i * this.cell, this.minZ + j * this.cell)
-      this.heights[j * n + i] = p.height
-      this.water[j * n + i] = p.waterLevel
+      const x = this.minX + i * this.cell
+      const p = fn(x, z)
+      const k = j * n + i
+      this.heights[k] = p.height
+      this.water[k] = p.waterLevel
+      if (radial && frame) radial[k] = Site.toRadial(frame, x, z, p.height, this.tmp)
     }
   }
 
@@ -66,12 +81,15 @@ export class Site {
   static frameFn(frame: LocalFrame): SiteFn {
     let s: WorldSample | undefined
     const out: SitePoint = { height: 0, waterLevel: NaN }
-    return (x, z) => {
+    const fn: SiteFn = (x, z) => {
       s = frame.sample(x, z, s)
       out.height = s.elevation
       out.waterLevel = s.waterLevel > s.elevation ? s.waterLevel : NaN
       return out
     }
+    const [ox, oy, oz] = frame.origin
+    if (Math.hypot(ox, oy, oz) > 0) frameFns.set(fn, frame)
+    return fn
   }
 
   /** Builds and fills a grid from a world frame. */
@@ -112,11 +130,15 @@ export class Site {
     return level
   }
 
-  /** Height gradient (dh/dx, dh/dz) by central differences over one cell. */
+  /**
+   * Height gradient (dh/dx, dh/dz) by central differences over one cell. On spherical frames this
+   * differentiates curvature-free radial elevations so planet drop never fakes terrain steepness.
+   */
   gradient(x: number, z: number, out: [number, number] = [0, 0]): [number, number] {
     const e = this.cell
-    out[0] = (this.height(x + e, z) - this.height(x - e, z)) / (2 * e)
-    out[1] = (this.height(x, z + e) - this.height(x, z - e)) / (2 * e)
+    const a = this.radialHeights ?? this.heights
+    out[0] = (this.bilinear(a, x + e, z) - this.bilinear(a, x - e, z)) / (2 * e)
+    out[1] = (this.bilinear(a, x, z + e) - this.bilinear(a, x, z - e)) / (2 * e)
     return out
   }
 
@@ -126,6 +148,29 @@ export class Site {
     return Math.hypot(g[0], g[1])
   }
 
+  /** Returns a radial-elevation view of this site for curvature-free road grading on spheres (else `this`). */
+  radialSite(): Site {
+    if (!this.radialHeights || !this.sphereFrame) return this
+    const out = new Site(this.minX, this.minZ, this.cell, this.count)
+    out.heights.set(this.radialHeights)
+    const n = this.count
+    for (let j = 0; j < n; j++) {
+      const z = this.minZ + j * this.cell
+      for (let i = 0; i < n; i++) {
+        const k = j * n + i
+        const w = this.water[k]
+        out.water[k] = w === w ? Site.toRadial(this.sphereFrame, this.minX + i * this.cell, z, w, this.tmp) : NaN
+      }
+    }
+    return out
+  }
+
+  /** Converts a radial elevation back to frame-local height `y` (identity on flat worlds). */
+  toFrameHeight(x: number, z: number, radialY: number): number {
+    if (!this.sphereFrame) return radialY
+    return Site.toFrame(this.sphereFrame, x, z, radialY, this.tmp)
+  }
+
   /** True if (x, z) lies inside the sampled area. */
   contains(x: number, z: number): boolean {
     const size = (this.count - 1) * this.cell
@@ -133,6 +178,43 @@ export class Site {
   }
 
   private g: [number, number] = [0, 0]
+  private tmp: [number, number, number] = [0, 0, 0]
+  private radialHeights: Float32Array | null = null
+  private sphereFrame: LocalFrame | null = null
+
+  private static frameFactors(
+    frame: LocalFrame,
+    x: number,
+    z: number,
+    tmp: [number, number, number]
+  ): [number, number] | null {
+    const [ox, oy, oz] = frame.origin
+    const R = Math.hypot(ox, oy, oz)
+    if (R <= 0) return null
+    const p = frame.basePoint(x, z, tmp)
+    const len = Math.hypot(p[0], p[1], p[2]) || 1
+    const u = frame.up
+    const cos = (p[0] * u[0] + p[1] * u[1] + p[2] * u[2]) / len
+    return [cos, R - R * cos]
+  }
+
+  private static toRadial(frame: LocalFrame, x: number, z: number, y: number, tmp: [number, number, number]): number {
+    const f = Site.frameFactors(frame, x, z, tmp)
+    if (!f) return y
+    return f[0] > 1e-6 ? (y + f[1]) / f[0] : y
+  }
+
+  private static toFrame(
+    frame: LocalFrame,
+    x: number,
+    z: number,
+    radialY: number,
+    tmp: [number, number, number]
+  ): number {
+    const f = Site.frameFactors(frame, x, z, tmp)
+    if (!f) return radialY
+    return radialY * f[0] - f[1]
+  }
 
   private bilinear(a: Float32Array, x: number, z: number): number {
     const n = this.count

@@ -1,0 +1,230 @@
+{
+  "shotId": "vehicles/env-live-town",
+  "pkg": "vehicles",
+  "scene": "vehicles/vanilla/vehicles.html",
+  "url": "vehicles/vanilla/vehicles.html?scene",
+  "kind": "environment",
+  "subject": "Live coastal town scene with road traffic, rail oval, windowed city blocks, ocean, and weather",
+  "sourceFiles": [
+    "packages/vehicles/src/vehicle.ts",
+    "packages/vehicles/src/meshes.ts",
+    "packages/vehicles/src/exhaust.ts",
+    "example/vehicles/vanilla/vehicles.ts"
+  ],
+  "roundId": "round-001",
+  "timestamp": "2026-12-07T05:25:28.750Z",
+  "reviewTimestamp": "2026-12-07T05-25-28-750Z",
+  "photo": "review-2026-12-07T05-25-28-750Z-photo.jpg",
+  "averageScoreOutOf50": 22.7,
+  "reviewsByModel": {
+    "gemini-4-neon": {
+      "model": "gemini-4-neon",
+      "timestamp": "2026-12-07T05:25:28.750Z",
+      "scoreOutOf50": 22.7,
+      "maxScore": 50,
+      "percent": 45.4,
+      "questions": [
+        {
+          "id": "lighting_contrast_shadow",
+          "factor": "Lighting & Shadow Contrast",
+          "maxScore": 5,
+          "score": 2.8,
+          "rationale": "Afternoon sunlight (elevation 34 deg) provides clear lit/shadow building faces and long street shadows across the grid, but shadowRange = 450 at 2048 px with normalBias = 0.25 weakens ground-contact shadows on cars/trailers and contributes to horizontal shadow/shading banding across the top-left hillside."
+        },
+        {
+          "id": "grounding_contact_shadows",
+          "factor": "Grounding & Contact AO",
+          "maxScore": 5,
+          "score": 2.1,
+          "rationale": "Road vehicles sit cleanly on the 0.03 m carriageway at y = 0.05 and sidewalks have crisp 0.12 m curbs. However, all 144 buildings drop directly into flat green grass with zero foundation plinths, entry steps, or contact AO, and semi-trailers/cars lack under-chassis contact shadow darkening."
+        },
+        {
+          "id": "material_pbr_response",
+          "factor": "PBR Material Differentiation",
+          "maxScore": 5,
+          "score": 2.3,
+          "rationale": "Shader windows show distinct low roughness (0.18) against matte walls (0.84) and road asphalt/sidewalks, while trucks/cars have clearcoat paint and chrome/rubber wheels. Still, building facades have zero brick/concrete normal bump (albedo-only noise), grass lots look smooth and plastic, and white box trailers read flat and overly bright."
+        },
+        {
+          "id": "micro_detail_texture_scale",
+          "factor": "Micro-Detail & Texture Scale",
+          "maxScore": 5,
+          "score": 2,
+          "rationale": "Street lane widths (8-12 m), double yellow centerlines, and 2 m sidewalks have plausible real-world scale, yet building walls lack mortar/concrete panel relief, sidewalk slab joints are barely visible from overview height, asphalt aggregate texture reads smooth, and surrounding green yards are completely featureless."
+        },
+        {
+          "id": "geometry_silhouette_proportions",
+          "factor": "Geometry & Silhouette Fidelity",
+          "maxScore": 5,
+          "score": 2.2,
+          "rationale": "Traffic vehicles (conventional and cab-over semis, trailers, cars) display strong sculpted proportions (loftBody, smoothWheel), but all 144 buildings in blocks() are plain sharp-edged BoxGeometry primitives topped by identical centered grey box penthouses, blank ground floors, flat 2D painted windows, and sharp 90-degree square sidewalk corners."
+        },
+        {
+          "id": "anti_tiling_artifact_freedom",
+          "factor": "Anti-Tiling & Artifact Freedom",
+          "maxScore": 5,
+          "score": 2.4,
+          "rationale": "roadMesh cleanly trims edge quads from junction polygons with zero z-fighting. However, the uniform 2x2 building quadrants with identical centered rooftop boxes create glaring procedural repetition, and the background hillside at top-left exhibits horizontal contour/shading stripes."
+        },
+        {
+          "id": "atmosphere_sky_depth",
+          "factor": "Atmosphere & Aerial Depth",
+          "maxScore": 5,
+          "score": 2.3,
+          "rationale": "Cumulus clouds and pale horizon sky read cleanly in the upper strip, but fogDensity = 0.00018 produces negligible aerial haze across the town, leaving distant buildings at almost the same contrast as foreground blocks, while the right horizon terminates in an empty flat green plain and the coastal ocean is framed behind the camera."
+        },
+        {
+          "id": "color_albedo_tonemapping",
+          "factor": "Natural Albedos & Tonemapping",
+          "maxScore": 5,
+          "score": 2.6,
+          "rationale": "Building palettes (muted terracotta, sandstone, slate blue-grey, warm concrete) sit harmoniously under ACES (0.86), though the bright olive-green yard grass looks artificial, road asphalt reads very dark black, and white box trailers approach highlight flatness."
+        },
+        {
+          "id": "scene_density_composition",
+          "factor": "Scene Detail Density & Transitions",
+          "maxScore": 5,
+          "score": 1.8,
+          "rationale": "Active Traffic populates the road grid nicely, but urban density is otherwise sterile: zero crosswalks or stop bars, zero streetlights or traffic signals, zero trees/shrubs/planters, zero parked curb cars, zero building doorways/storefronts, and neither the ocean nor rail oval appears in the view."
+        },
+        {
+          "id": "photographic_plausibility",
+          "factor": "Overall Photographic Plausibility",
+          "maxScore": 5,
+          "score": 2.2,
+          "rationale": "Reads unmistakably as a clean procedural WebGL traffic sandbox rather than a real coastal town photograph: bare golf-course green yards, doorless flat-window cubes with identical grey box roofs, and missing urban vegetation/infrastructure break realism immediately."
+        }
+      ],
+      "specificQuestions": [
+        {
+          "question": "Do the city buildings exhibit believable architectural articulation, window depth, and ground-level integration?",
+          "score": 1.9,
+          "answer": "No. blocks() builds 144 identical BoxGeometry boxes with flat 2D shader-painted windows, blank doorless ground floors (step(1, floorIdx)), uniform centered grey box penthouses, and zero foundation plinths or walkways onto bare green grass."
+        },
+        {
+          "question": "Are intersections, markings, sidewalks, and roadside street furniture convincing at town-overview scale?",
+          "score": 2.3,
+          "answer": "Partially. roadMesh prevents carriageway overlap cleanly, but sidewalk corners are rigid 90-degree squares, RoadSurface's crosswalk/stopBar features are left disabled, and there are zero streetlights, traffic signals, or urban trees."
+        },
+        {
+          "question": "Does the composition capture the coastal town environment (including ocean, rail oval, and aerial depth) without terrain artifacts?",
+          "score": 2,
+          "answer": "No. The default town camera points inland (-X, -Z) so the ocean and rail oval fall outside the frame, fogDensity = 0.00018 yields almost no aerial haze, and the top-left hillside shows horizontal shading/shadow banding."
+        }
+      ],
+      "summary": "Clean non-overlapping road geometry and well-proportioned traffic vehicles are undermined by bare BoxGeometry buildings with uniform centered grey rooftop cubes, doorless ground floors, sterile untextured green yards lacking trees/props/crosswalks, horizontal banding on the inland hill, and inland camera framing that hides the coast and rail oval.",
+      "defectsObserved": [
+        "All 144 buildings in blocks() are plain sharp-edged BoxGeometry blocks with an identical centered grey box penthouse, flat 2D shader windows, and completely windowless/doorless ground floors sitting on bare green grass.",
+        "Zero urban streetscape details: no crosswalks or stop bars (despite RoadSurface supporting them), sharp 90-degree square sidewalk corners, no streetlamps, traffic signals, trees, shrubs, or building-to-sidewalk walkways.",
+        "Horizontal shading/shadow banding across the top-left hillside in coastalTerrain / WorldTerrain overlap outside flatPad.",
+        "Negligible aerial haze (fogDensity = 0.00018) and inland-facing default town camera that leaves both the ocean shoreline and rail oval out of view.",
+        "Weak under-vehicle contact shadows on dark asphalt and stark flat-white box trailers (#f2f3f4)."
+      ]
+    }
+  },
+  "suggestions": [
+    {
+      "id": "sugg-vehicles-cd60b3ce69",
+      "shotId": "vehicles/env-live-town",
+      "title": "Add architectural parapets, varied rooftop clutter, ground-floor portals, and normal/parallax facade relief to blocks()",
+      "category": "geometry",
+      "targetFiles": [
+        "example/vehicles/vanilla/vehicles.ts"
+      ],
+      "description": "Every building is a bare BoxGeometry with a single centered grey penthouse cube, windowless ground floor (step(1, floorIdx)), and flat shader-painted windows with no brick/concrete bump or foundation interface.",
+      "codebaseChange": "In blocks() (example/vehicles/vanilla/vehicles.ts), add roof parapet trim + seeded multi-unit rooftop HVAC/stair bulkhead/water-tank variations instead of one centered box, add ground-floor lobby/storefront glazing bays, entry doors, awnings, and concrete plinth skirts with walkways meeting the sidewalks, and drive normalNode + subtle per-window interior depth/blinds variation in the building TSL shader.",
+      "expectedBenefit": 9,
+      "effort": 3,
+      "proposedByModels": [
+        "gemini-4-neon"
+      ],
+      "firstSeenRound": "round-001",
+      "lastSeenRound": "round-001",
+      "lastUpdated": "2026-12-07T05:25:28.750Z",
+      "seenCount": 1,
+      "status": "open",
+      "rank": 78,
+      "fileGroup": null,
+      "implementedInCommit": null,
+      "mergedIntoId": null
+    },
+    {
+      "id": "sugg-vehicles-8d32695c87",
+      "shotId": "vehicles/env-live-town",
+      "title": "Enable intersection crosswalks/stop bars, rounded curb fillets, and populate urban trees and street props",
+      "category": "scene-detail",
+      "targetFiles": [
+        "example/vehicles/vanilla/vehicles.ts",
+        "packages/props/src/roads.ts"
+      ],
+      "description": "City blocks have razor-sharp square sidewalk corners, bare intersections with no crosswalks or stop bars, and empty flat green yards lacking trees, streetlamps, traffic lights, or yard hardscaping.",
+      "codebaseChange": "In roadMesh() (example/vehicles/vanilla/vehicles.ts), add curved corner sidewalk/curb fillet arcs at junctions and supply per-approach crosswalk/stopBar attributes consumed by RoadSurface (packages/props/src/roads.ts). Populate sidewalks and interior building lots with instanced streetlamps, intersection signal masts, paved lot aprons/hedges, and urban trees/shrubs so blocks feel grounded and lived-in.",
+      "expectedBenefit": 9,
+      "effort": 3,
+      "proposedByModels": [
+        "gemini-4-neon"
+      ],
+      "firstSeenRound": "round-001",
+      "lastSeenRound": "round-001",
+      "lastUpdated": "2026-12-07T05:25:28.750Z",
+      "seenCount": 1,
+      "status": "open",
+      "rank": 79,
+      "fileGroup": null,
+      "implementedInCommit": null,
+      "mergedIntoId": null
+    },
+    {
+      "id": "sugg-vehicles-b24f0763b5",
+      "shotId": "vehicles/env-live-town",
+      "title": "Fix hillside contour banding, boost aerial haze, and aim town view toward the coast and rail oval",
+      "category": "lighting",
+      "targetFiles": [
+        "example/vehicles/vanilla/vehicles.ts"
+      ],
+      "description": "The top-left hill shows horizontal shading bands, fogDensity = 0.00018 gives minimal atmospheric depth separation across the 450 m town, and the default town camera faces inland away from the ocean and rail loop.",
+      "codebaseChange": "In example/vehicles/vanilla/vehicles.ts, omit 'terrain' from createDemoWorld so WorldTerrain does not overlap coastalTerrain outside flatPad, increase coastalTerrain grid subdivision and slope noise normal bump to eliminate hillside banding, lower sky.sun.shadow.normalBias from 0.25 to 0.05, raise fogDensity to ~0.00075 (or use demoWorld's altitude-aware aerial haze), and orient views.town toward +X/-Z so the coastal town, rail oval, and ocean shoreline frame together.",
+      "expectedBenefit": 7,
+      "effort": 2,
+      "proposedByModels": [
+        "gemini-4-neon"
+      ],
+      "firstSeenRound": "round-001",
+      "lastSeenRound": "round-001",
+      "lastUpdated": "2026-12-07T05:25:28.750Z",
+      "seenCount": 1,
+      "status": "open",
+      "rank": 233,
+      "fileGroup": null,
+      "implementedInCommit": null,
+      "mergedIntoId": null
+    },
+    {
+      "id": "sugg-vehicles-1a99b26d9c",
+      "shotId": "vehicles/env-live-town",
+      "title": "Weather trailer whites and add soft under-chassis contact AO quads for road traffic",
+      "category": "material",
+      "targetFiles": [
+        "packages/vehicles/src/fleet.ts",
+        "packages/vehicles/src/material.ts",
+        "packages/vehicles/src/trucks.ts"
+      ],
+      "description": "Semi-truck box trailers appear overly bright matte-white (#f2f3f4) and vehicles lack crisp ground-contact AO darkening directly beneath tires and chassis due to wide shadow frustum texels and large normalBias.",
+      "codebaseChange": "In packages/vehicles/src/trucks.ts (BOX_PALETTE), shift pure whites to weathered off-white/aluminium shades (#d4d7db, #c6cacf) with subtle lower-skirt grime shading; in packages/vehicles/src/fleet.ts and packages/vehicles/src/material.ts, add an instanced dark ground-contact AO shadow quad under land vehicles (paralleling lightPools) so wheels and trailers anchor convincingly onto asphalt.",
+      "expectedBenefit": 6,
+      "effort": 2,
+      "proposedByModels": [
+        "gemini-4-neon"
+      ],
+      "firstSeenRound": "round-001",
+      "lastSeenRound": "round-001",
+      "lastUpdated": "2026-12-07T05:25:28.750Z",
+      "seenCount": 1,
+      "status": "open",
+      "rank": 275,
+      "fileGroup": null,
+      "implementedInCommit": null,
+      "mergedIntoId": null
+    }
+  ]
+}

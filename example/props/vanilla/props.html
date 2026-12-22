@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>threejs-props · sandbox</title>
+    <style>
+      html, body { margin: 0; height: 100%; overflow: hidden; background: #000; font: 12px/1.4 ui-monospace, monospace; color: #fff }
+      #hud { position: fixed; left: 10px; top: 10px; background: #0009; padding: 6px 8px; border-radius: 4px; pointer-events: none; white-space: pre; z-index: 10 }
+      #help { position: fixed; left: 10px; bottom: 10px; background: #0009; padding: 6px 8px; border-radius: 4px }
+      #help a { color: #cfe; cursor: pointer }
+    </style>
+  </head>
+  <body>
+    <div id="hud">loading…</div>
+    <div id="help">drag: orbit · wheel: zoom · go to: <a data-go="gallery">gallery</a> · <a data-go="street">street</a> · <a data-go="rural">rural road</a> · <a data-go="pylons">pylons</a></div>
+    <script type="module" src="./props.ts"></script>
+  </body>
+</html>

@@ -1,0 +1,409 @@
+{
+  "shotId": "water/env-coast-storm",
+  "pkg": "water",
+  "scene": "water/vanilla/water.html",
+  "url": "water/vanilla/water.html?preset=storm",
+  "kind": "environment",
+  "subject": "Stormy ocean state with steep whitecap breaking waves, surf spray, and dark storm cloud deck",
+  "sourceFiles": [
+    "packages/water/src/ocean.ts",
+    "packages/water/src/rivers.ts",
+    "packages/water/src/lakes.ts",
+    "packages/water/src/prepass.ts",
+    "example/water/vanilla/water.ts"
+  ],
+  "roundId": "round-002",
+  "timestamp": "2026-12-07T06:56:46.939Z",
+  "reviewTimestamp": "2026-12-07T06-46-36-882Z",
+  "photo": "review-2026-12-07T06-46-36-882Z-photo.jpg",
+  "averageScoreOutOf50": 17.3,
+  "averageSpecificOutOf10": 2.4,
+  "averageTotalOutOf60": 19.7,
+  "reviewsByModel": {
+    "claude-opus-5-5": {
+      "model": "claude-opus-5-5",
+      "timestamp": "2026-12-07T06:56:46.939Z",
+      "scoreOutOf50": 17,
+      "specificScoreOutOf10": 2,
+      "totalScoreOutOf60": 19,
+      "maxScore": 50,
+      "maxSpecificScore": 10,
+      "maxTotalScore": 60,
+      "percent": 34,
+      "totalPercent": 31.7,
+      "questions": [
+        {
+          "id": "lighting_contrast_shadow",
+          "factor": "Lighting & Shadow Contrast",
+          "maxScore": 5,
+          "score": 2,
+          "rationale": "Overcast flat lighting is appropriate, but the sea still shows bright specular streaks as if sunlit; no consistent diffuse overcast response on beach or waves."
+        },
+        {
+          "id": "grounding_contact_shadows",
+          "factor": "Grounding & Contact AO",
+          "maxScore": 5,
+          "score": 2,
+          "rationale": "Boat sits on the surface but does not pitch or interact with foam; shoreline is a saturated teal band laid over the sand with no surf break."
+        },
+        {
+          "id": "material_pbr_response",
+          "factor": "PBR Material Differentiation",
+          "maxScore": 5,
+          "score": 2,
+          "rationale": "Foam patches are opaque white smears with the same sheen as water; beach is uniform dark matte; no wet-sand sheen under storm skies."
+        },
+        {
+          "id": "micro_detail_texture_scale",
+          "factor": "Micro-Detail & Texture Scale",
+          "maxScore": 5,
+          "score": 1.5,
+          "rationale": "Same aliased dark speckle on the beach; whitecap foam lacks streaks, spindrift or bubble texture."
+        },
+        {
+          "id": "geometry_silhouette_proportions",
+          "factor": "Geometry & Silhouette Fidelity",
+          "maxScore": 5,
+          "score": 1.5,
+          "rationale": "A 'storm' sea with essentially flat silhouettes — no visible steep crests, troughs, or breaking lips; horizon is perfectly straight."
+        },
+        {
+          "id": "anti_tiling_artifact_freedom",
+          "factor": "Anti-Tiling & Artifact Freedom",
+          "maxScore": 5,
+          "score": 1.5,
+          "rationale": "Pixel crawl noise on beach; foam blobs look like smeared texture patches; hard horizon seam."
+        },
+        {
+          "id": "atmosphere_sky_depth",
+          "factor": "Atmosphere & Aerial Depth",
+          "maxScore": 5,
+          "score": 1.5,
+          "rationale": "Sky is a uniform flat grey card — no storm cloud deck, no rain shafts, no layered scud; depth haze minimal."
+        },
+        {
+          "id": "color_albedo_tonemapping",
+          "factor": "Natural Albedos & Tonemapping",
+          "maxScore": 5,
+          "score": 2,
+          "rationale": "Muted storm palette is directionally correct but the cyan/teal shoreline band is neon and out of key with the overcast light."
+        },
+        {
+          "id": "scene_density_composition",
+          "factor": "Scene Detail Density & Transitions",
+          "maxScore": 5,
+          "score": 1.5,
+          "rationale": "No spray, spindrift, breaking surf lines, rain or debris; storm reads as a choppy lake."
+        },
+        {
+          "id": "photographic_plausibility",
+          "factor": "Overall Photographic Plausibility",
+          "maxScore": 5,
+          "score": 1.5,
+          "rationale": "Nothing communicates storm energy; reads as a synthetic grey test scene."
+        }
+      ],
+      "specificQuestions": [
+        {
+          "question": "Do whitecaps form on steep crests with streaked foam and spindrift?",
+          "maxScore": 5,
+          "score": 1.5,
+          "answer": "Foam appears as soft white blobs not tied to crests; no wind-aligned streaks or spray."
+        },
+        {
+          "question": "Is there a convincing storm cloud deck with mammatus/scud layering?",
+          "maxScore": 5,
+          "score": 0.5,
+          "answer": "No — flat uniform grey sky; clouds disabled in the flat demo path."
+        },
+        {
+          "question": "Does the surf zone show breaking waves and foam lines parallel to the shore?",
+          "maxScore": 5,
+          "score": 1,
+          "answer": "Only a saturated teal strip; no breaker lines."
+        }
+      ],
+      "summary": "The storm preset fails to sell a storm: wave silhouettes are flat, foam is blobby, the sky is a uniform grey card, and the shoreline shows a neon teal band. Weakest shot in the batch.",
+      "defectsObserved": [
+        "Flat sea silhouette under 'storm' preset",
+        "Blob foam not tied to crests",
+        "No cloud deck, uniform grey sky",
+        "Neon teal shoreline band",
+        "Aliased beach noise"
+      ]
+    },
+    "gemini-4-neon": {
+      "model": "gemini-4-neon",
+      "timestamp": "2026-12-07T07:01:18.310Z",
+      "scoreOutOf50": 17.5,
+      "specificScoreOutOf10": 2.7,
+      "totalScoreOutOf60": 20.2,
+      "maxScore": 50,
+      "maxSpecificScore": 10,
+      "maxTotalScore": 60,
+      "percent": 35,
+      "totalPercent": 33.7,
+      "questions": [
+        {
+          "id": "lighting_contrast_shadow",
+          "factor": "Lighting & Shadow Contrast",
+          "maxScore": 5,
+          "score": 2,
+          "rationale": "Reduced sun intensity establishes a muted overcast mood with a broad left specular sheen, but the foreground terrain is crushed almost pitch-black and the solid grey sky lacks dramatic storm-cloud light breaks or shadow contrast."
+        },
+        {
+          "id": "grounding_contact_shadows",
+          "factor": "Grounding & Contact AO",
+          "maxScore": 5,
+          "score": 2,
+          "rationale": "Waterline contact is continuous without floating gaps, but lacks violent storm surf run-up, wet-shore specular reflections, or dynamic boat heave/wake spray; the tiny box boat sits stiffly on the swell."
+        },
+        {
+          "id": "material_pbr_response",
+          "factor": "PBR Material Differentiation",
+          "maxScore": 5,
+          "score": 2,
+          "rationale": "The storm ocean reads as smooth, glossy dark oil with soft airbrushed grey-beige whitecap patches rather than frothy cellular breaking foam over wind-roughened water, while the foreground land is crushed noisy black static."
+        },
+        {
+          "id": "micro_detail_texture_scale",
+          "factor": "Micro-Detail & Texture Scale",
+          "maxScore": 5,
+          "score": 1.5,
+          "rationale": "Catastrophic sub-pixel bump aliasing turns the entire foreground beach into dark-grey/black static noise, and whitecaps lack crisp frothy bubble/streak micro-texture, appearing as soft low-frequency blotches."
+        },
+        {
+          "id": "geometry_silhouette_proportions",
+          "factor": "Geometry & Silhouette Fidelity",
+          "maxScore": 5,
+          "score": 2,
+          "rationale": "Even at storm amplitude (1.45 m, choppiness 0.92), wave profiles read as smooth rounded mounds rather than steep peaked breaking waves, paired with a featureless flat shore slope and a primitive box sailboat."
+        },
+        {
+          "id": "anti_tiling_artifact_freedom",
+          "factor": "Anti-Tiling & Artifact Freedom",
+          "maxScore": 5,
+          "score": 1.5,
+          "rationale": "Severe black pixel-speckle aliasing across the entire foreground 45% of the frame, smeared low-frequency whitecap blobs on the right, and abrupt bright cyan shoreline patches that clash with the storm sea."
+        },
+        {
+          "id": "atmosphere_sky_depth",
+          "factor": "Atmosphere & Aerial Depth",
+          "maxScore": 5,
+          "score": 1.5,
+          "rationale": "Despite the subject calling for a dark storm cloud deck and surf spray, the upper third of the frame is a completely flat, solid uniform grey wall with zero cloud billows, dark storm bases, rain curtains, or atmospheric layering."
+        },
+        {
+          "id": "color_albedo_tonemapping",
+          "factor": "Natural Albedos & Tonemapping",
+          "maxScore": 5,
+          "score": 2,
+          "rationale": "Deep slate-navy ocean scattering fits a storm mood, but bright tropical turquoise/cyan shallow-water bands along the shoreline clash harshly with the overcast North-Atlantic palette, and foreground terrain albedos are crushed nearly black."
+        },
+        {
+          "id": "scene_density_composition",
+          "factor": "Scene Detail Density & Transitions",
+          "maxScore": 5,
+          "score": 1.5,
+          "rationale": "Nearly half the viewport is consumed by an empty pitch-dark speckled slope; zero storm clouds, breaking shore surf rollers, wind-driven spray plumes, or rocky headlands."
+        },
+        {
+          "id": "photographic_plausibility",
+          "factor": "Overall Photographic Plausibility",
+          "maxScore": 5,
+          "score": 1.5,
+          "rationale": "Unmistakably synthetic procedural CG due to the flat solid grey sky, pitch-black aliased foreground beach, airbrushed whitecap blotches, and jarring tropical-cyan shallow patches."
+        }
+      ],
+      "specificQuestions": [
+        {
+          "question": "Do storm whitecaps exhibit crisp cellular foam breakup, wind-sheared foam streaks, and airborne surf spray rather than smooth painted patches?",
+          "maxScore": 5,
+          "score": 1.5,
+          "answer": "No. The whitecaps on the right read as soft, smooth, pale-grey airbrushed blotches with blurry edges and no cellular froth, Langmuir wind streaks, or visible spray mist lifting off breaking crests."
+        },
+        {
+          "question": "Does the sky convey a heavy, textured dark storm cloud deck over the horizon?",
+          "maxScore": 5,
+          "score": 1,
+          "answer": "No. The entire sky is a completely flat, featureless uniform grey slab because WeatherClouds coverage/contrast is washed out by dense uniform stormFogColor haze."
+        },
+        {
+          "question": "Is the shallow-water optical absorption physically consistent with turbid, churned storm surf?",
+          "maxScore": 5,
+          "score": 1.5,
+          "answer": "No. Bright tropical cyan/turquoise bands bleed through right along the dark stormy shoreline because applyPreset('storm') retains clear tropical DEFAULT_OCEAN.absorption and turquoise seabed shelfColor."
+        }
+      ],
+      "summary": "A stormy sea state whose deeper slate wave color and steeper swells hint at rough weather, but which is heavily undermined by a completely flat solid grey sky (zero visible storm clouds), pitch-dark black-speckled bump aliasing across the entire foreground beach, soft airbrushed whitecap blotches lacking cellular froth, and jarring tropical-cyan shallow patches along the shoreline.",
+      "defectsObserved": [
+        "Sky is a completely flat uniform mid-grey slab with zero visible storm cloud deck, dark cloud undersides, or squall structure.",
+        "Foreground beach terrain is crushed almost pitch-black with dense 1-pixel normal-bump speckle aliasing.",
+        "Bright tropical turquoise/cyan bands appear along the dark storm shoreline due to retaining clear-water absorption and turquoise shelfColor.",
+        "Storm whitecaps look like soft, smeared pale-grey blotches rather than crisp cellular breaking foam and wind-driven streaks.",
+        "No visible breaking surf line, airborne sea spray mist, or coastal rock/headland framing."
+      ]
+    }
+  },
+  "suggestions": [
+    {
+      "id": "sugg-water-63dad002d3",
+      "shotId": "water/env-coast-storm",
+      "title": "Raise storm wave spectrum amplitude, steepness and long-wavelength swell",
+      "category": "physics",
+      "targetFiles": [
+        "example/water/vanilla/water.ts",
+        "packages/water/src/ocean.ts"
+      ],
+      "description": "A storm sea needs 2-5 m swells and steep chop; the current surface is nearly flat at camera scale.",
+      "codebaseChange": "In the storm branch of water.ts set waves.amplitude ~2.5-3, wavelength [1.5, 120], choppiness ~0.95, spread ~0.35 aligned to wind; in ocean.ts ensure whitecap gating uses per-wave Σk·chop so crest foam appears only on the steepest folds rather than as uniform blobs.",
+      "expectedBenefit": 8,
+      "effort": 2,
+      "proposedByModels": [
+        "claude-opus-5-5"
+      ],
+      "firstSeenRound": "round-002",
+      "lastSeenRound": "round-002",
+      "lastUpdated": "2026-12-07T06:56:46.939Z",
+      "seenCount": 1,
+      "status": "open",
+      "rank": 95,
+      "fileGroup": null,
+      "mergedIntoId": null,
+      "implementedInCommit": null,
+      "implementedInRound": null
+    },
+    {
+      "id": "sugg-water-47e0a80fa4",
+      "shotId": "water/env-coast-storm",
+      "title": "Streak and advect crest foam along wind",
+      "category": "shader",
+      "targetFiles": [
+        "packages/water/src/material.ts"
+      ],
+      "description": "Foam looks like smeared opaque patches; real storm foam is streaky, wind-aligned and decays into lace.",
+      "codebaseChange": "Sample the whitecap mask with anisotropic noise stretched along wind direction, add a decay term so foam persists behind crests (temporal accumulation via phase offset), and lower foam roughness contrast vs. water so foam stays diffuse while water keeps specular.",
+      "expectedBenefit": 6,
+      "effort": 3,
+      "proposedByModels": [
+        "claude-opus-5-5"
+      ],
+      "firstSeenRound": "round-002",
+      "lastSeenRound": "round-002",
+      "lastUpdated": "2026-12-07T06:56:46.939Z",
+      "seenCount": 1,
+      "status": "open",
+      "rank": 252,
+      "fileGroup": null,
+      "mergedIntoId": null,
+      "implementedInCommit": null,
+      "implementedInRound": null
+    },
+    {
+      "id": "sugg-water-d237acc31d",
+      "shotId": "water/env-coast-storm",
+      "title": "Enable dense storm cloud deck and desaturate the shoreline scatter tint",
+      "category": "scene-detail",
+      "targetFiles": [
+        "example/water/vanilla/water.ts",
+        "packages/sky/src/clouds.ts"
+      ],
+      "description": "The sky is a flat grey card and the shallow teal reads neon under overcast light.",
+      "codebaseChange": "In the storm preset enable WeatherClouds in flat mode with coverage ~0.85 and stormTint '#161f2b', lower clouds altitude for a heavy low deck, and scale absorption/scatterColor saturation by sky luminance (e.g. mix scatterColor toward grey by 0.5 when storm) so shallows go grey-green.",
+      "expectedBenefit": 7,
+      "effort": 2,
+      "proposedByModels": [
+        "claude-opus-5-5"
+      ],
+      "firstSeenRound": "round-002",
+      "lastSeenRound": "round-002",
+      "lastUpdated": "2026-12-07T06:56:46.939Z",
+      "seenCount": 1,
+      "status": "open",
+      "rank": 199,
+      "fileGroup": null,
+      "mergedIntoId": null,
+      "implementedInCommit": null,
+      "implementedInRound": null
+    },
+    {
+      "id": "sugg-water-d08a149f3d",
+      "shotId": "water/env-coast-storm",
+      "title": "Render a dramatic layered storm cloud deck and reduce uniform sky-occluding fog",
+      "category": "lighting",
+      "targetFiles": [
+        "example/water/vanilla/water.ts"
+      ],
+      "description": "In applyPreset('storm'), stormFogBoost = 2.4 with baseFogDensity = 1/2600 creates a thick uniform grey fog wall that completely hides WeatherClouds, turning the entire upper frame into flat solid grey.",
+      "codebaseChange": "In example/water/vanilla/water.ts (applyPreset 'storm' and animation loop lines 1024-1033), raise storm clouds coverage to 0.52-0.68 with stronger underside/top luminance contrast (undersideTint '#1b2430', stormTint '#0d141d', tint '#8b99aa') and lower cloud altitude slightly (1400-1700 m) while capping horizon FogExp2 density so the storm cloud deck stays clearly visible above the sea horizon instead of being obliterated by flat grey fog.",
+      "expectedBenefit": 9,
+      "effort": 2,
+      "proposedByModels": [
+        "gemini-4-neon"
+      ],
+      "firstSeenRound": "round-002",
+      "lastSeenRound": "round-002",
+      "lastUpdated": "2026-12-07T07:01:18.310Z",
+      "seenCount": 1,
+      "status": "open",
+      "rank": 28,
+      "fileGroup": null,
+      "mergedIntoId": null,
+      "implementedInCommit": null,
+      "implementedInRound": null
+    },
+    {
+      "id": "sugg-water-a3d9af3c7c",
+      "shotId": "water/env-coast-storm",
+      "title": "Replace smooth whitecap blotches with crisp multi-octave cellular foam and wind streaks",
+      "category": "shader",
+      "targetFiles": [
+        "packages/water/src/material.ts"
+      ],
+      "description": "At storm camera range (~145 m), fCapMacro/fCapFine filter out fine whitecap breakup and foamLace is only applied to shore foam, causing surfaceFoam (lines 819-827) to render as smooth, airbrushed grey-cream blobs on rounded swells.",
+      "codebaseChange": "In packages/water/src/material.ts (createWaterMaterial, lines 795-833), multiply whitecap and whitecapOlder by a multi-scale Worley/fBm frothy cellular foam mask stretched along u.detailDirection (retaining mid-scale 1.5-4 m wind-streak filaments out to 250 m), add high-frequency capillary normal perturbation inside breaking crests, and strengthen grazing sprayMist + crisp foam albedo contrast with dark wave troughs.",
+      "expectedBenefit": 9,
+      "effort": 3,
+      "proposedByModels": [
+        "gemini-4-neon"
+      ],
+      "firstSeenRound": "round-002",
+      "lastSeenRound": "round-002",
+      "lastUpdated": "2026-12-07T07:01:18.310Z",
+      "seenCount": 1,
+      "status": "open",
+      "rank": 29,
+      "fileGroup": null,
+      "mergedIntoId": null,
+      "implementedInCommit": null,
+      "implementedInRound": null
+    },
+    {
+      "id": "sugg-water-bb7f94a2c6",
+      "shotId": "water/env-coast-storm",
+      "title": "Match storm shallow-water turbidity and seabed absorption to overcast surf",
+      "category": "material",
+      "targetFiles": [
+        "example/water/vanilla/water.ts",
+        "packages/biomes/src/terrain-material.ts"
+      ],
+      "description": "Bright Caribbean turquoise/cyan bands appear along the storm shoreline because applyPreset('storm') leaves ocean absorption at clear-tropical defaults ([0.37, 0.17, 0.1]) while terrain-material.ts renders bright cyan shelfColor under the shallow wave troughs.",
+      "codebaseChange": "In example/water/vanilla/water.ts (applyPreset 'storm'), override ocean absorption to turbid sediment-laden storm values (e.g. [0.95, 0.72, 0.58]) and widen foamWidth (e.g. 1.8-2.4 m) for churning shore surf, while reducing terrain.uniforms.shelfColor saturation/luminance (or shifting it to dark olive-slate) during storm presets and fixing the terrain bump/detail aliasing (detail: 1.0, bump: 0.75).",
+      "expectedBenefit": 8,
+      "effort": 2,
+      "proposedByModels": [
+        "gemini-4-neon"
+      ],
+      "firstSeenRound": "round-002",
+      "lastSeenRound": "round-002",
+      "lastUpdated": "2026-12-07T07:01:18.310Z",
+      "seenCount": 1,
+      "status": "open",
+      "rank": 96,
+      "fileGroup": null,
+      "mergedIntoId": null,
+      "implementedInCommit": null,
+      "implementedInRound": null
+    }
+  ]
+}

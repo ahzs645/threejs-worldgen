@@ -15,13 +15,18 @@ import {
 import {
   attribute,
   cameraPosition,
+  clamp,
   cross,
+  float,
   int,
+  mix,
   modelWorldMatrix,
   normalize,
   positionGeometry,
   uniform,
   uniformArray,
+  varying,
+  vec3,
   vec4
 } from 'three/tsl'
 import { mulberry32 } from 'threejs-biomes'
@@ -202,7 +207,10 @@ export class Lightning {
       .slice(-Math.min(o.maxBolts, 16))
     this.active = visible
     const seeds = visible.map((s) => s.seed)
-    if (seeds.length !== this.slots.length || seeds.some((s, i) => s !== this.slots[i])) this.rebuild(visible)
+    const camY = cam.y + this.origin[1]
+    if (seeds.length !== this.slots.length || seeds.some((s, i) => s !== this.slots[i])) {
+      this.rebuild(visible, fx, camY, fz)
+    }
 
     let peak = 0,
       top: Strike | null = null
@@ -220,11 +228,8 @@ export class Lightning {
     this.light.intensity = o.flash.intensity * peak
     if (top) {
       const s = top as Strike
-      this.light.position.set(
-        s.x - this.origin[0],
-        this.groundAt(s.x, s.z) + o.cloudHeight * 0.6 - this.origin[1],
-        s.z - this.origin[2]
-      )
+      const p = this.strikeAnchor(s, fx, camY, fz, o.cloudHeight * 0.6)
+      this.light.position.set(p[0], p[1], p[2])
     }
     this.mesh.visible = visible.length > 0
   }
@@ -233,32 +238,87 @@ export class Lightning {
     return this.ground ? this.ground(x, z) : 0
   }
 
+  private strikeAnchor(
+    s: Strike,
+    camFx: number,
+    camFy: number,
+    camFz: number,
+    heightOffset: number
+  ): [number, number, number] {
+    const w = this.weather.world
+    if (w?.options.surface === 'sphere') {
+      const rad = Math.hypot(camFx, camFy, camFz) || w.options.radius
+      const ux = camFx / rad,
+        uy = camFy / rad,
+        uz = camFz / rad
+      const el = Math.hypot(uz, -ux)
+      const ex = el > 1e-4 ? uz / el : 1
+      const ez = el > 1e-4 ? -ux / el : 0
+      const sx = -ez * uy,
+        sy = ez * ux - ex * uz,
+        sz = ex * uy
+      const dx = s.x - camFx,
+        dz = s.z - camFz
+      const px = camFx + ex * dx + sx * dz
+      const py = camFy + sy * dz
+      const pz = camFz + ez * dx + sz * dz
+      const plen = Math.hypot(px, py, pz) || 1
+      const surf = w.options.radius + w.sampleAt(px, py, pz).elevation + heightOffset
+      return [
+        (px / plen) * surf - this.origin[0],
+        (py / plen) * surf - this.origin[1],
+        (pz / plen) * surf - this.origin[2]
+      ]
+    }
+    return [s.x - this.origin[0], this.groundAt(s.x, s.z) + heightOffset - this.origin[1], s.z - this.origin[2]]
+  }
+
   // All visible bolts into one geometry: each segment is a camera-facing ribbon (4 vertices).
-  private rebuild(strikes: Strike[]) {
+  private rebuild(strikes: Strike[], camFx: number, camFy: number, camFz: number) {
     const o = this.options
+    const sphere = this.weather.world?.options.surface === 'sphere'
     this.slots = strikes.map((s) => s.seed)
     const segments: number[] = [] // ax, ay, az, bx, by, bz, width, slot
     strikes.forEach((s, slot) => {
       const rand = mulberry32(s.seed)
-      const gx = s.x - this.origin[0],
-        gy = this.groundAt(s.x, s.z) - this.origin[1],
-        gz = s.z - this.origin[2]
-      const main = channel(
-        [gx + (rand() - 0.5) * o.cloudHeight * 0.3, gy + o.cloudHeight, gz + (rand() - 0.5) * o.cloudHeight * 0.3],
-        [gx, gy, gz],
-        o.detail,
-        o.jaggedness,
-        rand
-      )
+      const [gx, gy, gz] = this.strikeAnchor(s, camFx, camFy, camFz, 0)
+      let ux = 0,
+        uy = 1,
+        uz = 0
+      if (sphere) {
+        const px = gx + this.origin[0],
+          py = gy + this.origin[1],
+          pz = gz + this.origin[2]
+        const len = Math.hypot(px, py, pz) || 1
+        ux = px / len
+        uy = py / len
+        uz = pz / len
+      }
+      const ex = Math.hypot(uz, -ux) > 1e-4 ? uz / Math.hypot(uz, -ux) : 1
+      const ez = Math.hypot(uz, -ux) > 1e-4 ? -ux / Math.hypot(uz, -ux) : 0
+      const sx = -ez * uy,
+        sy = ez * ux - ex * uz,
+        sz = ex * uy
+      const jx = (rand() - 0.5) * o.cloudHeight * 0.3
+      const jz = (rand() - 0.5) * o.cloudHeight * 0.3
+      const top: [number, number, number] = [
+        gx + ux * o.cloudHeight + ex * jx + sx * jz,
+        gy + uy * o.cloudHeight + sy * jz,
+        gz + uz * o.cloudHeight + ez * jx + sz * jz
+      ]
+      const main = channel(top, [gx, gy, gz], o.detail, o.jaggedness, rand)
       pushChannel(segments, main, o.width, slot)
       for (let b = 0; b < o.branches; b++) {
         const start = main[Math.floor((0.1 + rand() * 0.6) * (main.length - 1))]
         const len = o.cloudHeight * o.branchLength * (0.4 + rand() * 0.6)
         const a = rand() * Math.PI * 2
+        const bx = Math.cos(a) * len * 0.7
+        const bz = Math.sin(a) * len * 0.7
+        const bh = len * (0.5 + rand() * 0.5)
         const end: [number, number, number] = [
-          start[0] + Math.cos(a) * len * 0.7,
-          start[1] - len * (0.5 + rand() * 0.5),
-          start[2] + Math.sin(a) * len * 0.7
+          start[0] + ex * bx + sx * bz - ux * bh,
+          start[1] + sy * bz - uy * bh,
+          start[2] + ez * bx + sz * bz - uz * bh
         ]
         pushChannel(segments, channel(start, end, Math.max(2, o.detail - 2), o.jaggedness, rand), o.width * 0.4, slot)
       }
@@ -300,9 +360,16 @@ export class Lightning {
     const width = extra.y
     // aExtra.x packs side (±1) and slot: side = sign, slot = |x| − 1.
     const sideSign = extra.x.sign()
+    const vSide = varying(sideSign)
     const slot = int(extra.x.abs().sub(1))
     m.positionNode = positionGeometry.add(side.mul(sideSign.mul(width).mul(0.5)))
-    m.colorNode = this.uniforms.color.mul(this.uniforms.brightness.element(slot) as unknown as Node<'float'>)
+    const radial = vSide.abs()
+    const corona = float(1).sub(radial).pow(2.4)
+    const core = float(1).sub(radial).pow(9.0).mul(1.8)
+    const tint = mix(vec3(0.42, 0.64, 1.0), vec3(1.0, 0.99, 1.0), clamp(core, 0, 1))
+    m.colorNode = tint
+      .mul(this.uniforms.color.mul(corona.add(core)))
+      .mul(this.uniforms.brightness.element(slot) as unknown as Node<'float'>)
     return m
   }
 

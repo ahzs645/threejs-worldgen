@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="icon" href="data:," />
+    <title>threejs-city · Gradient-Descent Building Generator</title>
+    <style>
+      html, body {
+        margin: 0;
+        height: 100%;
+        overflow: hidden;
+        background: #b8cfe4;
+        font: 12px/1.45 ui-monospace, SFMono-Regular, Menlo, monospace;
+        color: #eef2f6;
+      }
+      #hud {
+        position: fixed;
+        left: 12px;
+        top: 12px;
+        z-index: 10;
+        background: rgba(16, 20, 26, 0.78);
+        backdrop-filter: blur(8px);
+        padding: 9px 12px;
+        border-radius: 7px;
+        border: 1px solid rgba(255, 255, 255, 0.12);
+        white-space: pre;
+        pointer-events: none;
+      }
+      #panel {
+        position: fixed;
+        right: 12px;
+        top: 12px;
+        bottom: 12px;
+        width: 264px;
+        z-index: 10;
+        background: rgba(16, 20, 26, 0.84);
+        backdrop-filter: blur(8px);
+        border: 1px solid rgba(255, 255, 255, 0.14);
+        border-radius: 8px;
+        padding: 12px;
+        overflow-y: auto;
+        box-sizing: border-box;
+      }
+      #panel h2 {
+        margin: 0 0 10px;
+        font-size: 13px;
+        letter-spacing: 0.02em;
+        color: #fff;
+      }
+      .ctrl {
+        margin-bottom: 9px;
+      }
+      .ctrl label {
+        display: flex;
+        justify-content: space-between;
+        margin-bottom: 3px;
+        color: #c5d1df;
+      }
+      .ctrl label span {
+        color: #8fd3ff;
+      }
+      .ctrl select,
+      .ctrl input[type="range"],
+      .ctrl button {
+        width: 100%;
+        box-sizing: border-box;
+      }
+      .ctrl select,
+      .ctrl button {
+        background: #1d2530;
+        color: #eef2f6;
+        border: 1px solid rgba(255, 255, 255, 0.18);
+        border-radius: 5px;
+        padding: 5px 7px;
+        font: inherit;
+        cursor: pointer;
+      }
+      .ctrl button:hover {
+        background: #283444;
+      }
+      .ctrl input[type="range"] {
+        accent-color: #6ab7ff;
+      }
+      .row2 {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 8px;
+      }
+      .sep {
+        height: 1px;
+        background: rgba(255, 255, 255, 0.1);
+        margin: 10px 0;
+      }
+      body.hide-ui #hud,
+      body.hide-ui #panel {
+        display: none;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="hud">loading manifest…</div>
+    <aside id="panel">
+      <h2>GD Building Generator</h2>
+      <div class="ctrl">
+        <label for="typeSelect">Building Type</label>
+        <select id="typeSelect"></select>
+      </div>
+      <div class="ctrl">
+        <label for="seedSlider">Seed <span id="seedVal">7</span></label>
+        <input id="seedSlider" type="range" min="0" max="500" step="1" value="7" />
+      </div>
+      <div class="row2">
+        <div class="ctrl">
+          <label for="footprintSelect">Footprint</label>
+          <select id="footprintSelect"></select>
+        </div>
+        <div class="ctrl">
+          <label for="roofSelect">Roof Style</label>
+          <select id="roofSelect"></select>
+        </div>
+      </div>
+      <div class="sep"></div>
+      <div class="ctrl">
+        <label for="sizeXSlider">Size X <span id="sizeXVal">3</span></label>
+        <input id="sizeXSlider" type="range" min="1" max="12" step="1" value="3" />
+      </div>
+      <div class="ctrl">
+        <label for="sizeYSlider">Size Y <span id="sizeYVal">3</span></label>
+        <input id="sizeYSlider" type="range" min="1" max="12" step="1" value="3" />
+      </div>
+      <div class="ctrl">
+        <label for="sizeZSlider">Size Z <span id="sizeZVal">4</span></label>
+        <input id="sizeZSlider" type="range" min="1" max="16" step="1" value="4" />
+      </div>
+      <div class="ctrl">
+        <label for="wingDropSlider">Wing Drop <span id="wingDropVal">0</span></label>
+        <input id="wingDropSlider" type="range" min="0" max="8" step="1" value="0" />
+      </div>
+      <div class="sep"></div>
+      <div class="ctrl">
+        <label for="setbackSlider">Setback <span id="setbackVal">0.00</span></label>
+        <input id="setbackSlider" type="range" min="0" max="1" step="0.05" value="0" />
+      </div>
+      <div class="ctrl">
+        <label for="noiseSlider">Height Noise <span id="noiseVal">0.00</span></label>
+        <input id="noiseSlider" type="range" min="0" max="1" step="0.05" value="0" />
+      </div>
+      <div class="ctrl">
+        <label for="pitchSlider">Roof Pitch <span id="pitchVal">0.45</span></label>
+        <input id="pitchSlider" type="range" min="0.1" max="2.0" step="0.05" value="0.45" />
+      </div>
+      <div class="ctrl">
+        <label for="riseSlider">Roof Max Rise <span id="riseVal">1.50</span></label>
+        <input id="riseSlider" type="range" min="0.2" max="3.0" step="0.05" value="1.5" />
+      </div>
+      <div class="ctrl">
+        <label for="clutterSlider">Clutter Density <span id="clutterVal">0.30</span></label>
+        <input id="clutterSlider" type="range" min="0" max="1" step="0.05" value="0.3" />
+      </div>
+      <div class="sep"></div>
+      <div class="ctrl">
+        <button id="resetBtn" type="button">Reset Type Defaults</button>
+      </div>
+    </aside>
+    <script type="module" src="./gd-building.ts"></script>
+  </body>
+</html>

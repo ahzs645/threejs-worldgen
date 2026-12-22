@@ -3,36 +3,6 @@ import type { Terrain } from 'threejs-heightfield'
 import { MAX_INTERACTORS, type GrassUniforms } from './material.ts'
 import type { Interactor, ObjectRef } from './grass-settings.ts'
 
-/**
- * Per-scene update subscriptions. Each field adds its own listener, so disposing one never restores
- * a sibling's captured callback chain (which used to stop or resurrect the other field's updates).
- */
-const sceneHooks = new WeakMap<Object3D, { listeners: Set<() => void>; previous: Object3D['onBeforeRender'] }>()
-
-export function subscribeScene(scene: Object3D, listener: () => void): () => void {
-  let hook = sceneHooks.get(scene)
-  if (!hook) {
-    const previous = scene.onBeforeRender
-    const listeners = new Set<() => void>()
-    hook = { listeners, previous }
-    sceneHooks.set(scene, hook)
-    scene.onBeforeRender = (...args) => {
-      previous.apply(scene, args)
-      for (const l of listeners) l()
-    }
-  }
-  hook.listeners.add(listener)
-  return () => {
-    const current = sceneHooks.get(scene)
-    if (!current) return
-    current.listeners.delete(listener)
-    if (current.listeners.size === 0) {
-      scene.onBeforeRender = current.previous
-      sceneHooks.delete(scene)
-    }
-  }
-}
-
 /** Resolves an object or a ref to it; a missing ref, or one whose `current` is `null`, resolves to `null`. */
 export function resolveObject<T extends Object3D>(value: ObjectRef<T> | null | undefined): T | null {
   if (value == null) return null

@@ -24,9 +24,12 @@ const pages = files.filter((f) => f.endsWith('.html'))
 // A site URL or a path relative to `from` -> the built file it serves, or null when it doesn't exist.
 function target(ref, from) {
   const path = decodeURI(ref.split(/[?#]/)[0])
-  let f = ref.startsWith(SITE)
-    ? join(site, path.slice(SITE.length))
-    : join(path.startsWith('/') ? site : dirname(from), path)
+  // A query-only or fragment-only link (?world) points at the page it is on.
+  let f = path
+    ? ref.startsWith(SITE)
+      ? join(site, path.slice(SITE.length))
+      : join(path.startsWith('/') ? site : dirname(from), path)
+    : from
   if (existsSync(f) && statSync(f).isDirectory()) f = join(f, 'index.html')
   return existsSync(f) ? f : null
 }

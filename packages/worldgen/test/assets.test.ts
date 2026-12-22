@@ -146,3 +146,12 @@ function spot(world: World, frame: LocalFrame, rule: PlacementRule, wet: boolean
     }
   return undefined
 }
+
+test('asset search handles repeated transpositions and long unmatched terms', () => {
+  assert.equal(editDistance('abcdef', 'badcfe'), 3)
+  assert.equal(editDistance('badcfe', 'abcdef'), 3)
+  assert.equal(editDistance('abc', ''), 3)
+  assert.equal(editDistance('', 'abc'), 3)
+  assert.equal(editDistance('ca', 'abc'), 3, 'optimal string alignment forbids overlapping edits')
+  assert.deepEqual(registry.search('x'.repeat(50000)), [])
+})

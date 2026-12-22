@@ -11,6 +11,30 @@ import {
 } from '../src/mpm-reference.ts'
 import { det3 } from '../src/mpm-materials.ts'
 import { PuddleField, SplashEmitter, WATER, WATER_MIN_J, WATER_PRESETS, waterPressure } from '../src/mpm-water.ts'
+import {
+  DEFAULT_FLUID_SURFACE,
+  FLUID_BILATERAL_RANGE_RADII,
+  FLUID_MIST_DEPTH_FADE,
+  FluidSurface,
+  fluidBilinearDepth,
+  fluidBlurSlope,
+  fluidCausticAttenuation,
+  fluidMistOcclusion,
+  fluidRefractOffset,
+  fluidRefractUV,
+  fluidSoak
+} from '../src/fluid-surface.ts'
+import { MPMSolver } from '../src/mpm.ts'
+import {
+  type Camera,
+  DirectionalLight,
+  type Mesh,
+  OrthographicCamera,
+  PerspectiveCamera,
+  Scene,
+  WGSLNodeBuilder,
+  WebGPURenderer
+} from 'three/webgpu'
 
 const zero = new Array(9).fill(0)
 const cpu = (J: number, C = zero, params = WATER.defaults) => {
@@ -309,6 +333,36 @@ test('puddles: rain gathers in low spots, conserves water, and drains and dries 
   assert.ok(slope.volume() < (rain / 3.6e6) * slope.time * 1.6 * 0.4 * 0.5)
 })
 
+test('WebGL2 fallback: solver and splash emitter skip compute passes without throwing', () => {
+  let computeCalls = 0
+  const webglRenderer = {
+    backend: { isWebGPUBackend: false },
+    compute: () => {
+      computeCalls++
+      throw new Error('compute must not run on non-WebGPU backend')
+    }
+  } as any
+  const solver = new MPMSolver(webglRenderer, {
+    capacity: 64,
+    resolution: [8, 8, 8],
+    cellSize: 0.1,
+    materials: { water: {} }
+  })
+  assert.equal(solver.supported, false)
+  solver.emit({ center: [0.4, 0.4, 0.4], size: [0.1, 0.1, 0.1] })
+  assert.ok(solver.count > 0)
+  assert.deepEqual(solver.prepare(1 / 60), [])
+  assert.equal(solver.object.visible, false)
+  const splash = new SplashEmitter(solver, { rain: 10, splashes: 3, radius: 0.5 })
+  assert.deepEqual(splash.prepare(), [])
+  solver.clear()
+  assert.equal(solver.count, 0)
+  assert.equal(computeCalls, 0)
+  assert.ok((solver.buffers.velocity.value.array as Float32Array).every((v) => v === 0))
+  splash.dispose()
+  solver.dispose()
+})
+
 // The GPU check: example/mpm-water.html?check runs the same tiny water scene on the GPU and on the CPU reference and
 // records the GPU state here (one substep and 24 substeps of a 0.75 m block of water thrown onto a slope, with
 // per-particle velocities), and the reference must match within float32 tolerance.
@@ -333,4 +387,268 @@ test('CPU reference matches a recorded GPU water step', {
     check('affine', r.data.affine, run.affine, one ? 1e-3 : 1e-2)
     check('deformation', r.data.deformation, run.deformation, one ? 1e-6 : 1e-4)
   }
+})
+
+test('FluidSurface blur keeps the slope of a steep plane and drops it at another surface (particles #47)', () => {
+  // A plane is linear in 1/depth across the screen. Seen at a grazing angle (the jelly's top face) it falls ~1.8 m over
+  // 14 texels; zeroing its slope there let the range weights cut it into terraces.
+  const radius = 0.2,
+    b = 7
+  const plane = (x: number) => 1 / (1 / 6 + 0.0035 * x)
+  const dp = plane(b),
+    dm = plane(-b)
+  assert.ok(Math.abs(dp - dm) > radius * FLUID_BILATERAL_RANGE_RADII * 3, 'test plane is steep')
+  const s = fluidBlurSlope(plane(0), dp, dm, b, radius)
+  assert.ok(Math.abs(s - (dp - dm) / (2 * b)) < 1e-12, `steep plane keeps its slope (got ${s})`)
+  // A drop 1 m in front of the pool on one side is another surface; an empty neighbour is no surface.
+  assert.equal(fluidBlurSlope(6, 6, 5, b, radius), 0)
+  assert.equal(fluidBlurSlope(6, 6.2, 0, b, radius), 0)
+})
+
+test('FluidSurface blur keeps the slope of a strip thinner than its probe from the adjacent texels (particles #49)', () => {
+  // At ~6° the jelly's top face is a strip a few texels tall: the ±b probes fall off it, the slope dropped to 0, and the
+  // range weights cut the strip into texel blocks. The ±1 neighbours still lie on the plane.
+  const radius = 0.2,
+    b = 7
+  const plane = (x: number) => 1 / (1 / 6 + 0.0035 * x)
+  const [d0, dp1, dm1] = [plane(0), plane(1), plane(-1)]
+  const s = fluidBlurSlope(d0, 0, 0, b, radius, dp1, dm1)
+  assert.ok(Math.abs(s - (dp1 - dm1) / 2) < 1e-12, `thin strip keeps its slope (got ${s})`)
+  // The ±b pair wins when it is on the plane; an empty or off-plane ±1 pair still gives 0.
+  assert.ok(
+    Math.abs(fluidBlurSlope(d0, plane(b), plane(-b), b, radius, dp1, dm1) - (plane(b) - plane(-b)) / (2 * b)) < 1e-12
+  )
+  assert.equal(fluidBlurSlope(6, 0, 0, b, radius, 6, 0), 0)
+  assert.equal(fluidBlurSlope(6, 0, 0, b, radius, 6, 5), 0)
+})
+
+test('FluidSurface far-silhouette blur slope and depth-aware bilinear upsampling (particles #50)', () => {
+  const radius = 0.2,
+    b = 7,
+    k = 3
+  const plane = (x: number) => 1 / (1 / 12 + 0.00066 * x)
+  const expectedK = (plane(2 * k) - plane(k)) / k
+  // Within b texels of the far silhouette (dm = 0): ±k symmetric probe recovers the macro plane slope.
+  const symK = fluidBlurSlope(
+    plane(0),
+    plane(b),
+    0,
+    b,
+    radius,
+    plane(1),
+    plane(-1),
+    k,
+    plane(k),
+    plane(-k),
+    plane(2 * k),
+    0
+  )
+  assert.ok(Math.abs(symK - (plane(k) - plane(-k)) / (2 * k)) < 1e-12, `±k symmetric slope (got ${symK})`)
+  // At the outermost silhouette row (dm = dmk = dm1 = 0): one-sided (+k, +2k) recovers the interior slope without being
+  // biased by a small raw-sphere bump on d0.
+  const bumpyD0 = plane(0) + 0.03
+  const edgePos = fluidBlurSlope(bumpyD0, plane(b), 0, b, radius, plane(1), 0, k, plane(k), 0, plane(2 * k), 0)
+  assert.ok(Math.abs(edgePos - expectedK) < 1e-12, `one-sided +k/+2k ignores d0 bump (got ${edgePos} vs ${expectedK})`)
+  const edgeNeg = fluidBlurSlope(plane(0), 0, plane(-b), b, radius, 0, plane(-1), k, 0, plane(-k), 0, plane(-2 * k))
+  assert.ok(Math.abs(edgeNeg - (plane(-k) - plane(-2 * k)) / k) < 1e-12, `one-sided -k/-2k slope (got ${edgeNeg})`)
+  // A drop in front of a pool still drops the slope to 0 (silhouette stays sharp).
+  assert.equal(fluidBlurSlope(2, 4, 0, b, radius, 4, 0, k, 4, 0, 4, 0), 0)
+
+  // Depth-aware bilinear upsampling: smooth interior, anti-aliased sky silhouette with full-span uvEff, sharp drop-over-pool.
+  const range = radius * FLUID_BILATERAL_RANGE_RADII
+  const interior = fluidBilinearDepth(10.0, 10.1, 10.2, 10.3, 0.25, 0.75, range)
+  assert.equal(interior.occ, 1)
+  assert.ok(
+    Math.abs(interior.depth - (10.0 * 0.75 * 0.25 + 10.1 * 0.25 * 0.25 + 10.2 * 0.75 * 0.75 + 10.3 * 0.25 * 0.75)) <
+      1e-12
+  )
+  assert.ok(Math.abs(interior.ex - 0.25) < 1e-12 && Math.abs(interior.ey - 0.75) < 1e-12)
+
+  // Top silhouette against empty sky: occ ramps smoothly with fy while ey clamps to the valid row (1) so normal span holds.
+  const skyEdge = fluidBilinearDepth(0, 0, 12.0, 12.1, 0.4, 0.3, range)
+  assert.ok(Math.abs(skyEdge.occ - 0.3) < 1e-12, `smooth edge occupancy (got ${skyEdge.occ})`)
+  assert.ok(Math.abs(skyEdge.depth - 12.04) < 1e-12)
+  assert.ok(Math.abs(skyEdge.ex - 0.4) < 1e-12 && Math.abs(skyEdge.ey - 1) < 1e-12)
+
+  // Drop (2 m) in front of pool (4 m): depth stays strictly on the drop (no smearing), occ stays 1 (no hole in pool).
+  const dropOverPool = fluidBilinearDepth(2.0, 4.0, 2.0, 4.0, 0.3, 0.5, range)
+  assert.equal(dropOverPool.occ, 1)
+  assert.ok(Math.abs(dropOverPool.depth - 2.0) < 1e-12)
+  assert.ok(Math.abs(dropOverPool.ex - 0) < 1e-12)
+
+  // Resolution = 1 (exact texel center fx=0, fy=0): matches nearest sampling identically.
+  const res1 = fluidBilinearDepth(11.5, 0, 0, 0, 0, 0, range)
+  assert.equal(res1.occ, 1)
+  assert.equal(res1.depth, 11.5)
+})
+
+test('FluidSurface refraction bends toward the surface normal and soaks only the bed it touches (particles #48)', () => {
+  // A ray entering the gel bends toward -N. Through a side face turned left (view -x) it meets the background to the
+  // right; through a face turned up (view +y, screen v runs down) it meets the background below. The old offset took
+  // view x as screen u and mirrored the background into a fold at each side silhouette.
+  const [lu, lv] = fluidRefractOffset(-1, 0, 0.11, 0.3)
+  assert.ok(lu > 0 && Math.abs(lv) < 1e-12, `left-facing rim samples to the right (got ${lu}, ${lv})`)
+  const [uu, uv] = fluidRefractOffset(0, 1, 0.11, 0.3)
+  assert.ok(Math.abs(uu) < 1e-12 && uv > 0, `up-facing rim samples below (got ${uu}, ${uv})`)
+  // Offset grows with thickness up to 0.5 m, then holds.
+  assert.equal(fluidRefractOffset(-1, 0, 0.11, 2)[0], fluidRefractOffset(-1, 0, 0.11, 0.5)[0])
+  // Wet darkening: a pool on its bed, or the jelly's bottom contact, soaks; a jelly corner over ground metres behind
+  // does not (that darkened the background seen through the rim).
+  const radius = 0.05
+  assert.equal(fluidSoak(0.3, 0.3, radius), 0.6, 'surface on its bed')
+  assert.equal(fluidSoak(0.3, 0.3 + 2, radius), 1, 'bed far behind the surface')
+  assert.equal(fluidSoak(0, 0, radius), 1, 'no water')
+  const mid = fluidSoak(0.3, 0.3 + radius * 2.5, radius)
+  assert.ok(mid > 0.6 && mid < 1, `soak fades over a few radii (got ${mid})`)
+})
+
+test('FluidSurface: depth-validated refraction, caustics, tightened bilateral range & mist fade, WebGL2 fallback', () => {
+  // Narrowed bilateral depth range (< 2 radii instead of 4) and tightened mist depth fade (< 0.1 m instead of 0.15).
+  assert.ok(FLUID_BILATERAL_RANGE_RADII > 1 && FLUID_BILATERAL_RANGE_RADII <= 2)
+  assert.ok(FLUID_MIST_DEPTH_FADE > 0 && FLUID_MIST_DEPTH_FADE <= 0.06)
+
+  // Foreground occluder rejection eliminates lip/rock refraction bleed halos.
+  assert.deepEqual(fluidRefractUV([0.5, 0.5], [0.04, -0.03], 2.0, 1.85), [0.5, 0.5])
+  assert.deepEqual(fluidRefractUV([0.5, 0.5], [0.04, -0.03], 2.0, 2.0), [0.5, 0.5])
+  // Valid bed sample behind water refracts smoothly and clamps within screen bounds.
+  const full = fluidRefractUV([0.5, 0.5], [0.04, -0.03], 2.0, 2.15)
+  assert.ok(Math.abs(full[0] - 0.54) < 1e-12 && Math.abs(full[1] - 0.47) < 1e-12)
+  const mid = fluidRefractUV([0.5, 0.5], [0.04, -0.03], 2.0, 2.01)
+  assert.ok(mid[0] > 0.5 && mid[0] < 0.54 && mid[1] < 0.5 && mid[1] > 0.47)
+  const clamped = fluidRefractUV([0.99, 0.01], [0.05, -0.05], 2.0, 2.5)
+  assert.deepEqual(clamped, [0.999, 0.001])
+
+  // Underwater caustics: visible in shallow sunlit clear water, attenuated in depth, mud, shadow, or foam.
+  assert.equal(fluidCausticAttenuation(0, 0.4, 1, 0), 0)
+  assert.equal(fluidCausticAttenuation(-0.1, 0.4, 1, 0), 0)
+  assert.equal(fluidCausticAttenuation(0.06, 0.4, 0, 0), 0)
+  assert.equal(fluidCausticAttenuation(0.06, 0.4, 1, 1), 0)
+  const clearShallow = fluidCausticAttenuation(0.06, WATER_PRESETS.clear.surface.turbidity ?? 0.4, 1, 0)
+  const clearDeep = fluidCausticAttenuation(1.2, WATER_PRESETS.clear.surface.turbidity ?? 0.4, 1, 0)
+  const muddyShallow = fluidCausticAttenuation(0.06, WATER_PRESETS.muddy.surface.turbidity ?? 45, 1, 0)
+  assert.ok(clearShallow > 0.5, `clear shallow caustics ${clearShallow}`)
+  assert.ok(clearDeep < clearShallow * 0.25, `deep attenuation ${clearDeep} vs ${clearShallow}`)
+  assert.ok(muddyShallow < clearShallow * 0.05, `muddy attenuation ${muddyShallow} vs ${clearShallow}`)
+
+  // Mist depth occlusion: zero behind opaque geometry, tight ramp in front, attenuated behind covered water.
+  assert.equal(fluidMistOcclusion(2.0, 2.05), 0)
+  assert.equal(fluidMistOcclusion(2.0, 2.0), 0)
+  assert.equal(fluidMistOcclusion(2.0, 2.0 - FLUID_MIST_DEPTH_FADE), 1)
+  assert.ok(fluidMistOcclusion(2.0, 1.5, 1.4, 1.0) < 0.01, 'mist behind water surface is occluded')
+  assert.ok(fluidMistOcclusion(2.0, 1.3, 1.4, 1.0) > 0.99, 'mist in front of water surface stays visible')
+  assert.equal(fluidMistOcclusion(2.0, 1.5, 1.4, 0.0), 1)
+
+  // FluidSurface construction, live options, sun discovery/explicit sun, and WebGL2 fallback.
+  const webglRenderer = { backend: { isWebGPUBackend: false } } as any
+  const solver = new MPMSolver(webglRenderer, {
+    capacity: 64,
+    resolution: [8, 8, 8],
+    cellSize: 0.1,
+    materials: { water: {} }
+  })
+  const sun = new DirectionalLight('#ffffff', 1)
+  sun.castShadow = true
+  const scene = new Scene()
+  const fluid = new FluidSurface(solver, { ...WATER_PRESETS.clear.surface, sun })
+  scene.add(sun, fluid.object)
+  assert.equal(fluid.options.ior, DEFAULT_FLUID_SURFACE.ior)
+  fluid.set({ turbidity: 2.5, roughness: 0.2 })
+  assert.equal(fluid.uniforms.turbidity.value, 2.5)
+  assert.equal(fluid.uniforms.roughness.value, 0.2)
+  fluid.setEnvironment(null)
+  fluid.render(webglRenderer, new PerspectiveCamera(50, 1, 0.03, 100))
+  assert.equal(fluid.object.visible, false)
+  fluid.dispose()
+  solver.dispose()
+})
+
+test('FluidSurface: depthNode supports reversed, standard, logarithmic, and orthographic depth, plus rain ripple sync', () => {
+  assert.ok(DEFAULT_FLUID_SURFACE.tagRadius >= 0.35 && DEFAULT_FLUID_SURFACE.tagRadius <= 0.45)
+
+  const stub = { backend: { isWebGPUBackend: false } } as any
+  const solver = new MPMSolver(stub, {
+    capacity: 16,
+    resolution: [8, 8, 8],
+    cellSize: 0.1,
+    materials: { water: {} }
+  })
+  const fluid = new FluidSurface(solver)
+  const scene = new Scene()
+  scene.add(fluid.object)
+
+  const compileWGSL = (
+    mesh: Mesh,
+    opts: { reversedDepthBuffer?: boolean; logarithmicDepthBuffer?: boolean },
+    camera: Camera
+  ) => {
+    const canvas = {
+      width: 640,
+      height: 480,
+      style: {},
+      addEventListener: () => {},
+      removeEventListener: () => {}
+    } as unknown as HTMLCanvasElement
+    const renderer = new WebGPURenderer({ canvas, ...opts }) as unknown as WebGPURenderer & {
+      backend: { renderer: unknown }
+      hasFeature: () => boolean
+      hasCompatibility: () => boolean
+      getMaxAnisotropy: () => number
+    }
+    renderer.backend.renderer = renderer
+    renderer.hasFeature = () => true
+    renderer.hasCompatibility = () => true
+    renderer.getMaxAnisotropy = () => 16
+    const builder = new WGSLNodeBuilder(mesh, renderer) as unknown as {
+      scene: Scene
+      camera: Camera
+      fragmentShader: string
+      build(): void
+    }
+    builder.scene = scene
+    builder.camera = camera
+    builder.build()
+    return builder.fragmentShader
+  }
+
+  const internal = fluid as unknown as {
+    depthMesh: Mesh
+    rain: { value: number }
+  }
+  const persp = new PerspectiveCamera(50, 1, 0.03, 100)
+  const ortho = new OrthographicCamera(-1, 1, 1, -1, 0.03, 100)
+
+  const revFrag = compileWGSL(internal.depthMesh, { reversedDepthBuffer: true }, persp)
+  const stdFrag = compileWGSL(internal.depthMesh, { reversedDepthBuffer: false }, persp)
+  const logFrag = compileWGSL(internal.depthMesh, { logarithmicDepthBuffer: true }, persp)
+  const orthoRevFrag = compileWGSL(internal.depthMesh, { reversedDepthBuffer: true }, ortho)
+  const compRevFrag = compileWGSL(fluid.object, { reversedDepthBuffer: true }, persp)
+
+  assert.ok(revFrag.includes('output.depth') && revFrag.includes('render.cameraNear - render.cameraFar'))
+  assert.ok(stdFrag.includes('output.depth') && stdFrag.includes('render.cameraFar - render.cameraNear'))
+  assert.ok(logFrag.includes('output.depth') && logFrag.includes('log2('))
+  assert.ok(orthoRevFrag.includes('output.depth') && orthoRevFrag.includes('+ render.cameraFar'))
+  assert.ok(compRevFrag.includes('render.cameraNear - render.cameraFar'))
+  assert.ok(compRevFrag.includes('43758.545'))
+
+  // Without a SplashEmitter, rain ripple perturbation stays off.
+  fluid.render(stub, persp)
+  assert.equal(internal.rain.value, 0)
+
+  // SplashEmitter syncs active rain rate into FluidSurface and clears on rain=0 or dispose.
+  const splash = new SplashEmitter(solver, { rain: 15, splashes: 3, radius: 1 })
+  fluid.render(stub, persp)
+  assert.equal(internal.rain.value, 1)
+  splash.set({ rain: 7.5 })
+  fluid.render(stub, persp)
+  assert.equal(internal.rain.value, 0.5)
+  splash.set({ rain: 0 })
+  fluid.render(stub, persp)
+  assert.equal(internal.rain.value, 0)
+  splash.set({ rain: 15 })
+  splash.dispose()
+  fluid.render(stub, persp)
+  assert.equal(internal.rain.value, 0)
+
+  fluid.dispose()
+  solver.dispose()
 })

@@ -1,0 +1,411 @@
+{
+  "shotId": "particles/fg-mpm-water-rain-puddles",
+  "pkg": "particles",
+  "scene": "particles/vanilla/mpm-water.html",
+  "url": "particles/vanilla/mpm-water.html?view=rain&soak=3",
+  "kind": "foreground",
+  "subject": "Raindrop splashes and rippled reflective soil puddles among mossy pebbles and fallen twigs",
+  "sourceFiles": [
+    "packages/particles/src/system.ts",
+    "packages/particles/src/fluid-surface.ts",
+    "packages/particles/src/mpm-snow.ts",
+    "packages/particles/src/mpm-water.ts",
+    "packages/particles/src/mpm-lava.ts",
+    "example/particles/shared/mpm-scene.ts",
+    "example/particles/shared/mpm-snow-scene.ts",
+    "example/particles/shared/mpm-water-scene.ts",
+    "example/particles/shared/mpm-lava-scene.ts",
+    "example/particles/vanilla/particles.ts"
+  ],
+  "roundId": "round-002",
+  "timestamp": "2026-12-07T06:56:46.939Z",
+  "reviewTimestamp": "2026-12-07T06-48-40-202Z",
+  "photo": "review-2026-12-07T06-48-40-202Z-photo.jpg",
+  "averageScoreOutOf50": 18.6,
+  "averageSpecificOutOf10": 2.7,
+  "averageTotalOutOf60": 21.3,
+  "reviewsByModel": {
+    "claude-opus-5-5": {
+      "model": "claude-opus-5-5",
+      "timestamp": "2026-12-07T06:56:46.939Z",
+      "scoreOutOf50": 19,
+      "specificScoreOutOf10": 3,
+      "totalScoreOutOf60": 22,
+      "maxScore": 50,
+      "maxSpecificScore": 10,
+      "maxTotalScore": 60,
+      "percent": 38,
+      "totalPercent": 36.7,
+      "questions": [
+        {
+          "id": "lighting_contrast_shadow",
+          "factor": "Lighting & Shadow Contrast",
+          "maxScore": 5,
+          "score": 2,
+          "rationale": "Overcast flat light is appropriate for rain but there is no soft occlusion; floating props have no shadows."
+        },
+        {
+          "id": "grounding_contact_shadows",
+          "factor": "Grounding & Contact AO",
+          "maxScore": 5,
+          "score": 1,
+          "rationale": "Rocks hover above ground; twigs float at angles in mid-air with no contact."
+        },
+        {
+          "id": "material_pbr_response",
+          "factor": "PBR Material Differentiation",
+          "maxScore": 5,
+          "score": 2,
+          "rationale": "Puddle has dark reflective water with ripple rings — good. Rocks again chrome-blue faceted; ground darkening with wetness subtle."
+        },
+        {
+          "id": "micro_detail_texture_scale",
+          "factor": "Micro-Detail & Texture Scale",
+          "maxScore": 5,
+          "score": 3,
+          "rationale": "Photographic forest-floor texture with litter reads well at this scale."
+        },
+        {
+          "id": "geometry_silhouette_proportions",
+          "factor": "Geometry & Silhouette Fidelity",
+          "maxScore": 5,
+          "score": 1.5,
+          "rationale": "Main puddle is a perfect circular disc with a bright rim; rocks are blobs; twigs are uniform black rods."
+        },
+        {
+          "id": "anti_tiling_artifact_freedom",
+          "factor": "Anti-Tiling & Artifact Freedom",
+          "maxScore": 5,
+          "score": 1.5,
+          "rationale": "Bright outline ring around puddle edge; distant shelf/slab edges visible at top; floating twigs read as artifacts."
+        },
+        {
+          "id": "atmosphere_sky_depth",
+          "factor": "Atmosphere & Aerial Depth",
+          "maxScore": 5,
+          "score": 1.5,
+          "rationale": "No sky, no rain streaks visible, no mist; minimal depth."
+        },
+        {
+          "id": "color_albedo_tonemapping",
+          "factor": "Natural Albedos & Tonemapping",
+          "maxScore": 5,
+          "score": 2.5,
+          "rationale": "Muted natural browns; puddle reflection slightly too bright/grey; rocks' cyan specular wrong."
+        },
+        {
+          "id": "scene_density_composition",
+          "factor": "Scene Detail Density & Transitions",
+          "maxScore": 5,
+          "score": 2.5,
+          "rationale": "Litter texture rich; but no visible raindrops/splashes, puddles too sparse and geometric; no moss on pebbles despite subject description."
+        },
+        {
+          "id": "photographic_plausibility",
+          "factor": "Overall Photographic Plausibility",
+          "maxScore": 5,
+          "score": 1.5,
+          "rationale": "Texture sells ground, but disc puddle and floating chrome rocks break it."
+        }
+      ],
+      "specificQuestions": [
+        {
+          "question": "Do puddle shorelines follow terrain micro-relief?",
+          "maxScore": 5,
+          "score": 1,
+          "answer": "No: the main puddle is a near-perfect circle with a bright halo rim; shoreline should be irregular with meniscus darkening, not a lit outline."
+        },
+        {
+          "question": "Are rain ripples and splashes convincing?",
+          "maxScore": 5,
+          "score": 2.5,
+          "answer": "Ripple rings in the puddle are plausible in spacing; but no splash crowns or droplet streaks visible in the frame."
+        },
+        {
+          "question": "Do pebbles look mossy and wet-matte?",
+          "maxScore": 5,
+          "score": 1,
+          "answer": "Pebbles read as blue chrome with mirror specks, floating; no moss visible."
+        }
+      ],
+      "summary": "Good photographic ground texture and decent ripple rings, undermined by floating chrome rocks and twigs, a perfectly circular haloed puddle and no visible rain.",
+      "defectsObserved": [
+        "Rocks and twigs floating above ground",
+        "Circular puddle with bright rim halo",
+        "Chrome-like wet rocks",
+        "No visible raindrops/splash crowns"
+      ]
+    },
+    "gemini-4-neon": {
+      "model": "gemini-4-neon",
+      "timestamp": "2026-12-07T07:01:18.310Z",
+      "scoreOutOf50": 18.2,
+      "specificScoreOutOf10": 2.4,
+      "totalScoreOutOf60": 20.6,
+      "maxScore": 50,
+      "maxSpecificScore": 10,
+      "maxTotalScore": 60,
+      "percent": 36.4,
+      "totalPercent": 34.3,
+      "questions": [
+        {
+          "id": "lighting_contrast_shadow",
+          "factor": "Lighting & Shadow Contrast",
+          "maxScore": 5,
+          "score": 1.8,
+          "rationale": "Soft overcast sky reflection in the puddles reads plausibly, but directional shadow contrast is absent and neither the flanking boulders nor the 3D twigs cast convincing contact shadows onto the forest floor."
+        },
+        {
+          "id": "grounding_contact_shadows",
+          "factor": "Grounding & Contact AO",
+          "maxScore": 5,
+          "score": 1.4,
+          "rationale": "3D twigs are literally lifted above the terrain (`sink: -0.004`) and float like stiff dark wires across the puddle and ground; the central puddle looks like a sharp cut-out grey disc pasted onto dry dirt; flanking boulders lack wet shoreline meniscus and contact AO."
+        },
+        {
+          "id": "material_pbr_response",
+          "factor": "PBR Material Differentiation",
+          "maxScore": 5,
+          "score": 1.6,
+          "rationale": "Standing puddle water shows nice glossy Fresnel reflection and crisp ripple normal modulation, but the flanking boulders and tiny pebbles suffer severe broken-normal camo/chrome blotches, and the surrounding soil reads dry rather than rain-soaked."
+        },
+        {
+          "id": "micro_detail_texture_scale",
+          "factor": "Micro-Detail & Texture Scale",
+          "maxScore": 5,
+          "score": 2.5,
+          "rationale": "The CC0 forest-floor texture provides authentic needle/twig/grass scale and the concentric rain ripples are finely detailed, though the bare-soil transition smears softly and 3D rocks/twigs lack believable mineral or bark micro-relief."
+        },
+        {
+          "id": "geometry_silhouette_proportions",
+          "factor": "Geometry & Silhouette Fidelity",
+          "maxScore": 5,
+          "score": 1.7,
+          "rationale": "The analytical Gaussian dip creates an unnaturally perfect oval puddle silhouette; flanking rocks show low-poly icosahedron faceting; fallen twigs are featureless uniform bent tubes without bark ridges or side shoots."
+        },
+        {
+          "id": "anti_tiling_artifact_freedom",
+          "factor": "Anti-Tiling & Artifact Freedom",
+          "maxScore": 5,
+          "score": 1.5,
+          "rationale": "Glaring normal-mapping corruption turns all rocks and pebbles into dark-and-cyan metallic camo blobs; MPM raindrop splash crowns are completely missing due to `FluidSurface.sceneZAt` reversed-depth culling; blurry pale patches appear near the bottom-left and upper-right edges."
+        },
+        {
+          "id": "atmosphere_sky_depth",
+          "factor": "Atmosphere & Aerial Depth",
+          "maxScore": 5,
+          "score": 1.8,
+          "rationale": "Close-up downward view shows no visible falling rain streaks in the air to motivate the ripples, and lacks damp overcast haze or depth separation across the upper background bank."
+        },
+        {
+          "id": "color_albedo_tonemapping",
+          "factor": "Natural Albedos & Tonemapping",
+          "maxScore": 5,
+          "score": 2.3,
+          "rationale": "Natural muted overcast forest-floor and sky-reflection tones, undermined by the harsh black and bright blue-grey specular camo blotches on every stone."
+        },
+        {
+          "id": "scene_density_composition",
+          "factor": "Scene Detail Density & Transitions",
+          "maxScore": 5,
+          "score": 1.9,
+          "rationale": "The rippled foreground puddle and elongated background puddle create a decent focal layout, but missing airborne rain streaks, missing splash crowns, sparse stiff twigs, and absence of wet mossy tufts or fallen leaves leave the composition feeling synthetic."
+        },
+        {
+          "id": "photographic_plausibility",
+          "factor": "Overall Photographic Plausibility",
+          "maxScore": 5,
+          "score": 1.7,
+          "rationale": "The concentric rain ripples briefly read as physical water, but the glitched camo-gloss boulders, perfectly circular cutout puddle rim, floating straight twigs, and absence of falling rain or splashes immediately break photorealism."
+        }
+      ],
+      "specificQuestions": [
+        {
+          "question": "Are falling rain streaks and MPM raindrop splash crowns clearly visible interacting with the rippled soil puddles?",
+          "maxScore": 5,
+          "score": 0.8,
+          "answer": "No—only procedural concentric surface ripples appear inside the puddle; airborne rain streaks are imperceptible and MPM splash droplets/crowns are completely missing because `FluidSurface.sceneZAt` fails to decode `reversedDepthBuffer` depth."
+        },
+        {
+          "question": "Does the puddle shoreline exhibit organic irregular contour breakup, a soaked muddy rim, and natural contact with flanking stones?",
+          "maxScore": 5,
+          "score": 1.6,
+          "answer": "No—the puddle forms a mathematically smooth ellipse with a razor-sharp pasted-on edge, minimal soaked darkening around the rim, and glitched shiny camo rocks sitting beside it."
+        },
+        {
+          "question": "Are the mossy pebbles and fallen twigs grounded convincingly into the wet forest floor?",
+          "maxScore": 5,
+          "score": 1.2,
+          "answer": "No—twigs use a negative sink (`-0.004`) so they float above the ground and slice cleanly across the puddle without reflection or meniscus, and every stone suffers severe broken normal perturbation."
+        }
+      ],
+      "summary": "The procedural concentric rain ripples inside the foreground puddle are crisp and well-scaled, and the CC0 forest floor texture reads naturally, but photorealism breaks down due to the same unnormalized `bumpNormal` bug turning flanking rocks/pebbles into glossy camo blobs, missing MPM splash droplets and rain streaks from the reversed-depth `FluidSurface.sceneZAt` bug, an overly circular cut-out puddle contour with minimal soaked mud fringe, and floating wire-like twigs.",
+      "defectsObserved": [
+        "Flanking boulders and scattered pebbles display severe glossy black/blue camo artifacts from unnormalized `bumpNormal(..., 0.14)`.",
+        "MPM raindrop splash crowns and droplets are completely invisible due to `reversedDepthBuffer` not being decoded in `FluidSurface.sceneZAt`; airborne rain streaks are too thin/faint to read.",
+        "Central puddle forms an unnaturally perfect geometric ellipse with a hard cutout border and weak soaked-soil rim transition.",
+        "3D twigs use `sink: -0.004` (lifted above ground), floating stiffly across the puddle and soil with zero contact shadow or water interaction.",
+        "Blurry pale ground smears near the bottom-left and upper-right terrain transitions."
+      ]
+    }
+  },
+  "suggestions": [
+    {
+      "id": "sugg-particles-fbe5be72f0",
+      "shotId": "particles/fg-mpm-water-rain-puddles",
+      "title": "Ground bank props using terrain height and contact AO",
+      "category": "physics",
+      "targetFiles": [
+        "example/particles/shared/mpm-water-scene.ts"
+      ],
+      "description": "Same placement bug as waterfall view: pebbles/twigs hover.",
+      "codebaseChange": "Resolve each Placement y from ground(x,z) - sink in bankProps and align twigs to groundNormal; darken ground under props via a small AO term sampled from a prop-occupancy texture written alongside puddleTex.",
+      "expectedBenefit": 8,
+      "effort": 2,
+      "proposedByModels": [
+        "claude-opus-5-5"
+      ],
+      "firstSeenRound": "round-002",
+      "lastSeenRound": "round-002",
+      "lastUpdated": "2026-12-07T06:56:46.939Z",
+      "seenCount": 1,
+      "status": "open",
+      "rank": 112,
+      "fileGroup": null,
+      "mergedIntoId": null,
+      "implementedInCommit": null,
+      "implementedInRound": null
+    },
+    {
+      "id": "sugg-particles-195b1cf6a1",
+      "shotId": "particles/fg-mpm-water-rain-puddles",
+      "title": "Remove puddle rim halo and warp shoreline with ground noise",
+      "category": "shader",
+      "targetFiles": [
+        "example/particles/shared/mpm-water-scene.ts"
+      ],
+      "description": "Puddle edge reads as a bright circular outline; real puddle edges darken (wet soil) rather than brighten.",
+      "codebaseChange": "In groundMaterial, replace the meniscus brightening with a darkening wet band: albedo *= mix(1, 0.55, smoothstep(0, 0.01, depth+0.006)) and perturb the depth threshold by mx_fractal_noise_float(positionWorld.xz*14)*0.003 so the shoreline follows micro-relief; seed puddle hollows with noise so they aren't radially symmetric.",
+      "expectedBenefit": 6,
+      "effort": 2,
+      "proposedByModels": [
+        "claude-opus-5-5"
+      ],
+      "firstSeenRound": "round-002",
+      "lastSeenRound": "round-002",
+      "lastUpdated": "2026-12-07T06:56:46.939Z",
+      "seenCount": 1,
+      "status": "open",
+      "rank": 258,
+      "fileGroup": null,
+      "mergedIntoId": null,
+      "implementedInCommit": null,
+      "implementedInRound": null
+    },
+    {
+      "id": "sugg-particles-d735012ad1",
+      "shotId": "particles/fg-mpm-water-rain-puddles",
+      "title": "Fix rock wet roughness and add visible moss",
+      "category": "material",
+      "targetFiles": [
+        "example/particles/shared/mpm-water-scene.ts"
+      ],
+      "description": "rockMat wet roughness 0.14 + high-freq bump yields chrome look; moss threshold too strict on small pebbles.",
+      "codebaseChange": "Wet roughness floor 0.32, bump strength 0.06 at lower frequency, lower moss smoothstep to (0.2, 0.6) for pebbles (mossScale>0.8).",
+      "expectedBenefit": 5,
+      "effort": 1,
+      "proposedByModels": [
+        "claude-opus-5-5"
+      ],
+      "firstSeenRound": "round-002",
+      "lastSeenRound": "round-002",
+      "lastUpdated": "2026-12-07T06:56:46.939Z",
+      "seenCount": 1,
+      "status": "open",
+      "rank": 294,
+      "fileGroup": null,
+      "mergedIntoId": null,
+      "implementedInCommit": null,
+      "implementedInRound": null
+    },
+    {
+      "id": "sugg-particles-9b590c7f13",
+      "shotId": "particles/fg-mpm-water-rain-puddles",
+      "title": "Fix reversedDepthBuffer decoding in FluidSurface.sceneZAt and boost raindrop splash visibility",
+      "category": "shader",
+      "targetFiles": [
+        "example/particles/shared/mpm-water-scene.ts",
+        "packages/particles/src/fluid-surface.ts"
+      ],
+      "description": "Raindrop splash droplets from `SplashEmitter` are completely culled by the reversed-depth mismatch in `FluidSurface.sceneZAt`, and near-field rain streaks (`size: 0.0022`) are invisible against the muted ground.",
+      "codebaseChange": "In `packages/particles/src/fluid-surface.ts` (`sceneZAt`, lines 815-822), invert reversed depth (`float(1).sub(d)`) when `builder.renderer?.reversedDepthBuffer` is true so tagged MPM splash droplets and crowns render cleanly over puddles; in `example/particles/shared/mpm-water-scene.ts`, increase `RAIN.near` streak width slightly (`0.0035`) and specular intensity (`1.8`) and increase `splashOptions` `splashes` rate to `10` so active rain streaks and micro-splash crowns are unmistakably visible in the rain view.",
+      "expectedBenefit": 9,
+      "effort": 2,
+      "proposedByModels": [
+        "gemini-4-neon"
+      ],
+      "firstSeenRound": "round-002",
+      "lastSeenRound": "round-002",
+      "lastUpdated": "2026-12-07T07:01:18.310Z",
+      "seenCount": 1,
+      "status": "open",
+      "rank": 44,
+      "fileGroup": null,
+      "mergedIntoId": null,
+      "implementedInCommit": null,
+      "implementedInRound": null
+    },
+    {
+      "id": "sugg-particles-6e46664e89",
+      "shotId": "particles/fg-mpm-water-rain-puddles",
+      "title": "Repair rock bumpNormal metric scaling and ground twigs flush into the soil",
+      "category": "material",
+      "targetFiles": [
+        "example/particles/shared/mpm-water-scene.ts"
+      ],
+      "description": "Every rock flanking the puddle renders with chaotic glossy camo normals from `bumpNormal(..., 0.14)`, while twigs have `sink: -0.004` so they float above the puddle and soil.",
+      "codebaseChange": "In `example/particles/shared/mpm-water-scene.ts`, normalize `bumpNormal` (lines 664-675) to metric world height (`strength ~ 0.003` or clamp gradient length relative to `abs(det)`), raise wet rock minimum roughness in `rockMat` from `0.14` to `0.26`, and add a subtle darkened contact-AO ring on `groundMaterial` near rocks; in `bankProps` (line 949), change twig `sink` from `-0.004` to `+0.004`, exclude twigs from intersecting puddle interiors (`inHollow`), and add slight bark normal variation and forked branch segments in `twigGeometry`.",
+      "expectedBenefit": 9,
+      "effort": 2,
+      "proposedByModels": [
+        "gemini-4-neon"
+      ],
+      "firstSeenRound": "round-002",
+      "lastSeenRound": "round-002",
+      "lastUpdated": "2026-12-07T07:01:18.310Z",
+      "seenCount": 1,
+      "status": "open",
+      "rank": 45,
+      "fileGroup": null,
+      "mergedIntoId": null,
+      "implementedInCommit": null,
+      "implementedInRound": null
+    },
+    {
+      "id": "sugg-particles-91d4bf0e40",
+      "shotId": "particles/fg-mpm-water-rain-puddles",
+      "title": "Break up circular puddle shoreline with multi-octave micro-relief and wider soaked-mud rim",
+      "category": "shader",
+      "targetFiles": [
+        "example/particles/shared/mpm-water-scene.ts"
+      ],
+      "description": "The analytical Gaussian `dip` makes the foreground puddle a sharp-edged geometric circle pasted onto dry-looking litter.",
+      "codebaseChange": "In `example/particles/shared/mpm-water-scene.ts` (`groundMaterial`, lines 528-556), perturb `depthPx` with fine world-space height noise + the CC0 `arm`/diffuse luminance micro-relief (`±0.006 m`) so the puddle shoreline wraps organically around individual dirt clumps and twigs instead of forming a smooth circle; widen `fringe` (`smoothstep(-0.045, -0.001, depthPx)`) with stronger pore-darkening (`0.42`) and glossy mud roughness (`0.18–0.32`), and increase baseline `outsideWet` soil darkening during rain so the surrounding forest floor reads genuinely rain-soaked.",
+      "expectedBenefit": 8,
+      "effort": 2,
+      "proposedByModels": [
+        "gemini-4-neon"
+      ],
+      "firstSeenRound": "round-002",
+      "lastSeenRound": "round-002",
+      "lastUpdated": "2026-12-07T07:01:18.310Z",
+      "seenCount": 1,
+      "status": "open",
+      "rank": 113,
+      "fileGroup": null,
+      "mergedIntoId": null,
+      "implementedInCommit": null,
+      "implementedInRound": null
+    }
+  ]
+}

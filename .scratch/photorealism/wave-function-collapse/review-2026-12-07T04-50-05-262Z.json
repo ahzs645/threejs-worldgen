@@ -1,0 +1,444 @@
+{
+  "shotId": "wave-function-collapse/fg-volume-r3f",
+  "pkg": "wave-function-collapse",
+  "scene": "wave-function-collapse/react/volume-editor-r3f.html",
+  "url": "wave-function-collapse/react/volume-editor-r3f.html",
+  "kind": "foreground",
+  "subject": "R3F Volume Editor scene with editable courtyard building plus neighboring limestone architectural block",
+  "sourceFiles": [
+    "packages/wave-function-collapse/src/core/socket-coherence.ts",
+    "packages/wave-function-collapse/src/three/instancing.ts",
+    "packages/wave-function-collapse/src/three/assets.ts",
+    "packages/wave-function-collapse/src/volume/rendering.ts",
+    "packages/wave-function-collapse/src/grammar/model.ts",
+    "example/wave-function-collapse/vanilla/wfc.ts",
+    "example/wave-function-collapse/vanilla/volume-editor.ts",
+    "example/wave-function-collapse/vanilla/grammar.ts"
+  ],
+  "roundId": "round-001",
+  "timestamp": "2026-12-07T04:50:05.257Z",
+  "reviewTimestamp": "2026-12-07T04-50-05-262Z",
+  "photo": "review-2026-12-07T04-50-05-262Z-photo.jpg",
+  "averageScoreOutOf50": 19,
+  "reviewsByModel": {
+    "claude-fable-5-2": {
+      "model": "claude-fable-5-2",
+      "timestamp": "2026-12-07T04:50:05.257Z",
+      "scoreOutOf50": 20,
+      "maxScore": 50,
+      "percent": 40,
+      "questions": [
+        {
+          "id": "lighting_contrast_shadow",
+          "factor": "Lighting & Shadow Contrast",
+          "maxScore": 5,
+          "score": 2.5,
+          "rationale": "Clear key light with long building shadows and roof self-shadowing; but large blotchy dark patches on the terrain look like low-res tree shadow or cloud noise rather than crisp shadows."
+        },
+        {
+          "id": "grounding_contact_shadows",
+          "factor": "Grounding & Contact AO",
+          "maxScore": 5,
+          "score": 2,
+          "rationale": "Buildings stand on bare terrain/plaza with no base treatment; the right block appears to hover slightly over its shadow at the front edge."
+        },
+        {
+          "id": "material_pbr_response",
+          "factor": "PBR Material Differentiation",
+          "maxScore": 5,
+          "score": 1.5,
+          "rationale": "Both buildings are uniform flat grey with dark roofs; windows are flat black or flat beige squares. No material distinction; \"limestone\" neighbour is not identifiable as stone."
+        },
+        {
+          "id": "micro_detail_texture_scale",
+          "factor": "Micro-Detail & Texture Scale",
+          "maxScore": 5,
+          "score": 1,
+          "rationale": "No surface texture at all on walls or roofs; this is the synthetic box tileset look."
+        },
+        {
+          "id": "geometry_silhouette_proportions",
+          "factor": "Geometry & Silhouette Fidelity",
+          "maxScore": 5,
+          "score": 2,
+          "rationale": "Massing is fine (stepped ziggurat neighbour, courtyard block, tanks, balconies, fire escapes) but all elements are raw boxes; windows are inset squares; no cornices."
+        },
+        {
+          "id": "anti_tiling_artifact_freedom",
+          "factor": "Anti-Tiling & Artifact Freedom",
+          "maxScore": 5,
+          "score": 2.5,
+          "rationale": "No Z-fighting; but blocky shadow blotches, strong aliasing on balcony rails and uniform repetition."
+        },
+        {
+          "id": "atmosphere_sky_depth",
+          "factor": "Atmosphere & Aerial Depth",
+          "maxScore": 5,
+          "score": 2.5,
+          "rationale": "Frosted/snowy tree line with pylons and hills gives depth; trees look white-dusted and noisy."
+        },
+        {
+          "id": "color_albedo_tonemapping",
+          "factor": "Natural Albedos & Tonemapping",
+          "maxScore": 5,
+          "score": 2,
+          "rationale": "Greys are cold and flat, terrain is dark olive with harsh sand patches, trees are speckled white; lit windows are flat beige."
+        },
+        {
+          "id": "scene_density_composition",
+          "factor": "Scene Detail Density & Transitions",
+          "maxScore": 5,
+          "score": 2.5,
+          "rationale": "Two buildings, rooftop props, balconies and storefront bays give some urban context; nothing between them but a water strip."
+        },
+        {
+          "id": "photographic_plausibility",
+          "factor": "Overall Photographic Plausibility",
+          "maxScore": 5,
+          "score": 1.5,
+          "rationale": "Reads as a greybox level blockout."
+        }
+      ],
+      "specificQuestions": [
+        {
+          "question": "Is the neighbouring block recognisable as limestone architecture?",
+          "score": 1,
+          "answer": "No. It is the same flat grey as the editable block with no ashlar joints, colour warmth or carved trim."
+        },
+        {
+          "question": "Do the two buildings share a coherent street space?",
+          "score": 1.5,
+          "answer": "No street, kerb or paving links them; a caustic water channel runs between."
+        },
+        {
+          "question": "Do lit windows look like interior illumination?",
+          "score": 1.5,
+          "answer": "They are flat beige quads in daylight with no glow or interior depth."
+        }
+      ],
+      "summary": "The R3F scene renders with what appears to be the untextured synthetic asset set: grey boxes with flat windows. Composition has two buildings but no street fabric, blotchy ground shadows and a water strip between the lots.",
+      "defectsObserved": [
+        "Untextured grey walls (synthetic-fallback look)",
+        "Blotchy low-resolution dark patches on terrain",
+        "Water strip between buildings",
+        "White-speckled trees",
+        "Flat beige emissive windows in daylight",
+        "Aliased balcony rails"
+      ]
+    },
+    "gemini-4-neon": {
+      "model": "gemini-4-neon",
+      "timestamp": "2026-12-07T05:25:28.750Z",
+      "scoreOutOf50": 18,
+      "maxScore": 50,
+      "percent": 36,
+      "questions": [
+        {
+          "id": "lighting_contrast_shadow",
+          "factor": "Lighting & Shadow Contrast",
+          "maxScore": 5,
+          "score": 2.5,
+          "rationale": "The 34-degree sun casts crisp directional shadows from the courtyard building and rooftop water towers across the ground slab, establishing clear light direction. However, shaded facades appear flat and murky grey without sky-bounce fill differentiation, and the R3F DemoWorld omits bloom and exposure calibration present in the vanilla editor."
+        },
+        {
+          "id": "grounding_contact_shadows",
+          "factor": "Grounding & Contact AO",
+          "maxScore": 5,
+          "score": 1.5,
+          "rationale": "Buildings rest at y = 0 on the flat plane with directional cast shadows, but lack foundation plinths, curb aprons, or wall-to-ground crevice AO. Worse, a bright white river water sheet clips directly between both buildings and into the ground slab edge without shoreline darkening or embankment."
+        },
+        {
+          "id": "material_pbr_response",
+          "factor": "PBR Material Differentiation",
+          "maxScore": 5,
+          "score": 1.5,
+          "rationale": "Because volume-editor-r3f.tsx leaves configSetUrl null, both buildings render via createSyntheticConfigSetAssetLibrary with untextured solid-color MeshStandardNodeMaterial slots (matConcrete, matTrim, matRoof). Glass windows read as dull flat dark rectangles without Fresnel sky reflection, and metal fire escapes/rails read as near-black silhouettes."
+        },
+        {
+          "id": "micro_detail_texture_scale",
+          "factor": "Micro-Detail & Texture Scale",
+          "maxScore": 5,
+          "score": 1,
+          "rationale": "Zero albedo, normal, or roughness texture maps exist on walls, concrete plaza, or surrounding flatPad terrain in this shot. Only very subtle low-frequency vertex/world wear is visible, while the surrounding WorldTerrain appears blurry and muddy at close-mid range."
+        },
+        {
+          "id": "geometry_silhouette_proportions",
+          "factor": "Geometry & Silhouette Fidelity",
+          "maxScore": 5,
+          "score": 2.5,
+          "rationale": "Macro architectural massing—courtyard notch, stepped upper wing, neighbor limestone setback, fire escapes, balconies, and rooftop HVAC/water towers—produces a credible building silhouette from afar. Up close, every piece is constructed from un-chamfered box primitives (including square boxy water-tower tanks and flat box window recesses)."
+        },
+        {
+          "id": "anti_tiling_artifact_freedom",
+          "factor": "Anti-Tiling & Artifact Freedom",
+          "maxScore": 5,
+          "score": 1,
+          "rationale": "Severe scene intersection artifact: the procedural Rivers mesh from DemoWorld cuts directly across the y = 0 concrete plaza and down the narrow alley between the two buildings. Visible gridHelper wireframe lines and the sharp un-curbed square edge of the 88x88 plane sitting at y = 0 over the -0.06 terrain pad also break realism."
+        },
+        {
+          "id": "atmosphere_sky_depth",
+          "factor": "Atmosphere & Aerial Depth",
+          "maxScore": 5,
+          "score": 2.5,
+          "rationale": "Distant atmospheric haze separates background hills, scattered broadleaf/conifer trees, and transmission pylons smoothly toward the horizon. However, the steep downward camera framing shows very little sky and exposes a sterile, barren tan-mud mid-ground ring around the building."
+        },
+        {
+          "id": "color_albedo_tonemapping",
+          "factor": "Natural Albedos & Tonemapping",
+          "maxScore": 5,
+          "score": 2.5,
+          "rationale": "Architectural greys avoid cartoon/neon saturation, keeping hues restrained. Yet the overall look is drab grey-on-olive-mud with crushed dark window/storefront blacks in shadow and blown bright white cellular foam across the intruding river."
+        },
+        {
+          "id": "scene_density_composition",
+          "factor": "Scene Detail Density & Transitions",
+          "maxScore": 5,
+          "score": 1.5,
+          "rationale": "The two buildings sit on an oversized bare grey square overlaid with CAD grid lines inside an empty clearRadius=56 exclusion pad. There are no sidewalks, street curbs, asphalt lanes, streetlamps, bollards, planters, or transitional landscaping connecting the buildings to the landscape."
+        },
+        {
+          "id": "photographic_plausibility",
+          "factor": "Overall Photographic Plausibility",
+          "maxScore": 5,
+          "score": 1.5,
+          "rationale": "Unmistakably reads as a synthetic WebGL blockout/voxel-editor viewport due to untextured box geometry, visible gridHelper lines, and the river stream cutting right through the plaza alley."
+        }
+      ],
+      "specificQuestions": [
+        {
+          "question": "Does the R3F editor load the textured PBR GLB configset rather than falling back to untextured synthetic geometry?",
+          "score": 1,
+          "answer": "No. example/wave-function-collapse/react/volume-editor-r3f.tsx passes configSetUrl = params.get('configset') (null by default) to <ConfigSet src={configSetUrl}>, which activates SyntheticConfigSetProvider and renders plain grey untextured box meshes instead of /assets/cfg/configset.json."
+        },
+        {
+          "question": "Is the building plaza cleanly isolated from procedural DemoWorld rivers and shoreline foam?",
+          "score": 0.5,
+          "answer": "No. DemoWorld mounts Rivers unconditionally over a flatPad at elevation -0.06, causing bright white Voronoi-foam river water to flow right across the concrete plaza and through the alley between the main courtyard building and neighbor block."
+        },
+        {
+          "question": "How convincing are rooftop mechanical details (water towers, HVAC units, parapets) at this oblique elevated angle?",
+          "score": 2,
+          "answer": "Silhouettes and rooftop placement spacing are well-balanced, but synthetic water towers are square rectangular boxes on stick legs with stepped square caps rather than cylindrical stave barrels and conical roofs, and surfaces lack seam/metalness contrast."
+        }
+      ],
+      "summary": "Score: 18.0/50. The R3F volume editor shot demonstrates strong dual-grid architectural massing and believable courtyard/setback composition, but photorealism is heavily degraded by three issues: (1) omitting a default '/assets/cfg/configset.json' URL in volume-editor-r3f.tsx forces untextured synthetic grey box meshes; (2) DemoWorld's procedural Rivers mesh cuts straight across the flatPad concrete plaza between both buildings; and (3) a bare grey plane with visible gridHelper wireframe lines sits isolated in a barren terrain exclusion ring.",
+      "defectsObserved": [
+        "Bright white cellular Voronoi river water from DemoWorld cuts directly across the architectural plaza and between the two buildings at y = 0.",
+        "Untextured synthetic grey box geometry renders for both buildings because configSetUrl defaults to null instead of '/assets/cfg/configset.json'.",
+        "Visible CAD gridHelper lines (72x72, 24 divisions) and sharp un-curbed square slab boundary over flat muddy terrain.",
+        "Square boxy synthetic water towers, flat non-reflective window boxes, and zero sidewalk/street/urban context props."
+      ]
+    }
+  },
+  "suggestions": [
+    {
+      "id": "sugg-wavefunctioncollapse-392f01baf0",
+      "shotId": "wave-function-collapse/fg-volume-r3f",
+      "title": "Ensure the R3F demo loads the real GLB tileset and surface fallback visibly",
+      "category": "other",
+      "targetFiles": [
+        "example/wave-function-collapse/react/volume-editor-r3f.tsx",
+        "packages/wave-function-collapse/src/react/volume-building.ts"
+      ],
+      "description": "Compared with the vanilla volume editor (textured ashlar, awnings, dormers), this scene shows plain grey boxes, i.e. the synthetic library.",
+      "codebaseChange": "Pass the same `/assets/wfc/tileset.json` URL list used by vanilla/volume-editor.ts into the R3F volume building component, await it with the bounded loader (`createBoundedGltfLoader`), and show `usedFallback` in the HUD so a silent fallback cannot ship in a photoreal capture.",
+      "expectedBenefit": 8,
+      "effort": 2,
+      "proposedByModels": [
+        "claude-fable-5-2"
+      ],
+      "firstSeenRound": "round-001",
+      "lastSeenRound": "round-001",
+      "lastUpdated": "2026-12-07T04:50:05.257Z",
+      "seenCount": 1,
+      "status": "open",
+      "rank": 117,
+      "fileGroup": null,
+      "implementedInCommit": null,
+      "mergedIntoId": null
+    },
+    {
+      "id": "sugg-wavefunctioncollapse-a278a80184",
+      "shotId": "wave-function-collapse/fg-volume-r3f",
+      "title": "Upgrade the synthetic asset library materials so fallback is not greybox",
+      "category": "material",
+      "targetFiles": [
+        "packages/wave-function-collapse/src/three/assets.ts",
+        "packages/wave-function-collapse/src/volume/synthetic-meshes.ts"
+      ],
+      "description": "Fallback materials (`matBrick`, `matStucco`, `matTrim`, `matGlass`, `matRoof`) are single flat colours.",
+      "codebaseChange": "In `createSyntheticBuildingAssetLibrary` attach TSL procedural nodes: brick/ashlar coursing with mortar normals on wall mats, Fresnel + interior mapping on `matGlass` (metalness 0), membrane staining on `matRoof`; add chamfered sills/lintels and a projecting cornice box to the synthetic window/roof-edge meshes.",
+      "expectedBenefit": 6,
+      "effort": 3,
+      "proposedByModels": [
+        "claude-fable-5-2"
+      ],
+      "firstSeenRound": "round-001",
+      "lastSeenRound": "round-001",
+      "lastUpdated": "2026-12-07T04:50:05.257Z",
+      "seenCount": 1,
+      "status": "open",
+      "rank": 260,
+      "fileGroup": null,
+      "implementedInCommit": null,
+      "mergedIntoId": null
+    },
+    {
+      "id": "sugg-wavefunctioncollapse-c8ee996398",
+      "shotId": "wave-function-collapse/fg-volume-r3f",
+      "title": "Pave a street between the lots and disable water inside the cleared radius",
+      "category": "scene-detail",
+      "targetFiles": [
+        "example/shared/demo-world.ts",
+        "example/wave-function-collapse/react/volume-editor-r3f.tsx"
+      ],
+      "description": "Buildings sit on bare terrain with a caustic channel between them.",
+      "codebaseChange": "Add an asphalt strip + kerbs/sidewalk meshes between the editable lot and `NEIGHBOR_LOT`, enlarge `flatPad.radius` to cover both, and mask water within `clearRadius` in the shared demo world.",
+      "expectedBenefit": 6,
+      "effort": 2,
+      "proposedByModels": [
+        "claude-fable-5-2"
+      ],
+      "firstSeenRound": "round-001",
+      "lastSeenRound": "round-001",
+      "lastUpdated": "2026-12-07T07:20:46.959Z",
+      "seenCount": 1,
+      "status": "done",
+      "rank": 297,
+      "fileGroup": null,
+      "implementedInCommit": null,
+      "mergedIntoId": null,
+      "implementedInRound": "round-002"
+    },
+    {
+      "id": "sugg-wavefunctioncollapse-7e963d83ee",
+      "shotId": "wave-function-collapse/fg-volume-r3f",
+      "title": "Gate window emission by sun elevation",
+      "category": "shader",
+      "targetFiles": [
+        "packages/wave-function-collapse/src/volume/rendering.ts"
+      ],
+      "description": "Lit windows glow flat beige at midday.",
+      "codebaseChange": "Expose a `uEmissionGain` uniform in `applyInstanceAttributesToMaterial` multiplied into `aEmission.mul(emissiveStrength)` and drive it from sun elevation (0 in daylight, 1 at dusk) so daytime glass falls back to reflection.",
+      "expectedBenefit": 4,
+      "effort": 1,
+      "proposedByModels": [
+        "claude-fable-5-2"
+      ],
+      "firstSeenRound": "round-001",
+      "lastSeenRound": "round-001",
+      "lastUpdated": "2026-12-07T07:20:46.959Z",
+      "seenCount": 1,
+      "status": "done",
+      "rank": 341,
+      "fileGroup": null,
+      "implementedInCommit": null,
+      "mergedIntoId": null,
+      "implementedInRound": "round-002"
+    },
+    {
+      "id": "sugg-wavefunctioncollapse-c1c82cffe1",
+      "shotId": "wave-function-collapse/fg-volume-r3f",
+      "title": "Default R3F Volume Editor to the Blender PBR ConfigSet",
+      "category": "material",
+      "targetFiles": [
+        "example/wave-function-collapse/react/volume-editor-r3f.tsx",
+        "packages/wave-function-collapse/src/react/config-set.ts"
+      ],
+      "description": "Both buildings in fg-volume-r3f render as untextured grey blockout primitives because volume-editor-r3f.tsx leaves src={null} unless ?configset= is passed in the URL, unlike vanilla volume-editor.ts.",
+      "codebaseChange": "In example/wave-function-collapse/react/volume-editor-r3f.tsx, mirror volume-editor.ts by resolving configSetUrl to null only when params.has('synthetic') or configset=synthetic, otherwise defaulting to '/assets/cfg/configset.json' (ConfigSet already preserves fallbackToSynthetic=true). Also pass bloom and exposure={1.04} on <DemoWorld>.",
+      "expectedBenefit": 9,
+      "effort": 1,
+      "proposedByModels": [
+        "gemini-4-neon"
+      ],
+      "firstSeenRound": "round-001",
+      "lastSeenRound": "round-001",
+      "lastUpdated": "2026-12-07T05:25:28.750Z",
+      "seenCount": 1,
+      "status": "open",
+      "rank": 49,
+      "fileGroup": null,
+      "implementedInCommit": null,
+      "mergedIntoId": null
+    },
+    {
+      "id": "sugg-wavefunctioncollapse-14108adf8f",
+      "shotId": "wave-function-collapse/fg-volume-r3f",
+      "title": "Suppress Rivers on Building Pads and Replace CAD Grid Plaza",
+      "category": "scene-detail",
+      "targetFiles": [
+        "example/shared/demo-world.ts",
+        "example/wave-function-collapse/react/volume-editor-r3f.tsx"
+      ],
+      "description": "A procedural river cuts directly through the plaza alley between the two buildings because flatPad elevation (-0.06) sits at water level and DemoWorld spawns Rivers regardless of clearRadius, while gridHelper lines scream viewport editor.",
+      "codebaseChange": "Pass water={{ rivers: false, ocean: false }} (or omit={['water']}) on <DemoWorld> in volume-editor-r3f.tsx and raise flatPad.elevation or add clearRadius water masking in example/shared/demo-world.ts around Rivers.create. Hide gridHelper when clean mode is active (or replace the plain #8d908d plane with a procedural stone-paver sidewalk + curb + asphalt perimeter).",
+      "expectedBenefit": 9,
+      "effort": 2,
+      "proposedByModels": [
+        "gemini-4-neon"
+      ],
+      "firstSeenRound": "round-001",
+      "lastSeenRound": "round-001",
+      "lastUpdated": "2026-12-07T07:20:46.959Z",
+      "seenCount": 1,
+      "status": "done",
+      "rank": 60,
+      "fileGroup": null,
+      "implementedInCommit": null,
+      "mergedIntoId": null,
+      "implementedInRound": "round-002"
+    },
+    {
+      "id": "sugg-wavefunctioncollapse-7e6dcaa61d",
+      "shotId": "wave-function-collapse/fg-volume-r3f",
+      "title": "Add Procedural TSL Surface Relief and Cylindrical Towers to Synthetic Fallback",
+      "category": "shader",
+      "targetFiles": [
+        "packages/wave-function-collapse/src/volume/rendering.ts",
+        "packages/wave-function-collapse/src/volume/synthetic-meshes.ts"
+      ],
+      "description": "When synthetic fallback is active, createSyntheticConfigSetAssetLibrary produces flat untextured boxes with zero stone/masonry grain, dull opaque window rectangles, and square boxy water-tower tanks.",
+      "codebaseChange": "In packages/wave-function-collapse/src/volume/synthetic-meshes.ts, replace the rectangular tank boxes in mb_water_tower with a CylinderGeometry barrel + ConeGeometry roof, bevel window sill/lintel boxes, and enrich matConcrete/matTrim/matGlass in rendering.ts applyInstanceAttributesToMaterial with TSL triplanar/world-space masonry micro-noise, vertical ground-contact AO darkening near y = 0, and Fresnel sky reflection on glass.",
+      "expectedBenefit": 6,
+      "effort": 3,
+      "proposedByModels": [
+        "gemini-4-neon"
+      ],
+      "firstSeenRound": "round-001",
+      "lastSeenRound": "round-001",
+      "lastUpdated": "2026-12-07T05:25:28.750Z",
+      "seenCount": 1,
+      "status": "open",
+      "rank": 261,
+      "fileGroup": null,
+      "implementedInCommit": null,
+      "mergedIntoId": null
+    },
+    {
+      "id": "sugg-wavefunctioncollapse-d1302801a6",
+      "shotId": "wave-function-collapse/fg-volume-r3f",
+      "title": "Ground Buildings with Urban Sidewalk Plinths and Perimeter Street Props",
+      "category": "scene-detail",
+      "targetFiles": [
+        "example/wave-function-collapse/react/volume-editor-r3f.tsx"
+      ],
+      "description": "Both buildings drop onto a bare 88x88 grey plane surrounded by empty mud within clearRadius=56, creating a sterile toy-stage isolation.",
+      "codebaseChange": "Add a raised 0.14 m curb sidewalk pad under both lots, an encircling dark asphalt street ring with subtle lane markings, low-roughness contact AO skirt bands, and perimeter street trees/planters/bollards placed right outside the sidewalk edge so the courtyard block integrates naturally with the surrounding woodland terrain.",
+      "expectedBenefit": 6,
+      "effort": 3,
+      "proposedByModels": [
+        "gemini-4-neon"
+      ],
+      "firstSeenRound": "round-001",
+      "lastSeenRound": "round-001",
+      "lastUpdated": "2026-12-07T05:25:28.750Z",
+      "seenCount": 1,
+      "status": "open",
+      "rank": 262,
+      "fileGroup": null,
+      "implementedInCommit": null,
+      "mergedIntoId": null
+    }
+  ]
+}

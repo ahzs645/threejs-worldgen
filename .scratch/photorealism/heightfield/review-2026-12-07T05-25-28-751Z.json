@@ -1,0 +1,232 @@
+{
+  "shotId": "heightfield/fg-rock-outcrop",
+  "pkg": "heightfield",
+  "scene": "heightfield/vanilla/heightfield.html",
+  "url": "heightfield/vanilla/heightfield.html",
+  "kind": "foreground",
+  "subject": "Stratified rock outcrop mesh and talus boulders baked into heightfield grid",
+  "sourceFiles": [
+    "packages/heightfield/src/heightfield.ts",
+    "example/heightfield/shared/heightfield-scene.ts",
+    "example/heightfield/vanilla/heightfield.ts"
+  ],
+  "roundId": "round-001",
+  "timestamp": "2026-12-07T05:25:28.750Z",
+  "reviewTimestamp": "2026-12-07T05-25-28-751Z",
+  "photo": "review-2026-12-07T05-25-28-751Z-photo.jpg",
+  "averageScoreOutOf50": 17,
+  "reviewsByModel": {
+    "gemini-4-neon": {
+      "model": "gemini-4-neon",
+      "timestamp": "2026-12-07T05:25:28.750Z",
+      "scoreOutOf50": 17,
+      "maxScore": 50,
+      "percent": 34,
+      "questions": [
+        {
+          "id": "lighting_contrast_shadow",
+          "factor": "Lighting & Shadow Contrast",
+          "maxScore": 5,
+          "score": 2,
+          "rationale": "Directional sun lighting (19 deg elevation, 56 deg azimuth) establishes a clear key-light direction and casts a shadow from the left bank, but exposure (0.54) and low environmentIntensity (0.36) crush the shaded right hillside and stone bridge faces near-black while leaving the foreground outcrop facets starkly flat-lit."
+        },
+        {
+          "id": "grounding_contact_shadows",
+          "factor": "Grounding & Contact AO",
+          "maxScore": 5,
+          "score": 1.5,
+          "rationale": "Because OUTCROP_CENTER sits in a valley hollow below y = 0 while flatPad floods the 135 m stage with Ocean water, the outcrop base and all five flanking talus boulders are submerged. Instead of natural scree grounding or a darkened wet meniscus, the rock is ringed by a harsh, chalky, opaque white contact-foam cutout halo."
+        },
+        {
+          "id": "material_pbr_response",
+          "factor": "PBR Material Differentiation",
+          "maxScore": 5,
+          "score": 2,
+          "rationale": "Basic roughness contrast separates matte hills from specular water, but the rock outcrop reads as uniform dry matte olive-brown facets with zero waterline wetting, capillary darkening, or low-roughness splash sheen, and its top shoulder is muddied by the translucent slopeHeatmap overlay."
+        },
+        {
+          "id": "micro_detail_texture_scale",
+          "factor": "Micro-Detail & Texture Scale",
+          "maxScore": 5,
+          "score": 1.5,
+          "rationale": "High-frequency triplanar noise on the rock is visually drowned out by ~1.5-2.5 m flat triangular polygons from non-indexed IcosahedronGeometry, the surrounding terrain hills appear smooth and waxy without soil grit or grass tufts, and underwater Voronoi caustic cells span ~1-2 m like a synthetic net."
+        },
+        {
+          "id": "geometry_silhouette_proportions",
+          "factor": "Geometry & Silhouette Fidelity",
+          "maxScore": 5,
+          "score": 1.5,
+          "rationale": "buildStratifiedRockMass uses non-indexed IcosahedronGeometry(1, detail=3) and calls computeVertexNormals() directly, producing crude flat-shaded triangular facets and blocky silhouette chords rather than fractured sedimentary rock ledges, while the five flanking talus boulders sit submerged out of sight."
+        },
+        {
+          "id": "anti_tiling_artifact_freedom",
+          "factor": "Anti-Tiling & Artifact Freedom",
+          "maxScore": 5,
+          "score": 1.5,
+          "rationale": "Multiple distracting artifacts dominate the frame: flat-shaded polygon creases on the hero rock, an electric-cyan Voronoi caustic lattice across the water, a stark white outline halo around the rock-water seam, CAD elevation contour stripes across both rock and hills, and a glowing orange reticle buoy floating in midground water."
+        },
+        {
+          "id": "atmosphere_sky_depth",
+          "factor": "Atmosphere & Aerial Depth",
+          "maxScore": 5,
+          "score": 2.5,
+          "rationale": "Volumetric sky clouds and blue aerial haze on the distant mountain peaks provide credible atmospheric depth cues, though the abrupt transition from the crushed dark foreground slope to bare brown mid-ground mud and semi-transparent background tree cards disrupts spatial cohesion."
+        },
+        {
+          "id": "color_albedo_tonemapping",
+          "factor": "Natural Albedos & Tonemapping",
+          "maxScore": 5,
+          "score": 1.5,
+          "rationale": "Shadows on the right hillside are severely crushed near black under low exposure (0.54), water caustics glow an unnatural electric cyan, shoreline foam clips to stark white, and the cartographic slopeHeatmap overlay tints the rock shoulder an unconvincing olive-khaki."
+        },
+        {
+          "id": "scene_density_composition",
+          "factor": "Scene Detail Density & Transitions",
+          "maxScore": 5,
+          "score": 1.5,
+          "rationale": "The composition reads as a sparse test stage: a lone faceted rock island poking out of flooded water flanked by smooth barren hills with no foreground grass, scree gravel, or shoreline boulders, and only sparse distant tree cards and a dark stone bridge in the background."
+        },
+        {
+          "id": "photographic_plausibility",
+          "factor": "Overall Photographic Plausibility",
+          "maxScore": 5,
+          "score": 1.5,
+          "rationale": "Between the flat-shaded icosahedron rock facets, giant neon-cyan Voronoi water lattice, chalky white rock-water outline, white elevation contour stripes, floating orange reticle, and crushed black hills, the shot reads unmistakably as a WebGL procedural terrain debug scene."
+        }
+      ],
+      "specificQuestions": [
+        {
+          "question": "Does the rock outcrop exhibit crisp sedimentary bedding planes, smooth-creased curvature, and visible flanking talus boulders rather than flat-shaded polygon triangles?",
+          "score": 1,
+          "answer": "No — buildStratifiedRockMass instantiates non-indexed IcosahedronGeometry (detail 3 for the hero mass, detail 2 for talus boulders) and calls computeVertexNormals() without welding vertices, creating sharp flat triangle facets across the visible crest while submerging all five talus boulders beneath the ocean."
+        },
+        {
+          "question": "How physically convincing are the rock-water intersection, waterline wetting zone, and shallow underwater caustics?",
+          "score": 1,
+          "answer": "Poorly — screen-space contactFoam forms an opaque 2-3 px white cutout halo around the outcrop perimeter, the rock shows zero capillary dark/glossy wetting above the waterline, and evalVoronoiRidge projects oversized electric-cyan hexagonal grids across the flooded valley floor."
+        },
+        {
+          "question": "Are heightfield diagnostic overlays (contours, slopeHeatmap, raycast reticle) kept from degrading natural rock and terrain lookdev?",
+          "score": 1.5,
+          "answer": "No — contours and slopeHeatmap default to true in example/heightfield/vanilla/heightfield.ts, painting white elevation stripes and cartographic green-amber tint across the rock shoulder and hillsides, while the initial pointer=(0,0) raycast places an orange glowing reticle buoy in the midground water."
+        }
+      ],
+      "summary": "The heightfield/fg-rock-outcrop shot currently reads as an obvious synthetic WebGL debug scene (17/50) rather than a natural highland rock outcrop. Three compounding issues drive the low score: (1) non-indexed IcosahedronGeometry normals produce harsh flat-shaded triangles while flatPad.elevation = -4.5 floods the valley with Ocean water, hiding all five talus boulders and creating giant electric-cyan Voronoi caustics plus a chalky white contact-foam outline; (2) default survey overlays (contours, slopeHeatmap, and the center-screen reticle) paint CAD lines and an orange buoy onto the rock and water; and (3) low exposure (0.54) and environmentIntensity (0.36) crush the shaded hillside to near-black against barren smooth terrain.",
+      "defectsObserved": [
+        "Visible flat-shaded triangular facets across the foreground rock outcrop from non-indexed IcosahedronGeometry(1, detail) + computeVertexNormals() in buildStratifiedRockMass.",
+        "Valley floor and all five talus boulders around OUTCROP_CENTER = [-35, 10] are flooded under Ocean water due to flatPad.elevation = -4.5 and omit: [] in heightfield.ts.",
+        "Oversized, overly bright cyan Voronoi caustic lattice (evalVoronoiRidge) and stark white foam blobs across the flooded basin in packages/water/src/material.ts.",
+        "Hard, sticker-like opaque white contact-foam outline hugging the rock-water silhouette, paired with zero wet-rock darkening or glossy splash zone on the outcrop.",
+        "Active survey overlays (2 m / 10 m white contour lines and translucent olive/amber slopeHeatmap) crossing the rock shoulder and hills, plus a floating orange reticle marker in midground water.",
+        "Crushed near-black shadows on the right hillside and bridge masonry from exposure: 0.54 and environmentIntensity: 0.36, alongside barren untextured-looking hillside slopes and abrupt brown plain / sparse tree-card horizon."
+      ]
+    }
+  },
+  "suggestions": [
+    {
+      "id": "sugg-heightfield-d820ae2218",
+      "shotId": "heightfield/fg-rock-outcrop",
+      "title": "Weld rock outcrop vertices for smooth-creased stratification and prevent ocean flooding of the talus base",
+      "category": "geometry",
+      "targetFiles": [
+        "example/heightfield/react/heightfield-r3f.tsx",
+        "example/heightfield/shared/heightfield-scene.ts",
+        "example/heightfield/vanilla/heightfield.ts"
+      ],
+      "description": "The hero rock outcrop displays stark flat-shaded triangle polygons because IcosahedronGeometry is non-indexed before computeVertexNormals(), and all five flanking talus boulders at OUTCROP_CENTER are submerged below y = 0 by the demo-world Ocean.",
+      "codebaseChange": "In example/heightfield/shared/heightfield-scene.ts, weld vertices in buildStratifiedRockMass using mergeVertices (from three/examples/jsm/utils/BufferGeometryUtils.js) on a higher-subdivision sphere/icosahedron (detail 4-5 for hero mass, 3 for boulders) before applying fbm3/worley3 displacement and computeVertexNormals(), replacing coarse Math.floor Py quantization with smoothstep-stepped tilted strata ledges and adding an instanced scree skirt of 0.2-0.8 m angular fragments around OUTCROP_CENTER. In example/heightfield/vanilla/heightfield.ts and example/heightfield/react/heightfield-r3f.tsx, pass omit: ['water'] to createDemoWorld/<DemoWorld> (or raise flatPad.elevation above +1.0 and offset hills() upward so only a shallow stream bed under createStoneArchBridge drops near water) so the outcrop plinth and talus boulders sit grounded on dry highland terrain.",
+      "expectedBenefit": 9,
+      "effort": 3,
+      "proposedByModels": [
+        "gemini-4-neon"
+      ],
+      "firstSeenRound": "round-001",
+      "lastSeenRound": "round-001",
+      "lastUpdated": "2026-12-07T05:25:28.750Z",
+      "seenCount": 1,
+      "status": "open",
+      "rank": 26,
+      "fileGroup": null,
+      "implementedInCommit": null,
+      "mergedIntoId": null
+    },
+    {
+      "id": "sugg-heightfield-bd046aac0d",
+      "shotId": "heightfield/fg-rock-outcrop",
+      "title": "Attenuate oversized cyan Voronoi caustics and soften screen-space shoreline contact foam",
+      "category": "shader",
+      "targetFiles": [
+        "packages/water/src/material.ts"
+      ],
+      "description": "Foreground water shows a glowing meter-scale cyan Voronoi grid across the flooded bed and a hard, opaque chalky white contact-foam outline ringing the rock outcrop silhouette.",
+      "codebaseChange": "In createWaterMaterial within packages/water/src/material.ts: (1) Tone down litBehind caustic injection (reduce the 1.25 scale and vec3(0.18, 0.34, 0.38) additive cyan floor, steepen depth attenuation from exp(-depth * 0.13) to exp(-depth * 0.55), and domain-warp cUv1/cUv2 at finer scale) so caustics read as subtle natural underwater refractions rather than glowing wireframe polygons. (2) Replace the sharp max() reduction over fixed CONTACT_TAPS with a smooth noise-modulated average gated by smoothstep(0.01, 0.16, depth) and multiplied by finer lacy foamLace (removing fallbackPatch dominance at medium distance) so rock-water contact foam breaks up organically instead of forming a sticker outline.",
+      "expectedBenefit": 8,
+      "effort": 2,
+      "proposedByModels": [
+        "gemini-4-neon"
+      ],
+      "firstSeenRound": "round-001",
+      "lastSeenRound": "round-001",
+      "lastUpdated": "2026-12-07T07:20:46.932Z",
+      "seenCount": 1,
+      "status": "done",
+      "rank": 107,
+      "fileGroup": null,
+      "implementedInCommit": null,
+      "mergedIntoId": null,
+      "implementedInRound": "round-002"
+    },
+    {
+      "id": "sugg-heightfield-cf84ff9c9f",
+      "shotId": "heightfield/fg-rock-outcrop",
+      "title": "Add waterline wet-rock splash zone, stronger micro-relief normals, and fracture roughness contrast",
+      "category": "material",
+      "targetFiles": [
+        "example/heightfield/shared/heightfield-scene.ts"
+      ],
+      "description": "The outcrop rock reads dry and plastically uniform right into the water/ground interface, lacking capillary wet darkening, specular splash sheen, and crisp fine-scale stone grain.",
+      "codebaseChange": "In buildStratifiedRockColor and createOutcropMaterial in example/heightfield/shared/heightfield-scene.ts: add high-frequency mineral grain via triplanarNoise(p, w, 24.0), raise perturbNormal strength from 0.13 to ~0.28 in close-range distance fade, sharpen Worley crack transitions for crisp hairline fractures, and where water is nearby (low p.y near shoreline or ground contact) apply a height-modulated capillary wetting mask that darkens rock albedo by ~0.45x and reduces roughnessNode to ~0.16-0.25 while keeping dry moss and crevices at ~0.92-0.96.",
+      "expectedBenefit": 7,
+      "effort": 2,
+      "proposedByModels": [
+        "gemini-4-neon"
+      ],
+      "firstSeenRound": "round-001",
+      "lastSeenRound": "round-001",
+      "lastUpdated": "2026-12-07T05:25:28.750Z",
+      "seenCount": 1,
+      "status": "open",
+      "rank": 191,
+      "fileGroup": null,
+      "implementedInCommit": null,
+      "mergedIntoId": null
+    },
+    {
+      "id": "sugg-heightfield-895848e55f",
+      "shotId": "heightfield/fg-rock-outcrop",
+      "title": "Lift shadow-side exposure/IBL fill, isolate debug overlays, and populate valley meadow scatter",
+      "category": "lighting",
+      "targetFiles": [
+        "example/heightfield/react/heightfield-r3f.tsx",
+        "example/heightfield/shared/heightfield-scene.ts",
+        "example/heightfield/vanilla/heightfield.ts"
+      ],
+      "description": "Low exposure (0.54) and environmentIntensity (0.36) crush the right hillside to near-black, default survey contours/heatmap/reticle pollute the rock and water with CAD graphics, and clearRadius: 150 leaves all surrounding slopes bare and flat.",
+      "codebaseChange": "In example/heightfield/vanilla/heightfield.ts and example/heightfield/react/heightfield-r3f.tsx: increase toneMappingExposure from 0.54 to ~0.78-0.86 and sky.lighting.environmentIntensity from 0.36 to ~0.62-0.75 so shaded hillside rock and meadow retain readable bounce light; suppress initial raycast reticle placement until pointer interaction (avoid casting pointer=(0,0) on startup) and disable contours/slopeHeatmap by default (or add a clean lookdev preset) so applySurveyOverlay does not draw white contour bands over foreground rocks; finally tighten terrain exclusion around OUTCROP_CENTER and BRIDGE_CENTER instead of clearRadius: 150 and remove the -7 * edgeFade drop in buildRadialHorizonGeometry so grass/scatter and outerSkirt blend smoothly into the distant biome hills.",
+      "expectedBenefit": 8,
+      "effort": 2,
+      "proposedByModels": [
+        "gemini-4-neon"
+      ],
+      "firstSeenRound": "round-001",
+      "lastSeenRound": "round-001",
+      "lastUpdated": "2026-12-07T05:25:28.750Z",
+      "seenCount": 1,
+      "status": "open",
+      "rank": 88,
+      "fileGroup": null,
+      "implementedInCommit": null,
+      "mergedIntoId": null
+    }
+  ]
+}

@@ -1,0 +1,233 @@
+{
+  "shotId": "sky/env-ground-sunset",
+  "pkg": "sky",
+  "scene": "sky/vanilla/sky.html",
+  "url": "sky/vanilla/sky.html",
+  "kind": "environment",
+  "subject": "Golden-hour sunset atmospheric scattering, lit cloud bottoms, and solar ocean glint",
+  "sourceFiles": [
+    "packages/sky/src/sky.ts",
+    "packages/sky/src/atmosphere.ts",
+    "packages/sky/src/clouds.ts",
+    "example/sky/vanilla/sky.ts"
+  ],
+  "roundId": "round-001",
+  "timestamp": "2026-12-07T05:25:28.750Z",
+  "reviewTimestamp": "2026-12-07T05-25-28-752Z",
+  "photo": "review-2026-12-07T05-25-28-752Z-photo.jpg",
+  "averageScoreOutOf50": 16.2,
+  "reviewsByModel": {
+    "gemini-4-neon": {
+      "model": "gemini-4-neon",
+      "timestamp": "2026-12-07T05:25:28.750Z",
+      "scoreOutOf50": 16.2,
+      "maxScore": 50,
+      "percent": 32.4,
+      "questions": [
+        {
+          "id": "lighting_contrast_shadow",
+          "factor": "Lighting & Shadow Contrast",
+          "maxScore": 5,
+          "score": 1.5,
+          "rationale": "At timeOfDay = 19.3, transmittance() through DEMO_GLOBE_ATMOSPHERE's heavy Mie optical depth collapses direct sunIntensity, plunging the entire hillside and tree canopy into flat, dark olive shadow with virtually no warm golden-hour rim light, directional slope modeling, or tree cast shadows. Meanwhile an odd bright specular puddle glows on the lower-left wet sand/surf."
+        },
+        {
+          "id": "grounding_contact_shadows",
+          "factor": "Grounding & Contact AO",
+          "maxScore": 5,
+          "score": 1.7,
+          "rationale": "Loss of directional sun contrast erases tree cast shadows across the hillside, making trees look dimly pasted onto dark uniform grass with only weak ambient shading. Sawtooth wave triangles along the shore remain harsh, and the stark bright Voronoi foam net sits abruptly against shadowed wet sand."
+        },
+        {
+          "id": "material_pbr_response",
+          "factor": "PBR Material Differentiation",
+          "maxScore": 5,
+          "score": 1.9,
+          "rationale": "Water retains specular sky reflection on wave troughs and a strong glare patch near the lower-left sand/shallows, yet shoreline foam (u.foamColor.mul(day) in packages/water/src/material.ts) ignores sunset sun/horizon tint and reads unnaturally bright icy white. The hillside reads as flat dark matte green felt with zero golden grazing sheen or foliage translucency."
+        },
+        {
+          "id": "micro_detail_texture_scale",
+          "factor": "Micro-Detail & Texture Scale",
+          "maxScore": 5,
+          "score": 1.6,
+          "rationale": "Low exposure on the terrain hides fine ground noise completely, leaving smooth dark-green hills; the oversized Voronoi polygon net dominates the shoreline; and the clouds break into smeared diagonal streaks on the left and a soft mushy ochre blob on the right due to 64^3 cloud noise and undersampled 32-step horizon rays."
+        },
+        {
+          "id": "geometry_silhouette_proportions",
+          "factor": "Geometry & Silhouette Fidelity",
+          "maxScore": 5,
+          "score": 2.4,
+          "rationale": "The mountain ridge and treeline silhouettes read cleanly against the bright horizon sky, giving a coherent coastal skyline. However, jagged wave-mesh triangle intersections along the beach and thin needle-like distant conifers detract from close/mid-range realism."
+        },
+        {
+          "id": "anti_tiling_artifact_freedom",
+          "factor": "Anti-Tiling & Artifact Freedom",
+          "maxScore": 5,
+          "score": 1.3,
+          "rationale": "Severe visual issues: four floating telemetry labels ('Apogee 405 383 km', 'Ionosphere 300 km', 'Kármán line 12 km', 'Troposphere 4.5 km') sit dead-center over the dark ridge and bright sky; upper-left clouds smear into muddy radial streaks from single-slice cirrus + 32-step march over 90 km; and the shoreline displays an obvious synthetic Voronoi polygon grid."
+        },
+        {
+          "id": "atmosphere_sky_depth",
+          "factor": "Atmosphere & Aerial Depth",
+          "maxScore": 5,
+          "score": 1.5,
+          "rationale": "Despite the golden-hour sunset intent, the sky renders as a flat pale beige-grey smog gradient and the right cloud as a dull yellow-olive smudge with dark muddy underside. DEMO_GLOBE_ATMOSPHERE's ~27x-Earth mieAbsorption eats warm sunset wavelengths along grazing paths, clouds.ts double-tints already-attenuated sunColor by warm=vec3(1,0.5,0.28) and mixes 85% brownish haze, and the setting sun disc is absent from the frame."
+        },
+        {
+          "id": "color_albedo_tonemapping",
+          "factor": "Natural Albedos & Tonemapping",
+          "maxScore": 5,
+          "score": 1.4,
+          "rationale": "computeLighting()'s autoExposure (packages/sky/src/day-night.ts) keys strictly to (0.5 * lum(zenith) + 0.5 * lum(fog)), pumping exposure up as twilight dims so the sky becomes washed-out khaki-beige while the hillside crushes to murky dark swamp-green (~#1a280e) and un-tinted Voronoi foam remains glaring icy white."
+        },
+        {
+          "id": "scene_density_composition",
+          "factor": "Scene Detail Density & Transitions",
+          "maxScore": 5,
+          "score": 1.6,
+          "rationale": "The shoreline and hill share the sterile sparse scatter of the daytime scene (tiny grass ticks on sand, bare turf between scattered trees, no rocks/shrubs), compounded by camera framing that misses the setting sun / golden ocean sun-path and by debug shell text pasted across the ridge."
+        },
+        {
+          "id": "photographic_plausibility",
+          "factor": "Overall Photographic Plausibility",
+          "maxScore": 5,
+          "score": 1.3,
+          "rationale": "Does not read as a sunset photograph: murky olive-khaki smeared clouds, smoggy beige sky, crushed dark-green hillside with zero golden light, bright icy Voronoi foam grid, and floating HUD telemetry text."
+        }
+      ],
+      "specificQuestions": [
+        {
+          "question": "Do the sunset clouds exhibit luminous golden-orange lit edges/bottoms against a rich Rayleigh/ozone twilight sky?",
+          "score": 1.2,
+          "answer": "No. The right cloud renders as a dull olive-ochre blob and the left clouds smear into muddy grey-brown radial streaks. Double warm-tinting in clouds.ts (u.sunColor * warm * daylight), heavy hazeMix into fogColor, and DEMO_GLOBE_ATMOSPHERE's 1.173e-5 mieAbsorption rob both sky and clouds of vibrant sunset gold and cobalt twilight contrast."
+        },
+        {
+          "question": "Does the scene achieve balanced golden-hour terrain illumination and a compelling solar ocean glint?",
+          "score": 1.3,
+          "answer": "No. At timeOfDay=19.3, ground-level transmittance() suppresses direct sunIntensity so the hillside crushes dark green while sky-only autoExposure washes out the sky; meanwhile the sun disc sits outside the camera view, leaving only an odd pale glare patch on the lower-left sand/shallows instead of a warm golden solar glitter path across the waves."
+        },
+        {
+          "question": "Does shoreline foam respond plausibly to low-angle sunset lighting rather than glowing artificially white?",
+          "score": 1.4,
+          "answer": "No. createWaterMaterial colors foam with u.foamColor.mul(day) without multiplying by warm u.sunColor or twilight horizon light, so the synthetic Voronoi foam web stays glaringly pale grey-white against dark shadowed surf and wet sand."
+        }
+      ],
+      "summary": "Fails the golden-hour sunset brief: heavy Mie smog absorption (27x Earth), double-warm-tinting and muddy haze mixing in clouds.ts, and sky-only autoExposure turn the sky pale beige-grey and clouds muddy olive-ochre while crushing the hillside into flat dark green without directional sunlight, solar ocean glint, or clean foam tinting—further marred by Voronoi foam, streaked cirrus, and floating HUD labels.",
+      "defectsObserved": [
+        "Sky and right-hand cumulus cloud render as washed-out beige-grey and dull olive-khaki instead of saturated golden-hour amber, coral, and deep twilight blue.",
+        "Upper-left sky exhibits blurry radial grey-brown cloud streaks from single-radius cirrus sampling and undersampled 32-step horizon ray-marching.",
+        "Hillside and trees collapse into flat, crushed dark olive-green with nearly zero warm golden-hour key light or tree cast shadows.",
+        "AutoExposure keys exclusively to sky luminance, over-brightening the twilight sky while leaving foreground terrain underexposed; ocean environment capture lags at 64px / 2 faces per frame.",
+        "Foreground Voronoi shoreline foam glows bright icy-white over dark water because foam shading ignores sunset sunColor, and four AltitudeShells debug labels float over the ridge."
+      ]
+    }
+  },
+  "suggestions": [
+    {
+      "id": "sugg-sky-e7c6536cb4",
+      "shotId": "sky/env-ground-sunset",
+      "title": "Fix sunset cloud direct-transmittance, remove double warm-tint, and boost sunlit rim contrast",
+      "category": "shader",
+      "targetFiles": [
+        "packages/sky/src/clouds.ts",
+        "packages/sky/src/sky.ts"
+      ],
+      "description": "Clouds turn muddy olive-khaki at sunset because Sky.update passes already-transmitted sunColor and greyed fogColor * 1.2 into clouds.update(), and cloudColorNode multiplies u.sunColor again by warm = vec3(1, 0.5, 0.28) and daylight = smoothstep(-0.1, 0.06, sunUp) while blending 85% hazeColor across smeared 32-step horizon rays.",
+      "codebaseChange": "In packages/sky/src/sky.ts, evaluate direct solar transmittance for clouds at cloud-deck altitude (~1.5 km, where grazing sun beams stay much brighter and cleaner gold-orange than at sea level) instead of reusing ground sunK, and tint cloud ambient with zenith/sunset horizon bounce rather than flat fogColor * 1.2. In packages/sky/src/clouds.ts, drop the redundant warm multiplier when sunColor is already physically transmitted, keep dual-lobe forward silver-lining strong at low sunUp, clamp hazeMix below ~0.55 on lit crests, and increase view steps / multi-layer cirrus.",
+      "expectedBenefit": 9,
+      "effort": 3,
+      "proposedByModels": [
+        "gemini-4-neon"
+      ],
+      "firstSeenRound": "round-001",
+      "lastSeenRound": "round-001",
+      "lastUpdated": "2026-12-07T05:25:28.750Z",
+      "seenCount": 1,
+      "status": "open",
+      "rank": 25,
+      "fileGroup": null,
+      "implementedInCommit": null,
+      "mergedIntoId": null
+    },
+    {
+      "id": "sugg-sky-49ecc7e397",
+      "shotId": "sky/env-ground-sunset",
+      "title": "Reduce Mie smog absorption and replace sky-only sunset autoExposure with scene-balanced key/fill",
+      "category": "lighting",
+      "targetFiles": [
+        "example/shared/globe.ts",
+        "example/sky/vanilla/sky.ts",
+        "packages/sky/src/day-night.ts"
+      ],
+      "description": "DEMO_GLOBE_ATMOSPHERE's mieAbsorption (1.173e-5) creates a muddy grey-brown sunset sky, while computeLighting() sets exposure = exposureKey / (0.5*lum(zenith)+0.5*lum(fog)), pumping exposure up as twilight falls and making the sky pale beige while terrain crushes to near-black.",
+      "codebaseChange": "Reduce DEMO_GLOBE_ATMOSPHERE.mieAbsorption by ~10x (to ~0.44e-6 * (1200 / 450)) and moderate mie in example/shared/globe.ts so golden-hour Rayleigh/ozone gradients stay rich amber-coral to deep blue. In packages/sky/src/day-night.ts, damp autoExposure's twilight gain ramp (blend a minimum luminance floor / sunset exposure curve in computeLighting), and in example/sky/vanilla/sky.ts tint skyFill warmly from lighting.fogColor/sunColor at low sun elevation plus set environmentFacesPerFrame: 6 and environmentResolution: 128 so IBL updates instantaneously on setTimeOfDay().",
+      "expectedBenefit": 9,
+      "effort": 2,
+      "proposedByModels": [
+        "gemini-4-neon"
+      ],
+      "firstSeenRound": "round-001",
+      "lastSeenRound": "round-001",
+      "lastUpdated": "2026-12-07T05:25:28.750Z",
+      "seenCount": 1,
+      "status": "open",
+      "rank": 24,
+      "fileGroup": null,
+      "implementedInCommit": null,
+      "mergedIntoId": null
+    },
+    {
+      "id": "sugg-sky-403c74f62a",
+      "shotId": "sky/env-ground-sunset",
+      "title": "Tint ocean foam by sunset light and frame golden-hour sun/glint path cleanly",
+      "category": "material",
+      "targetFiles": [
+        "example/sky/vanilla/sky.ts",
+        "packages/water/src/material.ts",
+        "scripts/photorealism/catalog.mjs"
+      ],
+      "description": "Shoreline Voronoi foam glows stark icy-white against dark twilight waves because createWaterMaterial uses u.foamColor.mul(day), while timeOfDay = 19.3 leaves the sun too low and outside the camera's frustum to cast golden solar glitter across the ocean.",
+      "codebaseChange": "In packages/water/src/material.ts, light shoreline and whitecap foam with (u.sunColor * NdotL_foam + u.horizonColor * 0.45) * day instead of uncolored u.foamColor * day, replace evalFoamLace's cellular web with FBM surf froth, and damp shore vertex waves. In scripts/photorealism/catalog.mjs (or example/sky/vanilla/sky.ts), adjust the sunset shot's solar time/azimuth (e.g. ~18.9–19.05h or slight camera pan toward the setting sun) so warm golden sunbeams rake across the hillside and reflect down the ocean.",
+      "expectedBenefit": 8,
+      "effort": 3,
+      "proposedByModels": [
+        "gemini-4-neon"
+      ],
+      "firstSeenRound": "round-001",
+      "lastSeenRound": "round-001",
+      "lastUpdated": "2026-12-07T05:25:28.750Z",
+      "seenCount": 1,
+      "status": "open",
+      "rank": 85,
+      "fileGroup": null,
+      "implementedInCommit": null,
+      "mergedIntoId": null
+    },
+    {
+      "id": "sugg-sky-30298e66f9",
+      "shotId": "sky/env-ground-sunset",
+      "title": "Hide AltitudeShells debug telemetry labels during ground-level sunset views",
+      "category": "scene-detail",
+      "targetFiles": [
+        "example/sky/vanilla/sky.ts",
+        "packages/sky/src/shells.ts"
+      ],
+      "description": "Four bright outlined telemetry labels float directly over the darkened ridge and sunset horizon sky, visually polluting the landscape composition.",
+      "codebaseChange": "Set shells: { enabled: false } initially in example/sky/vanilla/sky.ts and toggle sky.shells.set({ enabled: view !== 'ground' }) inside setView(), and optionally auto-fade AltitudeShells labels below troposphere altitude when depthTest is enabled in packages/sky/src/shells.ts.",
+      "expectedBenefit": 7,
+      "effort": 1,
+      "proposedByModels": [
+        "gemini-4-neon"
+      ],
+      "firstSeenRound": "round-001",
+      "lastSeenRound": "round-001",
+      "lastUpdated": "2026-12-07T05:25:28.750Z",
+      "seenCount": 1,
+      "status": "open",
+      "rank": 181,
+      "fileGroup": null,
+      "implementedInCommit": null,
+      "mergedIntoId": null
+    }
+  ]
+}

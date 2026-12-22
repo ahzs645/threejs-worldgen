@@ -1,0 +1,234 @@
+{
+  "shotId": "sky/env-orbit-limb",
+  "pkg": "sky",
+  "scene": "sky/vanilla/sky.html",
+  "url": "sky/vanilla/sky.html",
+  "kind": "environment",
+  "subject": "220 km orbital view looking across planetary curvature, luminous atmospheric limb, and shells",
+  "sourceFiles": [
+    "packages/sky/src/sky.ts",
+    "packages/sky/src/atmosphere.ts",
+    "packages/sky/src/clouds.ts",
+    "example/sky/vanilla/sky.ts"
+  ],
+  "roundId": "round-001",
+  "timestamp": "2026-12-07T05:25:28.750Z",
+  "reviewTimestamp": "2026-12-07T05-25-28-753Z",
+  "photo": "review-2026-12-07T05-25-28-753Z-photo.jpg",
+  "averageScoreOutOf50": 13,
+  "reviewsByModel": {
+    "gemini-4-neon": {
+      "model": "gemini-4-neon",
+      "timestamp": "2026-12-07T05:25:28.750Z",
+      "scoreOutOf50": 13,
+      "maxScore": 50,
+      "percent": 26,
+      "questions": [
+        {
+          "id": "lighting_contrast_shadow",
+          "factor": "Lighting & Shadow Contrast",
+          "maxScore": 5,
+          "score": 1.5,
+          "rationale": "Sun sits at 40.7° nearly behind the camera (`sunDirection = [0.688, 0.652, 0.319]`), producing flat frontal lighting across the hemisphere with only a thin dim rim on the lower left, zero cloud shadows over the ground, and no specular solar reflection on oceans."
+        },
+        {
+          "id": "grounding_contact_shadows",
+          "factor": "Grounding & Contact AO",
+          "maxScore": 5,
+          "score": 1,
+          "rationale": "Atmosphere and clouds fail to layer over the planet surface: `WorldTerrain` depth-culls both `SkyDome` and `Clouds` everywhere inside the planetary disc, leaving raw terrain detached from an outer halo and creating a sharp jagged white cloud fringe along the perimeter."
+        },
+        {
+          "id": "material_pbr_response",
+          "factor": "PBR Material Differentiation",
+          "maxScore": 5,
+          "score": 1,
+          "rationale": "Zero surface PBR differentiation: `ocean.object.visible = false` in orbit view exposes matte teal seabed terrain patches (`usePlanetMaps = 0`), so water and land share identical uniform matte roughness (~0.95) with zero ocean Fresnel or sun glint."
+        },
+        {
+          "id": "micro_detail_texture_scale",
+          "factor": "Micro-Detail & Texture Scale",
+          "maxScore": 5,
+          "score": 1,
+          "rationale": "The planet disc reads as blurry 6 km leopard-spot blobs of brown, green, and cyan (`continents.scale = 6000` on an R = 120 km globe without baked orbital planet maps), while visible clouds degenerate into a pixelated white crust around the horizon edge."
+        },
+        {
+          "id": "geometry_silhouette_proportions",
+          "factor": "Geometry & Silhouette Fidelity",
+          "maxScore": 5,
+          "score": 2,
+          "rationale": "Circular planetary limb silhouette is intact, but `height = 12_000` on `R = 120_000` makes the atmosphere shell 10% of planet radius (~6x thicker relative to the planet than Earth's limb) and the jagged cloud fringe breaks limb cleanliness."
+        },
+        {
+          "id": "anti_tiling_artifact_freedom",
+          "factor": "Anti-Tiling & Artifact Freedom",
+          "maxScore": 5,
+          "score": 1,
+          "rationale": "Major visual glitches: (1) `SkyDome` and `Clouds` depth-culling behind `WorldTerrain` clips clouds into a jagged white ring around the planet perimeter and cuts off surface haze at the horizon, (2) `Troposphere 4.5 km` and `Kármán line 12 km` labels collide at the top limb, and (3) mottled Voronoi-like noise repeats uniformly across the globe."
+        },
+        {
+          "id": "atmosphere_sky_depth",
+          "factor": "Atmosphere & Aerial Depth",
+          "maxScore": 5,
+          "score": 1.5,
+          "rationale": "While the outer limb halo exhibits a smooth blue radial gradient, zero atmospheric Rayleigh scattering or haze veil composites in front of the planet disc itself, the blue halo terminates at a noticeable outer circle at 12 km, no green night airglow line appears, and space stars/Milky Way are almost invisible."
+        },
+        {
+          "id": "color_albedo_tonemapping",
+          "factor": "Natural Albedos & Tonemapping",
+          "maxScore": 5,
+          "score": 1.5,
+          "rationale": "Surface albedos look synthetic—mottled olive/rust/bright-teal blobs instead of natural deep indigo oceans, deserts, forests, and polar ice—while `toneMappingExposure = 0.6` renders the outer atmosphere dull grey-blue and dims stars."
+        },
+        {
+          "id": "scene_density_composition",
+          "factor": "Scene Detail Density & Transitions",
+          "maxScore": 5,
+          "score": 1.5,
+          "rationale": "Devoid of orbital visual richness: zero swirling cyclonic/cumulus/cirrus cloud systems across the planet face, no sunlit-to-night terminator or city lights, two missing shell labels (`Ionosphere`, `Apogee`) and two colliding ones, and a static centered marble."
+        },
+        {
+          "id": "photographic_plausibility",
+          "factor": "Overall Photographic Plausibility",
+          "maxScore": 5,
+          "score": 1,
+          "rationale": "Reads unmistakably as a synthetic CG/debug sphere rather than orbital photography: a blotchy matte green-brown-cyan ball wrapped in a jagged white outline inside a thick blue ring with overlapping HUD text."
+        }
+      ],
+      "specificQuestions": [
+        {
+          "question": "Do the atmosphere scattering veil and volumetric cloud shell render cleanly across the planetary disc as well as the limb?",
+          "score": 0.5,
+          "answer": "No: both `createSkyDome` (packages/sky/src/atmosphere.ts) and `Clouds` (packages/sky/src/clouds.ts) place geometry at `farDomePosition()` (`0.98 * cameraFar`) with `depthTest: true`. Because `WorldTerrain` writes depth in front of `0.98 * far`, the planet disc completely occludes both atmosphere scattering and clouds, leaving zero surface haze/clouds inside the disc and a jagged white cloud fringe around the perimeter."
+        },
+        {
+          "question": "Do continental landforms, deep oceans, cloud shadows, and atmospheric thickness scale realistically at 220 km orbit?",
+          "score": 1,
+          "answer": "No: `example/sky/vanilla/sky.ts` disables `ocean` in orbit view, builds a non-`planetScale` globe (`6 km` mottled patches across `R = 120 km`), omits `terrain.setPlanetMaps(...)` (`usePlanetMaps = 0`), and uses a 12 km atmosphere shell (10% of `R`) with an abrupt outer boundary."
+        },
+        {
+          "question": "Are orbital altitude shells and labels spaced legibly without overlapping or disappearing?",
+          "score": 1,
+          "answer": "No: in `packages/sky/src/shells.ts`, `ang = i * 0.3` rad places `Troposphere 4.5 km` and `Kármán line 12 km` closer horizontally than their `ASPECT = 8` quad width so they overlap at the top limb, while `Ionosphere 300 km` and `Apogee 405 383 km` satisfy `d < r` (`340 km < 420 km`), entering the inside-shell forward-horizon branch offscreen."
+        }
+      ],
+      "summary": "Severely synthetic orbital view (13.0/50) broken by a depth-occlusion bug: `WorldTerrain` depth-culls `SkyDome` and `Clouds` across the entire planet disc, leaving bare, mottled 6 km green-brown-teal blobs with zero surface clouds or atmospheric scattering inside the silhouette, a jagged white cloud crust trapped along the horizon edge, and colliding shell labels at the top limb.",
+      "defectsObserved": [
+        "Volumetric clouds and Rayleigh atmospheric scattering are depth-culled behind `WorldTerrain` everywhere inside the planet disc (`farDomePosition` sits behind terrain with `depthTest = true`), leaving zero clouds over the globe and a pixelated white fringe around the terrain edge.",
+        "Ocean mesh is hidden in orbit (`ocean.object.visible = view === 'ground'`), `planetScale` is false (`6 km` mottled blobs), and `terrain.setPlanetMaps` is never called—producing matte, low-frequency camo/cyan seabed blotches with zero ocean specular glint or night city lights.",
+        "`Troposphere 4.5 km` and `Kármán line 12 km` labels collide and overlap directly at the top limb (`shells.ts` `ang = i * 0.3` < label width), while `Ionosphere 300 km` and `Apogee 405 383 km` vanish because `d < r`.",
+        "Thick 12 km atmosphere (`10%` of `R = 120 km`) shows a visible outer boundary circle against black space, green mesopause airglow (`0.0006`) is invisible, and frontal lighting (`40.7°`) lacks a dramatic terminator.",
+        "Space stars and Milky Way are nearly invisible due to `renderer.toneMappingExposure = 0.6` uncompensated by `expRef = max(toneMappingExposure, 1)` in `stars.ts`."
+      ]
+    }
+  },
+  "suggestions": [
+    {
+      "id": "sugg-sky-8e044cbaf9",
+      "shotId": "sky/env-orbit-limb",
+      "title": "Composite orbital clouds and atmospheric scattering in front of planetary terrain",
+      "category": "shader",
+      "targetFiles": [
+        "packages/sky/src/atmosphere.ts",
+        "packages/sky/src/clouds.ts"
+      ],
+      "description": "Placing `SkyDome` and `Clouds` at `0.98 * cameraFar` with `depthTest = true` causes `WorldTerrain` to reject every fragment inside the planet disc, erasing all clouds and atmospheric haze over continents and oceans and creating a jagged white ring at the horizon.",
+      "codebaseChange": "In `packages/sky/src/clouds.ts`, when `altitude > u.top` (orbital view), render or project the cloud dome onto a world-space sphere at radius `R + u.top` (`FrontSide`) or clamp the view-march `end` to the planet surface hit (`tPlanetNear`) with `depthTest: false` when looking from space so clouds naturally sit in front of the terrain disc without clipping on the horizon edge. Similarly in `packages/sky/src/atmosphere.ts` (or via a scene-depth-aware aerial perspective pass in `Sky`), integrate Rayleigh/Mie extinction and in-scattering between camera and `groundT` in front of `WorldTerrain` from orbit.",
+      "expectedBenefit": 10,
+      "effort": 3,
+      "proposedByModels": [
+        "gemini-4-neon"
+      ],
+      "firstSeenRound": "round-001",
+      "lastSeenRound": "round-001",
+      "lastUpdated": "2026-12-07T07:20:46.948Z",
+      "seenCount": 1,
+      "status": "done",
+      "rank": 12,
+      "fileGroup": "group-01-city-10c536",
+      "implementedInCommit": null,
+      "mergedIntoId": null,
+      "implementedInRound": "round-002"
+    },
+    {
+      "id": "sugg-sky-ea8f7483d8",
+      "shotId": "sky/env-orbit-limb",
+      "title": "Enable earth-like continental scale and baked orbital PBR/cloud/night-light planet maps",
+      "category": "material",
+      "targetFiles": [
+        "example/shared/globe.ts",
+        "example/sky/vanilla/sky.ts",
+        "packages/biomes/src/terrain-material.ts"
+      ],
+      "description": "Because `ocean` is hidden in orbit, `planetScale` is off, and `terrain.setPlanetMaps` is unused, the planet surface reads as coarse 6 km matte olive/brown/cyan blobs with no deep ocean specular response.",
+      "codebaseChange": "In `example/sky/vanilla/sky.ts` and `example/shared/globe.ts`, configure planetary continent scale proportional to `DEMO_GLOBE_RADIUS` (`continents.scale` ~`35_000–55_000 m`, or `planetScale: true` with temperate local framing) and bake/bind `terrain.setPlanetMaps({ albedoMap, surfaceMaskMap, nightLightsMap, cloudMap })` using `bakePlanetMaps`/`createPlanetTextures` (matching `example/biomes/vanilla/terrain.ts`) so `packages/biomes/src/terrain-material.ts` renders deep navy specular oceans (`maskTex.g`), polar ice, cloud shadow parallax, and glowing night-side city lights.",
+      "expectedBenefit": 9,
+      "effort": 2,
+      "proposedByModels": [
+        "gemini-4-neon"
+      ],
+      "firstSeenRound": "round-001",
+      "lastSeenRound": "round-001",
+      "lastUpdated": "2026-12-07T05:25:28.750Z",
+      "seenCount": 1,
+      "status": "open",
+      "rank": 24,
+      "fileGroup": null,
+      "implementedInCommit": null,
+      "mergedIntoId": null
+    },
+    {
+      "id": "sugg-sky-ac68cf3b63",
+      "shotId": "sky/env-orbit-limb",
+      "title": "Fix shell label spacing/radial guards and frame an oblique crescent terminator view",
+      "category": "geometry",
+      "targetFiles": [
+        "example/sky/vanilla/sky.ts",
+        "packages/sky/src/shells.ts"
+      ],
+      "description": "`Troposphere` and `Kármán line` labels collide at the top limb, outer shells (`Ionosphere`, `Apogee`) vanish offscreen, and frontal illumination (`40.7°`) lacks twilight terminator drama.",
+      "codebaseChange": "In `packages/sky/src/shells.ts` (`AltitudeShells.update`), space outside-limb labels cleanly using label quad width (`ASPECT * labelSize * d / r` angular spacing, e.g. `ang = -0.55 + i * 0.65` rad or alternating left/right limb placement) and fade out shells where `d <= r` in orbital overview rather than projecting them offscreen. In `example/sky/vanilla/sky.ts` (`setView('orbit')`), pull camera slightly farther or oblique (e.g. `[150_000, 160_000, 180_000]` or shift sun azimuth/time) so the planet exhibits a dramatic crescent terminator, night hemisphere, and clean limb.",
+      "expectedBenefit": 7,
+      "effort": 2,
+      "proposedByModels": [
+        "gemini-4-neon"
+      ],
+      "firstSeenRound": "round-001",
+      "lastSeenRound": "round-001",
+      "lastUpdated": "2026-12-07T05:25:28.750Z",
+      "seenCount": 1,
+      "status": "open",
+      "rank": 125,
+      "fileGroup": null,
+      "implementedInCommit": null,
+      "mergedIntoId": null
+    },
+    {
+      "id": "sugg-sky-f9be79cf7e",
+      "shotId": "sky/env-orbit-limb",
+      "title": "Taper atmosphere outer boundary, boost orbital airglow limb, and fix low-exposure star dimming",
+      "category": "shader",
+      "targetFiles": [
+        "example/shared/globe.ts",
+        "packages/sky/src/atmosphere.ts",
+        "packages/sky/src/stars.ts"
+      ],
+      "description": "The 12 km atmosphere shell looks artificially thick (10% of radius) with a hard outer ring cutoff, night airglow is invisible, and `exposure = 0.6` dims space stars and the Milky Way.",
+      "codebaseChange": "In `example/shared/globe.ts` (`DEMO_GLOBE_ATMOSPHERE`), scale `height` / `rayleighScaleHeight` to a crisper orbital limb ratio (~`6_000–8_000 m` with higher sea-level Rayleigh) and multiply `dens(h)` in `packages/sky/src/atmosphere.ts` by `smoothstep(u.atmosphereHeight, u.atmosphereHeight.mul(0.65), h)` so density fades smoothly to zero before `Ra` with no outer circle seam; raise mesopause `airglowBand` multiplier (`0.0006` -> `0.002`) for a delicate green night-limb glow; and in `packages/sky/src/stars.ts` line 232 change `max(float(toneMappingExposure), 1)` to `max(float(toneMappingExposure), 0.4)` so orbital exposures (`0.6`) do not darken stars and the Milky Way.",
+      "expectedBenefit": 8,
+      "effort": 2,
+      "proposedByModels": [
+        "gemini-4-neon"
+      ],
+      "firstSeenRound": "round-001",
+      "lastSeenRound": "round-001",
+      "lastUpdated": "2026-12-07T05:25:28.750Z",
+      "seenCount": 1,
+      "status": "open",
+      "rank": 62,
+      "fileGroup": null,
+      "implementedInCommit": null,
+      "mergedIntoId": null
+    }
+  ]
+}

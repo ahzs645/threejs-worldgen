@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="icon" href="data:," />
+    <title>threejs-wave-function-collapse · grammar · React Three Fiber</title>
+    <style>
+      html, body { margin: 0; height: 100%; overflow: hidden; background: #b8cde0; font: 12px/1.45 ui-monospace, SFMono-Regular, Menlo, monospace; color: #f2f4f7 }
+      #hud { position: fixed; left: 12px; top: 12px; background: rgba(18, 22, 28, 0.8); backdrop-filter: blur(6px); padding: 10px 12px; border-radius: 6px; pointer-events: none; white-space: pre; z-index: 10; border: 1px solid rgba(255, 255, 255, 0.12) }
+      #toolbar { position: fixed; left: 12px; bottom: 12px; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; background: rgba(18, 22, 28, 0.84); backdrop-filter: blur(6px); padding: 7px 10px; border-radius: 6px; z-index: 10; border: 1px solid rgba(255, 255, 255, 0.12) }
+      #toolbar button, #toolbar select { font: inherit; color: #eef2f6; background: rgba(255, 255, 255, 0.1); border: 1px solid rgba(255, 255, 255, 0.16); border-radius: 4px; padding: 3px 8px; cursor: pointer }
+      #toolbar button.active { background: #3b6f8f; border-color: #7cc0e8; color: #fff }
+      #toolbar button:hover { background: rgba(255, 255, 255, 0.2) }
+      #toolbar label { display: inline-flex; align-items: center; gap: 4px; color: #cfd8e3 }
+      #toolbar input[type="range"] { width: 82px; accent-color: #6bc1f2 }
+      #toolbar .sep { width: 1px; height: 16px; background: rgba(255, 255, 255, 0.16); margin: 0 2px }
+      #toolbar .hint { color: #b7c2cc; font-size: 11px; margin-left: 4px }
+    </style>
+  </head>
+  <body>
+    <div id="root" style="height:100%"></div>
+    <div id="hud">loading grid-free graph grammar…</div>
+    <div id="toolbar">
+      <select id="preset-select" title="Architectural planar example preset">
+        <option value="courtyard-house">Courtyard house (90°)</option>
+        <option value="chamfered-manor">Chamfered manor (45°/135°)</option>
+        <option value="hex-pavilion">Hex pavilion (60°/120°)</option>
+        <option value="stepped-tower">Stepped tower</option>
+        <option value="floor-plan">Multi-room floor plan</option>
+      </select>
+      <button id="btn-reseed">Next seed</button>
+      <span class="sep"></span>
+      <select id="curved-select" title="Curved-edge mode">
+        <option value="none">Straight edges</option>
+        <option value="exterior">Curved exterior</option>
+        <option value="all">All curved</option>
+      </select>
+      <label title="Continuous parallel morph along null space">
+        Morph
+        <input id="morph-slider" type="range" min="-1" max="1" step="0.05" value="0" />
+      </label>
+      <label title="Derivation steps">
+        Steps
+        <input id="steps-slider" type="range" min="1" max="14" step="1" value="6" />
+      </label>
+      <span class="sep"></span>
+      <button id="btn-overlay">Graph overlay</button>
+      <button id="btn-decor" class="active">Tile detail</button>
+      <span class="hint">drag: orbit · wheel: zoom</span>
+    </div>
+    <script type="module" src="./grammar-r3f.tsx"></script>
+  </body>
+</html>

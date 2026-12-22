@@ -1,11 +1,16 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
+import type { Mesh } from 'three/webgpu'
+import { World } from '../../biomes/src/world.ts'
+import { Lakes } from '../src/lakes.ts'
 import {
   analyzeHydrology,
+  computeHydrology,
   fillDepressions,
   flowAccumulation,
   flowReceivers,
   hydrologyWaterAt,
+  lakeModifiers,
   riverModifiers,
   sampleGrid,
   type HydrologyGrid
@@ -202,4 +207,99 @@ test('gravity: seaLevel is an elevation, so a flat patch straddles the sea', () 
   const far = hydrologyWaterAt(result, 20_000, 0)
   assert.notEqual(far.kind, 'sea', 'the same height is above the sea once the geoid drops')
   assert.ok(result.geoid![20] > 1000, 'the geoid has dropped kilometres 20 km out')
+})
+
+test('lakeModifiers: interior lake basin maintains >= 0.15 m clearance below lake.level without z-fighting', () => {
+  const world = new World({ seed: 1 })
+  const region = { x: -11100, z: 5500, width: 1400, depth: 1400, cellSize: 8 }
+  const hydrology = computeHydrology(world.height, region, {
+    seaLevel: world.options.seaLevel,
+    riverArea: 60_000,
+    minLakeArea: 200
+  })
+  assert.ok(hydrology.lakes.length >= 1, 'seed 1 coastal patch has lakes')
+  const lMods = lakeModifiers(hydrology, world.frame)
+  assert.ok(lMods.length > 0, 'shallow lake basins emit depression modifiers')
+  world.set({ rivers: { enabled: false } })
+  world.addModifier(...riverModifiers(hydrology, world.frame))
+
+  const { x0, z0, cellSize: cs } = hydrology.grid
+  let checked = 0
+  for (const lake of hydrology.lakes) {
+    const [c0, r0, bw, bh] = lake.bounds
+    for (let r = 0; r < bh; r++) {
+      for (let c = 0; c < bw; c++) {
+        if (!lake.mask[r * bw + c]) continue
+        let interior = true
+        for (let dr = -1; dr <= 1 && interior; dr++) {
+          for (let dc = -1; dc <= 1; dc++) {
+            const rr = r + dr,
+              cc = c + dc
+            if (rr < 0 || cc < 0 || rr >= bh || cc >= bw || !lake.mask[rr * bw + cc]) {
+              interior = false
+              break
+            }
+          }
+        }
+        if (!interior) continue
+        const cx = x0 + (c0 + c) * cs,
+          cz = z0 + (r0 + r) * cs
+        for (const dz of [-2, 0, 2]) {
+          for (const dx of [-2, 0, 2]) {
+            const clearance = lake.level - world.height(cx + dx, cz + dz)
+            assert.ok(
+              clearance >= 0.15,
+              `interior lake sample at (${cx + dx}, ${cz + dz}) has clearance ${clearance.toFixed(4)} m < 0.15 m`
+            )
+            checked++
+          }
+        }
+      }
+    }
+  }
+  assert.ok(checked > 50, `checked ${checked} interior lake samples`)
+})
+
+test('Lakes: dilated quads never extend onto rising dry banks above lake.level + 0.05', () => {
+  const world = new World({ seed: 1 })
+  const region = { x: -11100, z: 5500, width: 1400, depth: 1400, cellSize: 8 }
+  const hydrology = computeHydrology(world.height, region, {
+    seaLevel: world.options.seaLevel,
+    riverArea: 60_000,
+    minLakeArea: 200
+  })
+  const lakes = new Lakes({ hydrology })
+  const mesh = lakes.object.children.find((m) => m.name === 'Lakes') as Mesh | undefined
+  assert.ok(mesh, 'lake mesh created')
+  const pos = mesh.geometry.attributes.position
+  const idx = mesh.geometry.index
+  assert.ok(idx, 'lake mesh indexed')
+  const { cellSize: cs, cols, rows, heights } = hydrology.grid
+  for (let i = 0; i < idx.count; i += 6) {
+    let cx = 0,
+      cz = 0,
+      cy = 0
+    const seen = new Set<number>()
+    for (let k = 0; k < 6; k++) {
+      const v = idx.getX(i + k)
+      if (!seen.has(v)) {
+        seen.add(v)
+        cx += pos.getX(v)
+        cz += pos.getZ(v)
+        cy = pos.getY(v)
+      }
+    }
+    cx /= seen.size
+    cz /= seen.size
+    const c = Math.round(cx / cs),
+      r = Math.round(cz / cs)
+    if (c >= 0 && r >= 0 && c < cols && r < rows) {
+      const ground = heights[r * cols + c]
+      assert.ok(
+        ground <= cy + 0.05 + 1e-6,
+        `lake quad at cell (${c}, ${r}) has ground ${ground.toFixed(3)} m above lake.level + 0.05 (${(cy + 0.05).toFixed(3)} m)`
+      )
+    }
+  }
+  lakes.dispose()
 })

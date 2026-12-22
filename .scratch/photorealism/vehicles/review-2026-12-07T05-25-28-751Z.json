@@ -1,0 +1,233 @@
+{
+  "shotId": "vehicles/fg-gallery-cars",
+  "pkg": "vehicles",
+  "scene": "vehicles/vanilla/vehicles.html",
+  "url": "vehicles/vanilla/vehicles.html?row=cars",
+  "kind": "foreground",
+  "subject": "Real-scale car body variants (sedan, hatchback, coupe, wagon, SUV, van) with glass, wheels, and trim",
+  "sourceFiles": [
+    "packages/vehicles/src/vehicle.ts",
+    "packages/vehicles/src/meshes.ts",
+    "packages/vehicles/src/exhaust.ts",
+    "example/vehicles/vanilla/vehicles.ts"
+  ],
+  "roundId": "round-001",
+  "timestamp": "2026-12-07T05:25:28.750Z",
+  "reviewTimestamp": "2026-12-07T05-25-28-751Z",
+  "photo": "review-2026-12-07T05-25-28-751Z-photo.jpg",
+  "averageScoreOutOf50": 19.5,
+  "reviewsByModel": {
+    "gemini-4-neon": {
+      "model": "gemini-4-neon",
+      "timestamp": "2026-12-07T05:25:28.750Z",
+      "scoreOutOf50": 19.5,
+      "maxScore": 50,
+      "percent": 39,
+      "questions": [
+        {
+          "id": "lighting_contrast_shadow",
+          "factor": "Lighting & Shadow Contrast",
+          "maxScore": 5,
+          "score": 2.6,
+          "rationale": "Directional sun light produces clean left-ward shadows and clear sunlit-vs-shaded side planes on pickups and cars. However, shadowRange: 200 yields blurry shadow outlines around tires, undercarriage cavities lack occlusion under environmentIntensity: 0.65, and clearcoat car paint lacks sharp sky/sun specular reflection contrast."
+        },
+        {
+          "id": "grounding_contact_shadows",
+          "factor": "Grounding & Contact AO",
+          "maxScore": 5,
+          "score": 1.4,
+          "rationale": "On the right third of the frame, the silver coupe ute and dark grey tray ute sit half-submerged in cellular ocean waves clipping through the tarmac. On the dry left side, vehicles sit at y = 0 above the y = -0.01 studio floor with offset shadow blobs and no contact AO beneath tires, bumpers, or side skirts."
+        },
+        {
+          "id": "material_pbr_response",
+          "factor": "PBR Material Differentiation",
+          "maxScore": 5,
+          "score": 2,
+          "rationale": "Body paint, rubber, chrome bumpers, and glass are assigned distinct finish values in createVehicleMaterial, but lack of transparency/transmission turns CAR_GLASS (#546874) and CLEAR_GLASS (#b8cad4) into solid opaque slate/blue panels—hiding all sculpted dashboards, steering wheels, and seats from body.ts (even on the vintage touring car's flat windshield). Foreground pickups also show flat grey HEAD rectangle headlights."
+        },
+        {
+          "id": "micro_detail_texture_scale",
+          "factor": "Micro-Detail & Texture Scale",
+          "maxScore": 5,
+          "score": 1.8,
+          "rationale": "Vehicle body panels, tyres, and bumpers are untextured smooth polygons without metallic flake, panel-gap AO, tire tread/sidewall texture, or plate lettering. createStudioTarmac lacks asphalt grain normal relief, while the clipping water surface exhibits giant ~0.5-1 m Voronoi cells completely out of scale with 1:1 cars."
+        },
+        {
+          "id": "geometry_silhouette_proportions",
+          "factor": "Geometry & Silhouette Fidelity",
+          "maxScore": 5,
+          "score": 3.1,
+          "rationale": "Car variants (compact, retroWagon, vintage with split screen/canopy/bucket lamps, electricSaloon, roadster, muscle) and foreground pickups match real-world proportions cleanly (CAR_REFERENCES / FULL_SIZE_DIMENSIONS). However, wheel arches show mild polygonal segmentation and glasshouse windows sit flush with painted pillars rather than having stepped window recesses and rubber trim."
+        },
+        {
+          "id": "anti_tiling_artifact_freedom",
+          "factor": "Anti-Tiling & Artifact Freedom",
+          "maxScore": 5,
+          "score": 0.9,
+          "rationale": "Severe clipping defect: un-omitted Ocean water rises above the y = -0.01 tarmac across the foreground-right and midground-left, cutting harshly through the coupe ute, tray ute, and right-side cars with bright repeating Voronoi cell artifacts. Blocky stair-stepped clouds and thin 10 m grid lines on the apron are also visible."
+        },
+        {
+          "id": "atmosphere_sky_depth",
+          "factor": "Atmosphere & Aerial Depth",
+          "maxScore": 5,
+          "score": 1.8,
+          "rationale": "Upper-center volumetric cumulus clouds display obvious rectangular stair-stepped voxel borders, and minimal fogDensity (0.00018) gives weak aerial perspective before the abrupt flat brown-green horizon rim and sparse stick trees."
+        },
+        {
+          "id": "color_albedo_tonemapping",
+          "factor": "Natural Albedos & Tonemapping",
+          "maxScore": 5,
+          "score": 2.6,
+          "rationale": "Vehicle albedos (beige, navy, crimson, silver, charcoal, white) look natural and unclipped under ACES filmic tonemapping, though bright cyan-white Voronoi water patches disrupt the scene palette and neutral concrete dominates too much of the frame."
+        },
+        {
+          "id": "scene_density_composition",
+          "factor": "Scene Detail Density & Transitions",
+          "maxScore": 5,
+          "score": 1.6,
+          "rationale": "Severe framing flaw for ?row=cars: because GALLERY_ROWS places cars at r=0 (z = 40) behind pickups at r=1 (z = 55), the +z camera at z = 75.25 puts the entire pickups row directly in the foreground (even cropping pickups on left/right edges) while shrinking the actual cars row into the midground in front of a distracting semi tanker, aircraft carrier, and red/white rocket."
+        },
+        {
+          "id": "photographic_plausibility",
+          "factor": "Overall Photographic Plausibility",
+          "maxScore": 5,
+          "score": 1.7,
+          "rationale": "Total 19.5/50. Giant cellular ocean waves flooding the parking lot and submerging cars, the wrong vehicle row dominating the foreground, opaque slate-blue windshields, stair-stepped clouds, and detached tire contact shadows make the shot read unmistakably as a synthetic WebGL test scene."
+        }
+      ],
+      "specificQuestions": [
+        {
+          "question": "Does ?row=cars cleanly frame the 6 car body variants without unrelated foreground vehicles or background clutter?",
+          "score": 1,
+          "answer": "No. In vehicles-rows.ts, cars (r=0, z=40) sit behind pickups (r=1, z=55), so gallery() camera (z=75.25 looking toward z=40) makes the pickups row fill the foreground while the 6 car variants sit small in the midground ahead of the rocket, carrier, and tanker bays."
+        },
+        {
+          "question": "Do car windshields, open cockpits, and headlamps convey realistic optical depth and recessed hardware?",
+          "score": 1.8,
+          "answer": "No. createVehicleMaterial renders FINISH.glass opaque, blocking all cabin interiors built in body.ts (even the vintage car's flat CLEAR_GLASS windscreen), and foreground fullSize pickups use flat HEAD color blocks instead of recessed headlampPair housings."
+        },
+        {
+          "question": "Are the cars grounded on dry tarmac without water intersection or floating tire gaps?",
+          "score": 0.8,
+          "answer": "No. Un-omitted Ocean swells flood the right-hand tarmac and submerge the coupe ute and tray ute, while dry pickups and cars sit over a y = -0.01 plane with y = 0 tire bottoms and no wheel contact AO."
+        }
+      ],
+      "summary": "Total 19.5/50. Despite strong underlying car and pickup proportions in cars.ts and pickups.ts, ?row=cars is severely compromised by Ocean water flooding the right third of the studio tarmac and submerging vehicles, row ordering placing pickups directly in front of the cars row, opaque painted-looking glass hiding all sculpted interiors from body.ts, flat HEAD blocks on pickups, stair-stepped clouds, and floating/ungrounded tire contacts over the y = -0.01 tarmac plane.",
+      "defectsObserved": [
+        "Ocean water from createDemoWorld (not omitted in gallery()) floods across createStudioTarmac (y = -0.01), half-submerging the foreground coupe ute, tray ute, and clipping right-side cars.",
+        "GALLERY_ROWS places pickups (z = 55) directly in front of cars (z = 40) relative to the +z camera (z = 75.25), so pickups dominate and crop at the frame edges while cars are pushed into the midground.",
+        "createVehicleMaterial renders FINISH.glass (CAR_GLASS, CLEAR_GLASS, GLASS) completely opaque, hiding the sculpted seats, dashboard, steering wheel, and console inside every car and pickup.",
+        "fullSize pickups (pickups.ts L253) use flat pale-grey HEAD blocks instead of recessed headlampPair reflector/lens optics.",
+        "createStudioTarmac at y = -0.01 leaves a 1 cm vertical offset under y = 0 tires without contact AO or asphalt normal relief, and volumetric clouds show blocky stair-stepped edges."
+      ]
+    }
+  },
+  "suggestions": [
+    {
+      "id": "sugg-vehicles-ca953a0aea",
+      "shotId": "vehicles/fg-gallery-cars",
+      "title": "Exclude water from gallery() and align tarmac plane flush at y = 0 with surface micro-relief",
+      "category": "scene-detail",
+      "targetFiles": [
+        "example/vehicles/vanilla/vehicles.ts"
+      ],
+      "description": "Ocean waves flood the right third of the tarmac and submerge vehicles, while the -0.01 tarmac offset leaves dry tires hovering slightly above a smooth featureless grey plane.",
+      "codebaseChange": "In gallery() (example/vehicles/vanilla/vehicles.ts L178-186), add 'water' to `omit: ['vehicles', 'props', 'water']` and set `flatPad.elevation` above sea level (`0.5`). In createStudioTarmac() (L129-174), raise the ground plane to `y = 0`, add fine aggregate bump via `mat.normalNode` perturbed by multi-scale `mx_noise_float`, and replace faint 10 m grid lines with clean showroom bay markings and subtle tire-contact darkening.",
+      "expectedBenefit": 9,
+      "effort": 1,
+      "proposedByModels": [
+        "gemini-4-neon"
+      ],
+      "firstSeenRound": "round-001",
+      "lastSeenRound": "round-001",
+      "lastUpdated": "2026-12-07T05:25:28.750Z",
+      "seenCount": 1,
+      "status": "open",
+      "rank": 54,
+      "fileGroup": null,
+      "implementedInCommit": null,
+      "mergedIntoId": null
+    },
+    {
+      "id": "sugg-vehicles-b0ac26cfb9",
+      "shotId": "vehicles/fg-gallery-cars",
+      "title": "Isolate active ?row= exhibits and frame cars cleanly from a closer unobstructed angle",
+      "category": "scene-detail",
+      "targetFiles": [
+        "example/vehicles/shared/vehicles-rows.ts",
+        "example/vehicles/vanilla/vehicles.ts"
+      ],
+      "description": "The pickups row at z = 55 stands directly in front of the cars row at z = 40, stealing the foreground while the rocket and aircraft carrier plinths clutter the horizon behind the cars.",
+      "codebaseChange": "In gallery() (example/vehicles/vanilla/vehicles.ts L378-391), when `rowName` is active, hide other `rows` (and comparative `vehicles` plinths if isolating a single family) or position the `cars` camera between rows / at a closer ¾ front angle `[cx + span * 0.42, 3.6, z + span * 0.56]` targeting `[cx, 0.75, z]` with adequate z-clearance in rowPosition() (vehicles-rows.ts) so the 6 car lookalikes fill the composition cleanly.",
+      "expectedBenefit": 8,
+      "effort": 2,
+      "proposedByModels": [
+        "gemini-4-neon"
+      ],
+      "firstSeenRound": "round-001",
+      "lastSeenRound": "round-001",
+      "lastUpdated": "2026-12-07T05:25:28.750Z",
+      "seenCount": 1,
+      "status": "open",
+      "rank": 122,
+      "fileGroup": null,
+      "implementedInCommit": null,
+      "mergedIntoId": null
+    },
+    {
+      "id": "sugg-vehicles-229f430be3",
+      "shotId": "vehicles/fg-gallery-cars",
+      "title": "Split glass into a transparent Fresnel material and upgrade pickup headlamps to headlampPair",
+      "category": "material",
+      "targetFiles": [
+        "packages/vehicles/src/body.ts",
+        "packages/vehicles/src/fleet.ts",
+        "packages/vehicles/src/kit.ts",
+        "packages/vehicles/src/material.ts",
+        "packages/vehicles/src/pickups.ts"
+      ],
+      "description": "Opaque glass hides the detailed dashboards, steering wheels, and seats already modeled in body.ts and turns the vintage windshield into an opaque blue card, while pickup headlamps read as flat grey rectangles.",
+      "codebaseChange": "In Fleet (fleet.ts) and createVehicleMaterial (material.ts), route `FINISH.glass` faces to a dedicated transparent `MeshPhysicalNodeMaterial` (`transparent: true`, `roughness: 0.03`, `ior: 1.52`, Schlick Fresnel `opacityNode` from `0.32` straight-on to `0.88` at grazing angles) so sky reflections contrast cleanly while interiors show through. In body.ts (L269-280), inset glass slightly relative to `pillars` for stepped trim depth, and in pickups.ts (L253) replace `onEnd(..., HEAD, ...)` with `headlampPair(...)`.",
+      "expectedBenefit": 7,
+      "effort": 3,
+      "proposedByModels": [
+        "gemini-4-neon"
+      ],
+      "firstSeenRound": "round-001",
+      "lastSeenRound": "round-001",
+      "lastUpdated": "2026-12-07T05:25:28.750Z",
+      "seenCount": 1,
+      "status": "open",
+      "rank": 216,
+      "fileGroup": null,
+      "implementedInCommit": null,
+      "mergedIntoId": null
+    },
+    {
+      "id": "sugg-vehicles-4029612aae",
+      "shotId": "vehicles/fg-gallery-cars",
+      "title": "Add paint flake, rubber sidewall/tread detail, and tight row shadow frustum",
+      "category": "lighting",
+      "targetFiles": [
+        "example/vehicles/vanilla/vehicles.ts",
+        "packages/vehicles/src/material.ts"
+      ],
+      "description": "Car paint and tires look uniformly smooth under broad shadowRange: 200 shadows that fail to anchor wheel contact patches to the asphalt.",
+      "codebaseChange": "In createVehicleMaterial() (packages/vehicles/src/material.ts), modulate clearcoat `painted` surfaces with high-frequency `mx_noise_float` metallic-flake sparkle and subtle lower-body crevice AO (`smoothstep(0.05, 0.5, positionGeometry.y)`), and add subtle grain/roughness contrast on `rubber` vs `chrome`/`brushed`. In gallery() (example/vehicles/vanilla/vehicles.ts), tighten `sky.shadowRange` to `50` (with `shadowMapSize: 4096`) and reduce shadow `bias`/`normalBias` (`-0.00015` / `0.008`) when `?row=` is set.",
+      "expectedBenefit": 7,
+      "effort": 2,
+      "proposedByModels": [
+        "gemini-4-neon"
+      ],
+      "firstSeenRound": "round-001",
+      "lastSeenRound": "round-001",
+      "lastUpdated": "2026-12-07T05:25:28.750Z",
+      "seenCount": 1,
+      "status": "open",
+      "rank": 215,
+      "fileGroup": null,
+      "implementedInCommit": null,
+      "mergedIntoId": null
+    }
+  ]
+}

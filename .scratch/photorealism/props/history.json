@@ -1,0 +1,156 @@
+{
+  "pkg": "props",
+  "updatedAt": "2026-12-07T07:20:47.030Z",
+  "screenshots": [
+    {
+      "shotId": "props/env-rural-road",
+      "latestRoundId": "round-001",
+      "latestReviewFile": "review-2026-12-07T05-25-28-750Z.json",
+      "latestPhotoFile": "review-2026-12-07T05-25-28-750Z-photo.jpg",
+      "latestScoreOutOf50": 24,
+      "openSuggestions": 4
+    },
+    {
+      "shotId": "props/env-street-night-wet",
+      "latestRoundId": "round-002",
+      "latestReviewFile": "review-2026-12-07T06-46-03-960Z.json",
+      "latestPhotoFile": "review-2026-12-07T06-46-03-960Z-photo.jpg",
+      "latestScoreOutOf50": 18,
+      "openSuggestions": 7
+    },
+    {
+      "shotId": "props/fg-power-pylons",
+      "latestRoundId": "round-001",
+      "latestReviewFile": "review-2026-12-07T05-25-28-752Z.json",
+      "latestPhotoFile": "review-2026-12-07T05-25-28-752Z-photo.jpg",
+      "latestScoreOutOf50": 24,
+      "openSuggestions": 5
+    },
+    {
+      "shotId": "props/fg-props-gallery",
+      "latestRoundId": "round-001",
+      "latestReviewFile": "review-2026-12-07T05-25-28-753Z.json",
+      "latestPhotoFile": "review-2026-12-07T05-25-28-753Z-photo.jpg",
+      "latestScoreOutOf50": 22,
+      "openSuggestions": 3
+    },
+    {
+      "shotId": "props/fg-street-junction",
+      "latestRoundId": "round-001",
+      "latestReviewFile": "review-2026-12-07T05-25-28-754Z.json",
+      "latestPhotoFile": "review-2026-12-07T05-25-28-754Z-photo.jpg",
+      "latestScoreOutOf50": 21,
+      "openSuggestions": 4
+    }
+  ],
+  "reviews": [
+    {
+      "shotId": "props/env-rural-road",
+      "roundId": "round-001",
+      "timestamp": "2026-12-07T05:25:28.750Z",
+      "reviewFile": "review-2026-12-07T05-25-28-750Z.json",
+      "photoFile": "review-2026-12-07T05-25-28-750Z-photo.jpg",
+      "scoreOutOf50": 24,
+      "models": [
+        "gemini-4-neon"
+      ],
+      "openSuggestions": 4,
+      "doneSuggestions": 0
+    },
+    {
+      "shotId": "props/env-street-night-wet",
+      "roundId": "round-001",
+      "timestamp": "2026-12-07T05:25:28.750Z",
+      "reviewFile": "review-2026-12-07T05-25-28-751Z.json",
+      "photoFile": "review-2026-12-07T05-25-28-751Z-photo.jpg",
+      "scoreOutOf50": 15,
+      "models": [
+        "gemini-4-neon"
+      ],
+      "openSuggestions": 3,
+      "doneSuggestions": 1
+    },
+    {
+      "shotId": "props/fg-power-pylons",
+      "roundId": "round-001",
+      "timestamp": "2026-12-07T05:25:28.750Z",
+      "reviewFile": "review-2026-12-07T05-25-28-752Z.json",
+      "photoFile": "review-2026-12-07T05-25-28-752Z-photo.jpg",
+      "scoreOutOf50": 24,
+      "models": [
+        "gemini-4-neon"
+      ],
+      "openSuggestions": 5,
+      "doneSuggestions": 0
+    },
+    {
+      "shotId": "props/fg-props-gallery",
+      "roundId": "round-001",
+      "timestamp": "2026-12-07T05:25:28.750Z",
+      "reviewFile": "review-2026-12-07T05-25-28-753Z.json",
+      "photoFile": "review-2026-12-07T05-25-28-753Z-photo.jpg",
+      "scoreOutOf50": 22,
+      "models": [
+        "gemini-4-neon"
+      ],
+      "openSuggestions": 3,
+      "doneSuggestions": 1
+    },
+    {
+      "shotId": "props/fg-street-junction",
+      "roundId": "round-001",
+      "timestamp": "2026-12-07T05:25:28.750Z",
+      "reviewFile": "review-2026-12-07T05-25-28-754Z.json",
+      "photoFile": "review-2026-12-07T05-25-28-754Z-photo.jpg",
+      "scoreOutOf50": 21,
+      "models": [
+        "gemini-4-neon"
+      ],
+      "openSuggestions": 4,
+      "doneSuggestions": 0
+    },
+    {
+      "shotId": "props/env-street-night-wet",
+      "roundId": "round-002",
+      "timestamp": "2026-12-07T06:56:46.939Z",
+      "reviewFile": "review-2026-12-07T06-46-03-960Z.json",
+      "photoFile": "review-2026-12-07T06-46-03-960Z-photo.jpg",
+      "scoreOutOf50": 18,
+      "models": [
+        "claude-opus-5-5",
+        "gemini-4-neon"
+      ],
+      "openSuggestions": 7,
+      "doneSuggestions": 0
+    }
+  ],
+  "rounds": [
+    {
+      "roundId": "round-001",
+      "timestamp": "2026-12-07T05:25:28.750Z",
+      "shotCount": 5,
+      "averageScoreOutOf50": 21.2,
+      "averageSpecificOutOf10": 2.8,
+      "averageTotalOutOf60": 24,
+      "averageByModel": {
+        "gemini-4-neon": 21.2
+      }
+    },
+    {
+      "roundId": "round-002",
+      "timestamp": "2026-12-07T06:56:46.939Z",
+      "shotCount": 1,
+      "averageScoreOutOf50": 18,
+      "averageSpecificOutOf10": 2.8,
+      "averageTotalOutOf60": 20.8,
+      "averageByModel": {
+        "claude-opus-5-5": 21.5,
+        "gemini-4-neon": 14.5
+      }
+    }
+  ],
+  "totals": {
+    "openSuggestions": 26,
+    "doneSuggestions": 2
+  }
+}

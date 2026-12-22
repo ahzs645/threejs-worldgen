@@ -1,0 +1,237 @@
+{
+  "shotId": "city/fg-town-street",
+  "pkg": "city",
+  "scene": "city/vanilla/city.html",
+  "url": "city/vanilla/city.html",
+  "kind": "foreground",
+  "subject": "Street-level view of Blender/WFC buildings, storefronts, sidewalks, street furniture, and traffic",
+  "sourceFiles": [
+    "packages/city/src/city.ts",
+    "packages/city/src/buildings.ts",
+    "packages/city/src/wfc-buildings.ts",
+    "packages/city/src/blender-assets.ts",
+    "packages/city/src/materials.ts",
+    "packages/city/src/roads.ts",
+    "example/city/vanilla/city.ts"
+  ],
+  "roundId": "round-001",
+  "timestamp": "2026-12-07T05:25:28.750Z",
+  "reviewTimestamp": "2026-12-07T05-25-28-754Z",
+  "photo": "review-2026-12-07T05-25-28-754Z-photo.jpg",
+  "averageScoreOutOf50": 24.7,
+  "reviewsByModel": {
+    "gemini-4-neon": {
+      "model": "gemini-4-neon",
+      "timestamp": "2026-12-07T05:25:28.750Z",
+      "scoreOutOf50": 24.7,
+      "maxScore": 50,
+      "percent": 49.4,
+      "questions": [
+        {
+          "id": "lighting_contrast_shadow",
+          "factor": "Lighting & Shadow Contrast",
+          "maxScore": 5,
+          "score": 2.5,
+          "rationale": "Directional sun light produces readable lit vs. shaded building faces (left face of City Hall vs. right cheek of the foreground dormers) and soft diagonal street shadows, but the overall dynamic range is flat. The daytime fill light (dayFill HemisphereLight intensity 0.25) combined with environmentIntensity 0.55 washes out shadow density in street recesses, beneath window shutters, and along curb edges."
+        },
+        {
+          "id": "grounding_contact_shadows",
+          "factor": "Grounding & Contact AO",
+          "maxScore": 5,
+          "score": 2,
+          "rationale": "Buildings do not sit cleanly on dressed streetscape aprons: City Hall sits directly inside tall wild grass with no stone forecourt or sidewalk apron, and green grass blades visibly poke through the foreground asphalt carriageway. Street furniture (the foreground lamppost and red fire hydrant) and window shutters lack subtle contact AO halos where they meet the pavement or wall."
+        },
+        {
+          "id": "material_pbr_response",
+          "factor": "PBR Material Differentiation",
+          "maxScore": 5,
+          "score": 3,
+          "rationale": "The foreground Blender buildings show credible PBR separation between rough dark slate roof shingles, matte beige plaster, painted forest-green louvered shutters, brick chimney masonry, and reflective casement glass with recessed rooms behind it. However, the two dormer windows read as opaque light-grey stone slabs, the background procedural building on the left has flat plastic-looking window rectangles, and the asphalt street lacks wet/aggregate specular variation."
+        },
+        {
+          "id": "micro_detail_texture_scale",
+          "factor": "Micro-Detail & Texture Scale",
+          "maxScore": 5,
+          "score": 2.5,
+          "rationale": "Slate shingle courses, City Hall ashlar blocks, and the brick chimney read at believable real-world scale up close. By contrast, the foreground corner turret plaster and bay-window cornice look overly smooth, the left sidewalk shows coarse repeating paver seams, and the background procedural building walls lack real masonry/window-frame micro-relief at this distance."
+        },
+        {
+          "id": "geometry_silhouette_proportions",
+          "factor": "Geometry & Silhouette Fidelity",
+          "maxScore": 5,
+          "score": 3.2,
+          "rationale": "Hero architectural massing on City Hall (rusticated ground floor, arched windows with fanlights, balustrade, clock tower, louvered belfry, copper-zinc spire, flags) and the foreground Bakery (mansard roof, dormers, shutters, bay window, conical turret) provides strong real-world silhouette interest. This is undercut by the crude extruded-box procedural building behind City Hall and solid block geometry filling the Bakery dormer windows."
+        },
+        {
+          "id": "anti_tiling_artifact_freedom",
+          "factor": "Anti-Tiling & Artifact Freedom",
+          "maxScore": 5,
+          "score": 2,
+          "rationale": "Multiple clear artifacts are visible: green grass blades protrude right through the foreground dark asphalt street; the Bakery turret's conical cap and upper belt course clip/intersect the main mansard roof eave and cornice; both roof dormers show opaque grey-white blocks where dark glass panes belong; and the bottom-left sidewalk exhibits regular grid tile repetition."
+        },
+        {
+          "id": "atmosphere_sky_depth",
+          "factor": "Atmosphere & Aerial Depth",
+          "maxScore": 5,
+          "score": 2,
+          "rationale": "The distant mountain ridge reads as a flat pale-blue cutout silhouette with very little progressive aerial perspective separating the midground roofs from the mountains (fogDensity 0.00028 with skyFog: true is too weak at town scale), and a blurry circular white cloud puff sits awkwardly behind the peak against a uniform pale grey-blue sky."
+        },
+        {
+          "id": "color_albedo_tonemapping",
+          "factor": "Natural Albedos & Tonemapping",
+          "maxScore": 5,
+          "score": 2.8,
+          "rationale": "Warm beige stucco, muted slate, weathered brick, and ivory marble produce a cohesive palette without clipped highlights or crushed blacks under ACESFilmicToneMapping (exposure 0.85), though the wild lawn grass around City Hall is slightly oversaturated compared to the muted streetscape and the scene overall looks mildly hazy/low-contrast."
+        },
+        {
+          "id": "scene_density_composition",
+          "factor": "Scene Detail Density & Transitions",
+          "maxScore": 5,
+          "score": 2.2,
+          "rationale": "The elevated camera (y + 12) crops off the ground-floor Bakery storefront and awning, leaving mostly upper walls and roofs in frame. Street-level life is sparse: no vehicles or pedestrians appear in the foreground roadway, the asphalt lacks painted lane/crosswalk markings or storm grates, and City Hall is surrounded by unmowed meadow grass instead of civic paving, benches, or street trees."
+        },
+        {
+          "id": "photographic_plausibility",
+          "factor": "Overall Photographic Plausibility",
+          "maxScore": 5,
+          "score": 2.5,
+          "rationale": "Reads unmistakably as a solid real-time WebGL/CG city demo rather than a photograph due to grass piercing the asphalt, opaque stone-block dormer windows, the stark detail drop-off between Blender hero buildings and the flat procedural box building behind City Hall, empty unmarked asphalt, and cutout horizon mountains."
+        }
+      ],
+      "specificQuestions": [
+        {
+          "question": "How convincingly do the street-level interfaces (asphalt, curbs, sidewalks, building bases, and wild grass) transition without clipping or floating?",
+          "score": 1.8,
+          "answer": "Poorly: grass from createDemoWorld spawns unexcluded across roads and building lots, piercing straight through the asphalt carriageway at bottom-center and filling the City Hall lot up to the marble facade with no paved civic forecourt or curb transition on that side of the street."
+        },
+        {
+          "question": "Do the hero Blender/WFC buildings (Bakery and City Hall) maintain consistent glazing depth and mesh join quality up close?",
+          "score": 2.5,
+          "answer": "Mixed: City Hall's arched windows, fanlights, clock tower, and Bakery's main shuttered windows with visible interior rooms look sharp, whereas the Bakery's two mansard dormer windows render as opaque light-grey slabs and the conical turret cap/belt course clips into the main roof slope."
+        },
+        {
+          "question": "How cohesive is the visual handoff between hero Blender buildings and adjacent procedural buildings?",
+          "score": 2,
+          "answer": "Jarring: immediately behind the richly sculpted City Hall sits a flat procedural building with shader-only painted window panes and zero 3D mullions, sills, or cornice overhang, sharply breaking street-level realism."
+        }
+      ],
+      "summary": "Score 24.7/50. The foreground hero Blender assets (City Hall and the corner Bakery) deliver strong silhouette detail and recessed main-floor glazing, but street-level plausibility is undermined by grass blades poking through the asphalt road, unmowed grass engulfing City Hall without a paved plaza apron, opaque block dormer windows and turret/roof clipping on the Bakery, an empty unmarked street cropped above storefront height, and a stark detail cliff against the flat procedural building behind City Hall.",
+      "defectsObserved": [
+        "Green grass blades pierce directly through the foreground dark asphalt street surface.",
+        "City Hall sits in tall wild grass with no paved stone plaza apron or sidewalk along its street frontage.",
+        "Both mansard roof dormers on the foreground-right Bakery render as solid opaque light-grey blocks instead of recessed dark reflective glass.",
+        "The Bakery's conical turret roof and stone belt course intersect/clip into the adjacent mansard roof slope and cornice.",
+        "The procedural tan building behind City Hall has completely flat walls and shader-only windows with no 3D frame, sill, or parapet relief.",
+        "The elevated camera (y + 12) crops off the ground-floor Bakery storefront/awning, and the visible road segment has no traffic vehicles, lane markings, or curb gutter wear.",
+        "Distant mountains appear as flat blue silhouettes with weak aerial haze separation and a soft blob cloud behind the ridge."
+      ]
+    }
+  },
+  "suggestions": [
+    {
+      "id": "sugg-city-ad2a648cb6",
+      "shotId": "city/fg-town-street",
+      "title": "Exclude roads and buildings from background Grass and add civic plaza aprons for Blender landmarks",
+      "category": "scene-detail",
+      "targetFiles": [
+        "example/city/vanilla/city.ts",
+        "packages/city/src/blender-city.ts",
+        "packages/city/src/building-mesh.ts"
+      ],
+      "description": "Background Grass from createDemoWorld spawns across the town plan, poking through asphalt roads (roadOffset 0.18m) and burying City Hall's perimeter in wild meadow grass because emitPlazaApron in building-mesh.ts is skipped for Blender-replaced buildings.",
+      "codebaseChange": "In example/city/vanilla/city.ts, pass an exclude(x, z) callback to createDemoWorld that tests city?.buildingAt(x, z), proximity to city?.plan?.graph.edges (distance < e.width / 2 + e.sidewalk + 0.4), and downtown/civic/industrial lots (and trigger grass refresh or clear radius around the active city). In packages/city/src/blender-city.ts (planCityBlenderAssets), emit stone forecourt aprons matching emitPlazaApron (frontExt = 4.0m for townHall/church, 1.8m for downtown commercial) instead of only tight footprint plinths.",
+      "expectedBenefit": 9,
+      "effort": 3,
+      "proposedByModels": [
+        "gemini-4-neon"
+      ],
+      "firstSeenRound": "round-001",
+      "lastSeenRound": "round-001",
+      "lastUpdated": "2026-12-07T05:25:28.750Z",
+      "seenCount": 1,
+      "status": "open",
+      "rank": 97,
+      "fileGroup": null,
+      "implementedInCommit": null,
+      "mergedIntoId": null
+    },
+    {
+      "id": "sugg-city-fbc13a0d8f",
+      "shotId": "city/fg-town-street",
+      "title": "Fix opaque dormer window backing and turret-to-roof intersection in Bakery asset",
+      "category": "geometry",
+      "targetFiles": [
+        "scripts/blender/building_types.py"
+      ],
+      "description": "In bakery(), _dormer_window places transmissive P['glass'] directly in front of a solid light-grey frame_m box and solid plaster dormer wall, making both roof dormers look like solid stone blocks; meanwhile turret_cap flares into the adjacent cornice.",
+      "codebaseChange": "In scripts/blender/building_types.py, update _dormer_window to build a hollow 4-piece frame (sill, lintel, left/right jambs) around a recessed dark interior backing box (e.g., interior_palette()['ceiling'] or dark backing slab) behind P['glass'] so dormer panes show dark specular glass rather than opaque trim stone, and clamp/recess the interior quadrant of turret_cap and turret belt courses where they meet the adjacent mansard wall.",
+      "expectedBenefit": 7,
+      "effort": 2,
+      "proposedByModels": [
+        "gemini-4-neon"
+      ],
+      "firstSeenRound": "round-001",
+      "lastSeenRound": "round-001",
+      "lastUpdated": "2026-12-07T05:25:28.750Z",
+      "seenCount": 1,
+      "status": "open",
+      "rank": 242,
+      "fileGroup": null,
+      "implementedInCommit": null,
+      "mergedIntoId": null
+    },
+    {
+      "id": "sugg-city-878aa370e9",
+      "shotId": "city/fg-town-street",
+      "title": "Deepen procedural facade window relief, parallax contrast, and roof parapet trim",
+      "category": "shader",
+      "targetFiles": [
+        "packages/city/src/building-mesh.ts",
+        "packages/city/src/facade-material.ts"
+      ],
+      "description": "Procedural buildings immediately behind Town Hall look starkly flat compared to neighboring Blender buildings because windows are pure 2D shader boxes with shallow normal perturbation and bare extruded parapet tops.",
+      "codebaseChange": "In packages/city/src/facade-material.ts, increase winRecess bump depth and deepen lintelShadow/jambShadow AO (e.g. 0.22/0.35), add stronger sill/lintel highlight contrast and subtle wall mortar/stucco specular roughness variation, and in packages/city/src/building-mesh.ts emit thin coping cap strips on flat-roof parapets (look.parapet > 0) and optional 3D sill/cornice bands on downtown block walls.",
+      "expectedBenefit": 7,
+      "effort": 3,
+      "proposedByModels": [
+        "gemini-4-neon"
+      ],
+      "firstSeenRound": "round-001",
+      "lastSeenRound": "round-001",
+      "lastUpdated": "2026-12-07T05:25:28.750Z",
+      "seenCount": 1,
+      "status": "open",
+      "rank": 243,
+      "fileGroup": null,
+      "implementedInCommit": null,
+      "mergedIntoId": null
+    },
+    {
+      "id": "sugg-city-6b07c4f454",
+      "shotId": "city/fg-town-street",
+      "title": "Re-frame street-level shot, enrich road surface wear/curbs, and strengthen atmospheric haze",
+      "category": "lighting",
+      "targetFiles": [
+        "example/city/vanilla/city.ts",
+        "packages/city/src/road-material.ts",
+        "scripts/photorealism/catalog.mjs"
+      ],
+      "description": "The camera crops off ground-floor storefronts and shows an unmarked brownish asphalt strip with weak street-canyon shadow contrast and flat cutout mountains on the horizon.",
+      "codebaseChange": "In example/city/vanilla/city.ts, lower dayFill.intensity (0.25 -> 0.14) and switch skyFog to false (or raise fogDensity from 0.00028 to ~0.00075) for stronger distance haze onto the mountains; in packages/city/src/road-material.ts, add curb-gutter AO darkening near abs(lat) == hw and subtle aggregate roughness/tire-track contrast; and update city/fg-town-street setup.evalJs in scripts/photorealism/catalog.mjs to a street-level vantage (~3.5m high) framing storefronts, awnings, sidewalks, and passing traffic.",
+      "expectedBenefit": 8,
+      "effort": 2,
+      "proposedByModels": [
+        "gemini-4-neon"
+      ],
+      "firstSeenRound": "round-001",
+      "lastSeenRound": "round-001",
+      "lastUpdated": "2026-12-07T05:25:28.750Z",
+      "seenCount": 1,
+      "status": "open",
+      "rank": 187,
+      "fileGroup": null,
+      "implementedInCommit": null,
+      "mergedIntoId": null
+    }
+  ]
+}

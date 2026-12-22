@@ -60,7 +60,7 @@ export interface PopulationMapOptions {
   resolution: number
   /** H3 resolution to colour (coarser = smoother); `null` = the data's own. */
   hexResolution: number | null
-  /** Draw settlements as discs (farmsteads as single pixels). */
+  /** Draw settlements as outlined rings with center dots (farmsteads as single pixels). */
   settlements: boolean
   /** Draw networks (needs the `network` argument). */
   networks: boolean
@@ -123,13 +123,36 @@ export function renderPopulationMap(
   }
   if (o.settlements) {
     const rgb = hexRgb(style.settlement)
+    const lum = 0.299 * rgb[0] + 0.587 * rgb[1] + 0.114 * rgb[2]
+    const halo: [number, number, number] = lum > 0.55 ? [0.08, 0.08, 0.1] : [0.94, 0.94, 0.96]
     for (const s of data.settlements) {
       const [cx, cy] = toPx(s.position[0], s.position[1])
-      const r = s.class === 'farmstead' ? 0 : Math.max(1, s.radius / px)
-      for (let y = Math.floor(cy - r); y <= Math.ceil(cy + r); y++)
-        for (let x = Math.floor(cx - r); x <= Math.ceil(cx + r); x++) {
-          if ((x + 0.5 - cx) ** 2 + (y + 0.5 - cy) ** 2 <= Math.max(0.5, r * r)) put(out, n, x, y, rgb)
+      if (s.class === 'farmstead') {
+        put(out, n, Math.floor(cx), Math.floor(cy), rgb)
+        continue
+      }
+      const rawR = s.radius / px
+      const dotR = rawR >= 4 ? 1.05 : 0.75
+      for (let y = Math.floor(cy - 2); y <= Math.ceil(cy + 2); y++) {
+        for (let x = Math.floor(cx - 2); x <= Math.ceil(cx + 2); x++) {
+          const d = Math.hypot(x + 0.5 - cx, y + 0.5 - cy)
+          const dotCov = Math.min(1, Math.max(0, dotR + 0.45 - d))
+          if (dotCov > 0.05) blend(out, n, x, y, rgb, dotCov)
         }
+      }
+      if (rawR < 1.3) continue
+      const r = Math.max(2.4, rawR)
+      const halfW = rawR >= 6 ? 0.72 : 0.58
+      const maxD = Math.ceil(r + halfW + 1.5)
+      for (let y = Math.floor(cy - maxD); y <= Math.ceil(cy + maxD); y++) {
+        for (let x = Math.floor(cx - maxD); x <= Math.ceil(cx + maxD); x++) {
+          const d = Math.hypot(x + 0.5 - cx, y + 0.5 - cy)
+          const haloCov = Math.max(0, 1 - Math.abs(d - (r + halfW + 0.45)) / 0.75) * 0.4
+          if (haloCov > 0.02) blend(out, n, x, y, halo, haloCov)
+          const ringCov = Math.min(1, Math.max(0, halfW + 0.42 - Math.abs(d - r)))
+          if (ringCov > 0.02) blend(out, n, x, y, rgb, ringCov)
+        }
+      }
     }
   }
   return out
@@ -204,6 +227,24 @@ function put(out: Uint8ClampedArray, n: number, i: number, j: number, rgb: [numb
   out[p] = rgb[0] * 255
   out[p + 1] = rgb[1] * 255
   out[p + 2] = rgb[2] * 255
+  out[p + 3] = 255
+}
+
+function blend(out: Uint8ClampedArray, n: number, i: number, j: number, rgb: [number, number, number], alpha: number) {
+  if (i < 0 || j < 0 || i >= n || j >= n || alpha <= 0) return
+  const p = (j * n + i) * 4
+  const a = Math.min(1, alpha)
+  if (out[p + 3] === 0) {
+    if (a < 0.45) return
+    out[p] = rgb[0] * 255
+    out[p + 1] = rgb[1] * 255
+    out[p + 2] = rgb[2] * 255
+    out[p + 3] = 255
+    return
+  }
+  out[p] = out[p] * (1 - a) + rgb[0] * 255 * a
+  out[p + 1] = out[p + 1] * (1 - a) + rgb[1] * 255 * a
+  out[p + 2] = out[p + 2] * (1 - a) + rgb[2] * 255 * a
   out[p + 3] = 255
 }
 

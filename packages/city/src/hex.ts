@@ -36,7 +36,7 @@ const RAD = Math.PI / 180
  *   are within 5 % of their nominal size; beyond that they stretch east–west by 1 / cos(latitude).
  *
  * Local positions are `[x, z]` in a `LocalFrame` (x east, z south): the world itself on flat worlds,
- * a tangent plane (gnomonic projection) on planets.
+ * {@link LocalFrame.localOf} on planets (the base-sphere point seen from straight above the frame's tangent plane).
  *
  * @example
  * ```ts
@@ -135,8 +135,7 @@ export class HexGrid {
       return out
     }
     const f = this.frame,
-      u = f.up,
-      R = this.world.options.radius
+      u = f.up
     const len = Math.hypot(p[0], p[1], p[2]) || 1
     const cos = (p[0] * u[0] + p[1] * u[1] + p[2] * u[2]) / len
     if (cos <= 1e-6) {
@@ -144,14 +143,7 @@ export class HexGrid {
       out[1] = NaN
       return out
     }
-    // Gnomonic: scale the direction onto the frame's tangent plane (inverse of `frame.basePoint`).
-    const t = R / (cos * len)
-    const qx = p[0] * t - f.origin[0],
-      qy = p[1] * t - f.origin[1],
-      qz = p[2] * t - f.origin[2]
-    out[0] = qx * f.east[0] + qy * f.east[1] + qz * f.east[2]
-    out[1] = -(qx * f.north[0] + qy * f.north[1] + qz * f.north[2])
-    return out
+    return f.localOf(p, out)
   }
 
   /** Base-surface world position under local `[x, z]` (on the sphere, or `[x, 0, z]`). */

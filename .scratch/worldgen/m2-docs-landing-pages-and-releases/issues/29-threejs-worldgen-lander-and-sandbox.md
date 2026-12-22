@@ -4,9 +4,9 @@
 
 **Blocked by:** None (can start immediately).
 
-**Status:** ready-for-agent
+**Status:** resolved
 
-- [ ] Behaviour described in the imported issue body is implemented
+- [x] Behaviour described in the imported issue body is implemented
 
 **Type:** task · imported from GitHub
 
@@ -35,8 +35,32 @@ Split from #5 and #28 in triage (2026-10-12). The worldgen package's lander and 
 **Desired behavior:** A lander generated from its own data file, in the house style. Its hero is the combined world; it has feature rows for composition, the shared clock and weather, the asset gallery, and the ant-to-orbit camera; its code examples (three.js and React Three Fiber) are checked against the real exports. The combined world demo serves as the sandbox, listed on the demos index with a thumbnail, and passes #28's options coverage check. SEO, social card and sitemap entries are included.
 
 **Acceptance criteria:**
-- [ ] The lander builds, is linked from the homepage, and its code compiles against the exports.
-- [ ] The world demo is on the demos index with a thumbnail and passes the coverage check.
-- [ ] The site checker reports 0 errors and 0 broken links.
+- [x] The lander builds, is linked from the homepage, and its code compiles against the exports.
+- [x] The world demo is on the demos index with a thumbnail and passes the coverage check.
+- [x] The site checker reports 0 errors and 0 broken links.
 
 **Out of scope:** building the world demo itself (#15).
+
+## Comments
+
+- **2026-12-08** — Reconciled against working tree: the world demo is on the demos index with a thumbnail (example/demos.html:78, landing/media/worldgen/thumb.jpg). There is no lander yet (no landing/packages/worldgen.mjs), and world.ts builds its panel inline (example/worldgen/vanilla/world.ts:1295-1433) with no *.panel.ts manifest, so `check:options` does not cover it. The lander, homepage link, compiled code examples, coverage-check inclusion and a 0-error site check all remain.
+- **2026-12-08** — Done. Lander `landing/packages/worldgen.mjs` (status `dev`: the one-call `<World>` is a planned row):
+  hero `worldgen/thumb.jpg`, rows for composition (`worldgen/forest.jpg`), shared clock and weather (breezy/snow stack,
+  `worldgen/snow.jpg`), the asset gallery (`worldgen/gallery-thumb.jpg`) and grass-to-orbit (`worldgen/orbit.jpg`); new
+  stills captured from `world.html?clean&…` with the shot harness, 60–186 KB each. Homepage: the umbrella note links
+  Overview, the world and gallery demos and both docs modules (landing/build.mjs); worldgen is excluded from the
+  package cards like heightfield. `ORDER` gains `worldgen`; `DEMOS` maps `world.html` and the gallery to `worldgen`
+  so both pages get the worldgen social card (`landing/media/og/worldgen.jpg`, rendered by landing/og.mjs) and the
+  docs map lists them under threejs-worldgen (README regenerated). Code examples: both snippets were written out with
+  `camera`/`scene` declared and typechecked by `tsc --noEmit` against the source exports (exit 0; an injected type
+  error was caught), the same manual check the heightfield lander used; the three.js snippet's
+  `registry.search('tractr')` returns `Tractor` in Node. Options panel: `example/worldgen/vanilla/world.panel.ts` now
+  holds every class's skip list (with reasons), ranges and choices; world.ts builds the same classes with
+  `specOptions` from it. `check:options` shows ✓ for all 13 world classes; a Node diff of the controls each class
+  would get with the old inline skip lists vs the manifest shows identical sets (the new skips are only tuples and
+  `null`s the panel never showed, since it runs without `arrays`). `npm run build:site`: 14 landers, 2141 pages,
+  0 errors, no missing-media warnings; `worldgen/` and both demos are in `sitemap.xml`. Gates: typecheck ✓,
+  `npm test` 704/704 (with the gitignored Blender assets present), check:options ✓, check:manifests ✓, landing tests
+  13/13 (readme-cards fixture's "no demo yet" package is now fauna, since world.html now has an owner). fps on the
+  shared GPU during capture: orbit 60, coastal 14–29, river/forest 6–19 (4 other agents on the GPU). Weather-realism
+  issues seen while capturing are filed as worldgen/no-milestone #03.

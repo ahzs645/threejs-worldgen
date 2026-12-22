@@ -1,0 +1,233 @@
+{
+  "shotId": "biomes/env-aerial",
+  "pkg": "biomes",
+  "scene": "biomes/vanilla/terrain.html",
+  "url": "biomes/vanilla/terrain.html?view=aerial",
+  "kind": "environment",
+  "subject": "9 km aerial relief view showing blended biome provinces, river valleys, and cloud deck",
+  "sourceFiles": [
+    "packages/biomes/src/world.ts",
+    "packages/biomes/src/terrain.ts",
+    "packages/biomes/src/terrain-material.ts",
+    "packages/biomes/src/planet-maps.ts",
+    "example/biomes/vanilla/terrain.ts"
+  ],
+  "roundId": "round-001",
+  "timestamp": "2026-12-07T05:25:28.750Z",
+  "reviewTimestamp": "2026-12-07T05-25-28-750Z",
+  "photo": "review-2026-12-07T05-25-28-750Z-photo.jpg",
+  "averageScoreOutOf50": 16,
+  "reviewsByModel": {
+    "gemini-4-neon": {
+      "model": "gemini-4-neon",
+      "timestamp": "2026-12-07T05:25:28.750Z",
+      "scoreOutOf50": 16,
+      "maxScore": 50,
+      "percent": 32,
+      "questions": [
+        {
+          "id": "lighting_contrast_shadow",
+          "factor": "Lighting & Shadow Contrast",
+          "maxScore": 5,
+          "score": 2,
+          "rationale": "Directional sunlight produces only a broad, very soft brightness falloff across the right flank of the peninsula. Because the landmass lacks steep ridges, cliffs, or foreground objects, and findCoast() avoids cloud cover, there are no crisp cast terrain shadows or cloud-shadow mottling on land or sea, and the ocean shows no directional sun glint."
+        },
+        {
+          "id": "grounding_contact_shadows",
+          "factor": "Grounding & Contact AO",
+          "maxScore": 5,
+          "score": 2,
+          "rationale": "The coastline and central lagoon sit flush in the seabed without floating geometry, and createTerrainMaterial includes cavityAO, but gentle terrain slopes (~0.06) and orbital map blending remove visible crevice AO, cliff bases, or shoreline bank grounding."
+        },
+        {
+          "id": "material_pbr_response",
+          "factor": "PBR Material Differentiation",
+          "maxScore": 5,
+          "score": 1.5,
+          "rationale": "The brown land reads as uniform matte clay with zero roughness contrast across dry ground, rocky slopes, or riverbeds, while the distant ocean lacks crisp Fresnel sky reflection breakup or specular glint, behaving like a flat matte gradient from turquoise to slate blue."
+        },
+        {
+          "id": "micro_detail_texture_scale",
+          "factor": "Micro-Detail & Texture Scale",
+          "maxScore": 5,
+          "score": 1,
+          "rationale": "Severe scale failure at 9 km: planetBlend (smoothstep(12, 90, pxFootprint)) mixes in the 2048x1024 planet albedoMap (~368 m/texel at R=120 km), smearing out inland detail, while perturbNormal(..., u.bump.mul(0.05)) produces negligible normal deflection on mid and farDetail noise wavelengths."
+        },
+        {
+          "id": "geometry_silhouette_proportions",
+          "factor": "Geometry & Silhouette Fidelity",
+          "maxScore": 5,
+          "score": 1.5,
+          "rationale": "The curved planetary horizon reads cleanly, but the peninsula itself is a smooth low-frequency dome containing a smooth oval lagoon with no jagged mountain ridges, incised river valleys, sea cliffs, or meso-scale headlands."
+        },
+        {
+          "id": "anti_tiling_artifact_freedom",
+          "factor": "Anti-Tiling & Artifact Freedom",
+          "maxScore": 5,
+          "score": 1.5,
+          "rationale": "No repeating grid tiling is evident, but multiple artifacts break realism: jagged sawtooth triangle steps along the right-hand shoreline where coarse vertex-interpolated aboveSea crosses sea level, blotchy stipple in the lower-right shallow bay, blurry 368 m/texel map smear inland, and faint daytime star specks in the upper blue sky."
+        },
+        {
+          "id": "atmosphere_sky_depth",
+          "factor": "Atmosphere & Aerial Depth",
+          "maxScore": 5,
+          "score": 2,
+          "rationale": "The Rayleigh limb, distant cloud ribbon, and pale horizon haze give a plausible high-altitude frame, but WeatherAtmosphere.createStarMaterial() leaks visible star dots into the daytime sky above 0.4 * H (~1.76 km), aerialVeil is only partially active near H * 0.55..1.35, and the foreground peninsula lacks subtle distance-graded aerial haze."
+        },
+        {
+          "id": "color_albedo_tonemapping",
+          "factor": "Natural Albedos & Tonemapping",
+          "maxScore": 5,
+          "score": 2,
+          "rationale": "AgX tonemapping avoids blown highlights or crushed blacks, yet the palette looks synthetic: a monotonous muddy brown landmass sharply bordered by pale beige sand and bright cyan-turquoise (#2f9e93 / #30a59f) shallow water that reads like an uncalibrated heightmap visualization."
+        },
+        {
+          "id": "scene_density_composition",
+          "factor": "Scene Detail Density & Transitions",
+          "maxScore": 5,
+          "score": 1,
+          "rationale": "Extremely sparse scene for a 9 km biome overview: no visible multi-biome foliage/forest provinces, no river valleys, no alpine rock/snow peaks, and no broken cloud deck over the landmass or sea because findCoast() actively penalizes clouds and targets low-continentalness (< 0.08) terrain."
+        },
+        {
+          "id": "photographic_plausibility",
+          "factor": "Overall Photographic Plausibility",
+          "maxScore": 5,
+          "score": 1.5,
+          "rationale": "Unmistakably reads as a synthetic WebGL terrain prototype (smooth brown blob with a cyan halo and curved horizon) rather than a 9 km aerial photograph."
+        }
+      ],
+      "specificQuestions": [
+        {
+          "question": "Biome Province Blending & Relief Readability: Does the 9 km aerial view exhibit distinct blended biome provinces, mountain ridges, and incised river valleys?",
+          "score": 1,
+          "answer": "No. The peninsula renders as one uniform brownish scrub dome around an oval lagoon because findCoast() filters for continentalness < 0.08 (suppressing earthLike mountains) and earthLike() lacks 150-1200 m meso-scale landform relief between detail (56 m) and hills (6.4 km)."
+        },
+        {
+          "question": "Orbital Map Crossfade & Coastline Precision: Do the shoreline and inland regions remain crisp without coarse LOD stair-stepping or equirectangular texture blur?",
+          "score": 1.5,
+          "answer": "No. Blending the 2048x1024 albedoMap (~368 m/texel at R=120 km) across pxFootprint 12-90 m blurs inland regions while sandFade (35->4 m/px) drops out and vertex-interpolated aboveSea creates jagged triangle teeth along the right coast and mottled patches in the lower-right bay."
+        },
+        {
+          "question": "Cloud Deck & Daytime Sky Realism: Does the 9 km atmosphere combine a realistic broken cloud deck with a star-free daytime sky?",
+          "score": 2,
+          "answer": "Only along the horizon limb. findCoast() penalizes clouds (-cloud * 2.5 - cloudNeighbors * 1.8), leaving the landmass/ocean overhead cloudless, and WeatherAtmosphere.createStarMaterial() draws faint daytime stars in the upper sky because inSpace activates above 0.4 * H regardless of sun angle."
+        }
+      ],
+      "summary": "The 9 km aerial shot captures a clean planetary horizon curve and distant limb cloud band, but fails to deliver believable terrain relief, blended biome provinces, river valleys, or crisp surface scale. Blending a 368 m/texel planet map at 12-90 m/px blurs the landmass into smooth brown mud, coarse vertex-interpolated shoreline bands show jagged triangle teeth and bright cyan halos, findCoast() strips away clouds and mountain proximity, and WeatherAtmosphere leaks faint stars into the daytime sky.",
+      "defectsObserved": [
+        "Faint white daytime star pinpoints visible in the upper blue sky at ~3.9 km altitude due to WeatherAtmosphere.createStarMaterial() using max(inSpace, nightSky).",
+        "Smooth featureless brown landmass with zero visible mountain ridges, incised river valleys, forest canopy texture, or distinct biome province transitions.",
+        "Blurry equirectangular albedoMap smear (~368 m/texel at R=120 km) blended in via planetBlend = smoothstep(12, 90, pxFootprint).",
+        "Jagged triangle sawtooth steps along the right-hand shoreline and central lagoon rim where coarse vertex-interpolated climate.x (aboveSea) crosses sea level, plus blotchy stipple in the lower-right shallow bay.",
+        "Garish bright cyan shallow-water halo (shelfColor #2f9e93 / TROPICAL_REEF #30a59f) contrasting unnaturally against flat brown terrain.",
+        "Zero clouds over the foreground/midground terrain and ocean because findCoast() heavily penalizes cloud cover."
+      ]
+    }
+  },
+  "suggestions": [
+    {
+      "id": "sugg-biomes-20d23414e5",
+      "shotId": "biomes/env-aerial",
+      "title": "Suppress daytime stars and extend aerial veil coverage into 2-9 km altitudes",
+      "category": "shader",
+      "targetFiles": [
+        "example/biomes/vanilla/terrain.ts",
+        "packages/weathering/src/atmosphere.ts"
+      ],
+      "description": "At ~3.9 km altitude in env-aerial, faint stars show through the bright blue daytime sky and aerialVeil is still fading in below H * 1.35.",
+      "codebaseChange": "In WeatherAtmosphere.createStarMaterial() (packages/weathering/src/atmosphere.ts), gate inSpace by solar day brightness so daytime Rayleigh sky hides stars until true high-altitude exosphere (e.g., multiply inSpace by smoothstep(u.atmosphereHeight.mul(1.8), u.atmosphereHeight.mul(3.5), camAlt).max(nightSky)), and lower createAerialMaterial() altFade from H.mul(0.55)..H.mul(1.35) to H.mul(0.25)..H.mul(0.95) with subtle Rayleigh distance perspective so 9 km aerial valleys gain atmospheric depth.",
+      "expectedBenefit": 7,
+      "effort": 2,
+      "proposedByModels": [
+        "gemini-4-neon"
+      ],
+      "firstSeenRound": "round-001",
+      "lastSeenRound": "round-001",
+      "lastUpdated": "2026-12-07T05:25:28.750Z",
+      "seenCount": 1,
+      "status": "open",
+      "rank": 176,
+      "fileGroup": null,
+      "implementedInCommit": null,
+      "mergedIntoId": null
+    },
+    {
+      "id": "sugg-biomes-048b4444ec",
+      "shotId": "biomes/env-aerial",
+      "title": "Delay low-res planetBlend to orbital range and strengthen meso/far terrain relief and normal bump",
+      "category": "shader",
+      "targetFiles": [
+        "packages/biomes/src/terrain-material.ts",
+        "packages/biomes/src/world.ts"
+      ],
+      "description": "The landmass looks completely smooth and airbrushed because planetBlend smears a 368 m/texel map starting at 12 m/px while perturbNormal(..., u.bump.mul(0.05)) produces negligible normal tilt on mid/farDetail noise and earthLike() lacks 300-1200 m coastal relief.",
+      "codebaseChange": "In packages/biomes/src/terrain-material.ts, shift planetBlend from smoothstep(12, 90, pxFootprint) to smoothstep(120, 320, pxFootprint) so procedural world-space detail carries all 9 km aerial views, and compute stronger wavelength-normalized bump/analytic gradients on mid and farDetail (replacing the tiny u.bump * 0.05 factor on 33-2400 m features) plus subtle biome-modulated albedo/roughness variation in farDetail. In packages/biomes/src/world.ts earthLike(), add a meso-scale eroded ridge/escarpment band (~450-1200 m wavelength, 70-150 m amplitude) and slightly widen mountain range foothills so coastal provinces show crisp ridges and valleys.",
+      "expectedBenefit": 9,
+      "effort": 3,
+      "proposedByModels": [
+        "gemini-4-neon"
+      ],
+      "firstSeenRound": "round-001",
+      "lastSeenRound": "round-001",
+      "lastUpdated": "2026-12-07T07:20:46.921Z",
+      "seenCount": 1,
+      "status": "done",
+      "rank": 28,
+      "fileGroup": null,
+      "implementedInCommit": null,
+      "mergedIntoId": null,
+      "implementedInRound": "round-002"
+    },
+    {
+      "id": "sugg-biomes-96e3d41ce3",
+      "shotId": "biomes/env-aerial",
+      "title": "Refine aerial shoreline sand/bathymetry transitions and naturalize shelf colors",
+      "category": "material",
+      "targetFiles": [
+        "packages/biomes/src/planet-maps.ts",
+        "packages/biomes/src/terrain-material.ts"
+      ],
+      "description": "The right-hand coastline exhibits jagged coarse triangle teeth and blotchy bay stipple bordered by an unnaturally bright cyan shelf ring.",
+      "codebaseChange": "In packages/biomes/src/terrain-material.ts, compute a smooth distance-attenuated coastal transition for sand and seabed depth without harsh high-amplitude farDetail jumps on coarse triangles (and clamp/smooth sandFade across pxFootprint 6..28), and tone down shelfColor (#2f9e93 -> deeper muted coastal slate-teal like #246f73) and TROPICAL_REEF in packages/biomes/src/planet-maps.ts while multiplying shallow seabed clarity by substrate roughness/slope.",
+      "expectedBenefit": 7,
+      "effort": 2,
+      "proposedByModels": [
+        "gemini-4-neon"
+      ],
+      "firstSeenRound": "round-001",
+      "lastSeenRound": "round-001",
+      "lastUpdated": "2026-12-07T05:25:28.750Z",
+      "seenCount": 1,
+      "status": "open",
+      "rank": 177,
+      "fileGroup": null,
+      "implementedInCommit": null,
+      "mergedIntoId": null
+    },
+    {
+      "id": "sugg-biomes-5cd4448c1b",
+      "shotId": "biomes/env-aerial",
+      "title": "Rework findCoast to frame diverse biomes, river valleys, mountain ranges, and broken clouds",
+      "category": "scene-detail",
+      "targetFiles": [
+        "example/biomes/vanilla/terrain.ts"
+      ],
+      "description": "findCoast() currently starts scanning at arid lat 35 deg, locks onto continentalness < 0.08 flats, ignores rivers/biomes, and penalizes all clouds, producing a barren cloudless brown peninsula.",
+      "codebaseChange": "In findCoast() (example/biomes/vanilla/terrain.ts), score candidate coastal sites across temperate and tropical latitudes by nearby mountain relief (sampling 1.5-4 km inland for >400 m peaks), active river valleys (probe.river / sample.valley > 0.2), biome diversity (vegetated forest/grassland/alpine rather than arid scrub), and moderate broken cloud cover (peak score around cloud 0.15-0.35 instead of penalizing -cloud * 2.5), and orient controls azimuth toward the inland relief.",
+      "expectedBenefit": 8,
+      "effort": 2,
+      "proposedByModels": [
+        "gemini-4-neon"
+      ],
+      "firstSeenRound": "round-001",
+      "lastSeenRound": "round-001",
+      "lastUpdated": "2026-12-07T05:25:28.750Z",
+      "seenCount": 1,
+      "status": "open",
+      "rank": 82,
+      "fileGroup": null,
+      "implementedInCommit": null,
+      "mergedIntoId": null
+    }
+  ]
+}

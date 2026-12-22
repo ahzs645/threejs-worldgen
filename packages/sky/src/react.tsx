@@ -129,14 +129,23 @@ export interface StarsProps extends StarsInput {
  */
 export function Stars({ ref, ...options }: StarsProps): React.JSX.Element | null {
   const ctx = useContext(SkyContext)
-  const [stars] = useState(() => new StarsImpl(options))
-  useEffect(() => () => stars.dispose(), [stars])
+  const [stars, setStars] = useState<StarsImpl | null>(null)
+  const latest = useRef(options)
+  latest.current = options
   useEffect(() => {
-    stars.reset(options)
+    const s = new StarsImpl(latest.current)
+    setStars(s)
+    return () => {
+      s.dispose()
+      setStars(null)
+    }
+  }, [])
+  useEffect(() => {
+    stars?.reset(options)
   })
-  useImperativeHandle(ref, () => stars, [stars])
-  useFrame(() => stars.update(ctx?.sky?.state))
-  return <primitive object={stars.object} />
+  useImperativeHandle(ref, () => stars!, [stars])
+  useFrame(() => stars?.update(ctx?.sky?.state))
+  return stars ? <primitive object={stars.object} /> : null
 }
 
 /** Props of `<ShootingStars>`: every {@link ShootingStarsInput} setting plus `ref`. */
@@ -151,17 +160,27 @@ export interface ShootingStarsProps extends ShootingStarsInput {
  */
 export function ShootingStars({ ref, ...options }: ShootingStarsProps): React.JSX.Element | null {
   const ctx = useContext(SkyContext)
-  const [meteors] = useState(() => new ShootingStarsImpl(options))
-  useEffect(() => () => meteors.dispose(), [meteors])
+  const [meteors, setMeteors] = useState<ShootingStarsImpl | null>(null)
+  const latest = useRef(options)
+  latest.current = options
   useEffect(() => {
-    meteors.reset(options)
+    const m = new ShootingStarsImpl(latest.current)
+    setMeteors(m)
+    return () => {
+      m.dispose()
+      setMeteors(null)
+    }
+  }, [])
+  useEffect(() => {
+    meteors?.reset(options)
   })
-  useImperativeHandle(ref, () => meteors, [meteors])
+  useImperativeHandle(ref, () => meteors!, [meteors])
   useFrame((_, dt) => {
+    if (!meteors) return
     const sky = ctx?.sky
     meteors.update(sky ? sky.clock.realDelta : dt, sky?.state)
   })
-  return <primitive object={meteors.object} />
+  return meteors ? <primitive object={meteors.object} /> : null
 }
 
 /** Props of `<SolarSystem>`: every {@link SolarSystemInput} setting plus the ones below. */
@@ -202,7 +221,10 @@ export function SolarSystem({
   useEffect(() => {
     const s = new SolarSystemImpl({ ...latest.current, model: sky?.system, materials })
     setSolar(s)
-    return () => s.dispose()
+    return () => {
+      s.dispose()
+      setSolar(null)
+    }
   }, [sky, materials])
   useEffect(() => {
     solar?.reset(options)

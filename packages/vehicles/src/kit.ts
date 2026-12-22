@@ -10,10 +10,20 @@ export const TYRE = paint('#1a1a1c', 0, 0, FINISH.rubber)
 export const RIM = paint('#a9aeb4')
 export const TRIM = paint('#2b2c30')
 export const DARK = paint('#141518')
-export const GLASS = paint('#1f2c36', 0, 0.05, FINISH.glass)
+export const GLASS = paint('#0d1824', 0, 0.05, FINISH.glass)
+export const CAR_GLASS = paint('#111d29', 0, 0.05, FINISH.glass)
 export const LIT = paint('#2c3b46', 0, 0.4, FINISH.glass)
 export const HEAD = paint('#b4bbc1', 0, 1, FINISH.glass)
 export const TAIL = paint('#b0141c', 0, 0.8, FINISH.glass)
+export const HEAD_LENS = paint('#dce6f0', 0, 0.38, FINISH.glass)
+export const TAIL_LENS = paint('#961018', 0, 0.42, FINISH.glass)
+export const AMBER_LENS = paint('#c87614', 0, 0.35, FINISH.glass)
+export const DRL_BAR = paint('#e8eff5', 0, 0.44, FINISH.glass)
+export const CLEAR_GLASS = paint('#0b1520', 0, 0, FINISH.glass)
+export const GRILLE_MESH = paint('#101218', 0, 0, FINISH.plain)
+export const INTERIOR = paint('#222428')
+export const SEAT_DARK = paint('#2c2f36')
+export const PLATE_WHITE = paint('#dde0e4')
 export const BODY = paint('#ffffff', 1)
 export const WHITE = paint('#eceef0')
 export const GREY = paint('#9aa1a8')
@@ -126,42 +136,95 @@ export function dualWheel(r: number, w: number, look: WheelLook, gap = 0.04): Me
 export function wheelInto(m: MeshBuilder, r: number, w: number, look: WheelLook): void {
   const rr = r * look.ratio,
     h = w / 2
-  // Tyre: tread, rounded shoulders, bulging sidewalls down to the bead at the rim.
+  // Tyre: bead rim-protector lip, sculpted sidewall with shoulder buttress ring, and 3 circumferential rain grooves.
   const prof: [number, number][] = []
-  const shoulder = Math.min(w * 0.22, (r - rr) * 0.45)
-  for (let k = 0; k <= 4; k++) {
-    const a = ((k / 4) * Math.PI) / 2
+  const shoulder = Math.min(w * 0.22, (r - rr) * 0.46)
+  for (let k = 0; k <= 5; k++) {
+    const a = ((k / 5) * Math.PI) / 2
     prof.push([r - shoulder + Math.cos(a) * shoulder, -h + shoulder - Math.sin(a) * shoulder])
   }
   prof.reverse()
-  const tyre: [number, number][] = [[rr * 0.98, -h * 0.82], [rr + (r - rr) * 0.35, -h * 1.02], ...prof.slice(1)]
-  const top = tyre.map(([a, b]) => [a, -b] as [number, number]).reverse()
-  m.lathe('x', [0, 0, 0], [...tyre, ...top], TYRE, 32)
+  const grooveDepth = Math.min(0.009, (r - rr) * 0.08)
+  const gOff = h * 0.36
+  const gHalf = Math.min(0.008, h * 0.075)
+  const treadHalf: [number, number][] = [
+    [r, -gOff - gHalf * 1.4],
+    [r - grooveDepth, -gOff - gHalf * 0.6],
+    [r - grooveDepth, -gOff + gHalf * 0.6],
+    [r, -gOff + gHalf * 1.4],
+    [r, -gHalf * 1.3],
+    [r - grooveDepth, -gHalf * 0.55]
+  ]
+  const sideHalf: [number, number][] = [
+    [rr * 0.96, -h * 0.82],
+    [rr * 1.03, -h * 0.91],
+    [rr * 1.05, -h * 0.96],
+    [rr + (r - rr) * 0.34, -h * 1.035],
+    [rr + (r - rr) * 0.64, -h * 1.025],
+    [rr + (r - rr) * 0.74, -h * 1.042],
+    ...prof.slice(1),
+    ...treadHalf
+  ]
+  const top = sideHalf.map(([a, b]) => [a, -b] as [number, number]).reverse()
+  m.lathe('x', [0, 0, 0], [...sideHalf, [r - grooveDepth, 0], ...top], TYRE, 44)
   const hub = look.hub ?? DARK
-  // Rim barrel (dark inside) and the face, set into the outer side.
+  // Rim barrel (dark inside) and brake assembly (rotor + caliper) behind spoked alloy wheels.
   m.lathe(
     'x',
     [0, 0, 0],
     [
-      [rr * 0.98, h * 0.82],
-      [rr * 0.98, -h * 0.7],
-      [rr * 0.2, -h * 0.6]
+      [rr * 0.97, h * 0.82],
+      [rr * 0.96, -h * 0.72],
+      [rr * 0.2, -h * 0.62]
     ],
     hub,
-    28
+    36
   )
-  const face = h * 0.62
+  const face = h * 0.64
   const c = look.color
+  if (look.rim === 'spokes' || look.rim === 'split' || look.rim === 'mesh') {
+    // Brushed steel brake rotor disc + dark brake caliper visible through the spokes.
+    m.lathe(
+      'x',
+      [0, 0, 0],
+      [
+        [rr * 0.25, h * 0.08],
+        [rr * 0.74, h * 0.08],
+        [rr * 0.74, h * 0.2],
+        [rr * 0.25, h * 0.2]
+      ],
+      BRUSHED,
+      32
+    )
+    m.rounded([h * 0.14, rr * 0.48, -rr * 0.4], [w * 0.24, rr * 0.36, rr * 0.24], TRIM, 4, 10, 4)
+    // Five wheel lug nuts seated around the hub.
+    for (let k = 0; k < 5; k++) {
+      const a = (k / 5) * Math.PI * 2
+      m.lathe(
+        'x',
+        [0, Math.cos(a) * rr * 0.17, Math.sin(a) * rr * 0.17],
+        [
+          [rr * 0.036, face - h * 0.06],
+          [rr * 0.032, face + h * 0.03],
+          [0.001, face + h * 0.04]
+        ],
+        CHROME,
+        8
+      )
+    }
+  }
+  // Outer rim lip (flange + step down to spoke face).
   m.lathe(
     'x',
     [0, 0, 0],
     [
-      [rr * 0.985, h * 0.86],
-      [rr * 0.9, h * 0.8],
+      [rr * 0.99, h * 0.88],
+      [rr * 0.94, h * 0.88],
+      [rr * 0.89, h * 0.8],
       [rr * 0.86, face]
     ],
     c,
-    28
+    36
   )
   const spoke = (a: number, wIn: number, wOut: number, depth: number, s: Paint) => {
     const u: Vec3 = [0, Math.cos(a), Math.sin(a)],
@@ -181,6 +244,7 @@ export function wheelInto(m: MeshBuilder, r: number, w: number, look: WheelLook)
     )
   }
   if (look.rim === 'aero') {
+    for (let k = 0; k < 5; k++) spoke((k / 5) * Math.PI * 2, rr * 0.03, rr * 0.05, 0.012, DARK)
     m.lathe(
       'x',
       [0, 0, 0],
@@ -193,34 +257,66 @@ export function wheelInto(m: MeshBuilder, r: number, w: number, look: WheelLook)
       c,
       28
     )
-    for (let k = 0; k < 5; k++) spoke((k / 5) * Math.PI * 2, rr * 0.03, rr * 0.05, 0.012, DARK)
   } else if (look.rim === 'steel' || look.rim === 'dish') {
+    const slots = look.rim === 'steel' ? 8 : 6
+    for (let k = 0; k < slots; k++) {
+      const a = (k / slots) * Math.PI * 2
+      m.cylinder('x', [face - h * 0.08, Math.cos(a) * rr * 0.56, Math.sin(a) * rr * 0.56], rr * 0.065, 0.025, DARK, 10)
+    }
+    for (let k = 0; k < 6; k++) {
+      const a = ((k + 0.5) / 6) * Math.PI * 2
+      m.lathe(
+        'x',
+        [0, Math.cos(a) * rr * 0.28, Math.sin(a) * rr * 0.28],
+        [
+          [rr * 0.04, face - h * 0.02],
+          [rr * 0.035, face + h * 0.08],
+          [0.001, face + h * 0.09]
+        ],
+        DARK,
+        8
+      )
+    }
     m.lathe(
       'x',
       [0, 0, 0],
       [
         [rr * 0.88, face],
-        [rr * 0.7, face - h * 0.15],
+        [rr * 0.72, face - h * 0.16],
         [rr * 0.45, face - h * 0.1],
-        [rr * 0.3, face + h * 0.05],
-        [0.001, face + h * 0.08]
+        [rr * 0.28, face + h * 0.05],
+        [0.001, face + h * 0.09]
       ],
       c,
-      24
+      28
     )
-    for (let k = 0; k < (look.rim === 'steel' ? 6 : 4); k++) {
-      const a = (k / 6) * Math.PI * 2
-      m.cylinder('x', [face - h * 0.1, Math.cos(a) * rr * 0.56, Math.sin(a) * rr * 0.56], rr * 0.07, 0.02, DARK, 8)
-    }
   } else if (look.rim === 'artillery') {
-    m.cylinder('x', [face - 0.02, 0, 0], rr * 0.22, 0.12, hub, 12)
+    m.lathe(
+      'x',
+      [0, 0, 0],
+      [
+        [rr * 0.24, face - 0.08],
+        [rr * 0.22, face + 0.03],
+        [rr * 0.14, face + 0.06],
+        [0.001, face + 0.07]
+      ],
+      hub,
+      18
+    )
     for (let k = 0; k < look.spokes; k++) {
       const a = (k / look.spokes) * Math.PI * 2
-      m.beam(
-        [face - 0.05, Math.cos(a) * rr * 0.18, Math.sin(a) * rr * 0.18],
-        [face - 0.05, Math.cos(a) * rr * 0.9, Math.sin(a) * rr * 0.9],
-        0.035,
-        c
+      m.group([face - 0.04, 0, 0], [a, 0, 0], () =>
+        m.lathe(
+          'y',
+          [0, 0, 0],
+          [
+            [0.017, rr * 0.18],
+            [0.014, rr * 0.55],
+            [0.016, rr * 0.9]
+          ],
+          c,
+          8
+        )
       )
     }
   } else {
@@ -228,12 +324,12 @@ export function wheelInto(m: MeshBuilder, r: number, w: number, look: WheelLook)
       'x',
       [0, 0, 0],
       [
-        [rr * 0.24, face - h * 0.05],
-        [rr * 0.2, face + h * 0.05],
+        [rr * 0.25, face - h * 0.06],
+        [rr * 0.22, face + h * 0.05],
         [0.001, face + h * 0.06]
       ],
       look.rim === 'mesh' ? c : hub,
-      16
+      28
     )
     const n = look.spokes
     for (let k = 0; k < n; k++) {

@@ -1,0 +1,241 @@
+{
+  "shotId": "scatter/env-mixed-forest",
+  "pkg": "scatter",
+  "scene": "scatter/vanilla/scatter.html",
+  "url": "scatter/vanilla/scatter.html",
+  "kind": "environment",
+  "subject": "Blue-noise streamed multi-LOD mixed woodland with distant octahedral impostors over moss/litter floor",
+  "sourceFiles": [
+    "packages/scatter/src/scatter.ts",
+    "example/scatter/vanilla/scatter.ts",
+    "example/shared/shared.ts",
+    "packages/trees/src/tree.ts",
+    "packages/trees/src/materials.ts",
+    "packages/trees/src/rocks.ts",
+    "packages/trees/src/impostors.ts",
+    "example/scatter/vanilla/scatter.ts"
+  ],
+  "roundId": "round-001",
+  "timestamp": "2026-12-07T05:25:28.750Z",
+  "reviewTimestamp": "2026-12-07T05-25-28-750Z",
+  "photo": "review-2026-12-07T05-25-28-750Z-photo.jpg",
+  "averageScoreOutOf50": 20.5,
+  "reviewsByModel": {
+    "gemini-4-neon": {
+      "model": "gemini-4-neon",
+      "timestamp": "2026-12-07T05:25:28.750Z",
+      "scoreOutOf50": 20.5,
+      "maxScore": 50,
+      "percent": 41,
+      "questions": [
+        {
+          "id": "lighting_contrast_shadow",
+          "factor": "Lighting & Shadow Contrast",
+          "maxScore": 5,
+          "score": 2,
+          "rationale": "Lighting reads as flat overcast/ambient-heavy rather than crisp 28-degree sunlight. Foliage crowns show weak direct-to-ambient contrast without sunlit canopy rim highlights or deep dark self-shadowed cavities, and no cast tree shadows are visible on the forest floor patch at bottom center. Code inspection confirms createLeafMaterial() adds an unshadowed wrap-lit emissiveNode term that lifts shaded leaves, while example/scatter/vanilla/scatter.ts sets controls.target 110 m ahead of the camera so demo-world.ts centers the shadow frustum far forward (leaving foreground trunks near the trailing shadow edgeFade border with ~10.7 cm texels at 2048x2048 on WebGL)."
+        },
+        {
+          "id": "grounding_contact_shadows",
+          "factor": "Grounding & Contact AO",
+          "maxScore": 5,
+          "score": 1.8,
+          "rationale": "In the small visible ground opening at bottom center, the conifer trunks enter a smooth, blurry dark-brown patch with no crisp contact ambient occlusion, no visible cast shadow anchoring the bases, and minimal root-flare spread or undergrowth transition. Because grass is omitted and ferns/boulders are hidden below the 12 m elevated camera view, the trunk-to-soil contact reads abrupt."
+        },
+        {
+          "id": "material_pbr_response",
+          "factor": "PBR Material Differentiation",
+          "maxScore": 5,
+          "score": 2.2,
+          "rationale": "Surface materials lack clear PBR separation: broadleaf and conifer foliage look uniformly matte-chalky with minimal waxy cuticle specular highlights and muted backlit translucency against the bright sky; foreground spruce bark looks like flat painted vertical blotches rather than dry plated scales with fissure roughness contrast; and the exposed forest floor soil/moss reads softly matte-plastic."
+        },
+        {
+          "id": "micro_detail_texture_scale",
+          "factor": "Micro-Detail & Texture Scale",
+          "maxScore": 5,
+          "score": 1.5,
+          "rationale": "Severe micro-scale breakdown up close: the large foreground-right and foreground-left spruce trunks exhibit coarse, vertically stretched blocky dark-brown/ochre stripes (~22:1 vertical-to-circumferential frequency mismatch in createBarkMaterial() between ring.mul(4.2) and v.mul(1.2) paired with tube-mesh.ts vScale). The visible ground floor patch is heavily blurred by fwidth-based attenuation in createGroundMaterial(), and foreground conifer needle sprays appear as coarse, flat pixelated cards."
+        },
+        {
+          "id": "geometry_silhouette_proportions",
+          "factor": "Geometry & Silhouette Fidelity",
+          "maxScore": 5,
+          "score": 2,
+          "rationale": "Broadleaf crowns in the center show plausible multi-lobed silhouettes, but the tall spruce treetops silhouetted against the clouds break down into bare, crooked vertical leader sticks (space-colonization.ts grows the leader to 0.97 * height with jitter while killDistance = 0.7 and downward tropism starve the narrow cone apex of lateral whorls). Close-up conifer boughs read visibly as flat crossed quads rather than dense 3D needle whorls."
+        },
+        {
+          "id": "anti_tiling_artifact_freedom",
+          "factor": "Anti-Tiling & Artifact Freedom",
+          "maxScore": 5,
+          "score": 1.8,
+          "rationale": "Noticeable shader/rasterization artifacts distract the eye: (1) dense grey-white pixel stippling/sparkling speckles along thin interior twigs inside the center broadleaf canopy caused by screen-space dFdx/dFdy bumpedNormal() aliasing on sub-pixel 3-sided twigs (tipRadius = 0.012 m); (2) coarse vertical blocky texture stretching on foreground conifer trunks; and (3) jagged aliased needle silhouettes against bright clouds."
+        },
+        {
+          "id": "atmosphere_sky_depth",
+          "factor": "Atmosphere & Aerial Depth",
+          "maxScore": 5,
+          "score": 3,
+          "rationale": "The pale blue sky gradient, volumetric cumulus clouds peeking behind the canopy, and cool aerial perspective haze on distant hillside trees seen through upper-left/upper-right gaps provide believable outdoor depth cueing. However, the mid-canopy camera placement blocks most midground-to-horizon layering, making foreground dark conifer tops read somewhat cutout against bright white clouds."
+        },
+        {
+          "id": "color_albedo_tonemapping",
+          "factor": "Natural Albedos & Tonemapping",
+          "maxScore": 5,
+          "score": 2.5,
+          "rationale": "ACESFilmicToneMapping keeps sky/cloud highlights controlled and avoids neon foliage, maintaining grounded forest greens. However, the exposed forest floor patch has an overly warm orange-rust dirt albedo next to flat green moss blobs, and foliage hues across oak, beech, birch, and spruce blend into a somewhat monotonous olive-green palette lacking warm sunlit leaf tips or contrasting birch/snag accents."
+        },
+        {
+          "id": "scene_density_composition",
+          "factor": "Scene Detail Density & Transitions",
+          "maxScore": 5,
+          "score": 1.8,
+          "rationale": "Although scatter.ts configures oak, beech, birch, spruce, shrub, fern, boulder, and rock layers, the camera sits at height + 12 m staring into a dense wall of foliage. As a result, almost none of the understory ferns, shrubs, rocks, leaf litter, or distant octahedral impostor ridges are readable, grass is explicitly omitted, and the frame feels visually crowded with poor foreground-midground-background storytelling."
+        },
+        {
+          "id": "photographic_plausibility",
+          "factor": "Overall Photographic Plausibility",
+          "maxScore": 5,
+          "score": 1.9,
+          "rationale": "Overall total 20.5/50. The image reads unmistakably as procedural WebGL CG due to the vertically stretched blocky trunk bark on the foreground pines, bare zig-zagging spruce leader spikes against the sky, sparkling grey-white stippled twig artifacts inside the center broadleaf crown, flat unshadowed foliage lighting, and blurred ground patch."
+        }
+      ],
+      "specificQuestions": [
+        {
+          "question": "How convincingly do conifer (spruce) tops and close-up boughs read as 3D whorled foliage and natural pointed leaders rather than bare spikes and crossed cards?",
+          "score": 1.5,
+          "answer": "Poorly: multiple spruce crowns terminate in crooked, mostly bare vertical leader poles protruding against the sky because the narrow cone apex shrinks inside killDistance (0.7 m) before lateral branches can form, while foreground right boughs clearly read as flat perpendicular crossed needle cards."
+        },
+        {
+          "question": "How physically plausible are the foreground trunk bark scale, surface relief, and trunk-to-ground contact anchoring?",
+          "score": 1.5,
+          "answer": "Weak: foreground spruce trunks display coarse, vertically stretched blocky stripes caused by mismatched circumferential vs. vertical noise scaling in createBarkMaterial(), and the visible trunk bases clip abruptly into blurred rust-brown ground with no cast shadow or contact AO ring."
+        },
+        {
+          "question": "Does the composition and forest floor shading effectively showcase blue-noise mixed woodland layering (understory, litter/moss, and distant octahedral impostors)?",
+          "score": 1.8,
+          "answer": "No: the 12 m mid-canopy camera blocks both the understory (ferns, shrubs, boulders) and most distant impostor terrain, leaving only a tiny blurred soil/moss slot at bottom center without grass, fallen debris, or clear vista depth."
+        }
+      ],
+      "summary": "Review score 20.5/50. While the sky, volumetric clouds, and distant aerial haze establish credible atmospheric backdrop cues, the shot is held back by severe procedural CG tells: ~22:1 vertically stretched blocky bark patterns on foreground spruce trunks, bare crooked conifer leader spires silhouetted against the sky, grey-white stipple aliasing on sub-pixel interior twigs inside the center broadleaf crown, flat shadow-washed foliage lighting from unshadowed wrap emissive and a 110 m forward-shifted shadow frustum, and a 12 m mid-canopy camera placement that hides the understory and exposes only a blurred soil/moss patch.",
+      "defectsObserved": [
+        "Coarse, vertically stretched blocky bark texture stripes on foreground-left and foreground-right spruce trunks",
+        "Bare, crooked zig-zagging spruce leader poles sticking out above the foliage cone against the sky",
+        "Grey-white speckled/stippled pixel noise along thin interior branches inside the center broadleaf tree crown",
+        "Flat direct-to-ambient foliage shading and absent cast shadows on the visible forest floor patch at bottom center",
+        "Flat crossed needle-card silhouettes visible on the large foreground-right conifer boughs",
+        "Blurry rust-brown soil and flat green moss blobs in the bottom-center ground opening with no grass, fallen needles, or trunk contact AO",
+        "Elevated 12 m camera angle hides understory ferns, shrubs, boulders, and most of the distant octahedral impostor vista"
+      ]
+    }
+  },
+  "suggestions": [
+    {
+      "id": "sugg-scatter-f30077d27c",
+      "shotId": "scatter/env-mixed-forest",
+      "title": "Fix bark UV aspect ratio, wire drawBarkPBRTextures, and eliminate sub-pixel twig normal stippling",
+      "category": "material",
+      "targetFiles": [
+        "packages/trees/src/bark-texture.ts",
+        "packages/trees/src/materials.ts",
+        "packages/trees/src/tube-mesh.ts"
+      ],
+      "description": "Foreground trunks display glaring ~22:1 vertically stretched blocky noise plates, while thin twigs inside the center broadleaf crown produce sparkly grey-white stippling across 2x2 pixel quads.",
+      "codebaseChange": "In packages/trees/src/materials.ts (createBarkMaterial), replace or fix the unscaled cylindrical noise (where ring.mul(4.2) spans ~26.4 units around a 2.26 m circumference while v.mul(1.2) spans only ~0.53 units per vertical metre) by either sampling cached tileable DataTextures from drawBarkPBRTextures() in packages/trees/src/bark-texture.ts (matching params.barkStyle such as 'plated' for spruce and 'furrowed' for oak) with square metric UV tiling, or scaling v in createBarkMaterial by 2 * Math.PI * p.baseRadius. Guard bumpedNormal() against sub-pixel dFdx/dFdy quad artifacts by attenuating normal bump strength with fwidth(positionView) / fwidth(uv()) and clamping near-zero determinants so thin twigs (tipRadius ~0.012 m) fall back smoothly to geometric normals.",
+      "expectedBenefit": 9,
+      "effort": 3,
+      "proposedByModels": [
+        "gemini-4-neon"
+      ],
+      "firstSeenRound": "round-001",
+      "lastSeenRound": "round-001",
+      "lastUpdated": "2026-12-07T05:25:28.750Z",
+      "seenCount": 1,
+      "status": "open",
+      "rank": 64,
+      "fileGroup": null,
+      "implementedInCommit": null,
+      "mergedIntoId": null
+    },
+    {
+      "id": "sugg-scatter-5fdd2f22f6",
+      "shotId": "scatter/env-mixed-forest",
+      "title": "Fix conifer apical leader branching and enrich 3D needle whorl clustering",
+      "category": "geometry",
+      "targetFiles": [
+        "packages/trees/src/leaves.ts",
+        "packages/trees/src/space-colonization.ts",
+        "packages/trees/src/species.ts"
+      ],
+      "description": "Spruce treetops stick up against the sky as crooked bare poles, and close conifer boughs look like sparse crossed 2D cards.",
+      "codebaseChange": "In packages/trees/src/space-colonization.ts (growSkeleton), tighten leader wobble on params.leader trunks (reduce jitter factor from 0.12 + 0.1 * (k / steps) to ~0.03) and explicitly generate short radiating lateral whorl shoots along the upper 30% of the leader even when the narrow cone width drops below killDistance (0.7 m), ensuring apical branches populate before the leader kills nearby attraction points. In packages/trees/src/leaves.ts (addLeafCards), angle upper-leader needle cards slightly upward/outward into tight conical tip tufts when vertGrad > 0.8 and add slight axial twist variation across cards; in packages/trees/src/species.ts, increase spruce leafDensity (2.4 -> 3.2) and slightly widen the upper cone crownProfile taper.",
+      "expectedBenefit": 8,
+      "effort": 3,
+      "proposedByModels": [
+        "gemini-4-neon"
+      ],
+      "firstSeenRound": "round-001",
+      "lastSeenRound": "round-001",
+      "lastUpdated": "2026-12-07T05:25:28.750Z",
+      "seenCount": 1,
+      "status": "open",
+      "rank": 141,
+      "fileGroup": null,
+      "implementedInCommit": null,
+      "mergedIntoId": null
+    },
+    {
+      "id": "sugg-scatter-486710278d",
+      "shotId": "scatter/env-mixed-forest",
+      "title": "Restore shadowed canopy contrast, leaf cuticle speculars, and foreground shadow coverage",
+      "category": "lighting",
+      "targetFiles": [
+        "example/scatter/vanilla/scatter.ts",
+        "example/shared/demo-world.ts",
+        "packages/trees/src/materials.ts"
+      ],
+      "description": "The forest appears flatly lit with washed-out canopy interiors and missing cast shadows on the foreground ground opening.",
+      "codebaseChange": "In packages/trees/src/materials.ts (createLeafMaterial), remove the unshadowed omnidirectional wrap.mul(0.22) term from emissiveNode (which illuminates shadow-occluded leaves) so SSS relies on directional backlit view alignment modulated by crown depth AO, and switch createLeafMaterial to MeshPhysicalNodeMaterial with surf.r-driven waxy cuticle specularIntensity (0.3-0.45) and subtle clearcoat (0.12-0.2). In example/shared/demo-world.ts (follow/placeSun) and example/scatter/vanilla/scatter.ts, anchor the shadow frustum ~40-50 m ahead of camera.position instead of 110 m out at controls.target and tighten WebGL shadowRange (~65-75 m) so foreground trunks and boughs cast crisp dark shadows onto the visible forest floor.",
+      "expectedBenefit": 8,
+      "effort": 3,
+      "proposedByModels": [
+        "gemini-4-neon"
+      ],
+      "firstSeenRound": "round-001",
+      "lastSeenRound": "round-001",
+      "lastUpdated": "2026-12-07T05:25:28.750Z",
+      "seenCount": 1,
+      "status": "open",
+      "rank": 142,
+      "fileGroup": null,
+      "implementedInCommit": null,
+      "mergedIntoId": null
+    },
+    {
+      "id": "sugg-scatter-59653c7351",
+      "shotId": "scatter/env-mixed-forest",
+      "title": "Improve woodland overlook framing, forest floor micro-detail, understory grass, and trunk contact AO",
+      "category": "scene-detail",
+      "targetFiles": [
+        "example/scatter/vanilla/scatter.ts",
+        "example/shared/shared.ts",
+        "packages/trees/src/tree.ts"
+      ],
+      "description": "The 12 m mid-canopy camera obscures understory ferns/boulders and distant impostor ridges while revealing only a small blurry rust-brown ground patch lacking grass or trunk grounding.",
+      "codebaseChange": "In example/scatter/vanilla/scatter.ts, lower the overlook camera to height(camX, camZ) + 3.5 looking slightly across a ridge clearing so foreground trunk bases, understory ferns/shrubs/boulders, and distant octahedral impostors are all visible, and remove 'grass' from the omit list (or add clustered woodland grass/tuft layers). In example/shared/shared.ts (createGroundMaterial non-grass path), shift litter from saturated orange-rust toward muted dark pine-duff umber, break up mossWeight with multi-octave Worley/fBm mottling, and keep needle/grit normal perturbation crisp at oblique viewing distances (minimum resolved floor ~0.35). In packages/trees/src/tree.ts (addBranches), deepen basal rootFlare and trunk-collar shade AO (0.42 near y = 0) to root trunks firmly into the litter.",
+      "expectedBenefit": 8,
+      "effort": 3,
+      "proposedByModels": [
+        "gemini-4-neon"
+      ],
+      "firstSeenRound": "round-001",
+      "lastSeenRound": "round-001",
+      "lastUpdated": "2026-12-07T05:25:28.750Z",
+      "seenCount": 1,
+      "status": "open",
+      "rank": 143,
+      "fileGroup": null,
+      "implementedInCommit": null,
+      "mergedIntoId": null
+    }
+  ]
+}

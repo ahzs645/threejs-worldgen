@@ -1,14 +1,14 @@
 // Options coverage check: every option of a package's defaults must be editable in its sandbox panel, or skipped
 // with a stated reason.
 //
-// How it finds the panels: each sandbox declares its panel in a manifest next to it, `example/<demo>.panel.ts`,
-// exporting `panels: PanelSpec` (see example/panel.ts): package name → class name → { defaults, skip, ranges,
+// How it finds the panels: each sandbox declares its panel in a manifest next to it, `example/<package>/<shared|vanilla|react>/*.panel.ts`,
+// exporting `panels: PanelSpec` (see example/shared/panel.ts): package name → class name → { defaults, skip, ranges,
 // choices, arrays, target }. The sandbox builds its panel from the same manifest (`specOptions`), so the skip
-// list is written once. This script imports every `example/*.panel.ts` (Node strips the types) and compares the
+// list is written once. This script imports every `example/**/*.panel.ts` (Node strips the types) and compares the
 // class's `defaults` (the package's exported default options, the source of truth) with what the panel can edit.
 //
 // Usage: node --conditions=worldgen-source scripts/options-coverage.mjs   (exits 1 on any gap)
-// The R3F sandboxes build their leva controls from the same manifests (`useSpec`, example/r3f-shared.tsx); a manifest
+// The R3F sandboxes build their leva controls from the same manifests (`useSpec`, example/shared/r3f-shared.tsx); a manifest
 // lists them in `export const r3f = { '<page>-r3f.tsx': ['<class>', …] }`, and they are checked the same way.
 //
 // Test:  node --test scripts/options-coverage.test.mjs
@@ -167,7 +167,7 @@ const editable = (v, arrays) =>
 
 /**
  * What an R3F sandbox edits for a manifest class: the leaf values of the leva schema `useSpec` builds from it
- * (example/leva-options.ts), nested back into an options object, for {@link coverage}'s `target`.
+ * (example/shared/leva-options.ts), nested back into an options object, for {@link coverage}'s `target`.
  */
 export function levaTarget(spec, defaults, { levaSchema, specSchema, schemaValues, nest }) {
   const schema = levaSchema(
@@ -180,10 +180,25 @@ export function levaTarget(spec, defaults, { levaSchema, specSchema, schemaValue
 
 if (import.meta.main) {
   const { readdirSync, readFileSync } = await import('node:fs')
+  // Pages and panels are '/'-separated paths under example/ on every platform.
+  const { relative, dirname } = await import('node:path/posix')
   const { pathToFileURL } = await import('node:url')
   const dir = new URL('../example/', import.meta.url)
-  const leva = await import(new URL('leva-options.ts', dir).href)
-  const files = readdirSync(dir)
+  const leva = await import(new URL('shared/leva-options.ts', dir).href)
+  // Panels live next to their demos: example/<package>/<shared|vanilla|react>/*.panel.ts.
+  const skipDirs = new Set(['dist', 'public', 'node_modules'])
+  const walk = (d, keep, prefix = '') =>
+    readdirSync(new URL(d, dir), { withFileTypes: true }).flatMap((e) =>
+      e.isDirectory()
+        ? skipDirs.has(e.name)
+          ? []
+          : walk(`${d}${e.name}/`, keep, `${prefix}${e.name}/`)
+        : keep(e.name)
+          ? [`${prefix}${e.name}`]
+          : []
+    )
+  const files = walk('', (f) => f.endsWith('.panel.ts'))
+  const pages = walk('', (f) => f.endsWith('.tsx') || f.endsWith('.ts'))
   let failed = false
   const report = (label, spec, r) => {
     const bad = r.uncovered.length + r.unreasoned.length + r.unused.length
@@ -197,7 +212,7 @@ if (import.meta.main) {
       if (!r.unused.includes(k)) console.log(`    skip ${k}: ${why}`)
   }
   const checkedPages = new Set()
-  for (const file of files.filter((f) => f.endsWith('.panel.ts')).sort()) {
+  for (const file of files.sort()) {
     const { panels, r3f = {} } = await import(pathToFileURL(new URL(file, dir).pathname).href)
     const all = Object.values(panels).reduce((o, classes) => Object.assign(o, classes), {})
     const defaultsOf = (spec) => (typeof spec.defaults === 'function' ? spec.defaults(paramDefaults) : spec.defaults)
@@ -225,9 +240,11 @@ if (import.meta.main) {
         const spec = all[name]
         const label = `${page} (via ${file}) ${name}`
         const problems = []
+        // The panel sits in <package>/shared/, its page in <package>/react/: import the relative path.
+        const rel = relative(dirname(page), file).replace(/\.ts$/, '')
+        const importPath = rel.startsWith('.') ? rel : `./${rel}`
         if (!src) problems.push(`page ${page} not found`)
-        else if (!src.includes(`'./${file.replace(/\.ts$/, '')}'`))
-          problems.push(`page does not import ./${file.replace(/\.ts$/, '')}`)
+        else if (!src.includes(`'${importPath}'`)) problems.push(`page does not import ${importPath}`)
         else if (!src.includes(`useSpec('${name}'`)) problems.push(`page does not call useSpec('${name}', …)`)
         if (!spec) problems.push(`no class ${name} in the manifest`)
         if (problems.length) {
@@ -245,7 +262,7 @@ if (import.meta.main) {
       }
     }
   }
-  for (const page of files.filter((f) => f.endsWith('-r3f.tsx') && !checkedPages.has(f)).sort())
+  for (const page of pages.filter((f) => f.endsWith('-r3f.tsx') && !checkedPages.has(f)).sort())
     console.log(`· ${page}: no panel manifest lists it (not checked)`)
   process.exit(failed ? 1 : 0)
 }

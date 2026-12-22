@@ -3,6 +3,7 @@ import {
   FloatType,
   HalfFloatType,
   LinearFilter,
+  Matrix4,
   MeshBasicNodeMaterial,
   RenderTarget,
   Vector2,
@@ -73,6 +74,12 @@ export class WaterPrepass {
 
   private readonly material: MeshBasicNodeMaterial
   private readonly buffer = new Vector2()
+  private lastWidth = 0
+  private lastHeight = 0
+  private readonly lastVp = new Float64Array(16)
+  private readonly vpScratch = new Matrix4()
+  private hasRendered = false
+  private staticFrames = 0
 
   constructor({ camera, resolutionScale = 0.5 }: WaterPrepassOptions) {
     this.camera = camera
@@ -147,12 +154,36 @@ export class WaterPrepass {
    * scene render. Water and other transparent objects are skipped, and the pass does not run the
    * scene's `onBeforeRender` hooks (so it never advances the water's frame state).
    */
-  update(renderer: WebGPURenderer, scene: Scene): void {
+  update(renderer: WebGPURenderer, scene: Scene, force = false): void {
     renderer.getDrawingBufferSize(this.buffer)
     const w = Math.max(1, Math.floor(this.buffer.x * this.resolutionScale))
     const h = Math.max(1, Math.floor(this.buffer.y * this.resolutionScale))
     if (this.target.width !== w || this.target.height !== h) this.target.setSize(w, h)
     this.size.set(w, h)
+
+    if (this.camera.matrixAutoUpdate) this.camera.updateMatrixWorld()
+    this.vpScratch.multiplyMatrices(this.camera.projectionMatrix, this.camera.matrixWorldInverse)
+    const el = this.vpScratch.elements
+    const resized = w !== this.lastWidth || h !== this.lastHeight
+    let camChanged = false
+    if (!resized && this.hasRendered) {
+      for (let i = 0; i < 16; i++) {
+        if (Math.abs(el[i] - this.lastVp[i]) > 1e-5) {
+          camChanged = true
+          break
+        }
+      }
+    }
+    if (this.hasRendered && !force && !resized && !camChanged) {
+      this.staticFrames++
+      if (this.staticFrames % 4 !== 0) return
+    } else if (resized || camChanged) {
+      this.staticFrames = 0
+    }
+    this.lastWidth = w
+    this.lastHeight = h
+    this.lastVp.set(el)
+    this.hasRendered = true
 
     const target = renderer.getRenderTarget()
     const opaque = renderer.opaque

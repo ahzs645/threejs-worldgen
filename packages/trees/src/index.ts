@@ -5,10 +5,10 @@
  *
  * @module threejs-trees
  */
-export { generateTree, generateTreeLevels } from './tree.ts'
-export type { TreeDetailOptions, TreeGeometry } from './tree.ts'
-export { DEFAULT_TREE_PARAMS, species } from './species.ts'
-export type { CrownShape, LeafShape, SpeciesName, TreeKind, TreeParams } from './species.ts'
+export { generateTree, generateTreeLevels, scaleTreeGeometry, youngTree } from './tree.ts'
+export type { TreeDetailOptions, TreeGeometry, TreeLevel } from './tree.ts'
+export { DEFAULT_TREE_PARAMS, species, streetTrees } from './species.ts'
+export type { BarkStyle, CrownShape, LeafShape, SpeciesName, StreetTreeName, TreeKind, TreeParams } from './species.ts'
 export { crownExtent, crownProfile, growSkeleton, sampleCrown } from './space-colonization.ts'
 export type { TreeSkeleton } from './space-colonization.ts'
 export { DEFAULT_ROCK_PARAMS, generateRock, icosphere, rocks } from './rock.ts'
@@ -31,9 +31,30 @@ export type {
   TreeEnvironment,
   WeatherInputs
 } from './materials.ts'
-export { drawLeafImage } from './leaf-texture.ts'
-export type { LeafImage } from './leaf-texture.ts'
-export { createVegetationLayers, mergeTreeGeometry, VEGETATION_CACHE_VERSION } from './layers.ts'
+export { drawLeafImage, drawLeafPBRTextures } from './leaf-texture.ts'
+export type { LeafImage, LeafPBRTextures } from './leaf-texture.ts'
+export { drawBarkPBRTextures, resolveBarkStyle } from './bark-texture.ts'
+export type { BarkImage, BarkPBRTextures, BarkTextureOptions } from './bark-texture.ts'
+export {
+  createGLBTreeMaterials,
+  getBarkPBRTextures,
+  getLeafPBRTextures,
+  getTreePBRMaterialData
+} from './glb-materials.ts'
+export type {
+  DiffuseTransmissionData,
+  GLBTreeMaterialOptions,
+  GLBTreeMaterials,
+  TreePBRMaterialData
+} from './glb-materials.ts'
+export {
+  bakeVegetationImpostors,
+  createVegetationLayers,
+  mergeTreeGeometry,
+  VEGETATION_CACHE_VERSION,
+  vegetationLodScale
+} from './layers.ts'
+export { createPlant, floraAssets } from './assets.ts'
 export { geometryData, geometryFromData } from './vegetation-cache.ts'
 export type { CachedVariant, GeometryData, VegetationCache } from './vegetation-cache.ts'
 export type { VegetationOptions, VegetationSpecies } from './layers.ts'

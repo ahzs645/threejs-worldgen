@@ -16,12 +16,16 @@ import {
   type Texture
 } from 'three/webgpu'
 import {
+  abs,
   asin,
   atan,
   clamp,
   dot,
+  exp,
   float,
+  mix,
   mx_fractal_noise_float,
+  mx_fractal_noise_vec3,
   mx_noise_float,
   smoothstep,
   texture,
@@ -140,28 +144,65 @@ export function nightLightsNode(u: NightLightUniforms, bodyDir: any, sunDir: any
   const lat = asin(clamp(bodyDir.y, -1, 1))
   const uv = vec2(lon.div(2 * Math.PI).add(0.5), lat.div(Math.PI).add(0.5))
   const fromMap = u.map.sample(uv).r
-  // Procedural: settled regions avoid the poles and cluster along noise "coasts".
+  // Procedural: landmasses with concentrated coastal ribbons, inland habitable basins, and polar fade.
   const p = bodyDir.mul(u.scale)
-  const regions = smoothstep(
-    float(0.62).sub(u.density.mul(0.5)),
-    float(0.8).sub(u.density.mul(0.5)),
-    mx_fractal_noise_float(p.mul(3.1).add(vec3(4.2, 1.7, 9.3)), 4, 2, 0.5)
+  const continent = mx_fractal_noise_float(p.mul(2.4).add(vec3(4.2, 1.7, 9.3)), 4, 2.0, 0.5)
+  const landMask = smoothstep(-0.08, 0.08, continent)
+  const coastBand = exp(continent.sub(0.04).pow(2).div(-0.012))
+  const habitable = smoothstep(
+    float(0.45).sub(u.density.mul(0.35)),
+    float(0.75).sub(u.density.mul(0.35)),
+    mx_fractal_noise_float(p.mul(3.8).add(vec3(2.1, 6.4, 3.7)), 3, 2, 0.5)
       .mul(0.5)
       .add(0.5)
   )
-  const towns = smoothstep(
-    0.25,
-    0.6,
-    mx_fractal_noise_float(p.mul(22).add(vec3(1.3, 8.1, 2.2)), 3, 2.2, 0.55)
+  const latMask = smoothstep(0.88, 0.52, bodyDir.y.abs())
+  const regionWeight = landMask
+    .mul(habitable.mul(0.65).add(coastBand.mul(1.1)))
+    .mul(latMask)
+    .clamp(0, 1.3)
+
+  // Sharp urban metro hubs, warped filamentary highway networks, and fine ~4 km urban sparkle.
+  const wp = bodyDir.add(mx_fractal_noise_vec3(bodyDir.mul(14), 2, 2, 0.5).mul(0.025))
+  const hubs = smoothstep(
+    0.32,
+    0.78,
+    mx_fractal_noise_float(p.mul(36).add(vec3(1.3, 8.1, 2.2)), 3, 2.2, 0.55)
       .mul(0.5)
       .add(0.5)
+  ).pow(1.5)
+  const ridge1 = abs(
+    mx_fractal_noise_float(
+      wp
+        .mul(u.scale)
+        .mul(26)
+        .add(vec3(7.4, 2.9, 5.1)),
+      3,
+      2.1,
+      0.5
+    )
   )
-  const procedural = regions.mul(towns).mul(smoothstep(0.92, 0.7, bodyDir.y.abs()))
-  const field = u.useTexture.greaterThan(0.5).select(fromMap, procedural)
-  // Break the field into lit dots at ~20 km (scaled with the planet), so it reads as settlements.
-  const sparkle = smoothstep(0.1, 0.55, mx_noise_float(bodyDir.mul(u.planetRadius.div(20_000))))
-    .mul(0.85)
-    .add(0.15)
+  const ridge2 = abs(
+    mx_fractal_noise_float(
+      wp
+        .mul(u.scale)
+        .mul(52)
+        .add(vec3(3.1, 9.2, 1.7)),
+      2,
+      2.0,
+      0.5
+    )
+  )
+  const filaments = smoothstep(0.08, 0.0, ridge1)
+    .mul(0.55)
+    .add(smoothstep(0.06, 0.0, ridge2).mul(0.35))
+  const fine = smoothstep(0.05, 0.65, mx_noise_float(bodyDir.mul(u.planetRadius.div(4_000).max(80))))
+    .mul(0.8)
+    .add(0.2)
+  const procedural = regionWeight.mul(hubs.mul(1.25).add(filaments.mul(0.65))).mul(fine)
+  const texFine = hubs.mul(0.35).add(filaments.mul(0.45)).add(0.4).mul(fine)
+  const field = u.useTexture.greaterThan(0.5).select(fromMap.mul(texFine), procedural)
+  const coreTint = mix(u.color, vec3(1.0, 0.88, 0.68), field.clamp(0, 1).mul(0.45))
   const dark = smoothstep(u.twilight.x, u.twilight.y, dot(bodyDir, sunDir))
-  return u.color.mul(field.mul(sparkle).mul(dark).mul(u.intensity))
+  return coreTint.mul(field.mul(dark).mul(u.intensity))
 }

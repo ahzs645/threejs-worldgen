@@ -1,0 +1,230 @@
+{
+  "shotId": "heightfield/fg-stone-bridge",
+  "pkg": "heightfield",
+  "scene": "heightfield/vanilla/heightfield.html",
+  "url": "heightfield/vanilla/heightfield.html",
+  "kind": "foreground",
+  "subject": "Weathered packhorse stone masonry arch bridge with voussoirs, piers, and cobbled deck",
+  "sourceFiles": [
+    "packages/heightfield/src/heightfield.ts",
+    "example/heightfield/shared/heightfield-scene.ts",
+    "example/heightfield/vanilla/heightfield.ts"
+  ],
+  "roundId": "round-001",
+  "timestamp": "2026-12-07T05:25:28.750Z",
+  "reviewTimestamp": "2026-12-07T05-25-28-752Z",
+  "photo": "review-2026-12-07T05-25-28-752Z-photo.jpg",
+  "averageScoreOutOf50": 18.5,
+  "reviewsByModel": {
+    "gemini-4-neon": {
+      "model": "gemini-4-neon",
+      "timestamp": "2026-12-07T05:25:28.750Z",
+      "scoreOutOf50": 18.5,
+      "maxScore": 50,
+      "percent": 37,
+      "questions": [
+        {
+          "id": "lighting_contrast_shadow",
+          "factor": "Lighting & Shadow Contrast",
+          "maxScore": 5,
+          "score": 2,
+          "rationale": "Low 19-degree sun direction separates the sunlit warm southwest masonry face from the shadowed bank and casts a clear bridge shadow onto the grass slope, but the arch barrel interior crushes into near-black with almost no sky/water bounce fill and the shadow edge on the left bank exhibits coarse shadow-map texels."
+        },
+        {
+          "id": "grounding_contact_shadows",
+          "factor": "Grounding & Contact AO",
+          "maxScore": 5,
+          "score": 1.5,
+          "rationale": "Although vertex shading darkens the lower spandrel slightly, physical grounding is weak everywhere: cutwater piers lack waterline wetness darkening, moss collars, or hydrodynamic contact foam/wakes; the left abutment plunges abruptly into the water; and the right wing wall slices cleanly into a smooth hillside with zero rubble or bank transition."
+        },
+        {
+          "id": "material_pbr_response",
+          "factor": "PBR Material Differentiation",
+          "maxScore": 5,
+          "score": 2,
+          "rationale": "Stone courses show basic matte roughness and subtle moss tint on upward parapets, yet the bridge reads like uniform dry terracotta wallpaper with zero wet-zone specular darkening near the river, flat-looking dark road deck material instead of worn cobble setts, and bright artificial Voronoi cells in the foreground water."
+        },
+        {
+          "id": "micro_detail_texture_scale",
+          "factor": "Micro-Detail & Texture Scale",
+          "maxScore": 5,
+          "score": 2,
+          "rationale": "Triplanar stone courses and grain read clearly at bridge scale, but the 1.05 m x 0.48 m world-space bricks are overly uniform with thick 6.4 cm black mortar grooves, the cobbled deck fails to resolve cobbles, and the flanking terrain banks have zero grass blades, gravel, or rock micro-detail."
+        },
+        {
+          "id": "geometry_silhouette_proportions",
+          "factor": "Geometry & Silhouette Fidelity",
+          "maxScore": 5,
+          "score": 2.5,
+          "rationale": "The packhorse arch bridge has solid architectural proportions (humpback profile, tapered voussoirs, keystone, cutwater piers, pilasters), yet suffers from unchamfered 90-degree box edges, faceted linear parapet/deck segments, a dark vertical coplanar seam along the right pier junction, and 3D radial voussoirs visually erased by horizontal brick texturing."
+        },
+        {
+          "id": "anti_tiling_artifact_freedom",
+          "factor": "Anti-Tiling & Artifact Freedom",
+          "maxScore": 5,
+          "score": 1,
+          "rationale": "Severe projection and scene artifacts break realism: world-space horizontal stoneCourses slice diagonally across curved arch voussoirs, parapet copings, and sloped abutments; survey contour lines cross the bridge deck and ramp; glowing cyan Voronoi webs cover the water; an orange 3D reticle floats in the bottom-right water; and background clouds show blocky steps."
+        },
+        {
+          "id": "atmosphere_sky_depth",
+          "factor": "Atmosphere & Aerial Depth",
+          "maxScore": 5,
+          "score": 2,
+          "rationale": "Background sky and distant horizon ridges show light haze, but depth cohesion is disrupted by the flat white/navy banded water sheet in the upper-left, sharp transition to a flat brown background plain with sparse stiff trees, and blocky stepped clouds."
+        },
+        {
+          "id": "color_albedo_tonemapping",
+          "factor": "Natural Albedos & Tonemapping",
+          "maxScore": 5,
+          "score": 2,
+          "rationale": "Bridge stone albedos are reasonably earthy and unclipped on lit faces, but the masonry leans overly reddish-brown against a crushed pitch-black arch vault, while electric cyan Voronoi water lines and the glowing orange reticle clash harshly with the muted banks."
+        },
+        {
+          "id": "scene_density_composition",
+          "factor": "Scene Detail Density & Transitions",
+          "maxScore": 5,
+          "score": 1.5,
+          "rationale": "The three-quarter framing over the stream has good focal composition, yet clearRadius 150 strips all grass, ferns, shrubs, boulders, reeds, and worn approach dirt paths from both banks, leaving the bridge flanked by bare smooth terrain."
+        },
+        {
+          "id": "photographic_plausibility",
+          "factor": "Overall Photographic Plausibility",
+          "maxScore": 5,
+          "score": 2,
+          "rationale": "Despite solid bridge silhouette proportions, the shot reads clearly as synthetic CG due to world-axis brick courses cutting across curved voussoirs and copings, razor-sharp box edges, crushed black arch soffit, glowing Voronoi honeycomb water, survey contour stripes, bare playdough banks, and the floating orange beacon."
+        }
+      ],
+      "specificQuestions": [
+        {
+          "question": "Do the stone bridge voussoirs, parapets, and cobble deck show physically aligned masonry courses and beveled relief?",
+          "score": 1.5,
+          "answer": "No: although createStoneArchBridge builds 23 radial voussoir prisms, the mesh lacks UVs so createMasonryMaterial projects world-space stoneCourses(p.x, p.y), slicing horizontal bricks diagonally across the arch ring, humped coping, and sloped abutment; edges lack chamfers, a vertical seam marks the right pier, and the deck reads as a dark flat strip."
+        },
+        {
+          "question": "How convincingly are the bridge piers and abutments grounded into the water and valley banks?",
+          "score": 1.5,
+          "answer": "Unconvincingly: there is no damp waterline darkening, algae band, or hydrodynamic contact foam/wake where cutwaters meet water; the left abutment sinks abruptly into the stream; the right wing wall cuts cleanly into a smooth bare hill; and the arch soffit falls to crushed black."
+        },
+        {
+          "question": "Does the foreground stream read as natural flowing highland water rather than a synthetic shader surface?",
+          "score": 1,
+          "answer": "No: Ocean fills the channel with sharp glowing cyan-and-white Voronoi cell webs (evalVoronoiRidge and evalFoamLace) and displays the bright orange 3D reticle stem and bead hovering on the water in the lower-right corner."
+        }
+      ],
+      "summary": "Hero foreground shot of the packhorse stone bridge is held back primarily by shader/geometry mismatches and surrounding scene sterility: world-space triplanar brick courses visually erase the radial 3D voussoirs and slice diagonally across curved parapets, survey contours paint over the deck, bare banks lack boulders/grass, and foreground water displays harsh cyan Voronoi honeycomb lines with a floating reticle.",
+      "defectsObserved": [
+        "World-axis triplanar stoneCourses(p.x, p.y) slices horizontal brick rows diagonally across the curved arch voussoirs, humped coping, and sloped left abutment.",
+        "Razor-sharp unchamfered 90-degree edges on end pilasters, coping blocks, and stepped left abutment, plus a dark vertical coplanar seam on the right pier junction.",
+        "Pitch-black crushed shadow inside the arch barrel intrados with no water/sky bounce illumination and coarse shadow-map edges on the left grass bank.",
+        "Zero waterline wetness/roughness drop, moss/algae collar, or hydrodynamic wake/foam around cutwater piers.",
+        "Survey elevation contours cutting across the bridge deck and abutment, plus the glowing orange 3D reticle/bead floating in the bottom-right water.",
+        "Bright cyan/white procedural Voronoi honeycomb grid across the foreground stream and bare smooth banks devoid of rocks, reeds, grass, or approach paths."
+      ]
+    }
+  },
+  "suggestions": [
+    {
+      "id": "sugg-heightfield-6cb572f563",
+      "shotId": "heightfield/fg-stone-bridge",
+      "title": "Add arch-aligned bridge UVs, edge chamfers, and physical cobble relief",
+      "category": "geometry",
+      "targetFiles": [
+        "example/heightfield/shared/heightfield-scene.ts"
+      ],
+      "description": "createStoneArchBridge emits no UV coordinates, relies on sharp unchamfered addBox/addPrism corners, creates a dark vertical overlap seam at the right pier buttress, and leaves deckMesh looking like a smooth dark ribbon.",
+      "codebaseChange": "In example/heightfield/shared/heightfield-scene.ts (GeometryBuilder and createStoneArchBridge), add a 2D uv attribute (plus stone-part encoding) mapping radial angle and ring thickness on the 23 voussoirs, arch-following arc length on parapets/copings, and road coordinates on deckMesh; inset/miter the pier buttress box to eliminate the coplanar vertical seam and add 45-degree chamfer bevels on pilasters, coping stones, and cutwaters; subdivide and displace deckMesh with rounded cobble camber and stone kerb edges.",
+      "expectedBenefit": 9,
+      "effort": 3,
+      "proposedByModels": [
+        "gemini-4-neon"
+      ],
+      "firstSeenRound": "round-001",
+      "lastSeenRound": "round-001",
+      "lastUpdated": "2026-12-07T05:25:28.750Z",
+      "seenCount": 1,
+      "status": "open",
+      "rank": 41,
+      "fileGroup": null,
+      "implementedInCommit": null,
+      "mergedIntoId": null
+    },
+    {
+      "id": "sugg-heightfield-9490372aa8",
+      "shotId": "heightfield/fg-stone-bridge",
+      "title": "Drive radial voussoir masonry in TSL, add waterline wetness, and strip survey overlay from bridge",
+      "category": "shader",
+      "targetFiles": [
+        "example/heightfield/shared/heightfield-scene.ts",
+        "example/heightfield/vanilla/heightfield.ts"
+      ],
+      "description": "createMasonryMaterial ignores the 3D radial voussoirs with horizontal world-space bricks, uses overly wide black mortar, lacks wet speculars near the river, crushes the arch vault to black, and projects survey contours onto the bridge.",
+      "codebaseChange": "In example/heightfield/shared/heightfield-scene.ts (createMasonryMaterial and stoneCourses), compute masonry courses from the bridge UVs with randomized per-stone widths, beveled edge catchlights, and thinner 0.012 m weathered mortar joints; add a height-based waterline wetness band (p.y < 0.45 m: roughness 0.2, albedo x 0.52, algae tint) and subtle upward water/sky bounce inside the arch intrados; exclude bridge masonry from applySurveyOverlay and suppress the initial center-screen reticle cast() in example/heightfield/vanilla/heightfield.ts until pointer hover.",
+      "expectedBenefit": 9,
+      "effort": 3,
+      "proposedByModels": [
+        "gemini-4-neon"
+      ],
+      "firstSeenRound": "round-001",
+      "lastSeenRound": "round-001",
+      "lastUpdated": "2026-12-07T05:25:28.750Z",
+      "seenCount": 1,
+      "status": "open",
+      "rank": 42,
+      "fileGroup": null,
+      "implementedInCommit": null,
+      "mergedIntoId": null
+    },
+    {
+      "id": "sugg-heightfield-d614500f29",
+      "shotId": "heightfield/fg-stone-bridge",
+      "title": "Ground bridge approaches with bank boulders, gravel apron, and streamside foliage",
+      "category": "scene-detail",
+      "targetFiles": [
+        "example/heightfield/shared/heightfield-scene.ts",
+        "example/heightfield/vanilla/heightfield.ts"
+      ],
+      "description": "Bridge abutments slice cleanly into bare smooth contour-striped banks because clearRadius = 150 suppresses all surrounding grass, ferns, shrubs, and rocks, and no approach path or river cobbles exist at the pier bases.",
+      "codebaseChange": "In example/heightfield/shared/heightfield-scene.ts, add streamside boulders/talus clusters (via buildStratifiedRockMass) tucked around the cutwaters and wing-wall/hillside seams plus weathered dirt/gravel track approach aprons blending both bridge ends into hills(x, z). In example/heightfield/vanilla/heightfield.ts, replace the wide clearRadius = 150 exclusion with a narrow footprint predicate around the bridge corridor so threejs-grass tufts, ferns, and shoreline shrubs frame the banks.",
+      "expectedBenefit": 8,
+      "effort": 3,
+      "proposedByModels": [
+        "gemini-4-neon"
+      ],
+      "firstSeenRound": "round-001",
+      "lastSeenRound": "round-001",
+      "lastUpdated": "2026-12-07T05:25:28.750Z",
+      "seenCount": 1,
+      "status": "open",
+      "rank": 109,
+      "fileGroup": null,
+      "implementedInCommit": null,
+      "mergedIntoId": null
+    },
+    {
+      "id": "sugg-heightfield-89a00effb0",
+      "shotId": "heightfield/fg-stone-bridge",
+      "title": "Break up foreground water Voronoi grid and add pier contact wake foam",
+      "category": "shader",
+      "targetFiles": [
+        "packages/water/src/material.ts"
+      ],
+      "description": "Foreground water around the bridge shows a stark geometric cyan/white Worley hexagon grid with zero directional flow wake or soft contact collar wrapping the cutwater piers.",
+      "codebaseChange": "In packages/water/src/material.ts (evalVoronoiRidge lines 1032-1046 and evalFoamLace lines 1108-1148), replace single-scale cell-border ridges with domain-warped multi-octave fBm filaments, dampen causticEnv in deep/shadowed water beneath arches, soften foamLace into sparse wind/current-streaked bubble patches rather than closed Voronoi polygons, and boost depth-contrast contact foam around submerged bridge pier geometry.",
+      "expectedBenefit": 8,
+      "effort": 3,
+      "proposedByModels": [
+        "gemini-4-neon"
+      ],
+      "firstSeenRound": "round-001",
+      "lastSeenRound": "round-001",
+      "lastUpdated": "2026-12-07T07:20:46.933Z",
+      "seenCount": 1,
+      "status": "done",
+      "rank": 130,
+      "fileGroup": null,
+      "implementedInCommit": null,
+      "mergedIntoId": null,
+      "implementedInRound": "round-002"
+    }
+  ]
+}

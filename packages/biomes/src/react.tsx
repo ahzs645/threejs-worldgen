@@ -6,9 +6,10 @@
  */
 import { useEffect, useImperativeHandle, useMemo, useRef, useState, type Ref } from 'react'
 import { useFrame, useThree } from '@react-three/fiber'
-import type { Camera } from 'three/webgpu'
+import type { Camera, Renderer } from 'three/webgpu'
 import { World, type WorldInput } from './world.ts'
 import { WorldTerrain as WorldTerrainImpl, type TerrainInput } from './terrain.ts'
+import type { WorldWorkers } from './world-workers.ts'
 
 export * from './index.ts'
 /** The imperative {@link WorldTerrainImpl | WorldTerrain} class, renamed because `WorldTerrain` is the component here. */
@@ -35,7 +36,9 @@ export interface WorldTerrainProps extends TerrainInput {
   ref?: Ref<WorldTerrainImpl | null>
   /** Camera that drives the level of detail. Defaults to the R3F default camera. */
   camera?: Camera
-  /** Creates build workers (e.g. Vite: `() => new TerrainWorker()` from `threejs-biomes/worker?worker`). */
+  /** The page's shared worker pool (see `WorldWorkers`); chunks build there. */
+  pool?: WorldWorkers
+  /** Creates workers for a pool of the terrain's own (e.g. Vite: `() => new TerrainWorker()` from `threejs-biomes/worker?worker`). Prefer `pool`. */
   createWorker?: () => Worker
   /** Number of workers when `createWorker` is set. */
   workers?: number
@@ -56,6 +59,7 @@ export function WorldTerrain({
   world,
   ref,
   camera,
+  pool,
   createWorker,
   workers,
   ...options
@@ -72,6 +76,7 @@ export function WorldTerrain({
     const t = new WorldTerrainImpl({
       world,
       camera: activeCamera,
+      pool,
       createWorker: workerFactory.current,
       workers,
       ...latest.current
@@ -81,13 +86,13 @@ export function WorldTerrain({
       t.dispose()
       setTerrain(null)
     }
-  }, [world, activeCamera, workers, !!createWorker])
+  }, [world, activeCamera, pool, workers, !!createWorker])
 
   useEffect(() => {
     terrain?.reset(options)
   })
 
   useImperativeHandle(ref, () => terrain!, [terrain])
-  useFrame(() => terrain?.update())
+  useFrame(({ gl }) => terrain?.update(undefined, gl as unknown as Renderer))
   return terrain ? <primitive object={terrain.object} /> : null
 }

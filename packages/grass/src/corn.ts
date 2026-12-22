@@ -16,7 +16,7 @@ import {
   type MeshPhysicalNodeMaterial,
   type Object3D
 } from 'three/webgpu'
-import { createHeightSampler, type HeightFn, type Terrain } from 'threejs-heightfield'
+import { createHeightSampler, subscribeScene, type HeightFn, type Terrain } from 'threejs-heightfield'
 import { FlattenMap, PLANT_STRIDE, bounds, plantRows, pointInPolygon, type CornField } from './corn-layout.ts'
 import {
   CORN_MODEL_HEIGHT,
@@ -25,7 +25,7 @@ import {
   createCornUniforms,
   type CornUniforms
 } from './corn-material.ts'
-import { findSun, resolveObject, resolveTerrain, subscribeScene, writeInteractors, writeSun } from './grass-scene.ts'
+import { findSun, resolveObject, resolveTerrain, writeInteractors, writeSun } from './grass-scene.ts'
 import type { Interactor, ObjectRef, WindOptions } from './grass-settings.ts'
 import type { GrassRenderer } from './grass.ts'
 import { hash2 } from './random.ts'
@@ -86,7 +86,10 @@ export interface CornSettings {
   chunkSize: number
   /** Grid size (metres) of the canopy surface that stands in for far plants. */
   canopyResolution: number
-  /** Exactly four levels of detail, near → far. Plants end at the last distance; the canopy covers the rest. */
+  /**
+   * Exactly four levels of detail, near → far. Plants end at the last distance; the canopy covers the rest.
+   * Chunks nearer than `lods[0]` draw the full plant mesh, nearer than `lods[1]` the mid mesh, then the far mesh.
+   */
   lods: CornLOD[]
   /** Whether plants within `shadowDistance` cast shadows. */
   castShadow: boolean
@@ -122,6 +125,8 @@ export interface CornOptions extends CornInput {
    * again if it unmounts) — the same rule as `Grass`.
    */
   terrain?: Terrain | ObjectRef<Object3D>
+  /** Optional progress callback invoked during initial time-sliced chunk warmup. */
+  onProgress?: (fraction: number, detail: string) => void
 }
 
 /** Live counters of a {@link Corn} field. */
@@ -229,6 +234,7 @@ export class Corn {
   private flattenKey = ''
   private fieldBounds = { minX: 0, minZ: 0, maxX: 0, maxZ: 0 }
   private frame = 0
+  private lastPending = 0
   private retired: { attributes: InstancedBufferAttribute[]; geometries: InstancedBufferGeometry[]; frame: number }[] =
     []
   /** Each interactor's position at the frame it was last seen. */
@@ -236,22 +242,41 @@ export class Corn {
   private sunSearched = false
   private autoSun: DirectionalLight | null = null
   private unhook = () => {}
+  /** Set by {@link Corn.dispose}: a late `update()` (scene hook, frame loop) must not rebuild chunks. */
+  private disposed = false
 
   /**
    * Creates a corn field and builds the chunks in view so the first frame is complete.
    * @throws If `renderer` is not a WebGPURenderer.
    */
   static async create(options: CornOptions): Promise<Corn> {
-    const { renderer } = options
+    const { renderer, onProgress } = options
     if (renderer && !renderer.isWebGPURenderer) throw new Error('Corn requires WebGPURenderer from "three/webgpu".')
     if (renderer?.hasInitialized?.() === false) await renderer.init?.()
     const corn = new Corn(options)
-    corn.update(Infinity)
+    corn.update(12)
+    let pending = corn.lastPending
+    const total = Math.max(1, pending + corn.stats.chunks)
+    let spent = 12
+    const maxWarmupMs = 450
+    while (pending > 0 && spent < maxWarmupMs) {
+      const done = Math.max(0, total - pending)
+      onProgress?.(
+        Math.min(0.95, Math.max(spent / maxWarmupMs, done / total)),
+        `Building corn field (${corn.stats.chunks} chunks)…`
+      )
+      if (typeof setTimeout === 'function') await new Promise<void>((resolve) => setTimeout(resolve, 0))
+      const t0 = performance.now()
+      corn.update(12)
+      spent += Math.max(1, performance.now() - t0)
+      pending = corn.lastPending
+    }
+    onProgress?.(1, 'Corn ready…')
     return corn
   }
 
   /** Prefer {@link Corn.create}, which also validates/initialises the renderer and pre-builds chunks. */
-  constructor({ camera, scene, renderer: _renderer, terrain, ...input }: CornOptions) {
+  constructor({ camera, scene, renderer: _renderer, terrain, onProgress: _onProgress, ...input }: CornOptions) {
     this.camera = camera
     this.terrain = terrain
     this.resolvedTerrain = resolveTerrain(terrain)
@@ -395,6 +420,7 @@ export class Corn {
    * @param budget Milliseconds allowed for chunk builds this frame. Defaults to `settings.buildBudget`.
    */
   update(budget: number = this.settings.buildBudget): void {
+    if (this.disposed) return
     const terrain = resolveTerrain(this.terrain)
     if (terrain !== this.resolvedTerrain) this.adoptTerrain(terrain)
     const s = this.settings
@@ -432,12 +458,15 @@ export class Corn {
     }
     pending.sort((a, c) => a.dist - c.dist)
     const start = performance.now()
+    let builtCount = 0
     for (const p of pending) {
       if (performance.now() - start > budget) break
       const chunk = this.buildChunk(p.ix, p.iz)
       chunk.seen = frame
       if (chunk.mesh) plants += this.showChunk(chunk, p.dist)
+      builtCount++
     }
+    this.lastPending = Math.max(0, pending.length - builtCount)
     for (const [key, chunk] of this.chunks) {
       if (chunk.seen !== frame) {
         this.removeChunk(chunk)
@@ -462,10 +491,13 @@ export class Corn {
     this.stats.plants = plants
   }
 
-  /** Removes the corn from the scene and frees its GPU resources. */
+  /** Removes the corn from the scene and frees its GPU resources. Later `update()` calls do nothing. */
   dispose(): void {
+    this.disposed = true
     this.unhook()
     this.clearChunks()
+    this.stats.chunks = 0
+    this.stats.plants = 0
     this.flushRetired(true)
     for (const m of this.materials) m.dispose()
     this.canopyMaterial?.dispose()
@@ -479,7 +511,9 @@ export class Corn {
   private showChunk(chunk: Chunk, dist: number) {
     const s = this.settings
     const mesh = chunk.mesh!
-    const detail = dist < s.lods[1].distance ? 0 : dist < s.lods[2].distance ? 1 : 2
+    // Full mesh only up to the first level: `dist` is the chunk's nearest point, so its far plants are up to a
+    // chunk diagonal farther. Full detail out to `lods[1]` cost ~4x the triangles (15 M on the corn demo).
+    const detail = dist < s.lods[0].distance ? 0 : dist < s.lods[1].distance ? 1 : 2
     const geometry = (chunk.geometries[detail] ??= this.chunkGeometry(chunk, detail))
     mesh.geometry = geometry
     mesh.material = this.materials[detail]
@@ -710,8 +744,16 @@ class Builder {
       prev = a
     })
   }
-  /** A tube around `points` with `radii`, `sides` around; a zero last radius closes it to a point. */
-  tube(points: Vector3[], radii: number[], sides: number, part: number, node: number) {
+  /** A tube around `points` with `radii`, `sides` around; optional `uvYs` and `nodes` per ring. */
+  tube(
+    points: Vector3[],
+    radii: number[],
+    sides: number,
+    part: number,
+    node: number,
+    uvYs?: number[],
+    nodes?: number[]
+  ) {
     const axis = points[points.length - 1].clone().sub(points[0]).normalize()
     const a1 = new Vector3(0, 1, 0).cross(axis)
     if (a1.lengthSq() < 1e-6) a1.set(1, 0, 0)
@@ -720,10 +762,17 @@ class Builder {
     let prev = -1
     points.forEach((p, i) => {
       const first = this.pos.length / 3
+      const i0 = Math.max(0, i - 1)
+      const i1 = Math.min(points.length - 1, i + 1)
+      const ds = Math.max(1e-4, points[i1].distanceTo(points[i0]))
+      const slope = Math.max(-0.8, Math.min(0.8, (radii[i1] - radii[i0]) / ds))
+      const vCoord = uvYs ? uvYs[i] : i / (points.length - 1)
+      const nCoord = nodes ? nodes[i] : node
       for (let k = 0; k < sides; k++) {
         const ang = (k / sides) * Math.PI * 2
-        const n = a1.clone().multiplyScalar(Math.cos(ang)).addScaledVector(a2, Math.sin(ang))
-        this.vertex(p.clone().addScaledVector(n, radii[i]), n, k / sides, i / (points.length - 1), part, node)
+        const radial = a1.clone().multiplyScalar(Math.cos(ang)).addScaledVector(a2, Math.sin(ang))
+        const n = radial.clone().addScaledVector(axis, -slope).normalize()
+        this.vertex(p.clone().addScaledVector(radial, radii[i]), n, k / sides, vCoord, part, nCoord)
       }
       if (prev >= 0)
         for (let k = 0; k < sides; k++)
@@ -743,49 +792,131 @@ class Builder {
 }
 
 const UP = new Vector3(0, 1, 0)
+const stalkRadiusAt = (y: number) => 0.0165 * (1 - 0.56 * Math.min(1, Math.max(0, y / STALK_TOP)))
 
 /**
- * One corn plant, modelled 2.4 m tall (instances scale it): a tapering stalk, alternating arching leaves with a
- * folded midrib and wavy margins, a branched tassel and up to two ears with silk. `detail` 0 (near) … 2 (far) uses
- * fewer, wider leaves and drops the small parts. Attributes: position, normal, uv, aPart = (part, node height
- * 0..1), see `createCornMaterial`. Exposed for custom instancing; Corn creates these for you.
+ * One corn plant, modelled 2.4 m tall (instances scale it): a tapering stalk with swollen internode rings and
+ * overlapping sheaths, alternating arching leaves with a folded midrib, wavy margins and flag-leaf collar, a
+ * feathery drooping panicle tassel and up to two ears with silk. `detail` 0 (near) … 2 (far) uses fewer, wider
+ * leaves and drops the small parts. Attributes: position, normal, uv, aPart = (part, node height / ring 0..1),
+ * see `createCornMaterial`. Exposed for custom instancing; Corn creates these for you.
  */
 export function createCornGeometry(detail: number): BufferGeometry {
   const b = new Builder()
   const d = Math.min(2, Math.max(0, Math.round(detail)))
 
-  // Stalk.
-  const rings = [6, 3, 1][d]
-  const stalk = Array.from({ length: rings + 1 }, (_, r) => new Vector3(0, (STALK_TOP * r) / rings, 0))
-  b.tube(
-    stalk,
-    stalk.map((_, r) => 0.016 * (1 - (0.55 * r) / rings)),
-    [5, 3, 3][d],
-    0,
-    0
-  )
-
-  // Leaves: alternating (two ranks, 180° apart, slightly spiralled), longest in the middle of the plant.
+  // Leaf attachment heights along the stalk (plus flag leaf collar near STALK_TOP for close/mid LODs).
   const leaves = [12, 9, 6][d]
-  const segs = [7, 4, 2][d]
+  const segs = [10, 5, 2][d]
+  const topReach = d === 2 ? 0.89 : 0.85
+  const leafNodes = Array.from({ length: leaves }, (_, i) => {
+    const f = i / (leaves - 1)
+    return STALK_TOP * (0.04 + topReach * f ** 1.12)
+  })
+  const flagCollarY = STALK_TOP - 0.02
+
+  // Stalk with sculpted swollen nodal rings + peduncle overlapping cleanly into the tassel base.
+  const stalkPts: Vector3[] = []
+  const stalkRadii: number[] = []
+  const stalkUvs: number[] = []
+  const stalkNodes: number[] = []
+  const pushRing = (y: number, mult: number, nodeWeight: number) => {
+    stalkPts.push(new Vector3(0, y, 0))
+    stalkRadii.push(stalkRadiusAt(y) * mult)
+    stalkUvs.push(Math.min(1, y / STALK_TOP))
+    stalkNodes.push(nodeWeight)
+  }
+  if (d === 0) {
+    pushRing(0, 1.14, 0.2)
+    pushRing(0.03, 1.0, 0)
+    let prevY = 0.03
+    for (const ny of [...leafNodes, flagCollarY]) {
+      const mid = (prevY + ny) * 0.5
+      if (ny - prevY > 0.06) pushRing(mid, 1.0, 0)
+      pushRing(Math.max(prevY + 0.01, ny - 0.014), 1.03, 0.25)
+      pushRing(ny, 1.26, 1.0)
+      pushRing(Math.min(STALK_TOP + 0.015, ny + 0.011), 0.95, 0.35)
+      prevY = ny + 0.011
+    }
+    // Peduncle tapers into the tassel rachis inside the flag-leaf collar.
+    pushRing(STALK_TOP + 0.03, 0.65, 0)
+  } else if (d === 1) {
+    pushRing(0, 1.08, 0.15)
+    for (let k = 1; k <= 5; k++) {
+      const ny = (STALK_TOP * k) / 5.4
+      pushRing(ny - 0.016, 1.0, 0.15)
+      pushRing(ny, 1.22, 1.0)
+      pushRing(ny + 0.014, 0.96, 0.25)
+    }
+    pushRing(STALK_TOP + 0.01, 0.85, 0)
+  } else {
+    pushRing(0, 1.0, 0)
+    pushRing(STALK_TOP, 0.95, 0)
+  }
+  b.tube(stalkPts, stalkRadii, [7, 4, 3][d], 0, 0, stalkUvs, stalkNodes)
+
+  // Leaves: alternating (two ranks, 180° apart, slightly spiralled), longest in the middle of the plant,
+  // each with an overlapping clasping sheath (d <= 1) and an uppermost flag-leaf sheath/collar at STALK_TOP.
   const widen = Math.sqrt(12 / leaves)
   const leafAzimuth: number[] = []
-  for (let i = 0; i < leaves; i++) {
-    const f = i / (leaves - 1)
-    const nodeY = STALK_TOP * (0.04 + 0.84 * f ** 1.15)
-    const length = 0.38 + 0.6 * Math.sin(Math.PI * (0.15 + 0.8 * f))
-    const width = 0.1 * (0.7 + 0.3 * Math.sin(Math.PI * f)) * widen
-    const phi = i * Math.PI + i * 0.08 + (hash2(i, 7) / 4294967296 - 0.5) * 0.6
-    leafAzimuth.push(phi)
+  const emitLeaf = (
+    i: number,
+    collarY: number,
+    prevNodeY: number,
+    phi: number,
+    length: number,
+    width: number,
+    theta0: number,
+    theta1: number,
+    isFlag: boolean
+  ) => {
     const dir = new Vector3(Math.cos(phi), 0, Math.sin(phi))
     const side0 = new Vector3(-dir.z, 0, dir.x)
-    const theta0 = 0.5 + 0.2 * (1 - f)
-    const theta1 = theta0 + 1.0 + 0.5 * (1 - f)
     const twist = i % 2 ? 1 : -1
-    const c = new Vector3(0, nodeY, 0).addScaledVector(dir, 0.014)
+    const node = Math.min(1, collarY / STALK_TOP)
     let prev = -1
-    for (let k = 0; k <= segs; k++) {
+
+    // Clasping leaf sheath wrapping the internode below and overlapping the previous node.
+    if (d < 2) {
+      const sheathLen = isFlag
+        ? 0.22
+        : i === 0
+          ? Math.min(0.08, collarY * 0.85)
+          : Math.min(0.22, (collarY - prevNodeY) * 1.18)
+      const sheathBot = Math.max(0.005, collarY - sheathLen)
+      const sheathSteps = d === 0 ? 2 : 1
+      for (let m = 0; m <= sheathSteps; m++) {
+        const ms = m / sheathSteps
+        const y = sheathBot + (collarY - sheathBot) * ms
+        const r = stalkRadiusAt(y) + 0.0022 + (i % 2) * 0.0006 + (m === sheathSteps ? 0.004 : 0)
+        const wrap = (2.35 - 0.9 * ms) * (isFlag ? 0.95 : 1)
+        const vCoord = 0.08 * ms
+        const addPt = (ang: number, u: number, tilt: number) => {
+          const radial = new Vector3(Math.cos(ang), 0, Math.sin(ang))
+          const pos = new Vector3(radial.x * r, y, radial.z * r)
+          const n = radial.clone().multiplyScalar(-1).addScaledVector(side0, tilt).normalize()
+          return b.vertex(pos, n, u, vCoord, 1, node)
+        }
+        const first = addPt(phi - wrap, 0, 0.2)
+        addPt(phi, 0.5, 0.2)
+        addPt(phi, 0.5, -0.2)
+        addPt(phi + wrap, 1, -0.2)
+        if (prev >= 0) {
+          b.quad(prev, prev + 1, first, first + 1)
+          b.quad(prev + 2, prev + 3, first + 2, first + 3)
+        }
+        prev = first
+      }
+    }
+
+    const c = new Vector3(0, collarY, 0).addScaledVector(dir, stalkRadiusAt(collarY) + 0.005)
+    if (d < 2) {
+      const t0 = dir.clone().multiplyScalar(Math.sin(theta0)).addScaledVector(UP, Math.cos(theta0))
+      c.addScaledVector(t0, length / segs)
+    }
+    for (let k = d < 2 ? 1 : 0; k <= segs; k++) {
       const s = k / segs
+      const vCoord = 0.08 + 0.92 * s
       const theta = theta0 + (theta1 - theta0) * s ** 1.1
       const tangent = dir.clone().multiplyScalar(Math.sin(theta)).addScaledVector(UP, Math.cos(theta))
       const tw = 0.35 * s * twist
@@ -795,38 +926,69 @@ export function createCornGeometry(detail: number): BufferGeometry {
         .addScaledVector(tangent.clone().cross(side0), Math.sin(tw))
         .normalize()
       const normal = side.clone().cross(tangent).normalize()
+
       if (k === segs) {
-        const tip = b.vertex(c, normal, 0.5, 1, 1, nodeY / STALK_TOP)
-        b.index.push(prev, prev + 1, tip, prev + 2, prev + 3, tip)
+        if (d === 0) {
+          // Narrow 4-vertex tip preserves UV width across the final 10% so frayed fiber splits resolve cleanly.
+          const tipW = width * 0.04
+          const nl = normal.clone().addScaledVector(side, 0.2).normalize()
+          const nr = normal.clone().addScaledVector(side, -0.2).normalize()
+          const mid = c.clone().addScaledVector(normal, -0.001)
+          const first = b.vertex(c.clone().addScaledVector(side, -tipW * 0.5), nl, 0.12, 1, 1, node)
+          b.vertex(mid, nl, 0.5, 1, 1, node)
+          b.vertex(mid, nr, 0.5, 1, 1, node)
+          b.vertex(c.clone().addScaledVector(side, tipW * 0.5), nr, 0.88, 1, 1, node)
+          b.quad(prev, prev + 1, first, first + 1)
+          b.quad(prev + 2, prev + 3, first + 2, first + 3)
+        } else {
+          const tip = b.vertex(c, normal, 0.5, 1, 1, node)
+          b.index.push(prev, prev + 1, tip, prev + 2, prev + 3, tip)
+        }
         break
       }
-      const w = width * (1 - s) ** 0.7 * (0.5 + 0.5 * Math.min(1, s / 0.25))
-      const wave = Math.sin(s * 22 + i * 1.7) * 0.006 * Math.min(1, Math.max(0, (s - 0.15) / 0.25))
-      const node = nodeY / STALK_TOP
-      const nl = normal.clone().addScaledVector(side, 0.35).normalize()
-      const nr = normal.clone().addScaledVector(side, -0.35).normalize()
-      const mid = c.clone().addScaledVector(normal, -0.1 * w)
+
+      const w = width * (1 - s) ** 0.65 * (0.48 + 0.52 * Math.min(1, s / 0.22))
+      const ruffleRamp = Math.min(1, Math.max(0, (s - 0.08) / 0.22)) * (1 - 0.35 * s * s)
+      const waveAmp = (d === 0 ? 0.018 : d === 1 ? 0.011 : 0.004) * ruffleRamp
+      const p1 = s * 24 + i * 1.73
+      const p2 = s * 43 + i * 3.17
+      const waveL = (Math.sin(p1) * 0.72 + Math.sin(p2) * 0.28) * waveAmp
+      const waveR = (Math.sin(p1 + 2.35) * 0.72 + Math.sin(p2 + 1.15) * 0.28) * waveAmp
+      const dwL = ((Math.cos(p1) * 24 * 0.72 + Math.cos(p2) * 43 * 0.28) * waveAmp) / Math.max(0.15, length)
+      const dwR =
+        ((Math.cos(p1 + 2.35) * 24 * 0.72 + Math.cos(p2 + 1.15) * 43 * 0.28) * waveAmp) / Math.max(0.15, length)
+      const nl = normal
+        .clone()
+        .addScaledVector(side, 0.35)
+        .addScaledVector(tangent, -dwL * 0.65)
+        .normalize()
+      const nr = normal
+        .clone()
+        .addScaledVector(side, -0.35)
+        .addScaledVector(tangent, -dwR * 0.65)
+        .normalize()
+      const mid = c.clone().addScaledVector(normal, -0.11 * w)
       const first = b.vertex(
         c
           .clone()
           .addScaledVector(side, -w / 2)
-          .addScaledVector(normal, wave),
+          .addScaledVector(normal, waveL),
         nl,
         0,
-        s,
+        vCoord,
         1,
         node
       )
-      b.vertex(mid, nl, 0.5, s, 1, node)
-      b.vertex(mid, nr, 0.5, s, 1, node)
+      b.vertex(mid, nl, 0.5, vCoord, 1, node)
+      b.vertex(mid, nr, 0.5, vCoord, 1, node)
       b.vertex(
         c
           .clone()
           .addScaledVector(side, w / 2)
-          .addScaledVector(normal, -wave),
+          .addScaledVector(normal, waveR),
         nr,
         1,
-        s,
+        vCoord,
         1,
         node
       )
@@ -839,40 +1001,89 @@ export function createCornGeometry(detail: number): BufferGeometry {
     }
   }
 
-  // Tassel (up close only: far away its thin strands would only sparkle): a central spike and drooping branches.
+  for (let i = 0; i < leaves; i++) {
+    const f = i / (leaves - 1)
+    const nodeY = leafNodes[i]
+    const prevY = i > 0 ? leafNodes[i - 1] : 0.02
+    const length = 0.38 + 0.6 * Math.sin(Math.PI * (0.15 + 0.8 * f))
+    const width = 0.1 * (0.7 + 0.3 * Math.sin(Math.PI * f)) * widen
+    const phi = i * Math.PI + i * 0.08 + (hash2(i, 7) / 4294967296 - 0.5) * 0.6
+    leafAzimuth.push(phi)
+    const theta0 = 0.5 + 0.2 * (1 - f)
+    const theta1 = theta0 + 1.0 + 0.5 * (1 - f)
+    emitLeaf(i, nodeY, prevY, phi, length, width, theta0, theta1, false)
+  }
+
+  // Flag leaf & upper collar wrapping up to STALK_TOP to bridge stalk-to-tassel smoothly.
+  if (d < 2) {
+    const flagPhi = leaves * Math.PI + leaves * 0.08
+    emitLeaf(leaves, flagCollarY, leafNodes[leaves - 1], flagPhi, 0.34, 0.056 * widen, 0.36, 1.08, true)
+  }
+
+  // Tassel (up close only: far away its thin strands would only sparkle): crossed spikelet panicle cards
+  // with a central arching spike and 9 spiraling drooping lateral branches emerging from the flag-leaf collar.
   if (d === 0) {
-    const spike = [0, 1, 2, 3].map((k) => new Vector3(0, STALK_TOP + (k / 3) * 0.36, 0))
-    const widths = spike.map((_, k) => 0.012 * (1 - k / 4))
-    for (const a of [0, Math.PI / 2]) {
-      const side = new Vector3(Math.cos(a), 0, Math.sin(a))
-      const n = new Vector3(-side.z, 0.3, side.x).normalize()
+    const spikeSteps = 6
+    const spikePts = Array.from({ length: spikeSteps + 1 }, (_, k) => {
+      const s = k / spikeSteps
+      return new Vector3(Math.sin(s * 1.4) * 0.022, STALK_TOP - 0.03 + s * 0.4, Math.sin(s * 0.9) * 0.014)
+    })
+    const spikeTans = spikePts.map((_, k) => {
+      const a = spikePts[Math.max(0, k - 1)]
+      const c2 = spikePts[Math.min(spikeSteps, k + 1)]
+      return c2.clone().sub(a).normalize()
+    })
+    const spikeWidths = [0.016, 0.038, 0.048, 0.05, 0.046, 0.034, 0.018]
+    for (const baseAng of [0, Math.PI / 2]) {
+      const sides = spikeTans.map((tan, k) => {
+        const ang = baseAng + (k / spikeSteps) * 0.4
+        const ref = new Vector3(Math.cos(ang), 0, Math.sin(ang))
+        return ref.clone().cross(tan).normalize()
+      })
+      const nrms = spikeTans.map((tan, k) => sides[k].clone().cross(tan).normalize())
+      b.ribbon(spikePts, sides, spikeWidths, nrms, 2, 1)
+    }
+
+    const branchCount = 9
+    const branchSteps = 6
+    for (let k = 0; k < branchCount; k++) {
+      const f = k / (branchCount - 1)
+      const a = k * 2.399963 + 0.35
+      const dir = new Vector3(Math.cos(a), 0, Math.sin(a))
+      const side0 = new Vector3(-dir.z, 0, dir.x)
+      const baseY = STALK_TOP - 0.005 + f * 0.165
+      const branchLen = 0.27 - 0.11 * f + (hash2(k, 31) / 4294967296 - 0.5) * 0.03
+      const pts: Vector3[] = []
+      const tans: Vector3[] = []
+      const p = new Vector3(0, baseY, 0)
+      const theta0 = 0.55 - 0.18 * f
+      const theta1 = 1.85 - 0.45 * f
+      for (let j = 0; j <= branchSteps; j++) {
+        const s = j / branchSteps
+        const theta = theta0 + (theta1 - theta0) * s ** 1.15
+        const tan = dir.clone().multiplyScalar(Math.sin(theta)).addScaledVector(UP, Math.cos(theta)).normalize()
+        pts.push(p.clone())
+        tans.push(tan)
+        p.addScaledVector(tan, branchLen / branchSteps)
+      }
+      const widths = pts.map((_, j) => {
+        const s = j / branchSteps
+        return (0.014 + 0.028 * Math.sin(Math.PI * (0.1 + 0.85 * s))) * (1 - 0.22 * f)
+      })
+      const nrms1 = tans.map((tan) => side0.clone().cross(tan).normalize())
       b.ribbon(
-        spike,
-        spike.map(() => side),
+        pts,
+        pts.map(() => side0),
         widths,
-        spike.map(() => n),
+        nrms1,
         2,
         1
       )
-    }
-  }
-  if (d === 0) {
-    for (let k = 0; k < 6; k++) {
-      const a = (k / 6) * Math.PI * 2 + 0.4
-      const dir = new Vector3(Math.cos(a), 0, Math.sin(a))
-      const side = new Vector3(-dir.z, 0, dir.x)
-      const p = new Vector3(0, STALK_TOP + 0.06 + k * 0.025, 0)
-      const pts: Vector3[] = []
-      for (let j = 0; j <= 3; j++) {
-        pts.push(p.clone())
-        const theta = 0.75 + 0.8 * (j / 3)
-        p.addScaledVector(dir.clone().multiplyScalar(Math.sin(theta)).addScaledVector(UP, Math.cos(theta)), 0.065)
-      }
       b.ribbon(
         pts,
-        pts.map(() => side),
-        pts.map((_, j) => 0.007 * (1 - j / 4)),
-        pts.map(() => UP),
+        nrms1,
+        widths,
+        pts.map(() => side0),
         2,
         1
       )
@@ -888,7 +1099,7 @@ export function createCornGeometry(detail: number): BufferGeometry {
     for (const [part, nodeY, length] of ears) {
       const leaf = leafAzimuth.reduce(
         (best, phi, i) => {
-          const y = STALK_TOP * (0.04 + 0.84 * (i / (leaves - 1)) ** 1.15)
+          const y = leafNodes[i]
           return Math.abs(y - nodeY) < best.dy ? { dy: Math.abs(y - nodeY), phi } : best
         },
         { dy: Infinity, phi: 0 }
@@ -1026,9 +1237,11 @@ export function createCanopyGeometry(
         for (const [a, b, c] of ShapeUtils.triangulateShape(contour, [])) index.push(first + a, first + b, first + c)
       }
     }
-    // Wall skirt along the outline, facing out, set in a little so the outer row of real plants stands in front
-    // of it; the shader raises its (ragged) top edge with the canopy.
+    // Softly battered foliage skirt along the outline, tucked under the outer corn leaves with upward-tilted
+    // skylight normals so shaded field perimeters blend naturally instead of reading as a dark vertical curb.
     const inset = Math.min(0.35, field.rowSpacing * 0.45)
+    const insetBot = inset * 0.85
+    const insetTop = inset * 0.35
     let area = 0
     poly.forEach(([ax, az], i) => {
       const [cx, cz] = poly[(i + 1) % poly.length]
@@ -1042,17 +1255,26 @@ export function createCanopyGeometry(
       if (len < 1e-6) return
       const nxo = (sign * (cz - az)) / len,
         nzo = (-sign * (cx - ax)) / len
+      const nBotLen = Math.hypot(nxo * 0.72, 0.694, nzo * 0.72)
+      const nTopLen = Math.hypot(nxo * 0.45, 0.893, nzo * 0.45)
       const steps = Math.max(1, Math.ceil((len / res) * 2))
       let prev = -1
       for (let k = 0; k <= steps; k++) {
-        const x = ax + ((cx - ax) * k) / steps - nxo * inset,
-          z = az + ((cz - az) * k) / steps - nzo * inset
-        const y = h(x, z)
+        const bx = ax + ((cx - ax) * k) / steps,
+          bz = az + ((cz - az) * k) / steps
         const dAlong = edgeLength + (len * k) / steps
         const first = pos.length / 3
         for (const w of [0, 1]) {
+          const off = w === 0 ? insetBot : insetTop
+          const x = bx - nxo * off,
+            z = bz - nzo * off
+          const y = h(x, z)
+          const [nx, ny, nz] =
+            w === 0
+              ? [(nxo * 0.72) / nBotLen, 0.694 / nBotLen, (nzo * 0.72) / nBotLen]
+              : [(nxo * 0.45) / nTopLen, 0.893 / nTopLen, (nzo * 0.45) / nTopLen]
           pos.push(x, y, z)
-          nrm.push(nxo, 0, nzo)
+          nrm.push(nx, ny, nz)
           attr.push(rows(x, z), dAlong, 1, w)
           fieldAttr.push(...fieldInfo)
         }

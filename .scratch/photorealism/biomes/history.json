@@ -1,0 +1,135 @@
+{
+  "pkg": "biomes",
+  "updatedAt": "2026-12-07T07:20:47.025Z",
+  "screenshots": [
+    {
+      "shotId": "biomes/env-aerial",
+      "latestRoundId": "round-001",
+      "latestReviewFile": "review-2026-12-07T05-25-28-750Z.json",
+      "latestPhotoFile": "review-2026-12-07T05-25-28-750Z-photo.jpg",
+      "latestScoreOutOf50": 16,
+      "openSuggestions": 3
+    },
+    {
+      "shotId": "biomes/env-coast",
+      "latestRoundId": "round-002",
+      "latestReviewFile": "review-2026-12-07T06-44-11-282Z.json",
+      "latestPhotoFile": "review-2026-12-07T06-44-11-282Z-photo.jpg",
+      "latestScoreOutOf50": 17.8,
+      "openSuggestions": 8
+    },
+    {
+      "shotId": "biomes/env-orbit",
+      "latestRoundId": "round-001",
+      "latestReviewFile": "review-2026-12-07T05-25-28-752Z.json",
+      "latestPhotoFile": "review-2026-12-07T05-25-28-752Z-photo.jpg",
+      "latestScoreOutOf50": 26.9,
+      "openSuggestions": 5
+    },
+    {
+      "shotId": "biomes/env-terminator",
+      "latestRoundId": "round-001",
+      "latestReviewFile": "review-2026-12-07T05-25-28-753Z.json",
+      "latestPhotoFile": "review-2026-12-07T05-25-28-753Z-photo.jpg",
+      "latestScoreOutOf50": 25.1,
+      "openSuggestions": 4
+    }
+  ],
+  "reviews": [
+    {
+      "shotId": "biomes/env-aerial",
+      "roundId": "round-001",
+      "timestamp": "2026-12-07T05:25:28.750Z",
+      "reviewFile": "review-2026-12-07T05-25-28-750Z.json",
+      "photoFile": "review-2026-12-07T05-25-28-750Z-photo.jpg",
+      "scoreOutOf50": 16,
+      "models": [
+        "gemini-4-neon"
+      ],
+      "openSuggestions": 3,
+      "doneSuggestions": 1
+    },
+    {
+      "shotId": "biomes/env-coast",
+      "roundId": "round-001",
+      "timestamp": "2026-12-07T05:25:28.750Z",
+      "reviewFile": "review-2026-12-07T05-25-28-751Z.json",
+      "photoFile": "review-2026-12-07T05-25-28-751Z-photo.jpg",
+      "scoreOutOf50": 13.5,
+      "models": [
+        "gemini-4-neon"
+      ],
+      "openSuggestions": 2,
+      "doneSuggestions": 2
+    },
+    {
+      "shotId": "biomes/env-orbit",
+      "roundId": "round-001",
+      "timestamp": "2026-12-07T05:25:28.750Z",
+      "reviewFile": "review-2026-12-07T05-25-28-752Z.json",
+      "photoFile": "review-2026-12-07T05-25-28-752Z-photo.jpg",
+      "scoreOutOf50": 26.9,
+      "models": [
+        "gemini-4-neon"
+      ],
+      "openSuggestions": 5,
+      "doneSuggestions": 0
+    },
+    {
+      "shotId": "biomes/env-terminator",
+      "roundId": "round-001",
+      "timestamp": "2026-12-07T05:25:28.750Z",
+      "reviewFile": "review-2026-12-07T05-25-28-753Z.json",
+      "photoFile": "review-2026-12-07T05-25-28-753Z-photo.jpg",
+      "scoreOutOf50": 25.1,
+      "models": [
+        "gemini-4-neon"
+      ],
+      "openSuggestions": 4,
+      "doneSuggestions": 0
+    },
+    {
+      "shotId": "biomes/env-coast",
+      "roundId": "round-002",
+      "timestamp": "2026-12-07T06:56:46.939Z",
+      "reviewFile": "review-2026-12-07T06-44-11-282Z.json",
+      "photoFile": "review-2026-12-07T06-44-11-282Z-photo.jpg",
+      "scoreOutOf50": 17.8,
+      "models": [
+        "claude-opus-5-5",
+        "gemini-4-neon"
+      ],
+      "openSuggestions": 8,
+      "doneSuggestions": 0
+    }
+  ],
+  "rounds": [
+    {
+      "roundId": "round-001",
+      "timestamp": "2026-12-07T05:25:28.750Z",
+      "shotCount": 4,
+      "averageScoreOutOf50": 20.4,
+      "averageSpecificOutOf10": 3.6,
+      "averageTotalOutOf60": 23.9,
+      "averageByModel": {
+        "gemini-4-neon": 20.4
+      }
+    },
+    {
+      "roundId": "round-002",
+      "timestamp": "2026-12-07T06:56:46.939Z",
+      "shotCount": 1,
+      "averageScoreOutOf50": 17.8,
+      "averageSpecificOutOf10": 2.7,
+      "averageTotalOutOf60": 20.5,
+      "averageByModel": {
+        "claude-opus-5-5": 16.5,
+        "gemini-4-neon": 19
+      }
+    }
+  ],
+  "totals": {
+    "openSuggestions": 22,
+    "doneSuggestions": 3
+  }
+}

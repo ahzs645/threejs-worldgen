@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>threejs-wave-function-collapse · volume editor</title>
+    <style>
+      html, body { margin: 0; height: 100%; overflow: hidden; background: #c5d3df; font: 12px/1.45 ui-monospace, SFMono-Regular, Menlo, monospace; color: #f2f4f7 }
+      #hud { position: fixed; left: 12px; top: 12px; background: rgba(20, 24, 30, 0.78); backdrop-filter: blur(6px); padding: 10px 12px; border-radius: 6px; pointer-events: none; white-space: pre; z-index: 10; border: 1px solid rgba(255, 255, 255, 0.1) }
+      #toolbar { position: fixed; left: 12px; bottom: 12px; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; background: rgba(20, 24, 30, 0.82); backdrop-filter: blur(6px); padding: 7px 10px; border-radius: 6px; z-index: 10; border: 1px solid rgba(255, 255, 255, 0.1) }
+      #toolbar button, #toolbar select { font: inherit; color: #eef2f6; background: rgba(255, 255, 255, 0.1); border: 1px solid rgba(255, 255, 255, 0.16); border-radius: 4px; padding: 3px 8px; cursor: pointer }
+      #toolbar button.active { background: #4a6b82; border-color: #8ab4cf; color: #fff }
+      #toolbar button:hover { background: rgba(255, 255, 255, 0.2) }
+      #toolbar .sep { width: 1px; height: 16px; background: rgba(255, 255, 255, 0.16); margin: 0 2px }
+      #toolbar .hint { color: #b7c2cc; font-size: 11px; margin-left: 4px }
+    </style>
+  </head>
+  <body>
+    <div id="hud">loading volume editor…</div>
+    <div id="toolbar">
+      <button data-tool="add" class="active" title="Click surface or ground to add a volume point">Add point</button>
+      <button data-tool="remove" title="Click building to remove a volume point">Remove point</button>
+      <button data-tool="footprint" title="Click/drag ground to paint a building column">Paint footprint</button>
+      <span class="sep"></span>
+      <select id="preset-select" title="Massing preset">
+        <option value="courtyard">Courtyard block</option>
+        <option value="stepped">Stepped tower</option>
+        <option value="plaza">L-shape plaza</option>
+        <option value="twins">Twin slabs</option>
+      </select>
+      <button id="btn-reseed">Next seed</button>
+      <button id="btn-colliders">Colliders</button>
+      <button id="btn-points">Points</button>
+      <span class="hint">Shift+click: remove · drag: orbit · wheel: zoom</span>
+    </div>
+    <script type="module" src="./volume-editor.ts"></script>
+  </body>
+</html>

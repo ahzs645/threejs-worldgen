@@ -1,0 +1,237 @@
+{
+  "shotId": "trees/fg-forest-understory",
+  "pkg": "trees",
+  "scene": "scatter/vanilla/scatter.html",
+  "url": "scatter/vanilla/scatter.html?cam=14,3.4,24,0,4,0",
+  "kind": "foreground",
+  "subject": "Low-angle forest interior showing bark relief, branch fork geometry, ferns, shrubs, boulders, and needle litter",
+  "sourceFiles": [
+    "packages/trees/src/tree.ts",
+    "packages/trees/src/materials.ts",
+    "packages/trees/src/rocks.ts",
+    "packages/trees/src/impostors.ts",
+    "example/scatter/vanilla/scatter.ts"
+  ],
+  "roundId": "round-001",
+  "timestamp": "2026-12-07T05:25:28.750Z",
+  "reviewTimestamp": "2026-12-07T05-25-28-750Z",
+  "photo": "review-2026-12-07T05-25-28-750Z-photo.jpg",
+  "averageScoreOutOf50": 21.2,
+  "reviewsByModel": {
+    "gemini-4-neon": {
+      "model": "gemini-4-neon",
+      "timestamp": "2026-12-07T05:25:28.750Z",
+      "scoreOutOf50": 21.2,
+      "maxScore": 50,
+      "percent": 42.4,
+      "questions": [
+        {
+          "id": "lighting_contrast_shadow",
+          "factor": "Lighting & Shadow Contrast",
+          "maxScore": 5,
+          "score": 2.5,
+          "rationale": "Dappled sunlight produces believable light-and-shadow patches across the forest floor and brightens upper canopy gaps, but close-up lighting suffers from visible diagonal shadow-acne / PCF depth quantization stripes across the foreground ground and right-hand leaf blades (caused by the 220 m shadow frustum and -0.00035 bias / 0.04 normalBias in example/shared/demo-world.ts), and the foreground shrub lacks crisp contact darkening."
+        },
+        {
+          "id": "grounding_contact_shadows",
+          "factor": "Grounding & Contact AO",
+          "maxScore": 5,
+          "score": 1.5,
+          "rationale": "At bottom center, the multi-stem foreground shrub emerges from smooth dirt with a harsh V-shaped split at y = 0 and no root collar, soil mound, contact AO, or litter skirt around its base; background trunks similarly meet the flat ground plane abruptly."
+        },
+        {
+          "id": "material_pbr_response",
+          "factor": "PBR Material Differentiation",
+          "maxScore": 5,
+          "score": 2.2,
+          "rationale": "Bark (roughness 0.84-0.96) and foliage show coarse matte vs semi-waxy differentiation and subtle backlit translucency, yet close-up shrub leaf cards read like flat matte paper cutouts without crisp cuticle specular highlights, backface undersides turn oddly pale blue-grey under DoubleSide spherical normals + SSS wrap, and the bare mud floor lacks dry-litter vs damp-soil specular breakup."
+        },
+        {
+          "id": "micro_detail_texture_scale",
+          "factor": "Micro-Detail & Texture Scale",
+          "maxScore": 5,
+          "score": 1.8,
+          "rationale": "Severe scale breakdown at 1-3 m range: tube-mesh.ts scales UV v inversely with base radius, compressing full-sized oak bark fissures onto 5 cm shrub stems into noisy high-contrast speckles (visible on the right vertical branch), while the non-grass forest floor shader in example/shared/shared.ts smears out into blurry brown fBm noise with zero crisp individual pine needles, twigs, or leaves."
+        },
+        {
+          "id": "geometry_silhouette_proportions",
+          "factor": "Geometry & Silhouette Fidelity",
+          "maxScore": 5,
+          "score": 2.3,
+          "rationale": "Branch curves and background tree forks are organic, yet up close the shrub foliage is built from flat 4-vertex quad cards using the repetitive symmetrical 'broad' pinnate texture, and the bottom-left fern (generateFern) uses a constant-width 8-segment folded ribbon on a tiny 4-sided stub with coarse polygonal edges."
+        },
+        {
+          "id": "anti_tiling_artifact_freedom",
+          "factor": "Anti-Tiling & Artifact Freedom",
+          "maxScore": 5,
+          "score": 2,
+          "rationale": "Fine parallel diagonal shadow-acne striping visibly scars both the foreground brown ground and close-up leaf surfaces, and the symmetrical pinnate 'broad' leaf spray pattern repeats identifiably across nearly every foreground card."
+        },
+        {
+          "id": "atmosphere_sky_depth",
+          "factor": "Atmosphere & Aerial Depth",
+          "maxScore": 5,
+          "score": 2.4,
+          "rationale": "Layered dark trunks, midground canopy silhouettes, and bright sky slivers through upper foliage gaps give readable forest interior depth, though the tight camera framing shows almost no aerial haze gradient or volumetric light shafts separating foreground from background."
+        },
+        {
+          "id": "color_albedo_tonemapping",
+          "factor": "Natural Albedos & Tonemapping",
+          "maxScore": 5,
+          "score": 2.7,
+          "rationale": "Albedos stay in plausible natural greens and earth browns without cartoonish saturation, and ACES filmic tonemapping keeps upper sky highlights controlled, though foreground shadows feel slightly muddy brown-grey and underside shrub leaves skew too pale cool-grey."
+        },
+        {
+          "id": "scene_density_composition",
+          "factor": "Scene Detail Density & Transitions",
+          "maxScore": 5,
+          "score": 1.8,
+          "rationale": "Despite targeting bark relief, branch forks, ferns, shrubs, boulders, and needle litter, zero boulders/rocks, grass tufts, fallen logs, or 3D litter appear anywhere in frame; the camera sits awkwardly 1.5 m from a single shrub's split stem base over mostly empty brown dirt."
+        },
+        {
+          "id": "photographic_plausibility",
+          "factor": "Overall Photographic Plausibility",
+          "maxScore": 5,
+          "score": 2,
+          "rationale": "The bare blurred mud floor, diagonal shadow striping, flat paper-like pinnate leaf cards, and pinched V-split shrub base read unmistakably as a real-time CG vegetation scene rather than a forest photograph."
+        }
+      ],
+      "specificQuestions": [
+        {
+          "question": "How convincingly do close-up bark relief and multi-stem branch collars hold up at 1-3 m understory distance?",
+          "score": 1.8,
+          "answer": "Poorly: thin shrub stems inherit scaled-down oak furrow UV frequencies that turn into speckled spots on the right stem, and stems diverge right at y = 0 in a sharp V-gap with no shared rootstock or soil collar."
+        },
+        {
+          "question": "Do close-up shrub leaf cards and ferns avoid reading as flat quad cutouts or stiff strips?",
+          "score": 1.8,
+          "answer": "No: broadleaf cards are flat 4-vertex quads with symmetrical pinnate sprays and overly pale cool undersides, and the lower-left fern frond has a constant-width 8-segment strip silhouette."
+        },
+        {
+          "question": "Does the forest floor exhibit crisp multi-scale needle/leaf litter, boulders, and natural understory stratification?",
+          "score": 1.5,
+          "answer": "No: the procedural ground shader blurs into smooth muddy-brown blobs with no recognizable needles or twigs, and no boulders, scree, or grass tufts appear in the frame."
+        }
+      ],
+      "summary": "Background forest trunks and dappled sunlight establish a credible woodland silhouette, but close-up understory inspection exposes severe grounding, scale, and material gaps: a V-split shrub base emerging from bare blurred mud, UV-compressed speckled bark on thin stems, flat leaf-card cutouts with pale undersides, constant-width fern strips, diagonal shadow-acne striping across leaves and soil, and a complete absence of boulders and crisp needle litter.",
+      "defectsObserved": [
+        "Foreground multi-stem shrub (`species.shrub`) splits into diverging tubes right at y = 0 with an ungrounded V-gap and no rootstock or soil mound.",
+        "Diagonal parallel shadow-acne striping across both the foreground brown ground and right-side shrub leaves (`shadowHalf = 110`, `bias = -0.00035`, `normalBias = 0.04`).",
+        "High-frequency speckled bark noise on thin foreground shrub stems due to UV `vScale` scaling inversely with base radius in `addTube`.",
+        "Flat 4-vertex broadleaf cards with symmetrical 'broad' pinnate texture and pale grey-blue DoubleSide undersides.",
+        "Lower-left fern (`generateFern`) uses constant-width 8-segment ribbon geometry (`width: () => length * 0.42`) without lanceolate tapering or woody petiole bases.",
+        "Forest floor (`createGroundMaterial` without grass) lacks crisp pine-needle/leaf litter detail and zero boulders or tufts appear in the shot."
+      ]
+    }
+  },
+  "suggestions": [
+    {
+      "id": "sugg-trees-98f6bfa606",
+      "shotId": "trees/fg-forest-understory",
+      "title": "Scale bark detail by physical stem radius, honor barkStyle, and ground multi-stem shrub bases",
+      "category": "material",
+      "targetFiles": [
+        "packages/trees/src/materials.ts",
+        "packages/trees/src/space-colonization.ts",
+        "packages/trees/src/tree.ts",
+        "packages/trees/src/tube-mesh.ts"
+      ],
+      "description": "Thin foreground shrub stems show compressed speckled cheetah-like bark noise because `addTube` scales `vScale = 1 / (2 * Math.PI * r0)` while `createBarkMaterial` applies full-contrast oak furrow frequencies regardless of stem thickness or `barkStyle`. Meanwhile `growSkeleton` launches all `stems > 1` from `(0, 0, 0)` with lean `0.5`, creating an exposed V-split right at the ground.",
+      "codebaseChange": "In `packages/trees/src/materials.ts` (`createBarkMaterial`), modulate furrow contrast and `bumpedNormal` strength by tube/branch thickness (or use `positionGeometry` Y/arc-length scaled smoothly so thin twigs become finer smooth woody bark rather than compressed oak fissures) and branch the TSL relief by `p.barkStyle`. In `packages/trees/src/space-colonization.ts` (`growSkeleton`) and `packages/trees/src/tree.ts` (`addBranches`), for `stems > 1` grow a short shared flared basal rootstock/collar (`0..trunkHeight * 0.45`) and sink all basal stem origins `-0.18 m` below `y = 0` with basal collar AO darkening.",
+      "expectedBenefit": 8,
+      "effort": 3,
+      "proposedByModels": [
+        "gemini-4-neon"
+      ],
+      "firstSeenRound": "round-001",
+      "lastSeenRound": "round-001",
+      "lastUpdated": "2026-12-07T05:25:28.750Z",
+      "seenCount": 1,
+      "status": "open",
+      "rank": 156,
+      "fileGroup": null,
+      "implementedInCommit": null,
+      "mergedIntoId": null
+    },
+    {
+      "id": "sugg-trees-fef06c8212",
+      "shotId": "trees/fg-forest-understory",
+      "title": "Add 3D leaf-card camber, backface shading differentiation, and tapered fern fronds",
+      "category": "geometry",
+      "targetFiles": [
+        "packages/trees/src/leaves.ts",
+        "packages/trees/src/materials.ts",
+        "packages/trees/src/special.ts"
+      ],
+      "description": "Close-up shrub cards read as flat planar stickers with pale undersides, and the lower-left fern frond reads as a constant-width folded polygon strip.",
+      "codebaseChange": "In `packages/trees/src/leaves.ts` (`addLeafCards`), subdivide high-detail broadleaf cards (`detail >= 0.7`) into a 3x2 folded/cambered mesh (midrib crease + subtle longitudinal arch) with small roll/pitch jitter. In `packages/trees/src/materials.ts` (`createLeafMaterial`), distinguish front vs back faces via `frontFacing` so upper faces retain glossy cuticle speculars (`roughness ~0.34`) while undersides are slightly warmer, matte (`roughness ~0.72`), and free of over-bright sky ambient wash. In `packages/trees/src/special.ts` (`generateFern`), replace `width: () => length * 0.42` with a tapered profile `length * 0.44 * Math.sin(Math.PI * Math.pow(v, 0.75))`, raise longitudinal segments (`Math.max(6, Math.round(14 * detail))`), and add a dark woody rachis base plus 2-3 drooping brown outer fronds.",
+      "expectedBenefit": 8,
+      "effort": 3,
+      "proposedByModels": [
+        "gemini-4-neon"
+      ],
+      "firstSeenRound": "round-001",
+      "lastSeenRound": "round-001",
+      "lastUpdated": "2026-12-07T05:25:28.750Z",
+      "seenCount": 1,
+      "status": "open",
+      "rank": 157,
+      "fileGroup": null,
+      "implementedInCommit": null,
+      "mergedIntoId": null
+    },
+    {
+      "id": "sugg-trees-27484a61b4",
+      "shotId": "trees/fg-forest-understory",
+      "title": "Eliminate foreground shadow-acne striping on terrain and double-sided foliage",
+      "category": "lighting",
+      "targetFiles": [
+        "example/shared/demo-world.ts",
+        "example/shared/shared.ts",
+        "packages/trees/src/materials.ts"
+      ],
+      "description": "Parallel diagonal shadow-acne stripes appear across the foreground brown dirt and close-up leaf blades because the 220 m wide shadow box (`shadowHalf = 110`, `far = 600`) with `bias = -0.00035` and `normalBias = 0.04` undersamples close-range thin geometry.",
+      "codebaseChange": "In `example/shared/demo-world.ts` and `example/shared/shared.ts`, tighten the directional shadow ortho frustum (`shadowHalf` 55-70 m or split near/far tight around `shadowDistance`, e.g. `near: 40, far: 380`) and tune `sun.shadow.bias = -0.00012` / `normalBias = 0.025` with `PCFShadowMap` radius 2.5; in `packages/trees/src/materials.ts` (`createLeafMaterial`), set `shadowSide: FrontSide` (or subtle vertex bias) to stop double-sided cards self-acneing.",
+      "expectedBenefit": 7,
+      "effort": 2,
+      "proposedByModels": [
+        "gemini-4-neon"
+      ],
+      "firstSeenRound": "round-001",
+      "lastSeenRound": "round-001",
+      "lastUpdated": "2026-12-07T05:25:28.750Z",
+      "seenCount": 1,
+      "status": "open",
+      "rank": 228,
+      "fileGroup": null,
+      "implementedInCommit": null,
+      "mergedIntoId": null
+    },
+    {
+      "id": "sugg-trees-45042d8bb9",
+      "shotId": "trees/fg-forest-understory",
+      "title": "Synthesize crisp forest-floor needle/leaf litter and populate understory boulders and tufts",
+      "category": "scene-detail",
+      "targetFiles": [
+        "example/scatter/vanilla/scatter.ts",
+        "example/shared/shared.ts"
+      ],
+      "description": "The forest ground looks like smooth blurry mud with zero recognizable pine needles, twigs, or rocks in frame.",
+      "codebaseChange": "In `example/shared/shared.ts` (`createGroundMaterial` non-grass branch), replace isotropic `nNeedle` noise with multi-orientation anisotropic needle/twig/leaf-litter streak layers gated by `resolved(0.05)` plus high-frequency pebble normal bump and deeper humus crevice AO. In `example/scatter/vanilla/scatter.ts`, add `pebble`, `scree`, `tallGrassTuft`, and `dwarfShrub` to `set` and raise `boulder`/`rock` local cluster density so moss-capped boulders, scree, and tufts populate the understory.",
+      "expectedBenefit": 9,
+      "effort": 3,
+      "proposedByModels": [
+        "gemini-4-neon"
+      ],
+      "firstSeenRound": "round-001",
+      "lastSeenRound": "round-001",
+      "lastUpdated": "2026-12-07T05:25:28.750Z",
+      "seenCount": 1,
+      "status": "open",
+      "rank": 70,
+      "fileGroup": null,
+      "implementedInCommit": null,
+      "mergedIntoId": null
+    }
+  ]
+}

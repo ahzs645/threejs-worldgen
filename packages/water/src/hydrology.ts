@@ -1,4 +1,8 @@
 import type { FlattenPath, LocalFrame } from 'threejs-biomes'
+import { fillDepressions, flowAccumulation, flowReceivers, monotoneBed } from 'threejs-heightfield'
+
+// The routing primitives live in heightfield (so biomes can route without depending on water); re-exported here.
+export { fillDepressions, flowAccumulation, flowReceivers, monotoneBed }
 
 /**
  * Drainage-basin hydrology for bounded maps: fill depressions, route flow downhill, accumulate it,
@@ -180,118 +184,6 @@ export function sampleGrid(height: (x: number, z: number) => number, region: Hyd
 
 const DC = [1, 1, 0, -1, -1, -1, 0, 1]
 const DR = [0, 1, 1, 1, 0, -1, -1, -1]
-const DIST = [1, Math.SQRT2, 1, Math.SQRT2, 1, Math.SQRT2, 1, Math.SQRT2]
-
-/**
- * Priority-Flood depression filling (Barnes, Lehman & Mulla 2014). Every cell is raised to the
- * lowest level water there could spill out at, through the map edge or into the sea. With
- * `epsilon > 0` filled flats also get a tiny gradient (Priority-Flood+ε), so every cell has a strictly
- * lower neighbour and flow routing never gets stuck.
- */
-export function fillDepressions(
-  heights: ArrayLike<number>,
-  cols: number,
-  rows: number,
-  epsilon = 0,
-  seaLevel = -Infinity
-): Float64Array {
-  const n = cols * rows
-  const filled = Float64Array.from(heights)
-  const closed = new Uint8Array(n)
-  const open = new MinHeap(n)
-  const pit = new Int32Array(n)
-  let pitHead = 0,
-    pitTail = 0
-  for (let i = 0; i < n; i++) {
-    const c = i % cols,
-      r = (i / cols) | 0
-    if (c === 0 || r === 0 || c === cols - 1 || r === rows - 1 || filled[i] <= seaLevel) {
-      closed[i] = 1
-      open.push(filled[i], i)
-    }
-  }
-  while (pitHead < pitTail || open.size) {
-    const i = pitHead < pitTail ? pit[pitHead++] : open.pop()
-    const c = i % cols,
-      r = (i / cols) | 0
-    for (let d = 0; d < 8; d++) {
-      const nc = c + DC[d],
-        nr = r + DR[d]
-      if (nc < 0 || nr < 0 || nc >= cols || nr >= rows) continue
-      const j = nr * cols + nc
-      if (closed[j]) continue
-      closed[j] = 1
-      if (filled[j] <= filled[i]) {
-        filled[j] = filled[i] + epsilon
-        pit[pitTail++] = j
-      } else {
-        open.push(filled[j], j)
-      }
-    }
-  }
-  return filled
-}
-
-/**
- * D8 flow routing: each cell drains to its steepest strictly-lower neighbour, or is an outlet (−1).
- * Sea cells (at or below `seaLevel` in the unfilled `heights`) are always outlets.
- */
-export function flowReceivers(
-  filled: ArrayLike<number>,
-  cols: number,
-  rows: number,
-  heights: ArrayLike<number> = filled,
-  seaLevel = -Infinity
-): Int32Array {
-  const receivers = new Int32Array(cols * rows).fill(-1)
-  for (let r = 0; r < rows; r++) {
-    for (let c = 0; c < cols; c++) {
-      const i = r * cols + c
-      if (heights[i] <= seaLevel) continue
-      let best = -1,
-        steepest = 0
-      for (let d = 0; d < 8; d++) {
-        const nc = c + DC[d],
-          nr = r + DR[d]
-        if (nc < 0 || nr < 0 || nc >= cols || nr >= rows) continue
-        const j = nr * cols + nc
-        const slope = (filled[i] - filled[j]) / DIST[d]
-        if (slope > steepest) {
-          steepest = slope
-          best = j
-        }
-      }
-      receivers[i] = best
-    }
-  }
-  return receivers
-}
-
-/**
- * Flow accumulation: each cell's own `cellArea` plus everything upstream of it. Also returns the
- * cells in upstream-to-downstream order (a topological order of the drainage tree).
- */
-export function flowAccumulation(
-  receivers: Int32Array,
-  cellArea = 1
-): { accumulation: Float64Array; order: Int32Array } {
-  const n = receivers.length
-  const inflow = new Int32Array(n)
-  for (let i = 0; i < n; i++) if (receivers[i] >= 0) inflow[receivers[i]]++
-  const order = new Int32Array(n)
-  let head = 0,
-    tail = 0
-  for (let i = 0; i < n; i++) if (inflow[i] === 0) order[tail++] = i
-  const acc = new Float64Array(n).fill(cellArea)
-  while (head < tail) {
-    const i = order[head++]
-    const j = receivers[i]
-    if (j < 0) continue
-    acc[j] += acc[i]
-    if (--inflow[j] === 0) order[tail++] = j
-  }
-  return { accumulation: acc, order }
-}
 
 /** Runs the whole analysis on a sampled grid: filling, routing, accumulation, lakes and rivers. */
 export function analyzeHydrology(grid: HydrologyGrid, input: Partial<HydrologyOptions> = {}): HydrologyResult {
@@ -442,16 +334,148 @@ export function computeHydrology(
 export type ModifierFrame = Pick<LocalFrame, 'origin' | 'up' | 'basePoint'>
 
 /**
- * Height modifiers that carve the rivers into a world: `path` modifiers along each river with
- * descending bed heights. Add them with `world.addModifier(m)` (or `world.set({ modifiers })`). Pass
- * the frame the heights were sampled in; on a planet, points are projected onto the sphere and
- * heights converted to elevations, as the world expects.
+ * Height modifiers that depress shallow lake basins below their water level so terrain mesh
+ * interpolation and ground detail never poke through or z-fight with the lake surface.
+ * Interior basin cells get at least `clearance` metres of depth (default `0.25 m`) while dry rim
+ * cells outside the lake mask stay untouched.
+ */
+export function lakeModifiers(result: HydrologyResult, frame?: ModifierFrame, clearance = 0.45): FlattenPath[] {
+  const { cols, rows, cellSize: cs, x0, z0, heights } = result.grid
+  const cSafe = Math.max(0.15, clearance)
+  const depthCutoff = Math.max(1.0, cSafe * 3)
+  const out: FlattenPath[] = []
+
+  const emitRuns = (
+    bw: number,
+    bh: number,
+    c0: number,
+    r0: number,
+    selected: Uint8Array,
+    target: number,
+    width: number,
+    falloff: number
+  ) => {
+    const pushRun = (pts: [number, number, number, number][]) => {
+      if (pts.length === 1) {
+        const p = pts[0]
+        // FlattenPath requires at least two points to form a segment.
+        const eps = cs * 0.01
+        const pA = toModifierPoint(frame, p[0] - eps, p[2], p[3])
+        const pB = toModifierPoint(frame, p[0] + eps, p[2], p[3])
+        out.push({ type: 'path', points: [pA, pB], width, falloff })
+      } else if (pts.length >= 2) {
+        out.push({ type: 'path', points: pts, width, falloff })
+      }
+    }
+    // Horizontal runs
+    for (let r = 0; r < bh; r++) {
+      let c = 0
+      while (c < bw) {
+        while (c < bw && !selected[r * bw + c]) c++
+        if (c >= bw) break
+        const pts: [number, number, number, number][] = []
+        const z = z0 + (r0 + r) * cs
+        while (c < bw && selected[r * bw + c]) {
+          const x = x0 + (c0 + c) * cs
+          pts.push([x, 0, z, target])
+          c++
+        }
+        if (pts.length === 1) {
+          pushRun(pts)
+        } else {
+          out.push({
+            type: 'path',
+            points: pts.map((p) => toModifierPoint(frame, p[0], p[2], p[3])),
+            width,
+            falloff
+          })
+        }
+      }
+    }
+    // Vertical runs (bridges consecutive rows across cell midpoints; skip 1-cell runs already emitted horizontally)
+    for (let c = 0; c < bw; c++) {
+      let r = 0
+      while (r < bh) {
+        while (r < bh && !selected[r * bw + c]) r++
+        if (r >= bh) break
+        const rStart = r
+        while (r < bh && selected[r * bw + c]) r++
+        if (r - rStart < 2) continue
+        const x = x0 + (c0 + c) * cs
+        const pts: [number, number, number, number][] = []
+        for (let rr = rStart; rr < r; rr++) {
+          pts.push(toModifierPoint(frame, x, z0 + (r0 + rr) * cs, target))
+        }
+        out.push({ type: 'path', points: pts, width, falloff })
+      }
+    }
+  }
+
+  for (const lake of result.lakes) {
+    const [c0, r0, bw, bh] = lake.bounds
+    const centre = (r0 + ((bh - 1) >> 1)) * cols + c0 + ((bw - 1) >> 1)
+    const topHead = result.geoid ? lake.level + result.geoid[centre] : lake.level
+    const interior = new Uint8Array(bw * bh)
+    for (let r = 0; r < bh; r++) {
+      for (let c = 0; c < bw; c++) {
+        if (!lake.mask[r * bw + c]) continue
+        const gc = c0 + c,
+          gr = r0 + r
+        if (gc < 0 || gr < 0 || gc >= cols || gr >= rows) continue
+        const gi = gr * cols + gc
+        const cellLevel = result.geoid ? Math.min(lake.level, topHead - result.geoid[gi]) : lake.level
+        if (heights[gi] <= cellLevel - depthCutoff) continue
+        let allNeighbors = true
+        for (let dr = -1; dr <= 1 && allNeighbors; dr++) {
+          for (let dc = -1; dc <= 1; dc++) {
+            const rr = r + dr,
+              cc = c + dc
+            if (rr < 0 || cc < 0 || rr >= bh || cc >= bw || !lake.mask[rr * bw + cc]) {
+              allNeighbors = false
+              break
+            }
+          }
+        }
+        if (allNeighbors) interior[r * bw + c] = 1
+      }
+    }
+    const outerRing = new Uint8Array(bw * bh)
+    const deepCore = new Uint8Array(bw * bh)
+    for (let r = 0; r < bh; r++) {
+      for (let c = 0; c < bw; c++) {
+        if (!interior[r * bw + c]) continue
+        let allInterior = true
+        for (let dr = -1; dr <= 1 && allInterior; dr++) {
+          for (let dc = -1; dc <= 1; dc++) {
+            const rr = r + dr,
+              cc = c + dc
+            if (rr < 0 || cc < 0 || rr >= bh || cc >= bw || !interior[rr * bw + cc]) {
+              allInterior = false
+              break
+            }
+          }
+        }
+        if (allInterior) deepCore[r * bw + c] = 1
+        else outerRing[r * bw + c] = 1
+      }
+    }
+    emitRuns(bw, bh, c0, r0, outerRing, lake.level - Math.max(0.2, cSafe * 0.48), cs * 0.48, cs * 2.4)
+    emitRuns(bw, bh, c0, r0, deepCore, lake.level - cSafe, cs * 0.55, cs * 2.4)
+  }
+  return out
+}
+
+/**
+ * Height modifiers that carve the rivers and shallow lake basins into a world: `path` modifiers
+ * along each lakebed and river with descending bed heights. Add them with `world.addModifier(m)`
+ * (or `world.set({ modifiers })`). Pass the frame the heights were sampled in; on a planet, points
+ * are projected onto the sphere and heights converted to elevations, as the world expects.
  * @param chunk Points per modifier. Each modifier has one width, so rivers are split to widen downstream.
  */
 export function riverModifiers(result: HydrologyResult, frame?: ModifierFrame, chunk = 8): FlattenPath[] {
   const o = result.options
   const cs = result.grid.cellSize
-  const out: FlattenPath[] = []
+  const out: FlattenPath[] = lakeModifiers(result, frame)
   const step = Math.max(2, Math.floor(chunk))
   for (const river of result.rivers) {
     for (let a = 0; a < river.points.length - 1; a += step - 1) {
@@ -493,8 +517,11 @@ function toModifierPoint(
 
 /** Water at a point, from {@link waterAt} or {@link hydrologyWaterAt}. */
 export interface WaterSample {
-  /** What kind of water is here. */
-  kind: 'none' | 'sea' | 'lake' | 'river'
+  /**
+   * What kind of water is here (`creek`: a `threejs-biomes` creek channel, see `World.creekAt`; `pond`: a pond in a
+   * hollow, see `World.wetlandAt`).
+   */
+  kind: 'none' | 'sea' | 'lake' | 'river' | 'creek' | 'pond'
   /** Water surface height (frame-local y), or NaN where dry. */
   level: number
   /** Water depth (surface minus ground), metres; 0 where dry. */
@@ -593,50 +620,4 @@ function smoothPath(path: RiverPath, passes: number): RiverPath {
 
 function stripUndefined<T extends object>(o: T): T {
   return Object.fromEntries(Object.entries(o).filter(([, v]) => v !== undefined)) as T
-}
-
-/** Binary min-heap of (key, index) pairs in typed arrays. */
-class MinHeap {
-  size = 0
-  private keys: Float64Array
-  private items: Int32Array
-  constructor(capacity: number) {
-    this.keys = new Float64Array(Math.max(1, capacity))
-    this.items = new Int32Array(Math.max(1, capacity))
-  }
-  push(key: number, item: number) {
-    let i = this.size++
-    const k = this.keys,
-      it = this.items
-    while (i > 0) {
-      const parent = (i - 1) >> 1
-      if (k[parent] <= key) break
-      k[i] = k[parent]
-      it[i] = it[parent]
-      i = parent
-    }
-    k[i] = key
-    it[i] = item
-  }
-  pop(): number {
-    const k = this.keys,
-      it = this.items
-    const top = it[0]
-    const n = --this.size
-    const key = k[n],
-      item = it[n]
-    let i = 0
-    while (true) {
-      let c = 2 * i + 1
-      if (c >= n) break
-      if (c + 1 < n && k[c + 1] < k[c]) c++
-      if (k[c] >= key) break
-      k[i] = k[c]
-      it[i] = it[c]
-      i = c
-    }
-    k[i] = key
-    it[i] = item
-    return top
-  }
 }

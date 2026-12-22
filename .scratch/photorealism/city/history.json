@@ -1,0 +1,156 @@
+{
+  "pkg": "city",
+  "updatedAt": "2026-12-07T07:20:47.026Z",
+  "screenshots": [
+    {
+      "shotId": "city/env-metropolis-night",
+      "latestRoundId": "round-001",
+      "latestReviewFile": "review-2026-12-07T05-25-28-750Z.json",
+      "latestPhotoFile": "review-2026-12-07T05-25-28-750Z-photo.jpg",
+      "latestScoreOutOf50": 15,
+      "openSuggestions": 4
+    },
+    {
+      "shotId": "city/env-town-aerial",
+      "latestRoundId": "round-001",
+      "latestReviewFile": "review-2026-12-07T05-25-28-751Z.json",
+      "latestPhotoFile": "review-2026-12-07T05-25-28-751Z-photo.jpg",
+      "latestScoreOutOf50": 22.5,
+      "openSuggestions": 3
+    },
+    {
+      "shotId": "city/env-town-snow",
+      "latestRoundId": "round-001",
+      "latestReviewFile": "review-2026-12-07T05-25-28-752Z.json",
+      "latestPhotoFile": "review-2026-12-07T05-25-28-752Z-photo.jpg",
+      "latestScoreOutOf50": 21,
+      "openSuggestions": 4
+    },
+    {
+      "shotId": "city/fg-farmstead",
+      "latestRoundId": "round-002",
+      "latestReviewFile": "review-2026-12-07T06-45-17-652Z.json",
+      "latestPhotoFile": "review-2026-12-07T06-45-17-652Z-photo.jpg",
+      "latestScoreOutOf50": 24.5,
+      "openSuggestions": 8
+    },
+    {
+      "shotId": "city/fg-town-street",
+      "latestRoundId": "round-001",
+      "latestReviewFile": "review-2026-12-07T05-25-28-754Z.json",
+      "latestPhotoFile": "review-2026-12-07T05-25-28-754Z-photo.jpg",
+      "latestScoreOutOf50": 24.7,
+      "openSuggestions": 4
+    }
+  ],
+  "reviews": [
+    {
+      "shotId": "city/env-metropolis-night",
+      "roundId": "round-001",
+      "timestamp": "2026-12-07T05:25:28.750Z",
+      "reviewFile": "review-2026-12-07T05-25-28-750Z.json",
+      "photoFile": "review-2026-12-07T05-25-28-750Z-photo.jpg",
+      "scoreOutOf50": 15,
+      "models": [
+        "gemini-4-neon"
+      ],
+      "openSuggestions": 4,
+      "doneSuggestions": 0
+    },
+    {
+      "shotId": "city/env-town-aerial",
+      "roundId": "round-001",
+      "timestamp": "2026-12-07T05:25:28.750Z",
+      "reviewFile": "review-2026-12-07T05-25-28-751Z.json",
+      "photoFile": "review-2026-12-07T05-25-28-751Z-photo.jpg",
+      "scoreOutOf50": 22.5,
+      "models": [
+        "gemini-4-neon"
+      ],
+      "openSuggestions": 3,
+      "doneSuggestions": 1
+    },
+    {
+      "shotId": "city/env-town-snow",
+      "roundId": "round-001",
+      "timestamp": "2026-12-07T05:25:28.750Z",
+      "reviewFile": "review-2026-12-07T05-25-28-752Z.json",
+      "photoFile": "review-2026-12-07T05-25-28-752Z-photo.jpg",
+      "scoreOutOf50": 21,
+      "models": [
+        "gemini-4-neon"
+      ],
+      "openSuggestions": 4,
+      "doneSuggestions": 0
+    },
+    {
+      "shotId": "city/fg-farmstead",
+      "roundId": "round-001",
+      "timestamp": "2026-12-07T05:25:28.750Z",
+      "reviewFile": "review-2026-12-07T05-25-28-753Z.json",
+      "photoFile": "review-2026-12-07T05-25-28-753Z-photo.jpg",
+      "scoreOutOf50": 11.8,
+      "models": [
+        "gemini-4-neon"
+      ],
+      "openSuggestions": 2,
+      "doneSuggestions": 2
+    },
+    {
+      "shotId": "city/fg-town-street",
+      "roundId": "round-001",
+      "timestamp": "2026-12-07T05:25:28.750Z",
+      "reviewFile": "review-2026-12-07T05-25-28-754Z.json",
+      "photoFile": "review-2026-12-07T05-25-28-754Z-photo.jpg",
+      "scoreOutOf50": 24.7,
+      "models": [
+        "gemini-4-neon"
+      ],
+      "openSuggestions": 4,
+      "doneSuggestions": 0
+    },
+    {
+      "shotId": "city/fg-farmstead",
+      "roundId": "round-002",
+      "timestamp": "2026-12-07T06:56:46.939Z",
+      "reviewFile": "review-2026-12-07T06-45-17-652Z.json",
+      "photoFile": "review-2026-12-07T06-45-17-652Z-photo.jpg",
+      "scoreOutOf50": 24.5,
+      "models": [
+        "claude-opus-5-5",
+        "gemini-4-neon"
+      ],
+      "openSuggestions": 8,
+      "doneSuggestions": 0
+    }
+  ],
+  "rounds": [
+    {
+      "roundId": "round-001",
+      "timestamp": "2026-12-07T05:25:28.750Z",
+      "shotCount": 5,
+      "averageScoreOutOf50": 19,
+      "averageSpecificOutOf10": 2.6,
+      "averageTotalOutOf60": 21.6,
+      "averageByModel": {
+        "gemini-4-neon": 19
+      }
+    },
+    {
+      "roundId": "round-002",
+      "timestamp": "2026-12-07T06:56:46.939Z",
+      "shotCount": 1,
+      "averageScoreOutOf50": 24.5,
+      "averageSpecificOutOf10": 3.7,
+      "averageTotalOutOf60": 28.2,
+      "averageByModel": {
+        "claude-opus-5-5": 26,
+        "gemini-4-neon": 23
+      }
+    }
+  ],
+  "totals": {
+    "openSuggestions": 25,
+    "doneSuggestions": 3
+  }
+}

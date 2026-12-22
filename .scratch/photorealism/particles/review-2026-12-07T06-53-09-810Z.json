@@ -1,0 +1,470 @@
+{
+  "shotId": "particles/fg-mpm-lava-night",
+  "pkg": "particles",
+  "scene": "particles/vanilla/mpm-lava.html",
+  "url": "particles/vanilla/mpm-lava.html?night",
+  "kind": "foreground",
+  "subject": "Night lava flow illuminating volcanic fissure walls via dynamic magma point lights and sparks",
+  "sourceFiles": [
+    "packages/particles/src/system.ts",
+    "packages/particles/src/fluid-surface.ts",
+    "packages/particles/src/mpm-snow.ts",
+    "packages/particles/src/mpm-water.ts",
+    "packages/particles/src/mpm-lava.ts",
+    "example/particles/shared/mpm-scene.ts",
+    "example/particles/shared/mpm-snow-scene.ts",
+    "example/particles/shared/mpm-water-scene.ts",
+    "example/particles/shared/mpm-lava-scene.ts",
+    "example/particles/vanilla/particles.ts"
+  ],
+  "roundId": "round-002",
+  "timestamp": "2026-12-07T06:56:46.939Z",
+  "reviewTimestamp": "2026-12-07T06-53-09-810Z",
+  "photo": "review-2026-12-07T06-53-09-810Z-photo.jpg",
+  "averageScoreOutOf50": 6.8,
+  "averageSpecificOutOf10": 1,
+  "averageTotalOutOf60": 7.8,
+  "reviewsByModel": {
+    "claude-opus-5-5": {
+      "model": "claude-opus-5-5",
+      "timestamp": "2026-12-07T06:56:46.939Z",
+      "scoreOutOf50": 8.5,
+      "specificScoreOutOf10": 1.3,
+      "totalScoreOutOf60": 9.8,
+      "maxScore": 50,
+      "maxSpecificScore": 10,
+      "maxTotalScore": 60,
+      "percent": 17,
+      "totalPercent": 16.3,
+      "questions": [
+        {
+          "id": "lighting_contrast_shadow",
+          "factor": "Lighting & Shadow Contrast",
+          "maxScore": 5,
+          "score": 1,
+          "rationale": "Frame is ~90% near-black. Glow PointLights produce no visible illumination on surrounding ground or fissure walls; only a couple of lava plate edges register as dim orange."
+        },
+        {
+          "id": "grounding_contact_shadows",
+          "factor": "Grounding & Contact AO",
+          "maxScore": 5,
+          "score": 1,
+          "rationale": "Impossible to read where lava meets ground; no glow spill onto substrate to establish contact."
+        },
+        {
+          "id": "material_pbr_response",
+          "factor": "PBR Material Differentiation",
+          "maxScore": 5,
+          "score": 1,
+          "rationale": "Only faint orange crack lines on dark plates; no differentiation between incandescent melt, crust and rock. Some faint blue-ish rim on the left suggests an unmotivated cool fill."
+        },
+        {
+          "id": "micro_detail_texture_scale",
+          "factor": "Micro-Detail & Texture Scale",
+          "maxScore": 5,
+          "score": 0.5,
+          "rationale": "No surface detail readable; scattered fine dithering/noise grain in the black ground only."
+        },
+        {
+          "id": "geometry_silhouette_proportions",
+          "factor": "Geometry & Silhouette Fidelity",
+          "maxScore": 5,
+          "score": 1,
+          "rationale": "Lava silhouette barely discernible; vent fissure walls invisible."
+        },
+        {
+          "id": "anti_tiling_artifact_freedom",
+          "factor": "Anti-Tiling & Artifact Freedom",
+          "maxScore": 5,
+          "score": 1.5,
+          "rationale": "Hard diagonal ground/sky boundary cuts the frame as a straight wedge; visible noise/dither grain across the black ground; banding on the grey sky band."
+        },
+        {
+          "id": "atmosphere_sky_depth",
+          "factor": "Atmosphere & Aerial Depth",
+          "maxScore": 5,
+          "score": 0.5,
+          "rationale": "Sky is a flat olive-grey slab, brighter than the lava-lit foreground — implausible for a moonless night with sun at -14°. No stars, no glowing fume plume reflecting the lava."
+        },
+        {
+          "id": "color_albedo_tonemapping",
+          "factor": "Natural Albedos & Tonemapping",
+          "maxScore": 5,
+          "score": 1,
+          "rationale": "Crushed blacks across the flow and ground; sky band is lifted grey-olive. Exposure clearly not adapted to the lava as the key light (autoExposure range floor appears to clamp)."
+        },
+        {
+          "id": "scene_density_composition",
+          "factor": "Scene Detail Density & Transitions",
+          "maxScore": 5,
+          "score": 0.5,
+          "rationale": "Sparks, fume and haze listed in the scene are not visible. Composition is mostly empty black."
+        },
+        {
+          "id": "photographic_plausibility",
+          "factor": "Overall Photographic Plausibility",
+          "maxScore": 5,
+          "score": 0.5,
+          "rationale": "Reads as an underexposed broken render, not a night lava photograph (which would show vivid orange flows, glowing steam and lit surroundings)."
+        }
+      ],
+      "specificQuestions": [
+        {
+          "question": "Do the magma glow PointLights visibly illuminate the fissure walls and ground near the flow?",
+          "maxScore": 5,
+          "score": 0.5,
+          "answer": "No visible light spill; the surroundings stay black. Either the glow intensities from the read-back are tiny or exposure swallows them."
+        },
+        {
+          "question": "Does molten lava read as self-luminous with blackbody rolloff (yellow-white core, orange, deep red edges)?",
+          "maxScore": 5,
+          "score": 1,
+          "answer": "Only dim orange-brown crack lines; no bright cores, no hue rolloff, no bloom."
+        },
+        {
+          "question": "Is the night sky plausible relative to the lava-lit scene?",
+          "maxScore": 5,
+          "score": 0.5,
+          "answer": "No. Flat grey-olive sky brighter than the ground, no stars, hard horizon wedge."
+        }
+      ],
+      "summary": "Night shot essentially fails: severely underexposed, lava barely visible, no glow spill, no sparks/fume, and a flat grey sky slab brighter than the foreground. Exposure pipeline and emission scaling need to make lava the dominant key at night.",
+      "defectsObserved": [
+        "Frame ~90% crushed black",
+        "Glow PointLights produce no visible spill",
+        "Flat grey/olive sky band brighter than foreground, hard diagonal horizon",
+        "No sparks, fume or heat haze visible",
+        "Dither/noise grain on black ground",
+        "Lava lacks bright incandescent cores and bloom"
+      ]
+    },
+    "gemini-4-neon": {
+      "model": "gemini-4-neon",
+      "timestamp": "2026-12-07T07:01:18.310Z",
+      "scoreOutOf50": 5,
+      "specificScoreOutOf10": 0.7,
+      "totalScoreOutOf60": 5.7,
+      "maxScore": 50,
+      "maxSpecificScore": 10,
+      "maxTotalScore": 60,
+      "percent": 10,
+      "totalPercent": 9.5,
+      "questions": [
+        {
+          "id": "lighting_contrast_shadow",
+          "factor": "Lighting & Shadow Contrast",
+          "maxScore": 5,
+          "score": 0.5,
+          "rationale": "Over 85% of the frame is crushed pitch-black with no dynamic magma PointLight illumination reaching the fissure walls or ground; only the faint static throat emissive inside the cleft dimly tints a few rock triangles with harsh faceted falloff."
+        },
+        {
+          "id": "grounding_contact_shadows",
+          "factor": "Grounding & Contact AO",
+          "maxScore": 5,
+          "score": 0.5,
+          "rationale": "No ground plane or volcanic flank is visible anywhere—the dimly lit rock cluster floats in an undifferentiated pure-black void with zero contact shadows, zero ground bounce light, and zero terrain integration."
+        },
+        {
+          "id": "material_pbr_response",
+          "factor": "PBR Material Differentiation",
+          "maxScore": 5,
+          "score": 1,
+          "rationale": "Only faint murky orange-brown rock faces are barely readable; there is zero molten lava incandescence, zero glossy basalt specular response to magma light, and no discernible PBR differentiation across materials."
+        },
+        {
+          "id": "micro_detail_texture_scale",
+          "factor": "Micro-Detail & Texture Scale",
+          "maxScore": 5,
+          "score": 0.5,
+          "rationale": "Crushed blacks obliterate nearly all surface texture; the tiny dimly lit area reveals coarse flat rock triangles, subtle diagonal stipple/banding artifacts, and faint blue-grey Voronoi crack outlines with zero authentic basalt micro-relief."
+        },
+        {
+          "id": "geometry_silhouette_proportions",
+          "factor": "Geometry & Silhouette Fidelity",
+          "maxScore": 5,
+          "score": 0.5,
+          "rationale": "Only a dark, heavily faceted partial cluster of low-poly rocks is vaguely discernible in the lower-left corner; no lava lobe geometry, no illuminated fissure rim silhouette, and no volcanic ridge profile."
+        },
+        {
+          "id": "anti_tiling_artifact_freedom",
+          "factor": "Anti-Tiling & Artifact Freedom",
+          "maxScore": 5,
+          "score": 0.5,
+          "rationale": "Severe defects: the lava flow, sparks, volcanic fume, and terrain are completely missing; faint crosshatch/banding artifacts appear on the dimly lit rock facets; and a razor-sharp diagonal black line abruptly cuts across a flat dark olive-grey sky slab."
+        },
+        {
+          "id": "atmosphere_sky_depth",
+          "factor": "Atmosphere & Aerial Depth",
+          "maxScore": 5,
+          "score": 0.5,
+          "rationale": "The night sky is a completely flat, murky dark grey-olive strip above an abrupt black diagonal horizon with zero stars, zero night atmospheric scattering, zero orange-underlit volcanic fume, and zero depth separation."
+        },
+        {
+          "id": "color_albedo_tonemapping",
+          "factor": "Natural Albedos & Tonemapping",
+          "maxScore": 5,
+          "score": 0.5,
+          "rationale": "Severely underexposed and crushed to pure black across almost the entire frame (autoExposure clamped to [0.25, 0.7] with no active lava emitters), while the remaining throat glow looks muddy dark orange rather than incandescent blackbody magma."
+        },
+        {
+          "id": "scene_density_composition",
+          "factor": "Scene Detail Density & Transitions",
+          "maxScore": 5,
+          "score": 0.5,
+          "rationale": "Essentially a black screen with a tiny murky rock fragment pushed into the bottom-left corner; zero glowing lava stream, zero flying embers/sparks, zero backlit smoke plume, and zero surrounding volcanic terrain."
+        },
+        {
+          "id": "photographic_plausibility",
+          "factor": "Overall Photographic Plausibility",
+          "maxScore": 5,
+          "score": 0,
+          "rationale": "Completely broken night render that fails to depict a volcanic lava eruption at all; reads as an underexposed/broken black frame rather than a photograph of night lava."
+        }
+      ],
+      "specificQuestions": [
+        {
+          "question": "Does molten lava incandescence and dynamic magma PointLight radiance convincingly illuminate the surrounding volcanic fissure walls and flank at night?",
+          "maxScore": 5,
+          "score": 0.5,
+          "answer": "No—no molten lava surface renders and the 4 dynamic magma PointLights appear inactive (intensity 0), leaving only the weak static throat emissive on a few inner rock facets while 85%+ of the frame collapses to pure black."
+        },
+        {
+          "question": "Are glowing volcanic sparks and magma-backlit SO2 fume plumes visible rising above the night eruption?",
+          "maxScore": 5,
+          "score": 0,
+          "answer": "Neither SPARKS nor FUME particles are visible anywhere in the shot, eliminating the glowing embers and warm underlit smoke plume essential to selling scale and heat at night."
+        },
+        {
+          "question": "Does the night sky, exposure, and horizon integration preserve readable volcanic silhouette depth without crushing the scene to black?",
+          "maxScore": 5,
+          "score": 0.5,
+          "answer": "No—the sky appears as a flat murky dark grey-olive slab above a harsh diagonal black edge with no stars or moonlit ambient separation, and the clamped exposureRange [0.25, 0.7] crushes all unlit rock and terrain to zero."
+        }
+      ],
+      "summary": "Critically broken night lava shot (5.0/50): roughly 85-90% of the frame is crushed pitch-black void with zero rendered lava flow, zero dynamic magma PointLight bounce, zero sparks, zero volcanic fume, and zero ground terrain. Only faint murky orange static emissive patches on low-poly rock triangles in the lower-left and a flat dark olive-grey sky band above a sharp diagonal black horizon are visible.",
+      "defectsObserved": [
+        "85-90% of the image is crushed pitch-black void with no visible volcanic flank terrain or lava channel.",
+        "Complete absence of molten lava surface, blackbody incandescence, dynamic magma PointLight illumination, rising sparks, and underlit volcanic fume.",
+        "Flat, featureless dark olive-grey sky band terminating at a harsh diagonal straight horizon cutout with zero stars.",
+        "Dimly lit fissure throat reveals glaring low-poly triangular faceting and faint diagonal shading/banding artifacts."
+      ]
+    }
+  },
+  "suggestions": [
+    {
+      "id": "sugg-particles-33835b49f3",
+      "shotId": "particles/fg-mpm-lava-night",
+      "title": "Let night exposure adapt to the lava as the key light",
+      "category": "lighting",
+      "targetFiles": [
+        "example/particles/vanilla/mpm-lava.ts"
+      ],
+      "description": "lighting.exposureRange [0.25, 0.7] with autoExposure caps how far the camera can open up at night, so lava emission and glow spill sit near black.",
+      "codebaseChange": "When view.night, set exposureRange to e.g. [0.25, 6] (or a fixed manual exposure ~2.5–4) and meter auto-exposure on a weighted center/emissive average rather than sky; restore the day range in setDayNight().",
+      "expectedBenefit": 8,
+      "effort": 1,
+      "proposedByModels": [
+        "claude-opus-5-5"
+      ],
+      "firstSeenRound": "round-002",
+      "lastSeenRound": "round-002",
+      "lastUpdated": "2026-12-07T06:56:46.939Z",
+      "seenCount": 1,
+      "status": "open",
+      "rank": 21,
+      "fileGroup": null,
+      "mergedIntoId": null,
+      "implementedInCommit": null,
+      "implementedInRound": null
+    },
+    {
+      "id": "sugg-particles-40727d5846",
+      "shotId": "particles/fg-mpm-lava-night",
+      "title": "Boost and position glow PointLights from hottest lava cells with shadowless spill",
+      "category": "lighting",
+      "targetFiles": [
+        "example/particles/shared/mpm-lava-scene.ts"
+      ],
+      "description": "The read-back glows (binned 1 m cells, 4 brightest) give no visible spill on ground or fissure walls.",
+      "codebaseChange": "In the read-back that sets glow targets, scale PointLight intensity by Σ(blackbody radiance × splat area) in physical candela (night factor ~×10–30), set distance ≈ 8–12 m with decay 2, lift lights 0.3–0.6 m above the lava surface, and add a broad low-intensity hemisphere-style warm fill (#ff6a2a) under the plume to light fume from below.",
+      "expectedBenefit": 7,
+      "effort": 2,
+      "proposedByModels": [
+        "claude-opus-5-5"
+      ],
+      "firstSeenRound": "round-002",
+      "lastSeenRound": "round-002",
+      "lastUpdated": "2026-12-07T06:56:46.939Z",
+      "seenCount": 1,
+      "status": "open",
+      "rank": 83,
+      "fileGroup": null,
+      "mergedIntoId": null,
+      "implementedInCommit": null,
+      "implementedInRound": null
+    },
+    {
+      "id": "sugg-particles-b36205f8aa",
+      "shotId": "particles/fg-mpm-lava-night",
+      "title": "Make the night sky physically dark with stars and fix the hard horizon wedge",
+      "category": "lighting",
+      "targetFiles": [
+        "example/particles/vanilla/mpm-lava.ts",
+        "packages/sky/src/day-night.ts"
+      ],
+      "description": "At sun elevation -14° the sky renders as a flat olive-grey slab brighter than the lit flow, with a straight ground edge.",
+      "codebaseChange": "Ensure the sky's night branch drops radiance to astronomical-twilight levels (~1e-3 of day) with a star field enabled, and have skyFog/aerial perspective blend terrain far edge into sky so the terrain bound does not show as a straight wedge; extend terrain draw radius or add a distance fade at the globe-terrain edge.",
+      "expectedBenefit": 5,
+      "effort": 2,
+      "proposedByModels": [
+        "claude-opus-5-5"
+      ],
+      "firstSeenRound": "round-002",
+      "lastSeenRound": "round-002",
+      "lastUpdated": "2026-12-07T06:56:46.939Z",
+      "seenCount": 1,
+      "status": "open",
+      "rank": 263,
+      "fileGroup": null,
+      "mergedIntoId": null,
+      "implementedInCommit": null,
+      "implementedInRound": null
+    },
+    {
+      "id": "sugg-particles-e9d915e4b2",
+      "shotId": "particles/fg-mpm-lava-night",
+      "title": "Make sparks and fume visible and lava-lit at night",
+      "category": "scene-detail",
+      "targetFiles": [
+        "example/particles/shared/mpm-lava-scene.ts",
+        "packages/particles/src/system.ts"
+      ],
+      "description": "Spark and fume systems exist but nothing appears; a night lava shot depends on glowing steam and spark streaks.",
+      "codebaseChange": "Raise spark render intensity/size at night (intensity 3 → ~12, size 0.012 → 0.02) so additive blackbody sparks survive exposure; give the fume ParticleSystem a lit-from-below term sampling nearest glow light color/intensity (emissive = glowColor × density × exp(-height/2 m)) so the plume shows orange underlighting.",
+      "expectedBenefit": 5,
+      "effort": 2,
+      "proposedByModels": [
+        "claude-opus-5-5"
+      ],
+      "firstSeenRound": "round-002",
+      "lastSeenRound": "round-002",
+      "lastUpdated": "2026-12-07T06:56:46.939Z",
+      "seenCount": 1,
+      "status": "open",
+      "rank": 264,
+      "fileGroup": null,
+      "mergedIntoId": null,
+      "implementedInCommit": null,
+      "implementedInRound": null
+    },
+    {
+      "id": "sugg-particles-de9194f013",
+      "shotId": "particles/fg-mpm-lava-night",
+      "title": "Fix MPMLava depth-discard bug and immediately activate pre-warmed magma lights and sparks at night",
+      "category": "shader",
+      "targetFiles": [
+        "example/particles/shared/mpm-lava-scene.ts",
+        "example/particles/vanilla/mpm-lava.ts",
+        "packages/particles/src/mpm-lava.ts"
+      ],
+      "description": "No lava flow, dynamic PointLights, or sparks appear in the night shot because MPMLava.compositeMaterial discards fragments when viewportDepthTexture().x is 0 under logarithmicDepthBuffer, and lavaStats.measure() leaves glows at intensity 0 and sparks/haze source-less until mpm.time > 0.5 and 1500 ms have elapsed.",
+      "codebaseChange": "Guard empty/sky depth (dSample <= 1e-6 or >= 1 - 1e-6 -> cameraFar) and add reversedDepthBuffer support in MPMLava.compositeMaterial (packages/particles/src/mpm-lava.ts); pre-warm ~120-180 lava steps in example/particles/vanilla/mpm-lava.ts followed by an immediate measure() call, and seed a baseline flickering vent PointLight at v.at + [0, 0.35, 0] in lavaStats so fissure walls, sparks, and magma glow are active on frame 1.",
+      "expectedBenefit": 10,
+      "effort": 3,
+      "proposedByModels": [
+        "gemini-4-neon"
+      ],
+      "firstSeenRound": "round-002",
+      "lastSeenRound": "round-002",
+      "lastUpdated": "2026-12-07T07:01:18.310Z",
+      "seenCount": 1,
+      "status": "open",
+      "rank": 1,
+      "fileGroup": "group-01-particles-668e49",
+      "mergedIntoId": null,
+      "implementedInCommit": null,
+      "implementedInRound": null
+    },
+    {
+      "id": "sugg-particles-51761c724e",
+      "shotId": "particles/fg-mpm-lava-night",
+      "title": "Lift night exposure, add subtle cool moonlit rim fill, and enable night stars",
+      "category": "lighting",
+      "targetFiles": [
+        "example/particles/shared/mpm-lava-scene.ts",
+        "example/particles/vanilla/mpm-lava.ts"
+      ],
+      "description": "exposureRange: [0.25, 0.7] with sun elevation -14 and no starfield or moonlit ambient fill crushes the entire volcanic landscape to pure black while rendering the night sky as a flat murky olive-grey slab.",
+      "codebaseChange": "In example/particles/vanilla/mpm-lava.ts, dynamically raise exposureRange when view.night is true (e.g. [0.65, 1.45] with nightAmbient: 0.22), enable Sky stars/moon lighting options for a deep nocturnal blue-black gradient with crisp stars, and add a low-intensity cool moonlit directional fill (#4d668a, intensity ~0.22) so dark basalt ridges separate cleanly against the sky while orange magma dominates local lighting.",
+      "expectedBenefit": 9,
+      "effort": 2,
+      "proposedByModels": [
+        "gemini-4-neon"
+      ],
+      "firstSeenRound": "round-002",
+      "lastSeenRound": "round-002",
+      "lastUpdated": "2026-12-07T07:01:18.310Z",
+      "seenCount": 1,
+      "status": "open",
+      "rank": 5,
+      "fileGroup": "group-01-particles-668e49",
+      "mergedIntoId": null,
+      "implementedInCommit": null,
+      "implementedInRound": null
+    },
+    {
+      "id": "sugg-particles-70a3f256e2",
+      "shotId": "particles/fg-mpm-lava-night",
+      "title": "Add a synchronous local volcanic terrain mesh and boost night magma PointLight bounce",
+      "category": "scene-detail",
+      "targetFiles": [
+        "example/particles/shared/mpm-lava-scene.ts",
+        "example/particles/vanilla/mpm-lava.ts"
+      ],
+      "description": "Without a visible ground mesh underneath the fissure, the night scene has no volcanic slope, scoria bank, or talus apron to catch warm orange PointLight falloff, leaving the bottom-right two-thirds solid black.",
+      "codebaseChange": "Create a synchronous local high-resolution volcanic basalt terrain patch around the 16 m MPM domain in example/particles/shared/mpm-lava-scene.ts with dark scoria/basalt PBR roughness variation (0.65-0.92 for grazing orange specular glints), and scale up glows PointLight intensity/range in lavaStats (line 550) and lavaPost HDR bloom slightly in night mode so warm magma light washes naturally across the fissure throat, levees, and downhill flank.",
+      "expectedBenefit": 9,
+      "effort": 3,
+      "proposedByModels": [
+        "gemini-4-neon"
+      ],
+      "firstSeenRound": "round-002",
+      "lastSeenRound": "round-002",
+      "lastUpdated": "2026-12-07T07:01:18.310Z",
+      "seenCount": 1,
+      "status": "open",
+      "rank": 6,
+      "fileGroup": "group-01-particles-668e49",
+      "mergedIntoId": null,
+      "implementedInCommit": null,
+      "implementedInRound": null
+    },
+    {
+      "id": "sugg-particles-6f2f3c4d68",
+      "shotId": "particles/fg-mpm-lava-night",
+      "title": "Subdivide fissure rock geometry, fix close shadow bias banding, and boost night fume underlighting",
+      "category": "geometry",
+      "targetFiles": [
+        "example/particles/shared/mpm-lava-scene.ts",
+        "example/particles/vanilla/mpm-lava.ts"
+      ],
+      "description": "The dimly orange-lit rock patches inside the night fissure reveal harsh low-poly triangular facets (IcosahedronGeometry(1, 2)) with subtle diagonal banding/aliasing and zero rising magma-lit volcanic fume above the throat.",
+      "codebaseChange": "Increase sculptBasaltRock() in example/particles/shared/mpm-lava-scene.ts to IcosahedronGeometry(1, 4) with finer procedural rock normal detail, tighten PointLight shadow bias/normalBias (-0.001 / 0.025) in example/particles/vanilla/mpm-lava.ts, and boost FUME render.glowStrength (to ~2.8-3.5) and warm throat emission in night mode so rising volcanic gas visibly glows orange from below.",
+      "expectedBenefit": 7,
+      "effort": 2,
+      "proposedByModels": [
+        "gemini-4-neon"
+      ],
+      "firstSeenRound": "round-002",
+      "lastSeenRound": "round-002",
+      "lastUpdated": "2026-12-07T07:01:18.310Z",
+      "seenCount": 1,
+      "status": "open",
+      "rank": 84,
+      "fileGroup": null,
+      "mergedIntoId": null,
+      "implementedInCommit": null,
+      "implementedInRound": null
+    }
+  ]
+}

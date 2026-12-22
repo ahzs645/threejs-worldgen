@@ -48,11 +48,18 @@ export function createWaves(options: WaveOptions): Wave[] {
   const hi = Math.max(lo, options.wavelength[0], options.wavelength[1])
   const wind = Math.atan2(options.direction[1], options.direction[0]) || 0
   const waves: Wave[] = []
+  // Golden-ratio conjugate sequences prevent adjacent wavelengths from sharing directions or
+  // landing on integer harmonic ratios (the beat striping that turns open horizons into bands).
+  const phi = 0.6180339887498949
+  const phaseDir = rand()
+  const phaseLen = rand()
   for (let i = 0; i < n; i++) {
     const t = n === 1 ? 0 : i / (n - 1)
-    // Geometric spacing from long to short, jittered so the sum never repeats visibly.
-    const lambda = Math.min(hi, Math.max(lo, hi * (lo / hi) ** t * (1 + (rand() - 0.5) * 0.3)))
-    const angle = wind + (rand() * 2 - 1) * options.spread * Math.PI * 0.5
+    const lenJitter = n === 1 ? 1 + (rand() - 0.5) * 0.3 : 0.85 + 0.3 * ((i * phi + phaseLen * 0.4 + rand() * 0.6) % 1)
+    const lambda = Math.min(hi, Math.max(lo, hi * (lo / hi) ** t * lenJitter))
+    const u = n === 1 ? 0.5 : (i * phi + phaseDir + (rand() - 0.5) * (0.45 / n) + 1) % 1
+    const dirScale = 0.35 + 0.65 * t
+    const angle = wind + (u * 2 - 1) * options.spread * Math.PI * 0.5 * dirScale
     const k = (2 * Math.PI) / lambda
     const amplitude = Math.max(0, options.amplitude) * (lambda / hi) * (0.7 + 0.6 * rand())
     waves.push({

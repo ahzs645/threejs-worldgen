@@ -19,8 +19,8 @@ export default {
   },
   thumb: 'trees/thumb.jpg',
   demos: [
-    { label: 'Forest demo', href: 'scatter.html' },
-    { label: 'Species lineup', href: 'scatter.html?lineup' }
+    { label: 'Forest demo', href: 'scatter/vanilla/scatter.html' },
+    { label: 'Species lineup', href: 'scatter/vanilla/scatter.html?lineup' }
   ],
   stats: [
     ['29', 'species presets'],
@@ -167,8 +167,16 @@ function Valley() {
         body: 'Bark, leaf, fruit and rock materials read <code>wetness</code>, <code>snow</code>, <code>burn</code> and <code>damage</code>: snow settles on upward faces, bark chars along its furrows, leaves scorch and drop, branches break off. Set them globally with <code>setTreeEnvironment()</code> or drive them per material from your own TSL nodes.',
         media: {
           stack: [
-            { img: 'trees/snow.jpg', alt: 'The forest under snow', tag: 'snow' },
-            { img: 'trees/burn.jpg', alt: 'The forest burnt and damaged', tag: 'burn + damage' }
+            {
+              img: 'trees/snow.jpg',
+              alt: 'Conifers and broadleaves heavy with snow on white ground, a snowy mountain behind',
+              tag: 'snow'
+            },
+            {
+              img: 'trees/burn.jpg',
+              alt: 'The same forest burnt: bare, broken snags over blackened ground',
+              tag: 'burn + damage'
+            }
           ]
         }
       },

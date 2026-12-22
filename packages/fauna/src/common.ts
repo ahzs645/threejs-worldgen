@@ -8,7 +8,7 @@ import {
   type NodeMaterial,
   type Object3D
 } from 'three/webgpu'
-import { positionLocal } from 'three/tsl'
+import { normalLocal, normalize, positionLocal } from 'three/tsl'
 import type { LocalFrame } from 'threejs-biomes'
 import type { MeshData } from './fish-geometry.ts'
 
@@ -121,17 +121,8 @@ export async function prepareRenderer(renderer: FaunaRenderer | undefined, what:
   if (renderer?.hasInitialized?.() === false) await renderer.init?.()
 }
 
-/** Calls `update` whenever `scene` renders; returns the undo function. */
-export function hookScene(scene: Object3D, update: () => void): () => void {
-  const previous = scene.onBeforeRender
-  scene.onBeforeRender = (...args) => {
-    previous.apply(scene, args)
-    update()
-  }
-  return () => {
-    scene.onBeforeRender = previous
-  }
-}
+/** Calls `update` whenever `scene` renders; returns the undo function. Safe to undo in any order (common #71). */
+export { subscribeScene as hookScene } from 'threejs-heightfield'
 
 /** Seconds since the previous call, clamped so a background tab doesn't jump the simulation. */
 export class Clock {
@@ -166,13 +157,38 @@ export function wrapAngle(a: number): number {
 }
 
 /**
- * Deforms vertices in the mesh's own space, before instancing. (A material's `positionNode` runs after
- * the instance transform and would replace it, so animated instanced meshes deform here instead.)
+ * Rotates a rest-pose normal `(nx, ny, nz)` under a lateral displacement `x' = x + f(z)` with slope
+ * `dxdz = df/dz` using the inverse-transpose Jacobian `(J⁻¹)ᵀ`.
  */
-export function deformBeforeInstancing<M extends NodeMaterial>(material: M, deformed: Node): M {
+export function rotateNormalLateralShear(
+  nx: number,
+  ny: number,
+  nz: number,
+  dxdz: number,
+  out: [number, number, number] = [0, 0, 0]
+): [number, number, number] {
+  const rz = nz - dxdz * nx
+  const len = Math.hypot(nx, ny, rz) || 1
+  out[0] = nx / len
+  out[1] = ny / len
+  out[2] = rz / len
+  return out
+}
+
+/**
+ * Deforms vertices (and optionally normals) in the mesh's own space, before instancing. (A
+ * material's `positionNode` runs after the instance transform and would replace it, so animated
+ * instanced meshes deform here instead.)
+ */
+export function deformBeforeInstancing<M extends NodeMaterial>(
+  material: M,
+  deformed: Node,
+  deformedNormal?: Node<'vec3'>
+): M {
   const setup = material.setupPosition.bind(material)
   material.setupPosition = (builder) => {
     positionLocal.assign(deformed)
+    if (deformedNormal) normalLocal.assign(normalize(deformedNormal))
     return setup(builder)
   }
   return material

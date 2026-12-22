@@ -1,0 +1,237 @@
+{
+  "shotId": "worldgen/env-world-river",
+  "pkg": "worldgen",
+  "scene": "world.html",
+  "url": "world.html",
+  "kind": "environment",
+  "subject": "Combined world carved river corridor with fish schools, bank vegetation, and reflective water",
+  "sourceFiles": [
+    "packages/worldgen/src/index.ts",
+    "packages/worldgen/src/blender.ts",
+    "example/worldgen/vanilla/world.ts",
+    "example/worldgen/vanilla/gallery.ts",
+    "example/shared/demo-world.ts"
+  ],
+  "roundId": "round-001",
+  "timestamp": "2026-12-07T05:25:28.750Z",
+  "reviewTimestamp": "2026-12-07T05-25-28-752Z",
+  "photo": "review-2026-12-07T05-25-28-752Z-photo.jpg",
+  "averageScoreOutOf50": 18.1,
+  "reviewsByModel": {
+    "gemini-4-neon": {
+      "model": "gemini-4-neon",
+      "timestamp": "2026-12-07T05:25:28.750Z",
+      "scoreOutOf50": 18.1,
+      "maxScore": 50,
+      "percent": 36.2,
+      "questions": [
+        {
+          "id": "lighting_contrast_shadow",
+          "factor": "Lighting & Shadow Contrast",
+          "maxScore": 5,
+          "score": 2.2,
+          "rationale": "Sun angle defines basic light and shadow across the left trees and distant hillside, but bright sky reflections cover the river even directly under the tall right mountain wall and shaded bank trees, while the right-side tree shadow drops abruptly to near-black."
+        },
+        {
+          "id": "grounding_contact_shadows",
+          "factor": "Grounding & Contact AO",
+          "maxScore": 5,
+          "score": 1.7,
+          "rationale": "The left riverbank forms a hard, razor-sharp geometric cut meeting the flat water plane with zero wet-mud darkening band, shoreline cobbles, or contact AO; the foreground oak stands right on the steep cut edge without exposed roots, and the river terminates against the valley floor in a straight horizontal seam."
+        },
+        {
+          "id": "material_pbr_response",
+          "factor": "PBR Material Differentiation",
+          "maxScore": 5,
+          "score": 1.6,
+          "rationale": "Foreground water is dominated by a bright white-cyan Voronoi polygonal web rather than physically refracted riverbed and Fresnel reflections; missing WaterPrepass leaves the water reflecting open sky instead of the dark trees and mountain right beside it, and the right mountain wall reads as flat matte clay."
+        },
+        {
+          "id": "micro_detail_texture_scale",
+          "factor": "Micro-Detail & Texture Scale",
+          "maxScore": 5,
+          "score": 1.5,
+          "rationale": "Left-bank grass and oak foliage show decent close scale, but the bare right mountain slope and exposed left dirt bank lack soil grain, pebbles, or rock fractures; meanwhile, the water's Voronoi caustic cells span ~0.3–0.6 m in crisp graphic polygons before bloating into blurry mid-river blobs."
+        },
+        {
+          "id": "geometry_silhouette_proportions",
+          "factor": "Geometry & Silhouette Fidelity",
+          "maxScore": 5,
+          "score": 2.1,
+          "rationale": "The carved valley corridor and overhanging left oaks have plausible macro proportions, yet the right mountain slope is a completely smooth ramp, the left riverbank edge cuts in a rigid geometric strip, and the distant river mesh clips along a flat horizontal line."
+        },
+        {
+          "id": "anti_tiling_artifact_freedom",
+          "factor": "Anti-Tiling & Artifact Freedom",
+          "maxScore": 5,
+          "score": 1.4,
+          "rationale": "Severe procedural shader artifacts dominate the water: a rigid Worley/Voronoi cellular wireframe grid in the foreground, abrupt octave-stepped blurry white blobs mid-river, and a sudden drop to a flat mirror sheet further out, plus subtle horizontal shading bands across the smooth right slope."
+        },
+        {
+          "id": "atmosphere_sky_depth",
+          "factor": "Atmosphere & Aerial Depth",
+          "maxScore": 5,
+          "score": 2.3,
+          "rationale": "Blue sky and light distance haze separate the valley modestly, but the single cloud mass peeking behind the left trees looks softly smeared/clipped and the bare right hillside lacks aerial scattering texture or distant ridge trees."
+        },
+        {
+          "id": "color_albedo_tonemapping",
+          "factor": "Natural Albedos & Tonemapping",
+          "maxScore": 5,
+          "score": 2.1,
+          "rationale": "Trees and sky hold reasonable daylight hues, but the stark white-cyan Voronoi web, overly bright un-occluded sky mirror on the water, and uniform ochre-brown clay across the entire right hillside create a distinctly synthetic CG appearance."
+        },
+        {
+          "id": "scene_density_composition",
+          "factor": "Scene Detail Density & Transitions",
+          "maxScore": 5,
+          "score": 1.6,
+          "rationale": "Scene density is sparse and unbalanced: the entire right mountain slope is completely barren except one lone edge tree, the waterline lacks reeds, boulders, cobbles, or overhanging shrubs, and the intended fish schools are completely hidden by bright caustic ridges and sky reflection."
+        },
+        {
+          "id": "photographic_plausibility",
+          "factor": "Overall Photographic Plausibility",
+          "maxScore": 5,
+          "score": 1.6,
+          "rationale": "Reads clearly as a synthetic procedural CG test frame due to the polygonal Voronoi grid across the foreground river, missing bank/mountain reflections, razor-sharp bank-to-water seam, and barren clay hillside."
+        }
+      ],
+      "specificQuestions": [
+        {
+          "question": "Do river caustics, surface ripples, and shoreline foam read as natural moving water rather than a procedural grid?",
+          "score": 1.2,
+          "answer": "No: evalVoronoiRidge in packages/water/src/material.ts draws an unwarped bright white-cyan Worley polygon web over the foreground river (`caustic * u.sunColor * 1.25`), smears into oversized blobs as targetCScale steps octaves mid-river, and cuts off completely past footprint 14."
+        },
+        {
+          "question": "Does the river reflect the overhanging bank trees and steep valley walls plausibly?",
+          "score": 1.3,
+          "answer": "No: example/worldgen/vanilla/world.ts calls Rivers.create without a WaterPrepass (`prepass = null`), so createWaterMaterial skips screen-space reflections and reflects uniform sky/clouds straight through where the dark trees and brown mountain should mirror."
+        },
+        {
+          "question": "How believable is the riverbank interface (wetness band, pebbles/boulders, reeds, and underwater fish visibility)?",
+          "score": 1.5,
+          "answer": "Poor: the dry grass/dirt bank slices straight into the water with zero wet glossy shoreline band, cobbles, or reeds (biomeDensity excludes reeds outside wetland), and bright surface reflections/caustics obscure the river fish schools."
+        }
+      ],
+      "summary": "Score 18.1/50. While the river corridor framing captures a clear valley sightline with overhanging left-bank oaks, four visual defects break photographic plausibility: (1) `evalVoronoiRidge` in `packages/water/src/material.ts` overlays an unmistakable, overly bright polygonal Voronoi/Worley web on foreground water that smears into blurry blobs mid-river and hides underwater fish, (2) `Rivers.create` runs with `prepass = null`, stripping out screen-space reflections of the bank trees and right mountain wall, (3) the shoreline is a razor-sharp dry dirt cut lacking wet terrain darkening, pebbles, boulders, and reeds, and (4) the huge right-hand slope is completely barren, smooth, clay-like brown terrain ending the river along a flat horizontal cutoff.",
+      "defectsObserved": [
+        "Foreground river shows a rigid, bright white-cyan polygonal Voronoi/Worley honeycomb web (`evalVoronoiRidge`) that blurs into blobs mid-river and vanishes in the distance",
+        "Missing screen-space reflections on `Rivers` (`prepass: null` in `world.ts`) causes open sky to reflect beneath the tall right mountain wall and left trees",
+        "Razor-sharp left riverbank intersection with no wet glossy mud meniscus, cobbles, boulders, or shoreline foam breakup",
+        "Massive bare clay-smooth brown mountain slope on the right with subtle horizontal shading bands and zero vegetation or rock detail",
+        "Far end of the river terminates along an abrupt straight horizontal line against the valley slope",
+        "Fish schools are effectively invisible due to bright surface Voronoi caustics and un-occluded sky Fresnel reflection",
+        "Oversized softly smeared white cloud mass clipped behind the left-bank oak canopy"
+      ]
+    }
+  },
+  "suggestions": [
+    {
+      "id": "sugg-worldgen-4cd8eb8e37",
+      "shotId": "worldgen/env-world-river",
+      "title": "Replace rigid Voronoi caustics with domain-warped organic refraction caustics and gentler depth attenuation",
+      "category": "shader",
+      "targetFiles": [
+        "packages/water/src/material.ts",
+        "packages/water/src/rivers.ts"
+      ],
+      "description": "evalVoronoiRidge in packages/water/src/material.ts uses unwarped mx_worley_noise_vec2 multiplied by high u.sunColor * 1.25 and slow exponential depth decay exp(-0.13 * depth), producing a glaring polygonal grid across foreground water and bloated blobs mid-river while obscuring submerged fish.",
+      "codebaseChange": "In packages/water/src/material.ts evalVoronoiRidge, domain-warp cUv1 and cUv2 with multi-scale curl/simplex flow noise (mx_noise_vec3) and add a phase-shifted soft wave interference term instead of sharp Worley cell borders (`pow(1 - smoothstep(0, 0.32, e1), 2.0)`). Tighten causticEnv depth decay from exp(-0.13 * depth) to exp(-0.55 * depth), clamp sun-driven caustic intensity via tonemapped sunLin = u.sunColor / (1 + u.sunColor) * 0.45 instead of raw u.sunColor * 1.25, and raise foamWidth / shore foam breakup in DEFAULT_RIVERS so turbulent bank water reads organically.",
+      "expectedBenefit": 10,
+      "effort": 2,
+      "proposedByModels": [
+        "gemini-4-neon"
+      ],
+      "firstSeenRound": "round-001",
+      "lastSeenRound": "round-001",
+      "lastUpdated": "2026-12-07T07:20:46.964Z",
+      "seenCount": 1,
+      "status": "done",
+      "rank": 16,
+      "fileGroup": null,
+      "implementedInCommit": null,
+      "mergedIntoId": null,
+      "implementedInRound": "round-002"
+    },
+    {
+      "id": "sugg-worldgen-93be52d4fa",
+      "shotId": "worldgen/env-world-river",
+      "title": "Enable WaterPrepass screen-space reflections for Rivers and Ocean in world.ts",
+      "category": "lighting",
+      "targetFiles": [
+        "example/worldgen/vanilla/world.ts",
+        "packages/water/src/material.ts"
+      ],
+      "description": "Rivers.create in example/worldgen/vanilla/world.ts omits WaterPrepass, causing createWaterMaterial to skip SSR so the river reflects bright sky clouds right underneath dark overhanging oaks and the towering right mountain.",
+      "codebaseChange": "In example/worldgen/vanilla/world.ts createSurfaceRuntime, instantiate `const waterPrepass = new WaterPrepass({ camera, resolutionScale: 0.5 })`, pass `prepass: waterPrepass` to both `Ocean.create` and `Rivers.create`, and call `waterPrepass.update(renderer, s.scene)` inside `loop()` right before `renderer.render(s.scene, s.camera)`. Also ensure `Rivers` uses sky/mountain occlusion fallback (horizon-angled Rsky darkening near steep river banks) when SSR rays miss near screen edges.",
+      "expectedBenefit": 9,
+      "effort": 2,
+      "proposedByModels": [
+        "gemini-4-neon"
+      ],
+      "firstSeenRound": "round-001",
+      "lastSeenRound": "round-001",
+      "lastUpdated": "2026-12-07T05:25:28.750Z",
+      "seenCount": 1,
+      "status": "open",
+      "rank": 38,
+      "fileGroup": null,
+      "implementedInCommit": null,
+      "mergedIntoId": null
+    },
+    {
+      "id": "sugg-worldgen-0f2fb3d2fd",
+      "shotId": "worldgen/env-world-river",
+      "title": "Add wet meniscus darkening, slope rock strata, and riverbank boulders/reeds",
+      "category": "material",
+      "targetFiles": [
+        "example/worldgen/vanilla/world.ts",
+        "packages/biomes/src/biomes.ts",
+        "packages/biomes/src/terrain-material.ts"
+      ],
+      "description": "The left riverbank slices cleanly into the water plane without a wet shoreline band, cobbles, or reeds, while the right hillside is an untextured clay-brown slope because slope < rockSlope (0.85) triggers neither stratified rock nor vegetation.",
+      "codebaseChange": "In packages/biomes/src/terrain-material.ts, compute a true shoreline wetness band from near-zero height above water (or high river curvature + low altitude above local water level) that drops roughness to 0.14–0.22 and darkens albedo by 0.45x along the bank meniscus; lower rockSlope / talusSlope onset so 22–38° valley walls blend exposed scree, grass patches, and stratified rock ledges instead of flat mud. In example/worldgen/vanilla/world.ts biomeDensity, allow 'reed', 'boulder', 'rock', and 'shrub' along any biome's riverbanks (when s.river > 0.08 and elevation is within -0.4..+2.2 m of s.waterLevel).",
+      "expectedBenefit": 9,
+      "effort": 3,
+      "proposedByModels": [
+        "gemini-4-neon"
+      ],
+      "firstSeenRound": "round-001",
+      "lastSeenRound": "round-001",
+      "lastUpdated": "2026-12-07T05:25:28.750Z",
+      "seenCount": 1,
+      "status": "open",
+      "rank": 39,
+      "fileGroup": null,
+      "implementedInCommit": null,
+      "mergedIntoId": null
+    },
+    {
+      "id": "sugg-worldgen-b18252d185",
+      "shotId": "worldgen/env-world-river",
+      "title": "Extend river horizon continuity and expose shallow river fish schools",
+      "category": "geometry",
+      "targetFiles": [
+        "example/worldgen/vanilla/world.ts",
+        "packages/fauna/src/fish.ts",
+        "packages/water/src/rivers.ts"
+      ],
+      "description": "The far river edge ends in a flat horizontal polygon line against the valley wall, and fish schools are invisible underneath surface caustics and bright grazing Fresnel glare.",
+      "codebaseChange": "In packages/water/src/rivers.ts buildTile / buildSurface, smoothly ramp surfaceOffset or extend low-strength valley tiles downstream past minStrength (with terrain intersection depth fade in water/material.ts) and add subtle shoreline curvature noise so the distant river bends or tucks organically behind terrain shoulders rather than clipping as a straight horizontal edge. In example/worldgen/vanilla/world.ts, tune Rivers absorption slightly clearer ([0.52, 0.25, 0.18]) and increase shallow river trout/salmon school density near slow eddies in Fauna.create so silhouettes read visibly through refracted shallows.",
+      "expectedBenefit": 7,
+      "effort": 3,
+      "proposedByModels": [
+        "gemini-4-neon"
+      ],
+      "firstSeenRound": "round-001",
+      "lastSeenRound": "round-001",
+      "lastUpdated": "2026-12-07T05:25:28.750Z",
+      "seenCount": 1,
+      "status": "open",
+      "rank": 206,
+      "fileGroup": null,
+      "implementedInCommit": null,
+      "mergedIntoId": null
+    }
+  ]
+}

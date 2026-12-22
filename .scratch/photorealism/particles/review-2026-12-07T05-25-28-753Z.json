@@ -1,0 +1,238 @@
+{
+  "shotId": "particles/fg-mpm-lava-day",
+  "pkg": "particles",
+  "scene": "particles/vanilla/mpm-lava.html",
+  "url": "particles/vanilla/mpm-lava.html?preset=pahoehoe",
+  "kind": "foreground",
+  "subject": "Volcanic flank basalt lava fissure with cooling ropy pahoehoe crust, blackbody cracks, and fume",
+  "sourceFiles": [
+    "packages/particles/src/system.ts",
+    "packages/particles/src/fluid-surface.ts",
+    "packages/particles/src/mpm-snow.ts",
+    "packages/particles/src/mpm-water.ts",
+    "packages/particles/src/mpm-lava.ts",
+    "example/particles/shared/mpm-scene.ts",
+    "example/particles/shared/mpm-snow-scene.ts",
+    "example/particles/shared/mpm-water-scene.ts",
+    "example/particles/shared/mpm-lava-scene.ts",
+    "example/particles/vanilla/particles.ts"
+  ],
+  "roundId": "round-001",
+  "timestamp": "2026-12-07T05:25:28.750Z",
+  "reviewTimestamp": "2026-12-07T05-25-28-753Z",
+  "photo": "review-2026-12-07T05-25-28-753Z-photo.jpg",
+  "averageScoreOutOf50": 1.5,
+  "reviewsByModel": {
+    "gemini-4-neon": {
+      "model": "gemini-4-neon",
+      "timestamp": "2026-12-07T05:25:28.750Z",
+      "scoreOutOf50": 1.5,
+      "maxScore": 50,
+      "percent": 3,
+      "questions": [
+        {
+          "id": "lighting_contrast_shadow",
+          "factor": "Lighting & Shadow Contrast",
+          "maxScore": 5,
+          "score": 0.5,
+          "rationale": "Only washed-out flat grey fog and dim diffuse illumination appear; there is zero readable directional sunlight contrast, zero shadows, and zero incandescent lava glow anywhere in the image."
+        },
+        {
+          "id": "grounding_contact_shadows",
+          "factor": "Grounding & Contact AO",
+          "maxScore": 5,
+          "score": 0,
+          "rationale": "Completely broken: the foreground basalt fissure (createVentFissure), lava stream (MPMLava), and foreground slope are entirely sliced off by the near clip plane, leaving a diagonal cut edge floating over background sky/cloud pixels."
+        },
+        {
+          "id": "material_pbr_response",
+          "factor": "PBR Material Differentiation",
+          "maxScore": 5,
+          "score": 0,
+          "rationale": "No lava crust, molten glow, tachylite clearcoat, or vesicular basalt material is visible—only a flat untextured brown wedge and greenish-grey background void."
+        },
+        {
+          "id": "micro_detail_texture_scale",
+          "factor": "Micro-Detail & Texture Scale",
+          "maxScore": 5,
+          "score": 0,
+          "rationale": "Zero micro-detail: the surviving brown terrain slope is completely smooth and featureless without rock grain, strata, or fractures, while the clipped lower-left region exposes coarse pixelated cloud artifacts."
+        },
+        {
+          "id": "geometry_silhouette_proportions",
+          "factor": "Geometry & Silhouette Fidelity",
+          "maxScore": 5,
+          "score": 0,
+          "rationale": "Severe geometry loss: the sculpted basalt fissure rocks, vent overhang, and flowing lava lobes are missing due to near-plane clipping, leaving an artificial straight cut edge across the screen."
+        },
+        {
+          "id": "anti_tiling_artifact_freedom",
+          "factor": "Anti-Tiling & Artifact Freedom",
+          "maxScore": 5,
+          "score": 0,
+          "rationale": "Catastrophic clipping and depth artifacts: a diagonal camera near-clip cut slices across the terrain, antipodal/background cloud blotches show through the clipped earth hole at bottom-left, and only a faint 1 px dotted outline of the lava/fissure edge appears inside the brown slope."
+        },
+        {
+          "id": "atmosphere_sky_depth",
+          "factor": "Atmosphere & Aerial Depth",
+          "maxScore": 5,
+          "score": 0.5,
+          "rationale": "Uniform pale grey sky fog washes out the upper right without cloud definition or volcano silhouette depth, while the lower left renders invalid below-ground sky/cloud rays through the clipped terrain."
+        },
+        {
+          "id": "color_albedo_tonemapping",
+          "factor": "Natural Albedos & Tonemapping",
+          "maxScore": 5,
+          "score": 0.5,
+          "rationale": "Flat, desaturated taupe-brown and murky green-grey with crushed dynamic range and complete absence of blackbody orange/yellow incandescence."
+        },
+        {
+          "id": "scene_density_composition",
+          "factor": "Scene Detail Density & Transitions",
+          "maxScore": 5,
+          "score": 0,
+          "rationale": "Broken, empty frame showing no active lava flow, no basalt boulders, no rising volcanic fume, and no sparks."
+        },
+        {
+          "id": "photographic_plausibility",
+          "factor": "Overall Photographic Plausibility",
+          "maxScore": 5,
+          "score": 0,
+          "rationale": "Completely broken 3D render dominated by a near-clip plane slicing away the entire subject of the shot."
+        }
+      ],
+      "specificQuestions": [
+        {
+          "question": "Near-plane framing & scene visibility: Is the volcanic fissure, active lava flow, and foreground flank terrain intact without frustum clipping?",
+          "score": 0,
+          "answer": "No. updateGlobeClipPlanes() computes altitude from sphere radius R instead of local world.height(), giving altitude ~268.5 m on the 236 m volcano flank and pushing camera.near to ~6.71 m—clipping away the entire vent (3.7 m away), target (4.9 m away), fissure rocks, and foreground slope."
+        },
+        {
+          "question": "Pāhoehoe lava crust, ropy folds, and blackbody crack emission: Can cooling basalt ropes, glowing 1400 K magma cracks, and volcanic fume be read?",
+          "score": 0,
+          "answer": "Completely absent except for a faint 1 px dotted contour inside the brown slope. In addition to near-plane clipping, MPMLava.splatMaterial() writes viewZToPerspectiveDepth even when mpm-lava.ts enables reversedDepthBuffer, breaking depth ordering and sceneZ occlusion."
+        },
+        {
+          "question": "Volcanic flank geology & atmospheric contrast: Does the surrounding terrain show convincing basalt rock strata, talus scree, and crisp daylight lighting?",
+          "score": 0.5,
+          "answer": "No. On the ~17° volcanic flank (slope ~0.30), terrain-material.ts rockSlope (0.85) suppresses rock and talus strataDetail so the unclipped ground reads as featureless brown dirt, further flattened by skyFog density 0.003 and autoExposure capped at [0.25, 0.7]."
+        }
+      ],
+      "summary": "This capture is catastrophically broken and cannot be evaluated as a normal scene because updateGlobeClipPlanes() pushes camera.near to ~6.71 m on the ~236 m volcano flank (measuring altitude above sea-level radius R rather than local ground clearance), slicing away the entire foreground terrain, basalt fissure, lava flow, and fume. A secondary reversedDepthBuffer mismatch in MPMLava.splatMaterial() and overly high rockSlope/heavy skyFog leave only a smooth untextured brown wedge with a 1 px dotted outline over clipped sky/cloud background.",
+      "defectsObserved": [
+        "Camera near-plane clipping (~6.71 m) slices diagonally across the viewport, completely erasing createVentFissure, MPMLava, FUME, and foreground terrain while exposing SkyDome groundColor and pixelated cloud fragments below the ground cut.",
+        "Only a faint 1 px dotted silhouette of the lava/fissure edge shows inside the brown slope due to near clipping combined with MPMLava.splatMaterial() writing standard viewZToPerspectiveDepth when mpm-lava.ts enables reversedDepthBuffer.",
+        "Surviving volcano flank terrain appears completely smooth and untextured because slope ~0.30 falls below terrain-material.ts rockSlope (0.85) and talus thresholds, skipping rock strata/crack/scree detail.",
+        "Excessive grey haze and muted contrast from skyFog density 0.003 and autoExposure exposureRange [0.25, 0.7]."
+      ]
+    }
+  },
+  "suggestions": [
+    {
+      "id": "sugg-particles-d9823e5a01",
+      "shotId": "particles/fg-mpm-lava-day",
+      "title": "Compute camera altitude above local ground in updateGlobeClipPlanes",
+      "category": "other",
+      "targetFiles": [
+        "example/particles/vanilla/mpm-lava.ts",
+        "example/shared/demo-world.ts",
+        "example/shared/globe.ts"
+      ],
+      "description": "updateGlobeClipPlanes() computes altitude = hypot(cam - planetCenter) - radius, which equals ~268.5 m on the 236 m volcano flank even though the camera is only 1.7 m above the ground, forcing clipPlanes() to push camera.near to ~6.71 m and clip out the entire foreground lava and fissure.",
+      "codebaseChange": "Add an optional groundElevation (or world.height(cam.x, cam.z)) parameter to updateGlobeClipPlanes() in example/shared/globe.ts and pass world.height(camera.position.x, camera.position.z) from demo-world.ts follow(). Compute heightAboveGround = Math.max(0, radialAltitude - localGroundHeight) for clipPlanes() near-plane calculation while keeping horizon/far computed from radialAltitude (or clamp near <= minNear when camera is within 10 m of terrain).",
+      "expectedBenefit": 10,
+      "effort": 2,
+      "proposedByModels": [
+        "gemini-4-neon"
+      ],
+      "firstSeenRound": "round-001",
+      "lastSeenRound": "round-001",
+      "lastUpdated": "2026-12-07T07:20:46.937Z",
+      "seenCount": 1,
+      "status": "done",
+      "rank": 1,
+      "fileGroup": "group-01-city-10c536",
+      "implementedInCommit": null,
+      "mergedIntoId": null,
+      "implementedInRound": "round-002"
+    },
+    {
+      "id": "sugg-particles-37de37058c",
+      "shotId": "particles/fg-mpm-lava-day",
+      "title": "Support reversedDepthBuffer and logarithmicDepthBuffer in MPMLava",
+      "category": "shader",
+      "targetFiles": [
+        "packages/particles/src/mpm-lava.ts"
+      ],
+      "description": "example/particles/vanilla/mpm-lava.ts enables reversedDepthBuffer: true on WebGPU, yet MPMLava.splatMaterial() unconditionally writes viewZToPerspectiveDepth() to depthNode and compositeMaterial() omits logarithmicDepthBuffer handling, corrupting depthRT sphere sorting and sceneZ occlusion.",
+      "codebaseChange": "In MPMLava.splatMaterial(), copy the depthNode Fn pattern from MPMSolver.buildSphereMaterial() using builder.renderer?.reversedDepthBuffer ? viewZToReversedPerspectiveDepth(...) : viewZToPerspectiveDepth(...) (and viewZToLogarithmicDepth for log depth). In compositeMaterial(), wrap viewportDepthTexture() conversion in a helper matching FluidSurface.sceneZAt().",
+      "expectedBenefit": 9,
+      "effort": 2,
+      "proposedByModels": [
+        "gemini-4-neon"
+      ],
+      "firstSeenRound": "round-001",
+      "lastSeenRound": "round-001",
+      "lastUpdated": "2026-12-07T07:20:46.937Z",
+      "seenCount": 1,
+      "status": "done",
+      "rank": 6,
+      "fileGroup": "group-01-city-10c536",
+      "implementedInCommit": null,
+      "mergedIntoId": null,
+      "implementedInRound": "round-002"
+    },
+    {
+      "id": "sugg-particles-87b79b5ca8",
+      "shotId": "particles/fg-mpm-lava-day",
+      "title": "Enable volcanic basalt strata, clinkers, and micro-relief on moderate volcano flanks",
+      "category": "material",
+      "targetFiles": [
+        "packages/biomes/src/biomes.ts",
+        "packages/biomes/src/terrain-material.ts"
+      ],
+      "description": "The ~17° volcanic flank (slope ~0.30) looks like smooth uniform brown dirt because rockSlope (0.85) prevents rock and talus thresholds from activating strataDetail, cracks, or scree on lava-flow slopes.",
+      "codebaseChange": "In terrain-material.ts, allow close-range rock/basalt grain, fracture cracks, and scoria clast micro-bump to blend based on dark volcanic biome/dirt substrate or reduce effective rockSlope / talusSlope floor when biome ground is volcanic rock-rich (or inject volcanic basalt roughness/crack micro-detail in createTerrainMaterial / mpm-lava-scene via onTerrainMaterial).",
+      "expectedBenefit": 7,
+      "effort": 3,
+      "proposedByModels": [
+        "gemini-4-neon"
+      ],
+      "firstSeenRound": "round-001",
+      "lastSeenRound": "round-001",
+      "lastUpdated": "2026-12-07T05:25:28.750Z",
+      "seenCount": 1,
+      "status": "open",
+      "rank": 57,
+      "fileGroup": null,
+      "implementedInCommit": null,
+      "mergedIntoId": null
+    },
+    {
+      "id": "sugg-particles-50af6ce38c",
+      "shotId": "particles/fg-mpm-lava-day",
+      "title": "Tune daylight lava fog, exposure range, and basalt/fume contrast",
+      "category": "lighting",
+      "targetFiles": [
+        "example/particles/shared/mpm-lava-scene.ts",
+        "example/particles/vanilla/mpm-lava.ts"
+      ],
+      "description": "skyFog: true with fogDensity: 0.003 and autoExposure capped at [0.25, 0.7] severely dims and washes out daylight scene contrast, while volcanic slope and fissure transition need cohesive scatter/ash grounding.",
+      "codebaseChange": "In mpm-lava.ts, lower daytime fogDensity (e.g. 0.0008–0.0012 or use demo-world aerial haze with skyFog: false), raise daytime autoExposure range (or use fixed calibrated exposure ~0.85 with AgX), and ensure terrain worker chunks finish refining around the vent before first render (e.g. pre-warm terrain.update(80) or await local chunks).",
+      "expectedBenefit": 6,
+      "effort": 2,
+      "proposedByModels": [
+        "gemini-4-neon"
+      ],
+      "firstSeenRound": "round-001",
+      "lastSeenRound": "round-001",
+      "lastUpdated": "2026-12-07T05:25:28.750Z",
+      "seenCount": 1,
+      "status": "open",
+      "rank": 40,
+      "fileGroup": null,
+      "implementedInCommit": null,
+      "mergedIntoId": "sugg-particles-e5dae6c25a"
+    }
+  ]
+}

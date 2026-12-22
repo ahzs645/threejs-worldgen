@@ -73,11 +73,11 @@ export function colourTexture(levels: readonly MipLevel[]): DataTexture {
   return texture
 }
 
-/** The surface atlas as a texture, sampled as the bake's render target is (linear, one level, no colour space). */
+/** The surface atlas as a texture, sampled as the bake's render target is (linear, plain mipmaps, no colour space). */
 export function surfaceTexture(data: Uint8Array, size: number): DataTexture {
   const texture = new DataTexture(data, size, size, RGBAFormat, UnsignedByteType)
-  texture.generateMipmaps = false
-  texture.minFilter = LinearFilter
+  texture.generateMipmaps = true
+  texture.minFilter = LinearMipmapLinearFilter
   texture.magFilter = LinearFilter
   texture.colorSpace = NoColorSpace
   texture.needsUpdate = true

@@ -4,9 +4,9 @@
 
 **Blocked by:** None (can start immediately).
 
-**Status:** needs-info
+**Status:** resolved
 
-- [ ] Behaviour described in the imported issue body is implemented
+- [x] Behaviour described in the imported issue body is implemented
 
 **Type:** task · imported from GitHub
 
@@ -37,5 +37,54 @@ Open the MPM lava demo in daylight with the default camera. Look at the ridge li
 
 ## Acceptance criteria
 
-- [ ] Root cause identified and fixed in the shared terrain or shadow setup, not in the demo.
-- [ ] No dotted or aliased line along ridge crests at any sun angle in the terrain and lava demos (before and after screenshots).
+- [x] Root cause identified and fixed in the shared terrain or shadow setup, not in the demo.
+- [x] No dotted or aliased line along ridge crests at any sun angle in the terrain and lava demos (before and after screenshots).
+
+## Comments
+
+- **2026-12-08** — Reconciled against working tree: no fix found — no commit or diff targets ridge-crest lines, and the lava scene still relies on per-demo sun shadow setup (example/particles/shared/mpm-lava-scene.ts has no shared bias calibration; `configureDirectionalShadow` in packages/sky/src/shadows.ts:75 is unused there). The latest capture /tmp/perf-qa/particles__vanilla__mpm-lava.html.jpg still shows a dashed dark band along the far ridge line. Root cause, shared fix and before/after screenshots all remain.
+- **2026-12-08** — Reproduced on the head of `t3/photoreal-planet-atmosphere` (db7a981) and fixed in `threejs-biomes`
+  (`packages/biomes/src/terrain-material.ts`, `packages/biomes/src/detail.ts`). It is not the sun shadows: the line
+  stays with shadow maps off (and the globe terrain does not cast shadows at all). It goes away with `bump = 0`,
+  `detail = 0`, or only the hill-break relief term zeroed. There are two mechanisms, both in the terrain's
+  screen-space (Mikkelsen) bump:
+  1. **Hill-break relief out of band on grazing crests (the band of dashes at the default 32° sun).** The four
+     hill-break octaves (28 / 15 ridged / 10 / 5.8 m, domain-warped by the mid octaves) were weighted with ad-hoc
+     thresholds that stayed at full strength up to an 8.5–12 m pixel footprint. A probe of the crest pixels in the
+     lava view measured 60–100 m range and 1.5–4 m per pixel down the slope. The bump differentiates the height across
+     a 2×2 pixel quad, so relief it cannot follow shaded as rows of dark dashes. Fix: the octaves moved into
+     `HILL_BREAK_OCTAVES` (detail.ts). Each is now band-limited by `bumpOctaveWeight`: the existing `octaveWeight` rule
+     with the footprint × `BUMP_OVERSAMPLE` (4), so full at λ/16 per pixel and gone by λ/8. The ridged octave's `|n|`
+     crease is rounded over that footprint.
+  2. **Skirt walls along LOD seams (a single dotted row, clearest at a 60° sun).** Skirt vertices copy their border's
+     normal (chunk.ts), so on the vertical wall the shading normal is nearly perpendicular to the rasterized face.
+     Mikkelsen's `det` collapses there, and the gradient of the 3-D-noise height down the wall shaded each visible
+     skirt sliver dark. With `skirt: 0` the same row shows as light crack dots, which confirms the cause. Fix in
+     `perturbNormal`: `det / |sx × sy|` is the cosine between the normal and the face, and the bump fades out with
+     `smoothstep(0.5, 0.8, ·)`. Real terrain triangles stay well above that, so they keep their full bump.
+  - Test (red first): `packages/biomes/test/detail.test.ts` "hill-break relief octaves fade out before the
+    screen-space bump undersamples them". The skirt guard is shader-only and is covered by the existing WGSL/GLSL
+    compile test in `terrain-material.test.ts`.
+  - Gates: `npm run typecheck`, `check:options` and `check:manifests` pass, and the biomes tests pass (50/50). Full
+    `npm test` gives 694 pass and 3 fail. The 3 failures are city tests that read the gitignored
+    `scripts/blender/assets/`, which is missing in a fresh worktree; they are unrelated.
+  - Shots (left before, right after):
+    - `/tmp/claude-1000/-home-alice--t3-worktrees-threejs-worldgen-t3-77e3fd72-0bdd266ddc454de3/11e7f1b9-2810-4aa6-8e2e-141e7a131d1a/scratchpad/shots/compare/ridge-before-after-all.png`: zoomed ridge crops. Rows are the lava demo at a 32° sun, `?nolava` at 32°,
+      `?nolava` at 8° / az 135°, and `?nolava` at 60° (8×, the LOD-seam row).
+    - Clean after-only views at 15° / az 315° and 60° / az 45° are in `/tmp/claude-1000/-home-alice--t3-worktrees-threejs-worldgen-t3-77e3fd72-0bdd266ddc454de3/11e7f1b9-2810-4aa6-8e2e-141e7a131d1a/scratchpad/shots/sun2/`.
+    - `/tmp/claude-1000/-home-alice--t3-worktrees-threejs-worldgen-t3-77e3fd72-0bdd266ddc454de3/11e7f1b9-2810-4aa6-8e2e-141e7a131d1a/scratchpad/shots/compare/full-lava-before-after.jpg` is the full lava frame.
+    - `/tmp/claude-1000/-home-alice--t3-worktrees-threejs-worldgen-t3-77e3fd72-0bdd266ddc454de3/11e7f1b9-2810-4aa6-8e2e-141e7a131d1a/scratchpad/shots/compare/full-terrain-plane-before-after.jpg` is `biomes/vanilla/terrain.html?surface=plane` at the default 1.1 km
+      camera. It is identical before and after: no regression, and no crest line there either way.
+    - `/tmp/claude-1000/-home-alice--t3-worktrees-threejs-worldgen-t3-77e3fd72-0bdd266ddc454de3/11e7f1b9-2810-4aa6-8e2e-141e7a131d1a/scratchpad/shots/compare/terrain-plane-rock-crest-before-after.jpg` is the same page with the camera at crest height 150 m from a
+      rock peak. It is equivalent before and after.
+  - fps: the GPU was shared with four other agents (nvidia-smi showed 76–100 % busy), so absolute numbers are noisy.
+    An interleaved A/B (original vs fixed, 2 rounds) gave:
+    - lava demo, WebGPU: 23.8 / 17.4 → 19.7 / 22.5 fps
+    - `terrain.html?surface=plane`, WebGL2: 59.9 / 41.7 → 41.8 / 39.7 fps
+    - lava demo, WebGL2: 32.6 → 49.8 fps
+    - in quieter windows the fixed build reached 54–60 fps on `mpm-lava.html?nolava`, WebGPU
+    The change has no measurable cost. The lava demo itself stays under 30 fps on WebGPU while the GPU is saturated,
+    on both builds.
+  - Not changed: the mid octaves' colour weights still use the geometric-mean `effFootprint`. The rock-strata relief
+    on rock faces still uses colour-band thresholds. Neither showed a crest line in these views. If a rocky crest ever
+    dashes, apply `bumpOctaveWeight` to them.

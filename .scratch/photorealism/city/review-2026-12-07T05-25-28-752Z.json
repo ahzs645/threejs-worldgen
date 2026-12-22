@@ -1,0 +1,240 @@
+{
+  "shotId": "city/env-town-snow",
+  "pkg": "city",
+  "scene": "city/vanilla/city.html",
+  "url": "city/vanilla/city.html#JTdCJTIydGhyZWVqcy1jaXR5JTJGQ2l0eSUyMiUzQSU3QiUyMndlYXRoZXIud2FsbHMuc25vdyUyMiUzQTElMkMlMjJ3ZWF0aGVyLnJvb2ZzLnNub3clMjIlM0ExJTJDJTIyd2VhdGhlci5yb2Fkcy5zbm93JTIyJTNBMSU3RCU3RA==",
+  "kind": "environment",
+  "subject": "Snow-covered town showing tire tracks on snowy streets, white roofs, and winter lighting",
+  "sourceFiles": [
+    "packages/city/src/city.ts",
+    "packages/city/src/buildings.ts",
+    "packages/city/src/wfc-buildings.ts",
+    "packages/city/src/blender-assets.ts",
+    "packages/city/src/materials.ts",
+    "packages/city/src/roads.ts",
+    "example/city/vanilla/city.ts"
+  ],
+  "roundId": "round-001",
+  "timestamp": "2026-12-07T05:25:28.750Z",
+  "reviewTimestamp": "2026-12-07T05-25-28-752Z",
+  "photo": "review-2026-12-07T05-25-28-752Z-photo.jpg",
+  "averageScoreOutOf50": 21,
+  "reviewsByModel": {
+    "gemini-4-neon": {
+      "model": "gemini-4-neon",
+      "timestamp": "2026-12-07T05:25:28.750Z",
+      "scoreOutOf50": 21,
+      "maxScore": 50,
+      "percent": 42,
+      "questions": [
+        {
+          "id": "lighting_contrast_shadow",
+          "factor": "Lighting & Shadow Contrast",
+          "maxScore": 5,
+          "score": 2,
+          "rationale": "Soft, flat diffuse overcast daylight produces weak directional shadow contrast across the foreground corner-turret building, shutters, window reveals, and Town Hall facade. Shadow crevices lack deep penumbras or crisp winter sun directionality."
+        },
+        {
+          "id": "grounding_contact_shadows",
+          "factor": "Grounding & Contact AO",
+          "maxScore": 5,
+          "score": 1.5,
+          "rationale": "Severe grounding breakdown: bright green grass blades poke directly up through the dark asphalt carriageway at bottom-left, while city-town-hall sits straight into tall lawn grass without a paved forecourt apron, approach steps walkway, or perimeter foundation AO. The streetlamp and fire hydrant also sit cleanly on sidewalk slabs without contact grime or flange occlusion."
+        },
+        {
+          "id": "material_pbr_response",
+          "factor": "PBR Material Differentiation",
+          "maxScore": 5,
+          "score": 2.5,
+          "rationale": "Some differentiation exists between dark matte slate roof tiles, brick chimney, green shutters, and painted metal lamppost, yet the foreground stucco wall reads as uniform smooth plastic-tan matte, the two mansard dormer windows appear as solid grey extruded blocks without glazing, window panes lack crisp Fresnel sky reflections, and there is zero snow/ice PBR response despite snow weather being targeted."
+        },
+        {
+          "id": "micro_detail_texture_scale",
+          "factor": "Micro-Detail & Texture Scale",
+          "maxScore": 5,
+          "score": 2,
+          "rationale": "Concrete sidewalk slab joints and slate roof tiles read at believable scale, and brick chimney courses are visible. However, the foreground stucco wall is nearly featureless at close camera range, the Town Hall stone walls show oversized repetitive block seams, the asphalt street reads as muddy low-res noise, and grass blades read as thick coarse flat triangles."
+        },
+        {
+          "id": "geometry_silhouette_proportions",
+          "factor": "Geometry & Silhouette Fidelity",
+          "maxScore": 5,
+          "score": 3,
+          "rationale": "The hero Blender buildings (foreground mansard/turret corner building with curved bay and chimney, plus Town Hall with portico steps, railings, balustrades, and clock tower) provide solid multi-part silhouettes. Pulling the score down are crude box-like mansard dormers with blocked-in grey rectangles, a featureless flat-box 3-story background block on the left, and coarse low-poly grass blades."
+        },
+        {
+          "id": "anti_tiling_artifact_freedom",
+          "factor": "Anti-Tiling & Artifact Freedom",
+          "maxScore": 5,
+          "score": 1.5,
+          "rationale": "Grass blades visibly clip straight through the asphalt road surface at lower-left, Town Hall masonry exhibits noticeable repeating stone grid tiling, the curved bay window roof shows faceted shading seams, and the shot completely fails to reflect its #hash snow parameters (hash-only navigation in capture.mjs did not reload city.html from the prior street shot)."
+        },
+        {
+          "id": "atmosphere_sky_depth",
+          "factor": "Atmosphere & Aerial Depth",
+          "maxScore": 5,
+          "score": 2.5,
+          "rationale": "Distant blue mountain ridges and soft cumulus puffs give basic foreground-to-horizon separation, but the sky reads as flat hazy overcast rather than crisp winter lighting and there is an abrupt depth drop between mid-ground rooftops and the distant mountain silhouette."
+        },
+        {
+          "id": "color_albedo_tonemapping",
+          "factor": "Natural Albedos & Tonemapping",
+          "maxScore": 5,
+          "score": 2,
+          "rationale": "The Town Hall lawn grass is overly saturated spring-chartreuse green over a dark-olive base plane that clashes unnaturally with the muted beige-grey stone and slate buildings, shadows look slightly milky rather than anchored, and the total absence of snow albedo contradicts the winter snow target."
+        },
+        {
+          "id": "scene_density_composition",
+          "factor": "Scene Detail Density & Transitions",
+          "maxScore": 5,
+          "score": 2.5,
+          "rationale": "The corner framing with streetlamp, red fire hydrant, flags, shutters, and layered rooflines establishes a decent street composition, but the street is sterile: zero parked or moving cars, no street trees, no road markings or crosswalks, no paved plaza path to Town Hall, and no winter snowbanks or slush."
+        },
+        {
+          "id": "photographic_plausibility",
+          "factor": "Overall Photographic Plausibility",
+          "maxScore": 5,
+          "score": 1.5,
+          "rationale": "Unmistakably a synthetic WebGL scene rather than a snowy winter photograph: zero snow on roofs, roads, or grass, grass poking through asphalt, blank solid-block dormers, uniform green lawn triangles, flat lighting, and empty streets."
+        }
+      ],
+      "specificQuestions": [
+        {
+          "question": "Is snow accumulation convincingly visible across roofs, sidewalks, lawns, and walls, with cleared tire tracks on streets?",
+          "score": 0,
+          "answer": "Zero snow is visible anywhere in the frame: mansard slates, Town Hall roofs, sidewalks, lawns, and asphalt roads are completely bare with no snow cover or cleared tire tracks. Both capture-pipeline hash-only navigation and missing snow shader support on Blender GLB assets (`CityBlenderView`), WFC buildings (`CityWfcView`), and `Grass` contribute to the failure."
+        },
+        {
+          "question": "Are grass, roads, sidewalks, and building foundations cleanly separated without clipping or floating interfaces?",
+          "score": 1,
+          "answer": "Bright-green grass blades poke straight through the dark asphalt carriageway at bottom-left because `example/city/vanilla/city.ts` does not omit `'grass'` or pass road/lot exclusion to `createDemoWorld`, and `city-town-hall` stairs terminate abruptly in tall grass without a plaza apron or walkway."
+        },
+        {
+          "question": "Do architectural details (window glass, dormers, masonry, stucco) hold up at close street-level camera distance?",
+          "score": 2,
+          "answer": "Hero silhouettes (turret spire, louvered shutters, Town Hall balustrades and clock tower) read clearly, but the mansard dormers appear as sealed blank blocks without glazing, stucco walls lack micro-relief and crevice AO, window glass lacks Fresnel sky reflections, and the neighboring 3-story building is a plain box with flat dark rectangles."
+        }
+      ],
+      "summary": "Critically compromised shot (21.0/50): despite targeting a snow-covered town with tire tracks and winter lighting, the frame renders at street level with zero snow anywhere, bare dark asphalt pierced by bright spring-green grass blades, non-weather-aware Blender buildings, blocky mansard dormers, and flat diffuse daylight.",
+      "defectsObserved": [
+        "Complete absence of snow on roofs, roads, sidewalks, walls, and terrain despite snow URL hash parameters (hash-only navigation in capture.mjs skips reload, and Blender GLBs, WFC buildings, and Grass lack snow shader support).",
+        "Bright-green DemoWorld grass blades clip directly through the asphalt carriageway in the lower-left foreground.",
+        "city-town-hall sits straight into tall grass with no paved forecourt apron, walkway to front steps, or foundation skirt AO.",
+        "Mansard roof dormers on the foreground corner building look like flat grey/beige sealed boxes without recessed glazing or mullions.",
+        "Foreground stucco walls lack micro-grit/contact AO, window panes lack crisp Fresnel sky reflection, and the background 3-story beige building reads as a bare box with flat dark rectangles.",
+        "Diffuse lighting gives weak directional shadow contrast and flat tonal separation across architectural recesses."
+      ]
+    }
+  },
+  "suggestions": [
+    {
+      "id": "sugg-city-79bd25af18",
+      "shotId": "city/env-town-snow",
+      "title": "Apply weatherSurface snow/wetness nodes to Blender GLBs, WFC buildings, and plinths",
+      "category": "material",
+      "targetFiles": [
+        "packages/city/src/blender-assets.ts",
+        "packages/city/src/blender-city.ts",
+        "packages/city/src/city.ts",
+        "packages/city/src/wfc-buildings.ts"
+      ],
+      "description": "Hero Blender buildings (`city-bakery`, `city-town-hall`, etc.) and modular WFC buildings bypass `createFacadeMaterial`/`createRoofMaterial`, so their roofs, dormers, parapets, and plinths remain completely bare even when `weather.walls.snow` and `weather.roofs.snow` are set to 1.",
+      "codebaseChange": "In `packages/city/src/city.ts` (`City.apply` and `City.buildMeshes`), pass `this.uniforms.wallWeather` / `this.uniforms.roofWeather` into `CityBlenderView` and `CityWfcView`. In `packages/city/src/blender-assets.ts` (`loadBlenderAssetTemplate`) or `packages/city/src/blender-city.ts` (`CityBlenderView`), convert loaded GLTF `MeshStandardMaterial`s to `MeshStandardNodeMaterial` wrapped with `applyMaterialStatesTo(..., { wetness, snow, burn, damage })` using `normalWorld` so upward roof pitches and ledges gather drifted snow, and wire `CityBlenderView.plinthMaterial` and `CityWfcView.plinthMaterial` plus WFC materials to live weather uniforms via a `setWeather()` method alongside `setNight()`.",
+      "expectedBenefit": 9,
+      "effort": 3,
+      "proposedByModels": [
+        "gemini-4-neon"
+      ],
+      "firstSeenRound": "round-001",
+      "lastSeenRound": "round-001",
+      "lastUpdated": "2026-12-07T05:25:28.750Z",
+      "seenCount": 1,
+      "status": "open",
+      "rank": 67,
+      "fileGroup": null,
+      "implementedInCommit": null,
+      "mergedIntoId": null
+    },
+    {
+      "id": "sugg-city-841377fafb",
+      "shotId": "city/env-town-snow",
+      "title": "Exclude city roads, sidewalks, and building pads from DemoWorld grass and add snow shader support",
+      "category": "scene-detail",
+      "targetFiles": [
+        "example/city/vanilla/city.ts",
+        "example/shared/demo-world.ts",
+        "packages/grass/src/material.ts"
+      ],
+      "description": "Unexcluded `DemoWorld` grass grows directly through the asphalt carriageway and stays bright saturated spring-green under snow weather.",
+      "codebaseChange": "In `example/city/vanilla/city.ts`, either pass a dynamic `exclude(x, z)` callback to `createDemoWorld` checking `city.buildingAt(x, z)`, `pointInPolygon` on lot/plaza aprons, and distance to `city.graph` road segments within `e.width / 2 + e.sidewalk + 0.5`, or mask `grassTerrain` in `example/shared/demo-world.ts` against road/building clear masks. Extend `setWeather()` in `example/shared/demo-world.ts` to push `snow` and `wetness` uniforms into `Grass`, and update `createGrassMaterial` in `packages/grass/src/material.ts` to droop/flatten snow-laden blades and frost/desaturate blade tips under `snow > 0`.",
+      "expectedBenefit": 8,
+      "effort": 2,
+      "proposedByModels": [
+        "gemini-4-neon"
+      ],
+      "firstSeenRound": "round-001",
+      "lastSeenRound": "round-001",
+      "lastUpdated": "2026-12-07T05:25:28.750Z",
+      "seenCount": 1,
+      "status": "open",
+      "rank": 148,
+      "fileGroup": null,
+      "implementedInCommit": null,
+      "mergedIntoId": null
+    },
+    {
+      "id": "sugg-city-f36815241b",
+      "shotId": "city/env-town-snow",
+      "title": "Force reload on hash-only navigation and tune winter daylight + civic forecourt aprons",
+      "category": "other",
+      "targetFiles": [
+        "example/city/vanilla/city.ts",
+        "example/shared/panel.ts",
+        "scripts/photorealism/capture.mjs"
+      ],
+      "description": "Navigating from `city/fg-town-street` to `city/env-town-snow` on the same Chrome worker only changed the `#hash`, leaving `city.html` un-reloaded at street level with `snow = 0`.",
+      "codebaseChange": "In `ChromeWorker.captureShot()` (`scripts/photorealism/capture.mjs`), navigate to `about:blank` before `Page.navigate` (or reload when URL differs only by hash) so `createPanel()` (`example/shared/panel.ts`) always runs `readHash()` on a clean load, and add a `hashchange` listener in `example/shared/panel.ts` to re-apply hash options live. In `example/city/vanilla/city.ts`, lower sun elevation (`syncGlobeSun`) and shift ambient fill cooler when `roadW.snow > 0.2` so snowy roofs and `RoadSurface` tire ruts catch crisp raking winter shadows.",
+      "expectedBenefit": 9,
+      "effort": 2,
+      "proposedByModels": [
+        "gemini-4-neon"
+      ],
+      "firstSeenRound": "round-001",
+      "lastSeenRound": "round-001",
+      "lastUpdated": "2026-12-07T05:25:28.750Z",
+      "seenCount": 1,
+      "status": "open",
+      "rank": 65,
+      "fileGroup": null,
+      "implementedInCommit": null,
+      "mergedIntoId": null
+    },
+    {
+      "id": "sugg-city-9fba20b586",
+      "shotId": "city/env-town-snow",
+      "title": "Add Blender civic forecourts and sharpen facade stucco/window-glass contrast",
+      "category": "material",
+      "targetFiles": [
+        "packages/city/src/blender-city.ts",
+        "packages/city/src/building-mesh.ts",
+        "packages/city/src/facade-material.ts"
+      ],
+      "description": "Town Hall drops directly into tall grass with no forecourt paving, neighboring procedural buildings look like flat stucco boxes with dull window rectangles, and street-level glass lacks Fresnel sky reflections.",
+      "codebaseChange": "In `packages/city/src/blender-city.ts` (`planCityBlenderAssets` / `CityBlenderView`), emit extended front plaza paving (`appendPlinth` apron out to the street sidewalk for civic buildings like `city-town-hall` and `city-library` instead of tightly cropping to `entry.footprint`, matching `emitPlazaApron` in `packages/city/src/building-mesh.ts`). In `packages/city/src/facade-material.ts` (`createFacadeMaterial`), add stronger under-eave/cornice vertical AO (`smoothstep` from floor height downward), finer stucco grain bump, and higher-contrast Fresnel sky reflection (`skyRefl`) on window glass.",
+      "expectedBenefit": 7,
+      "effort": 3,
+      "proposedByModels": [
+        "gemini-4-neon"
+      ],
+      "firstSeenRound": "round-001",
+      "lastSeenRound": "round-001",
+      "lastUpdated": "2026-12-07T05:25:28.750Z",
+      "seenCount": 1,
+      "status": "open",
+      "rank": 226,
+      "fileGroup": null,
+      "implementedInCommit": null,
+      "mergedIntoId": null
+    }
+  ]
+}

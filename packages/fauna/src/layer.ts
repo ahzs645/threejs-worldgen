@@ -94,7 +94,7 @@ export const DEFAULT_LAYER: FaunaLayerSettings = {
     lookAhead: DEFAULT_BOIDS.lookAhead
   },
   states: { ...DEFAULT_STATES },
-  castShadow: false,
+  castShadow: true,
   receiveShadow: true,
   predators: []
 }

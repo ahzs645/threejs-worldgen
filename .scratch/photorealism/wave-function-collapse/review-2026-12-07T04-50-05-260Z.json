@@ -1,0 +1,475 @@
+{
+  "shotId": "wave-function-collapse/fg-socket-lshape",
+  "pkg": "wave-function-collapse",
+  "scene": "wave-function-collapse/vanilla/wfc.html",
+  "url": "wave-function-collapse/vanilla/wfc.html?footprint=l-shape",
+  "kind": "foreground",
+  "subject": "3D socket-WFC L-shaped building using coherent facades, pitched/mansard roofs, and GLB palette",
+  "sourceFiles": [
+    "packages/wave-function-collapse/src/core/socket-coherence.ts",
+    "packages/wave-function-collapse/src/three/instancing.ts",
+    "packages/wave-function-collapse/src/three/assets.ts",
+    "packages/wave-function-collapse/src/volume/rendering.ts",
+    "packages/wave-function-collapse/src/grammar/model.ts",
+    "example/wave-function-collapse/vanilla/wfc.ts",
+    "example/wave-function-collapse/vanilla/volume-editor.ts",
+    "example/wave-function-collapse/vanilla/grammar.ts"
+  ],
+  "roundId": "round-001",
+  "timestamp": "2026-12-07T04:50:05.257Z",
+  "reviewTimestamp": "2026-12-07T04-50-05-260Z",
+  "photo": "review-2026-12-07T04-50-05-260Z-photo.jpg",
+  "averageScoreOutOf50": 21.5,
+  "reviewsByModel": {
+    "claude-fable-5-2": {
+      "model": "claude-fable-5-2",
+      "timestamp": "2026-12-07T04:50:05.257Z",
+      "scoreOutOf50": 21,
+      "maxScore": 50,
+      "percent": 42,
+      "questions": [
+        {
+          "id": "lighting_contrast_shadow",
+          "factor": "Lighting & Shadow Contrast",
+          "maxScore": 5,
+          "score": 2.5,
+          "rationale": "Sun direction is consistent (shadow falls to the right/back), roof is brightest; facades are evenly lit with no eave or shutter shadows."
+        },
+        {
+          "id": "grounding_contact_shadows",
+          "factor": "Grounding & Contact AO",
+          "maxScore": 5,
+          "score": 1.5,
+          "rationale": "Stone base meets a grid-lined pad with no contact shading and a caustic water sheet washes over the inner corner and front of the lot."
+        },
+        {
+          "id": "material_pbr_response",
+          "factor": "PBR Material Differentiation",
+          "maxScore": 5,
+          "score": 2,
+          "rationale": "White clapboard, stone base, brown membrane and metal rooftop units differ in colour only; solar panels show no specular sheen."
+        },
+        {
+          "id": "micro_detail_texture_scale",
+          "factor": "Micro-Detail & Texture Scale",
+          "maxScore": 5,
+          "score": 2,
+          "rationale": "At this distance siding reads as fine horizontal lines, which is right, but stone base and roof are flat and soft."
+        },
+        {
+          "id": "geometry_silhouette_proportions",
+          "factor": "Geometry & Silhouette Fidelity",
+          "maxScore": 5,
+          "score": 2.5,
+          "rationale": "L massing and parapet are fine; the brief mentions pitched/mansard roofs but the roof is a flat deck with three identical box units; windows lack depth."
+        },
+        {
+          "id": "anti_tiling_artifact_freedom",
+          "factor": "Anti-Tiling & Artifact Freedom",
+          "maxScore": 5,
+          "score": 2,
+          "rationale": "Pad grid, repeated identical rooftop boxes and uniform window module; no severe Z-fighting visible."
+        },
+        {
+          "id": "atmosphere_sky_depth",
+          "factor": "Atmosphere & Aerial Depth",
+          "maxScore": 5,
+          "score": 2.5,
+          "rationale": "Decent layered tree line, ridge and haze; sky strip is blown."
+        },
+        {
+          "id": "color_albedo_tonemapping",
+          "factor": "Natural Albedos & Tonemapping",
+          "maxScore": 5,
+          "score": 2.5,
+          "rationale": "Wall whites hold detail; terrain has an unnatural olive-to-rust banded gradient behind the building."
+        },
+        {
+          "id": "scene_density_composition",
+          "factor": "Scene Detail Density & Transitions",
+          "maxScore": 5,
+          "score": 2,
+          "rationale": "Rooftop has solar array, skylights and HVAC; street level is empty apart from one green door."
+        },
+        {
+          "id": "photographic_plausibility",
+          "factor": "Overall Photographic Plausibility",
+          "maxScore": 5,
+          "score": 1.5,
+          "rationale": "Looks like an editor viewport: debug grid, flooded lot, flat lighting."
+        }
+      ],
+      "specificQuestions": [
+        {
+          "question": "Does the L-shape inner corner resolve cleanly?",
+          "score": 3,
+          "answer": "Yes, the inner corner wall and parapet meet without gaps, and the entrance is sensibly placed at the corner."
+        },
+        {
+          "question": "Does the roof deliver the pitched/mansard variety the subject describes?",
+          "score": 1,
+          "answer": "No. This seed produces a flat membrane roof with parapet only."
+        },
+        {
+          "question": "Does the GLB palette read as distinct physical materials?",
+          "score": 2,
+          "answer": "Only by hue; roughness/metalness response is uniform."
+        }
+      ],
+      "summary": "Tidy, coherent L-shaped socket building with a believable roofscape, but flat-lit, flat-roofed, sitting on a flooded debug grid with minimal street-level life.",
+      "defectsObserved": [
+        "Water caustics across the lot and inner corner",
+        "GridHelper lines",
+        "Banded olive/rust terrain gradient",
+        "Three identical rooftop boxes",
+        "No window reveal depth"
+      ]
+    },
+    "gemini-4-neon": {
+      "model": "gemini-4-neon",
+      "timestamp": "2026-12-07T05:25:28.750Z",
+      "scoreOutOf50": 22,
+      "maxScore": 50,
+      "percent": 44,
+      "questions": [
+        {
+          "id": "lighting_contrast_shadow",
+          "factor": "Lighting & Shadow Contrast",
+          "maxScore": 5,
+          "score": 2.6,
+          "rationale": "Directional sun clearly separates lit front-right facades from the shaded inner L-courtyard and casts a crisp building shadow onto the left ground pad, but the cast shadow is flat and razor-sharp, and the concave L-corner lacks ambient occlusion darkening in the vertical wall crease and beneath the parapet lip."
+        },
+        {
+          "id": "grounding_contact_shadows",
+          "factor": "Grounding & Contact AO",
+          "maxScore": 5,
+          "score": 1.4,
+          "rationale": "Severe grounding breakdown: the building sits flat on a stark grey GridHelper plate at y=0.01 with zero plinth or sidewalk, while the bright white Voronoi foam river floods straight through the inner L-courtyard up to the entrance door sill and passes directly underneath the right wing's exterior corner."
+        },
+        {
+          "id": "material_pbr_response",
+          "factor": "PBR Material Differentiation",
+          "maxScore": 5,
+          "score": 2,
+          "rationale": "Pale off-white/grey limestone clapboard siding, ground masonry, trim, and parapet coping all read as similarly chalky matte surfaces; window glazing renders as dead flat grey panels with zero Fresnel sky reflection or interior depth; and the flat roof membrane (roof_flat_center) is a smooth uniform matte brown-grey slab, leaving only the solar panels and HVAC unit with modest material contrast."
+        },
+        {
+          "id": "micro_detail_texture_scale",
+          "factor": "Micro-Detail & Texture Scale",
+          "maxScore": 5,
+          "score": 2.2,
+          "rationale": "Horizontal siding lines and solar cell grids read cleanly, yet the ground-floor ashlar base, stone parapet coping, flat gravel roof ballast, three small boxy roof units on the right wing, and #7a7f78 ground pad look overly smooth and lack mortar relief, ballast aggregate grit, or weathering detail at 25-40m distance."
+        },
+        {
+          "id": "geometry_silhouette_proportions",
+          "factor": "Geometry & Silhouette Fidelity",
+          "maxScore": 5,
+          "score": 2.8,
+          "rationale": "The 3-storey L-shaped massing, clean parapet coping and inner-corner mitering (roof_flat_icorner), recessed green entrance door, and rooftop solar/skylight/HVAC silhouette on the left wing read convincingly, though three identical boxy cubes spaced along the right wing's roof and unchamfered 90-degree facade corners look noticeably modular."
+        },
+        {
+          "id": "anti_tiling_artifact_freedom",
+          "factor": "Anti-Tiling & Artifact Freedom",
+          "maxScore": 5,
+          "score": 1.9,
+          "rationale": "The building's own flat-roof parapet and facade seams stitch cleanly without Z-fighting, but the overall frame is heavily marred by the CAD GridHelper(45, 15) lines, the sharp square border of the dark ground pad on tan terrain, and the bright white Worley cellular water web intersecting the pad and building base."
+        },
+        {
+          "id": "atmosphere_sky_depth",
+          "factor": "Atmosphere & Aerial Depth",
+          "maxScore": 5,
+          "score": 2.4,
+          "rationale": "Aerial perspective fogNode separates distant conifers, broadleaf trees, and pale grey horizon mountains/pylons from the foreground L-building with soft cumulus clouds at upper right, though the beige-grey horizon feels slightly washed out and lacks sky reflections on glazing and roof metal."
+        },
+        {
+          "id": "color_albedo_tonemapping",
+          "factor": "Natural Albedos & Tonemapping",
+          "maxScore": 5,
+          "score": 2.5,
+          "rationale": "Foliage greens and architectural greys stay natural and non-neon without sky blowout, though the limestone-variant siding + base + coping palette is overly monochromatic pale grey against murky olive-tan dirt while the white Voronoi river cells clip near pure white against the dark shadowed grid pad."
+        },
+        {
+          "id": "scene_density_composition",
+          "factor": "Scene Detail Density & Transitions",
+          "maxScore": 5,
+          "score": 2.1,
+          "rationale": "Left-wing rooftop solar arrays, skylights, and HVAC unit provide credible urban roof detail, yet the inner right wing ground floor features two consecutive blank windowless plain bays, the L-courtyard is an empty flooded CAD grid, and the surrounding 46m clearRadius is devoid of sidewalks, planters, grass tufts, or street props."
+        },
+        {
+          "id": "photographic_plausibility",
+          "factor": "Overall Photographic Plausibility",
+          "maxScore": 5,
+          "score": 2.1,
+          "rationale": "Clean L-shape architectural massing and rooftop clutter lift this to a decent procedural 3D demo, but the bright white Voronoi river cutting underneath the building across a stark GridHelper floor and flat opaque grey windows clearly expose it as a WebGL test scene."
+        }
+      ],
+      "specificQuestions": [
+        {
+          "question": "How well does the L-shaped building's ground interface, inner courtyard apron, and surrounding water separation hold up visually?",
+          "score": 1.2,
+          "answer": "Poorly. Because wfc.ts places flatPad.elevation at -0.06 (below seaLevel=0) without omitting water, the Rivers surface floods straight over the dark GridHelper pad, fills the inner L-courtyard right up to the entrance threshold, and clips under the right wing corner with zero foundation plinth, curb, or paved courtyard."
+        },
+        {
+          "question": "How coherent are the L-shape inner corner walls, ground-floor bay rhythm, and flat parapet coping?",
+          "score": 3,
+          "answer": "The flat parapet wall and stone coping (roof_flat_edge, roof_flat_corner, roof_flat_icorner) stitch cleanly around the concave inner L-corner. However, the ground-floor inner wall of the right wing places two blank ground_plain bays side-by-side because getCoherentCompatBits in socket-coherence.ts only forbids consecutive plain walls on protoIsUpperWall, leaving a dead blank facade patch next to the entrance."
+        },
+        {
+          "question": "Do the rooftop mechanical/solar props and flat membrane roof read with convincing material contrast and grounding?",
+          "score": 2.2,
+          "answer": "The angled photovoltaic panels, skylights, and HVAC unit on the left wing break up the skyline nicely, but the surrounding roof_flat_center ballast deck looks like a smooth matte brown slab without gravel texture or flashing AO, and the three identical small square vents/boxes evenly spaced along the right wing read as repetitive placeholders."
+        }
+      ],
+      "summary": "Score 22.0 / 50. The L-shaped building demonstrates clean flat-parapet and inner-corner coping stitching plus credible rooftop solar/HVAC clutter on the left wing, outscoring the broken courtyard roof. However, photorealism is severely held back by the same shared stage issues—a flooded Worley river intersecting a dark CAD GridHelper pad under the building, flat opaque grey window glass, two consecutive blank ground_plain bays on the inner right wing, and an overly flat pale-grey monochromatic limestone palette with an untextured brown roof deck.",
+      "defectsObserved": [
+        "Bright white Voronoi cellular river foam (Rivers + evalFoamLace) floods the dark GridHelper pad, fills the L-shaped courtyard up to the green entrance door, and clips beneath the right wing corner.",
+        "Stark THREE.GridHelper(45, 15) lines and hard square edges of the 54m createGlobePatchGeometry pad sit abruptly on barren olive-tan terrain.",
+        "Right wing inner ground floor places two consecutive blank plain bays (ground_plain) side-by-side because socket-coherence.ts does not restrict consecutive plain walls on y=0.",
+        "Window panes render as flat opaque grey rectangles with zero Fresnel sky reflection or interior room depth.",
+        "Flat roof membrane (roof_flat_center / M[\"roof_deck\"]) appears completely smooth without gravel grain, membrane seams, or contact AO beneath the three repetitive boxy roof units on the right wing.",
+        "Limestone-variant pale siding, ground base, and trim share nearly identical light-grey values with minimal PBR contrast or crevice AO in the inner L-corner."
+      ]
+    }
+  },
+  "suggestions": [
+    {
+      "id": "sugg-wavefunctioncollapse-dbdf9dcfea",
+      "shotId": "wave-function-collapse/fg-socket-lshape",
+      "title": "Stop the water sheet flooding the paved building pad",
+      "category": "scene-detail",
+      "targetFiles": [
+        "example/shared/demo-world.ts",
+        "example/wave-function-collapse/vanilla/wfc.ts"
+      ],
+      "description": "A bright voronoi caustic/foam water sheet is drawn on top of the paved lot right up to the facade base, with a hard-edged outline and no depth or shoreline. A building standing in ankle-deep glowing caustics on a flat asphalt pad is the single most synthetic cue in frame.",
+      "codebaseChange": "In createDemoWorld the `flatPad` only flattens terrain elevation; the Ocean/Rivers surfaces created in the `enabled.water` block still cover the pad because waterLevel is above `flatPad.elevation` (-0.06). Either pass `water: { rivers: false }` (and/or ocean false) from the example, or better: in demo-world.ts mask water inside `clearRadius` (discard/alpha-fade where distance to `clearCenter` < flatPad.radius) and raise the pad elevation above the sampled waterLevel so the lot reads as dry ground with a proper shore falloff.",
+      "expectedBenefit": 8,
+      "effort": 2,
+      "proposedByModels": [
+        "claude-fable-5-2"
+      ],
+      "firstSeenRound": "round-001",
+      "lastSeenRound": "round-001",
+      "lastUpdated": "2026-12-07T07:20:46.959Z",
+      "seenCount": 1,
+      "status": "done",
+      "rank": 10,
+      "fileGroup": "group-01-city-10c536",
+      "implementedInCommit": null,
+      "mergedIntoId": "sugg-wavefunctioncollapse-9b7a040dd6",
+      "implementedInRound": "round-002"
+    },
+    {
+      "id": "sugg-wavefunctioncollapse-ca9740592a",
+      "shotId": "wave-function-collapse/fg-socket-lshape",
+      "title": "Add baked crevice AO and contact grime to facade tiles",
+      "category": "shader",
+      "targetFiles": [
+        "packages/wave-function-collapse/src/three/instancing.ts",
+        "packages/wave-function-collapse/src/volume/rendering.ts"
+      ],
+      "description": "Window reveals, cornice undersides, stringcourse seams and the wall/ground junction are all the same brightness as the open wall. Nothing occludes anything, so the facade reads as a printed card rather than masonry with depth.",
+      "codebaseChange": "Extend `applyInstanceAttributesToMaterial` (the TSL branch that already builds `wearDarken` from `aWear` and `mx_noise_float(positionWorld*0.55)`) with a height-based ground-contact term: `smoothstep(0, 1.2, positionWorld.y - buildingBaseY)` darkening and roughening the first ~1 m, plus a per-vertex AO attribute baked at merge time in the merged-batch path of `VolumeInstancedView` / `InstancedSynthesisView` (cheap hemisphere AO from tile-local geometry: recessed faces and faces under overhangs get 0.55-0.8). Multiply into `colorNode` and feed `aoNode`.",
+      "expectedBenefit": 7,
+      "effort": 3,
+      "proposedByModels": [
+        "claude-fable-5-2"
+      ],
+      "firstSeenRound": "round-001",
+      "lastSeenRound": "round-001",
+      "lastUpdated": "2026-12-07T07:20:46.959Z",
+      "seenCount": 1,
+      "status": "done",
+      "rank": 11,
+      "fileGroup": "group-01-city-10c536",
+      "implementedInCommit": null,
+      "mergedIntoId": "sugg-wavefunctioncollapse-073c6a9712",
+      "implementedInRound": "round-002"
+    },
+    {
+      "id": "sugg-wavefunctioncollapse-df16b23401",
+      "shotId": "wave-function-collapse/fg-socket-lshape",
+      "title": "Differentiate rooftop metals, PV glass and membrane by roughness/metalness",
+      "category": "material",
+      "targetFiles": [
+        "packages/wave-function-collapse/src/three/assets.ts"
+      ],
+      "description": "Solar panels, HVAC housings and the roof membrane all look like matte paint.",
+      "codebaseChange": "In `extractMeshParts`/`extractGltfMeshPartsWithVariants`, honour GLB PBR factors and clamp per role: PV glass roughness ≤0.12 with clearcoat-like Fresnel, galvanised housings metalness ~0.9 roughness 0.45, membrane roughness 0.95 with a low-frequency ponding/stain mask (TSL `mx_noise_float` on world XZ) in `colorNode`/`roughnessNode`; mirror the same values in `createSyntheticBuildingAssetLibrary` (`matRoof`, `matGlass`).",
+      "expectedBenefit": 5,
+      "effort": 2,
+      "proposedByModels": [
+        "claude-fable-5-2"
+      ],
+      "firstSeenRound": "round-001",
+      "lastSeenRound": "round-001",
+      "lastUpdated": "2026-12-07T04:50:05.257Z",
+      "seenCount": 1,
+      "status": "open",
+      "rank": 183,
+      "fileGroup": null,
+      "implementedInCommit": null,
+      "mergedIntoId": null
+    },
+    {
+      "id": "sugg-wavefunctioncollapse-b190947e20",
+      "shotId": "wave-function-collapse/fg-socket-lshape",
+      "title": "Add street-level dressing sockets (steps, lamps, downpipes, bins)",
+      "category": "scene-detail",
+      "targetFiles": [
+        "example/wave-function-collapse/vanilla/wfc.ts",
+        "packages/wave-function-collapse/src/core/socket-coherence.ts"
+      ],
+      "description": "Ground floor has one door and nothing else; real buildings carry gutters, downpipes, meters, steps and kerbs.",
+      "codebaseChange": "Introduce an optional ground-dressing pass after solve: for each exterior ground-floor cell reported by `analyzeSocketTileset` facade planes, deterministically (hashSeed) place downpipe at plane ends, a kerb/apron strip along the base, and entrance steps under door tiles; expose as an option on `WFCModelOptions` and enable it in the example.",
+      "expectedBenefit": 5,
+      "effort": 3,
+      "proposedByModels": [
+        "claude-fable-5-2"
+      ],
+      "firstSeenRound": "round-001",
+      "lastSeenRound": "round-001",
+      "lastUpdated": "2026-12-07T04:50:05.257Z",
+      "seenCount": 1,
+      "status": "open",
+      "rank": 184,
+      "fileGroup": null,
+      "implementedInCommit": null,
+      "mergedIntoId": null
+    },
+    {
+      "id": "sugg-wavefunctioncollapse-99c99045ba",
+      "shotId": "wave-function-collapse/fg-socket-lshape",
+      "title": "Fix water flooding in wfc.ts, remove GridHelper, and build a curbed architectural courtyard plaza",
+      "category": "scene-detail",
+      "targetFiles": [
+        "example/shared/demo-world.ts",
+        "example/wave-function-collapse/vanilla/wfc.ts"
+      ],
+      "description": "flatPad.elevation = -0.06 in wfc.ts sits below sea level and lets Rivers Voronoi foam flood across the CAD GridHelper pad directly into the L-shaped courtyard and under the right wing.",
+      "codebaseChange": "In example/wave-function-collapse/vanilla/wfc.ts, elevate flatPad.elevation above water (e.g. 6.0) or pass omit: ['water'] to createDemoWorld; remove THREE.GridHelper(45, 15); replace the flat #7a7f78 ground mesh with a textured stone-paver courtyard and perimeter sidewalk apron with concrete curbs; and add a 0.2m stone plinth step beneath model.object.",
+      "expectedBenefit": 9,
+      "effort": 2,
+      "proposedByModels": [
+        "gemini-4-neon"
+      ],
+      "firstSeenRound": "round-001",
+      "lastSeenRound": "round-001",
+      "lastUpdated": "2026-12-07T07:20:46.959Z",
+      "seenCount": 1,
+      "status": "done",
+      "rank": 10,
+      "fileGroup": "group-01-city-10c536",
+      "implementedInCommit": null,
+      "mergedIntoId": "sugg-wavefunctioncollapse-9b7a040dd6",
+      "implementedInRound": "round-002"
+    },
+    {
+      "id": "sugg-wavefunctioncollapse-2f554a20c0",
+      "shotId": "wave-function-collapse/fg-socket-lshape",
+      "title": "Forbid consecutive blank ground_plain bays in socket-coherence.ts",
+      "category": "geometry",
+      "targetFiles": [
+        "packages/wave-function-collapse/src/core/socket-coherence.ts",
+        "scripts/blender/assets/wfc/tileset.json"
+      ],
+      "description": "getCoherentCompatBits only forbids consecutive plain piers on upper floors (protoIsUpperWall), allowing two adjacent windowless ground_plain walls on the inner right wing of the L-shape.",
+      "codebaseChange": "In getCoherentCompatBits (packages/wave-function-collapse/src/core/socket-coherence.ts), apply the same lateral clearPair(latA, latB, p, q) exclusion to protoIsGroundWall pairs where both prototypes have role === 'plain' whenever ground windows or storefronts exist, and reduce ground_plain weight in tileset.json.",
+      "expectedBenefit": 7,
+      "effort": 2,
+      "proposedByModels": [
+        "gemini-4-neon"
+      ],
+      "firstSeenRound": "round-001",
+      "lastSeenRound": "round-001",
+      "lastUpdated": "2026-12-07T05:25:28.750Z",
+      "seenCount": 1,
+      "status": "open",
+      "rank": 93,
+      "fileGroup": null,
+      "implementedInCommit": null,
+      "mergedIntoId": "sugg-wavefunctioncollapse-927b0fb1c9"
+    },
+    {
+      "id": "sugg-wavefunctioncollapse-54920697a0",
+      "shotId": "wave-function-collapse/fg-socket-lshape",
+      "title": "Replace flat matte grey window glass with Fresnel sky-reflective TSL glazing",
+      "category": "shader",
+      "targetFiles": [
+        "packages/wave-function-collapse/src/three/assets.ts",
+        "packages/wave-function-collapse/src/three/instancing.ts",
+        "scripts/blender/toon_kit.py"
+      ],
+      "description": "Merged Window Glass panels render as flat dull grey rectangles that blend into the pale limestone siding and strip all atmospheric sky reflection from the facades.",
+      "codebaseChange": "In packages/wave-function-collapse/src/three/assets.ts, upgrade loaded glass materials to an opaque TSL MeshPhysicalNodeMaterial (roughness=0.04, clearcoat=1.0, envMapIntensity=1.7) combining a dark interior backdrop (#0c131a) and subtle per-pane blinds/curtain warmth with Schlick Fresnel sky reflections.",
+      "expectedBenefit": 8,
+      "effort": 3,
+      "proposedByModels": [
+        "gemini-4-neon"
+      ],
+      "firstSeenRound": "round-001",
+      "lastSeenRound": "round-001",
+      "lastUpdated": "2026-12-07T05:25:28.750Z",
+      "seenCount": 1,
+      "status": "open",
+      "rank": 34,
+      "fileGroup": null,
+      "implementedInCommit": null,
+      "mergedIntoId": "sugg-wavefunctioncollapse-880b0e1c70"
+    },
+    {
+      "id": "sugg-wavefunctioncollapse-aab31b6ffe",
+      "shotId": "wave-function-collapse/fg-socket-lshape",
+      "title": "Increase roof ballast grit, material value separation, and rooftop prop grounding",
+      "category": "material",
+      "targetFiles": [
+        "packages/wave-function-collapse/src/three/instancing.ts",
+        "scripts/blender/wfc_profiles.py",
+        "scripts/blender/wfc_tiles.py"
+      ],
+      "description": "The flat roof deck (M[\"roof_deck\"]) looks overly smooth at camera distance, the limestone variant's pale siding/base/trim lack value contrast, and the three identical square vents on the right wing look repetitive and ungrounded.",
+      "codebaseChange": "In scripts/blender/wfc_profiles.py and wfc_tiles.py (_build_wfc_material_variants), deepen base_masonry and limestone_trim contrast against limestone_siding, increase gravel normal/roughness contrast on M[\"roof_deck\"], and diversify roof_flat_center_* clutter weights/rotations; add world-space weathering and base-contact AO in InstancedSynthesisView.",
+      "expectedBenefit": 7,
+      "effort": 3,
+      "proposedByModels": [
+        "gemini-4-neon"
+      ],
+      "firstSeenRound": "round-001",
+      "lastSeenRound": "round-001",
+      "lastUpdated": "2026-12-07T05:25:28.750Z",
+      "seenCount": 1,
+      "status": "open",
+      "rank": 157,
+      "fileGroup": null,
+      "implementedInCommit": null,
+      "mergedIntoId": null
+    },
+    {
+      "id": "sugg-wavefunctioncollapse-5438fc070e",
+      "shotId": "wave-function-collapse/fg-socket-lshape",
+      "title": "Soften directional shadow penumbras, boost skylight fill, and bring perimeter trees/courtyard landscaping closer",
+      "category": "lighting",
+      "targetFiles": [
+        "example/shared/demo-world.ts",
+        "example/wave-function-collapse/vanilla/wfc.ts",
+        "packages/wave-function-collapse/src/three/instancing.ts"
+      ],
+      "description": "The cast shadow on the left pad is flat dark slate with razor-sharp edges, the inner L-corner lacks crevice AO, and clearRadius: 46 leaves an unnaturally empty dirt moat around the building.",
+      "codebaseChange": "In example/shared/demo-world.ts (createDemoWorld), increase sun.shadow.radius (3.5-4.5) and environmentIntensity (~0.68) for softer penumbras and natural cool skylight fill in shaded courtyards; in wfc.ts, tighten clearRadius to ~22m and place courtyard planters, shrubs, and sidewalk trees around the plaza perimeter.",
+      "expectedBenefit": 7,
+      "effort": 3,
+      "proposedByModels": [
+        "gemini-4-neon"
+      ],
+      "firstSeenRound": "round-001",
+      "lastSeenRound": "round-001",
+      "lastUpdated": "2026-12-07T05:25:28.750Z",
+      "seenCount": 1,
+      "status": "open",
+      "rank": 158,
+      "fileGroup": null,
+      "implementedInCommit": null,
+      "mergedIntoId": null
+    }
+  ]
+}

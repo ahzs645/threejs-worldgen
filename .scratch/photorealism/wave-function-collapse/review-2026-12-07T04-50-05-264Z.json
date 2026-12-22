@@ -1,0 +1,474 @@
+{
+  "shotId": "wave-function-collapse/fg-volume-storefront-closeup",
+  "pkg": "wave-function-collapse",
+  "scene": "wave-function-collapse/vanilla/volume-editor.html",
+  "url": "wave-function-collapse/vanilla/volume-editor.html?preset=courtyard",
+  "kind": "foreground",
+  "subject": "Close-up on dual-grid street-level storefronts, sagged striped awnings, recessed windows, and stringcourse seams",
+  "sourceFiles": [
+    "packages/wave-function-collapse/src/core/socket-coherence.ts",
+    "packages/wave-function-collapse/src/three/instancing.ts",
+    "packages/wave-function-collapse/src/three/assets.ts",
+    "packages/wave-function-collapse/src/volume/rendering.ts",
+    "packages/wave-function-collapse/src/grammar/model.ts",
+    "example/wave-function-collapse/vanilla/wfc.ts",
+    "example/wave-function-collapse/vanilla/volume-editor.ts",
+    "example/wave-function-collapse/vanilla/grammar.ts"
+  ],
+  "roundId": "round-001",
+  "timestamp": "2026-12-07T04:50:05.257Z",
+  "reviewTimestamp": "2026-12-07T04-50-05-264Z",
+  "photo": "review-2026-12-07T04-50-05-264Z-photo.jpg",
+  "averageScoreOutOf50": 24.8,
+  "reviewsByModel": {
+    "claude-fable-5-2": {
+      "model": "claude-fable-5-2",
+      "timestamp": "2026-12-07T04:50:05.257Z",
+      "scoreOutOf50": 24.5,
+      "maxScore": 50,
+      "percent": 49,
+      "questions": [
+        {
+          "id": "lighting_contrast_shadow",
+          "factor": "Lighting & Shadow Contrast",
+          "maxScore": 5,
+          "score": 2,
+          "rationale": "Lighting is soft and frontal: awnings, shutters, window boxes and the portico canopy cast almost no shadow on the wall. Fire escape shows some self-shadow."
+        },
+        {
+          "id": "grounding_contact_shadows",
+          "factor": "Grounding & Contact AO",
+          "maxScore": 5,
+          "score": 2,
+          "rationale": "Portico columns land on a base slab and storefronts meet the pavement, but there is no contact darkening and water caustics sit on the pavement at left."
+        },
+        {
+          "id": "material_pbr_response",
+          "factor": "PBR Material Differentiation",
+          "maxScore": 5,
+          "score": 2.5,
+          "rationale": "Some differentiation: glass shows blinds and dark interior with faint reflection, canopy has a pale frosted-glass look, fire escape is dark metal, shutters blue paint. All still fairly matte."
+        },
+        {
+          "id": "micro_detail_texture_scale",
+          "factor": "Micro-Detail & Texture Scale",
+          "maxScore": 5,
+          "score": 2,
+          "rationale": "Ashlar block texture is visible but blurry with a faint regular grid; brick bulkhead under the awning is the sharpest surface. No normal relief."
+        },
+        {
+          "id": "geometry_silhouette_proportions",
+          "factor": "Geometry & Silhouette Fidelity",
+          "maxScore": 5,
+          "score": 3.5,
+          "rationale": "Good close-range craft: fire escape with stairs and landings, window boxes with plants, shutters, recessed sashes with muntins, column portico, pilastered shopfronts."
+        },
+        {
+          "id": "anti_tiling_artifact_freedom",
+          "factor": "Anti-Tiling & Artifact Freedom",
+          "maxScore": 5,
+          "score": 2,
+          "rationale": "Bright dotted sparkle along shutter edges, sills and window frames; window boxes and shutters are identical copies across the row; ashlar grid tiles regularly."
+        },
+        {
+          "id": "atmosphere_sky_depth",
+          "factor": "Atmosphere & Aerial Depth",
+          "maxScore": 5,
+          "score": 2,
+          "rationale": "Little depth available: a washed-out mountain and a single tree; sky is white."
+        },
+        {
+          "id": "color_albedo_tonemapping",
+          "factor": "Natural Albedos & Tonemapping",
+          "maxScore": 5,
+          "score": 3,
+          "rationale": "Pleasant, natural palette (cool stone, navy shutters, striped canvas). Slightly cool/desaturated overall; sky clipped."
+        },
+        {
+          "id": "scene_density_composition",
+          "factor": "Scene Detail Density & Transitions",
+          "maxScore": 5,
+          "score": 3.5,
+          "rationale": "Richest storefront detail in the set: four different striped awnings, signage bands, planters, portico, upper-floor blinds. Lacks signage text, door hardware, wear, pavement detail."
+        },
+        {
+          "id": "photographic_plausibility",
+          "factor": "Overall Photographic Plausibility",
+          "maxScore": 5,
+          "score": 2,
+          "rationale": "A good game-quality street facade; flat shadowless lighting and sparkle artefacts prevent a photographic read."
+        }
+      ],
+      "specificQuestions": [
+        {
+          "question": "Do the striped awnings show fabric sag and cast shadow?",
+          "score": 2,
+          "answer": "Stripes and colour variety are good, but the awnings are rigid wedges with a straight valance, no sag or scallop, and they cast no visible shadow onto the shopfront."
+        },
+        {
+          "question": "Are windows convincingly recessed?",
+          "score": 2.5,
+          "answer": "There is a modelled frame and slight reveal, but without AO or shadow the recess barely reads."
+        },
+        {
+          "question": "Are stringcourse seams between ground and upper floors clean?",
+          "score": 2.5,
+          "answer": "The band above the awnings is continuous; a faint tonal step and tile joint is visible at module boundaries."
+        }
+      ],
+      "summary": "The most detailed and best-coloured shot: real storefront clutter and good modelled trim. Needs shadowing/AO, sharper stone, sagging awning geometry, and removal of specular sparkle and pavement water.",
+      "defectsObserved": [
+        "Dotted specular sparkle on shutters, sills and frames",
+        "No awning/shutter/canopy cast shadows on wall",
+        "Blurry tiling ashlar texture",
+        "Identical window boxes and shutters repeated",
+        "Water caustics on pavement",
+        "Sky clipped white"
+      ]
+    },
+    "gemini-4-neon": {
+      "model": "gemini-4-neon",
+      "timestamp": "2026-12-07T05:25:28.750Z",
+      "scoreOutOf50": 25,
+      "maxScore": 50,
+      "percent": 50,
+      "questions": [
+        {
+          "id": "lighting_contrast_shadow",
+          "factor": "Lighting & Shadow Contrast",
+          "maxScore": 5,
+          "score": 3,
+          "rationale": "Oblique 34-degree sunlight casts clean shadow wedges beneath the striped awnings, window sills, and fire escape treads, giving readable architectural relief. However, the facade sits mostly in uniform front illumination with dark crushed interior doorways under the portico and over-bright flat reflectance on the portico roof."
+        },
+        {
+          "id": "grounding_contact_shadows",
+          "factor": "Grounding & Contact AO",
+          "maxScore": 5,
+          "score": 2,
+          "rationale": "Storefront granite stallrisers and portico column plinths sit flush against y = 0 without floating gaps, and awnings/sills cast soft shadows. Yet the river mesh floods straight across the plaza into the storefront base on the left, the fire escape bottom hangs above the plaza edge without a pad, and there is zero base crevice AO/grime."
+        },
+        {
+          "id": "material_pbr_response",
+          "factor": "PBR Material Differentiation",
+          "maxScore": 5,
+          "score": 2.5,
+          "rationale": "Real GLB textures separate matte dressed limestone, canvas awnings, dark steel fire escapes, and warm interior shop wood. Major lookdev weaknesses remain: the portico copper roof reads as flat seafoam-mint plastic, window glass shows minimal Fresnel sky reflection, and applyInstanceAttributesToMaterial uses onBeforeCompile (ignored by WebGPURenderer), disabling per-bay aTint/aWear/aEmission."
+        },
+        {
+          "id": "micro_detail_texture_scale",
+          "factor": "Micro-Detail & Texture Scale",
+          "maxScore": 5,
+          "score": 2.5,
+          "rationale": "Limestone ashlar grain and awning stripe weave are crisp at close range. However, the ground plaza is a completely untextured flat #8d908d plane with CAD grid lines, the portico roof lacks standing seams/flashing relief, shutters show repetitive dot-slat textures, and floor-3 window bottom sills exhibit yellow pixel sparkle."
+        },
+        {
+          "id": "geometry_silhouette_proportions",
+          "factor": "Geometry & Silhouette Fidelity",
+          "maxScore": 5,
+          "score": 3.5,
+          "rationale": "Strong foreground craft: catenary-sagged striped awnings with scalloped valances, projecting sills and lintels, recessed shop interiors with shelves, cylindrical columns on square plinths, and angled fire escape stairs. Weak spots include tiny spherical green blobs inside stark black flower boxes and a plain rectangular slab portico roof."
+        },
+        {
+          "id": "anti_tiling_artifact_freedom",
+          "factor": "Anti-Tiling & Artifact Freedom",
+          "maxScore": 5,
+          "score": 1.5,
+          "rationale": "Three visible artifacts severely compromise the shot: (1) bright white cellular Rivers water clips across the flat concrete plaza and GridHelper lines right up to the storefronts; (2) uniform 3.0x3.2 m module seams tile visibly across the limestone facade with identical repeating windows per floor; and (3) bright yellow-tan dotted edge aliasing sparkles along the bottom sills of the 3rd-floor windows."
+        },
+        {
+          "id": "atmosphere_sky_depth",
+          "factor": "Atmosphere & Aerial Depth",
+          "maxScore": 5,
+          "score": 2,
+          "rationale": "Tight facade cropping reveals only a narrow background strip on the left where the grey plaza abruptly meets river foam, a flat sandy strip, a single tree, and a pale hazy mountain silhouette, offering minimal realistic urban street depth."
+        },
+        {
+          "id": "color_albedo_tonemapping",
+          "factor": "Natural Albedos & Tonemapping",
+          "maxScore": 5,
+          "score": 3,
+          "rationale": "Historic limestone, burgundy/forest/navy awning canvas, and muted wood interiors use well-calibrated, natural albedos without neon saturation. However, the portico top reads overly bright mint-pastel, while fire escape iron, planter boxes, and portico recess shadows crush toward pure black."
+        },
+        {
+          "id": "scene_density_composition",
+          "factor": "Scene Detail Density & Transitions",
+          "maxScore": 5,
+          "score": 2.5,
+          "rationale": "The facade itself has engaging architectural variety (four storefronts, central portico, shutters, flower boxes, blinds, fire escape), yet the street foreground is an empty flat grey slab with CAD grid lines—lacking sidewalk paving joints, curb, asphalt street, streetlamps, bollards, or café/sidewalk props."
+        },
+        {
+          "id": "photographic_plausibility",
+          "factor": "Overall Photographic Plausibility",
+          "maxScore": 5,
+          "score": 2.5,
+          "rationale": "Reads as a competent realtime architectural showcase thanks to sculpted awnings and recessed rooms, but the water clipping through the sidewalk, CAD grid lines, identical per-floor window blinds/shutters, flat mint portico roof, and dotted window-sill artifacts immediately betray CG."
+        }
+      ],
+      "specificQuestions": [
+        {
+          "question": "How convincingly do the striped sagged awnings and recessed storefront interiors read at close street-level inspection?",
+          "score": 3.5,
+          "answer": "The catenary sag, scalloped valances, and recessed shop counters/shelves behind the glass read very well structurally, though storefront glass needs crisper Fresnel sky reflection and subtle warm interior lighting while the surrounding plaza needs real sidewalk paving instead of flat grey."
+        },
+        {
+          "question": "Are modular 3.0 x 3.2 m wall tile boundaries and repeated upper-floor windows seamlessly disguised?",
+          "score": 1.5,
+          "answer": "No. The 3.0 x 3.2 m module grid seams and concrete_panel lines form a visible rectangular grid across the limestone wall, every 2nd-floor window repeats the exact same blue shutter and shrub-blob flower box, and every 3rd/4th-floor window repeats identical half-drawn 4-slat blinds."
+        },
+        {
+          "question": "Are close-up window sills, portico surfaces, and ground-to-building interfaces free of shader or geometry artifacts?",
+          "score": 1.5,
+          "answer": "No. Bright yellow-tan dotted edge artifacts appear along the bottom sill/frame seams of the 3rd-floor windows, the portico copper roof reads as a flat mint rectangle, and DemoWorld's river mesh clips across the grey plaza and GridHelper lines into the left storefront plinth."
+        }
+      ],
+      "summary": "Score: 25.0/50. The real Blender GLB tileset delivers detailed awnings, portico columns, and recessed interiors, pushing architectural geometry well past synthetic primitives. However, close inspection exposes severe scene and shader gaps: Rivers water clips across the CAD-gridded concrete plaza, WebGPURenderer ignores onBeforeCompile so per-bay TSL weathering/tint/window-emission never run on GLB materials, yellow dotted aliasing flickers along upper window sills, and repetitive module grid seams plus flat mint portico copper keep the shot below lookdev realism.",
+      "defectsObserved": [
+        "Rivers cellular white water mesh cuts across the concrete plaza and GridHelper lines on the lower-left right against the storefront.",
+        "Bright yellow-tan dotted aliasing/light-leak artifacts along the bottom frame/sill edges of the 3rd-floor windows.",
+        "Visible 3.0x3.2 m modular grid seams across the limestone wall and identical repeated blinds/shutters/flower-box blobs across each floor.",
+        "Portico roof copper slab looks like a flat untextured seafoam-mint rectangle, and storefront glass lacks Fresnel sky reflections.",
+        "WebGPURenderer skips MeshStandardMaterial.onBeforeCompile in applyInstanceAttributesToMaterial, disabling aTint, aWear weathering, and window aEmission."
+      ]
+    }
+  },
+  "suggestions": [
+    {
+      "id": "sugg-wavefunctioncollapse-055a2cf533",
+      "shotId": "wave-function-collapse/fg-volume-storefront-closeup",
+      "title": "Add baked crevice AO and contact grime to facade tiles",
+      "category": "shader",
+      "targetFiles": [
+        "packages/wave-function-collapse/src/three/instancing.ts",
+        "packages/wave-function-collapse/src/volume/rendering.ts"
+      ],
+      "description": "Window reveals, cornice undersides, stringcourse seams and the wall/ground junction are all the same brightness as the open wall. Nothing occludes anything, so the facade reads as a printed card rather than masonry with depth.",
+      "codebaseChange": "Extend `applyInstanceAttributesToMaterial` (the TSL branch that already builds `wearDarken` from `aWear` and `mx_noise_float(positionWorld*0.55)`) with a height-based ground-contact term: `smoothstep(0, 1.2, positionWorld.y - buildingBaseY)` darkening and roughening the first ~1 m, plus a per-vertex AO attribute baked at merge time in the merged-batch path of `VolumeInstancedView` / `InstancedSynthesisView` (cheap hemisphere AO from tile-local geometry: recessed faces and faces under overhangs get 0.55-0.8). Multiply into `colorNode` and feed `aoNode`.",
+      "expectedBenefit": 7,
+      "effort": 3,
+      "proposedByModels": [
+        "claude-fable-5-2"
+      ],
+      "firstSeenRound": "round-001",
+      "lastSeenRound": "round-001",
+      "lastUpdated": "2026-12-07T07:20:46.960Z",
+      "seenCount": 1,
+      "status": "done",
+      "rank": 11,
+      "fileGroup": "group-01-city-10c536",
+      "implementedInCommit": null,
+      "mergedIntoId": "sugg-wavefunctioncollapse-073c6a9712",
+      "implementedInRound": "round-002"
+    },
+    {
+      "id": "sugg-wavefunctioncollapse-0bca119d1c",
+      "shotId": "wave-function-collapse/fg-volume-storefront-closeup",
+      "title": "Tighten shadow cascade so awnings, shutters and sills cast contact shadows",
+      "category": "lighting",
+      "targetFiles": [
+        "example/shared/demo-world.ts",
+        "example/wave-function-collapse/vanilla/volume-editor.ts"
+      ],
+      "description": "Projecting elements 0.1-1 m deep cast no visible shadow, flattening the whole street front.",
+      "codebaseChange": "With `shadowRange: 42` over a 120 m distance the texel size is too coarse for 10-30 cm overhangs. Add a near cascade (≈12 m range around the camera target) or raise map size to 4096 and reduce normal bias; verify `VolumeInstancedView` meshes for awning/shutter parts have `castShadow` set (viewOptions.castShadow) and that thin single-sided awning planes use `shadowSide: DoubleSide`.",
+      "expectedBenefit": 7,
+      "effort": 2,
+      "proposedByModels": [
+        "claude-fable-5-2"
+      ],
+      "firstSeenRound": "round-001",
+      "lastSeenRound": "round-001",
+      "lastUpdated": "2026-12-07T04:50:05.257Z",
+      "seenCount": 1,
+      "status": "open",
+      "rank": 92,
+      "fileGroup": null,
+      "implementedInCommit": null,
+      "mergedIntoId": "sugg-wavefunctioncollapse-1cb033599e"
+    },
+    {
+      "id": "sugg-wavefunctioncollapse-2fb19b5b86",
+      "shotId": "wave-function-collapse/fg-volume-storefront-closeup",
+      "title": "Give awnings catenary sag and scalloped valance",
+      "category": "geometry",
+      "targetFiles": [
+        "packages/wave-function-collapse/src/three/assets.ts",
+        "packages/wave-function-collapse/src/volume/synthetic-meshes.ts"
+      ],
+      "description": "Awnings are perfectly planar wedges with a straight front edge.",
+      "codebaseChange": "At asset load in `extractMeshParts`, for parts tagged awning subdivide the canopy quad (6x4) and displace along -Y by a catenary `sag * 4u(1-u) * v`, then add a scalloped valance strip; apply a cloth-like material (roughness 0.9, sheen, slight translucency via `transmission`-free backlit term in `emissiveNode` from sun N·L).",
+      "expectedBenefit": 4,
+      "effort": 2,
+      "proposedByModels": [
+        "claude-fable-5-2"
+      ],
+      "firstSeenRound": "round-001",
+      "lastSeenRound": "round-001",
+      "lastUpdated": "2026-12-07T04:50:05.257Z",
+      "seenCount": 1,
+      "status": "open",
+      "rank": 186,
+      "fileGroup": null,
+      "implementedInCommit": null,
+      "mergedIntoId": null
+    },
+    {
+      "id": "sugg-wavefunctioncollapse-873ab7a16d",
+      "shotId": "wave-function-collapse/fg-volume-storefront-closeup",
+      "title": "Replace blurry wall albedo with tiling detail normal + roughness breakup",
+      "category": "material",
+      "targetFiles": [
+        "packages/wave-function-collapse/src/three/assets.ts",
+        "packages/wave-function-collapse/src/volume/rendering.ts"
+      ],
+      "description": "Wall textures are low-resolution and soft at this distance: clapboard/stone courses blur into grey mush, there is no normal relief, and specular is uniform, so the wall has no grain and no real-world scale.",
+      "codebaseChange": "In `extractMeshParts` / `deduplicateLibraryMaterials` post-process wall-role materials: set `anisotropy` to the renderer max and `colorSpace`/mipmaps correctly on `map`, and when `normalMap`/`roughnessMap` are missing (TEXTURE_SLOTS) inject a procedural TSL detail layer — world-space triplanar `mx_noise`/brick-course function driving `normalNode` and `roughnessNode` at a metric scale (course height 75 mm brick / 300 mm ashlar / 120 mm clapboard lap) so relief stays sharp regardless of the baked atlas resolution.",
+      "expectedBenefit": 7,
+      "effort": 3,
+      "proposedByModels": [
+        "claude-fable-5-2"
+      ],
+      "firstSeenRound": "round-001",
+      "lastSeenRound": "round-001",
+      "lastUpdated": "2026-12-07T04:50:05.257Z",
+      "seenCount": 1,
+      "status": "open",
+      "rank": 33,
+      "fileGroup": null,
+      "implementedInCommit": null,
+      "mergedIntoId": "sugg-wavefunctioncollapse-da6662e4a5"
+    },
+    {
+      "id": "sugg-wavefunctioncollapse-903facf099",
+      "shotId": "wave-function-collapse/fg-volume-storefront-closeup",
+      "title": "Kill sparkle with a roughness floor and specular AA",
+      "category": "shader",
+      "targetFiles": [
+        "packages/wave-function-collapse/src/volume/rendering.ts"
+      ],
+      "description": "Rows of bright pixels crawl along shutter and sill edges, amplified by bloom.",
+      "codebaseChange": "In `applyInstanceAttributesToMaterial` raise the roughness clamp floor from 0.06 to ~0.25 for non-glass parts and add screen-space normal-variance roughness widening; raise the bloom threshold in the example.",
+      "expectedBenefit": 5,
+      "effort": 2,
+      "proposedByModels": [
+        "claude-fable-5-2"
+      ],
+      "firstSeenRound": "round-001",
+      "lastSeenRound": "round-001",
+      "lastUpdated": "2026-12-07T07:20:46.960Z",
+      "seenCount": 1,
+      "status": "done",
+      "rank": 11,
+      "fileGroup": "group-01-city-10c536",
+      "implementedInCommit": null,
+      "mergedIntoId": "sugg-wavefunctioncollapse-073c6a9712",
+      "implementedInRound": "round-002"
+    },
+    {
+      "id": "sugg-wavefunctioncollapse-e90f21dc20",
+      "shotId": "wave-function-collapse/fg-volume-storefront-closeup",
+      "title": "Eliminate Plaza River Intrusion and Replace CAD Grid Ground with Paved Sidewalk",
+      "category": "scene-detail",
+      "targetFiles": [
+        "example/shared/demo-world.ts",
+        "example/wave-function-collapse/vanilla/volume-editor.ts"
+      ],
+      "description": "In fg-volume-storefront-closeup, Rivers clips straight across the sidewalk plaza and GridHelper wireframe lines create an obvious editor artifact right in front of the storefronts.",
+      "codebaseChange": "In example/wave-function-collapse/vanilla/volume-editor.ts, pass water: { rivers: false, ocean: false } (or omit: ['water']) into createDemoWorld, hide gridHelper when clean chrome is active (demo-shot), and replace the untextured #8d908d PlaneGeometry with a curbed stone-paver sidewalk apron, asphalt street edge, and sidewalk props (streetlamp, bollards, café sign/planters).",
+      "expectedBenefit": 9,
+      "effort": 2,
+      "proposedByModels": [
+        "gemini-4-neon"
+      ],
+      "firstSeenRound": "round-001",
+      "lastSeenRound": "round-001",
+      "lastUpdated": "2026-12-07T07:20:46.960Z",
+      "seenCount": 1,
+      "status": "done",
+      "rank": 10,
+      "fileGroup": "group-01-city-10c536",
+      "implementedInCommit": null,
+      "mergedIntoId": "sugg-wavefunctioncollapse-9b7a040dd6",
+      "implementedInRound": "round-002"
+    },
+    {
+      "id": "sugg-wavefunctioncollapse-073c6a9712",
+      "shotId": "wave-function-collapse/fg-volume-storefront-closeup",
+      "title": "Upgrade GLB Materials to MeshStandardNodeMaterial for TSL Weathering & Emission",
+      "category": "shader",
+      "targetFiles": [
+        "packages/wave-function-collapse/src/three/assets.ts",
+        "packages/wave-function-collapse/src/volume/rendering.ts",
+        "packages/wave-function-collapse/src/volume/synthetic-meshes.ts"
+      ],
+      "description": "loadConfigSetAssetLibrary loads classic GLTF MeshStandardMaterials and passes them to applyInstanceAttributesToMaterial, which falls back to onBeforeCompile—completely ignored by WebGPURenderer—so per-bay aTint, world-space aWear grime, and aEmission window warmth never execute.",
+      "codebaseChange": "Convert extracted GLTF materials in loadConfigSetAssetLibrary (preserving map, normalMap, roughnessMap, metalnessMap, aoMap, color, roughness, metalness) into MeshStandardNodeMaterial / MeshPhysicalNodeMaterial before calling applyInstanceAttributesToMaterial, enable emission on glass materials (enableEmission: true), add vertical near-ground AO darkening in colorNode, and boost grazing Fresnel/clearcoat reflection on glazing.",
+      "expectedBenefit": 8,
+      "effort": 3,
+      "proposedByModels": [
+        "gemini-4-neon"
+      ],
+      "firstSeenRound": "round-001",
+      "lastSeenRound": "round-001",
+      "lastUpdated": "2026-12-07T07:20:46.960Z",
+      "seenCount": 1,
+      "status": "done",
+      "rank": 11,
+      "fileGroup": "group-01-city-10c536",
+      "implementedInCommit": null,
+      "mergedIntoId": null,
+      "implementedInRound": "round-002"
+    },
+    {
+      "id": "sugg-wavefunctioncollapse-5cdc220da1",
+      "shotId": "wave-function-collapse/fg-volume-storefront-closeup",
+      "title": "Fix Window Sill Edge Sparkle, Portico Copper Seams, and Flower-Box Foliage",
+      "category": "geometry",
+      "targetFiles": [
+        "scripts/blender/cfg_kit.py",
+        "scripts/blender/cfg_tiles.py"
+      ],
+      "description": "Floor-3 windows show yellow dotted edge artifacts along the bottom frame/sill seam due to coplanar/beveled sill-frame-roombox overlap at z0, the portico copper roof is a flat mint slab, and flower-box greenery reads as tiny spheres.",
+      "codebaseChange": "In scripts/blender/cfg_kit.py, offset add_recessed_room_box rz0 >= z0 + 0.015 and separate the beveled sill top (z0 - 0.005) from the lower frame rail (z0 + 0.005) in add_framed_window to eliminate bevel/coplanar sparkle. In scripts/blender/cfg_tiles.py, add standing-seam zinc/copper ribs and perimeter stone curb coping atop mb_grand_entrance, and replace the spherical _add_organic_shrub blobs in _build_wall_flowerbox_window with varied angled leaf-card clusters and trailing ivy.",
+      "expectedBenefit": 7,
+      "effort": 3,
+      "proposedByModels": [
+        "gemini-4-neon"
+      ],
+      "firstSeenRound": "round-001",
+      "lastSeenRound": "round-001",
+      "lastUpdated": "2026-12-07T05:25:28.750Z",
+      "seenCount": 1,
+      "status": "open",
+      "rank": 168,
+      "fileGroup": null,
+      "implementedInCommit": null,
+      "mergedIntoId": null
+    },
+    {
+      "id": "sugg-wavefunctioncollapse-7661e490c3",
+      "shotId": "wave-function-collapse/fg-volume-storefront-closeup",
+      "title": "Break Up Facade Grid Seams and Same-Floor Window Uniformity",
+      "category": "material",
+      "targetFiles": [
+        "packages/wave-function-collapse/src/volume/detail-wfc.ts",
+        "scripts/blender/cfg_kit.py"
+      ],
+      "description": "Uniform 3.0x3.2 m module seams and concrete_panel joint lines grid the limestone wall, while chooseFacadeFloorWindowSubtype locks every bay on floors 2, 3, and 4 to identical window/blind/shutter geometry.",
+      "codebaseChange": "In scripts/blender/cfg_kit.py, ensure M['limestone'] uses organic ashlar stone variation without hard 0.75m panel borders and prevent clear_boundary_bevel / add_wall_shell_with_openings cuts from producing dark bevel grooves on flat coplanar boundary seams. In packages/wave-function-collapse/src/volume/detail-wfc.ts, allow chooseFacadeFloorWindowSubtype to mix compatible same-architecture window variants (e.g., open vs half-drawn blinds/curtains) per bay using deterministic hashSeed per spot.",
+      "expectedBenefit": 7,
+      "effort": 3,
+      "proposedByModels": [
+        "gemini-4-neon"
+      ],
+      "firstSeenRound": "round-001",
+      "lastSeenRound": "round-001",
+      "lastUpdated": "2026-12-07T05:25:28.750Z",
+      "seenCount": 1,
+      "status": "open",
+      "rank": 169,
+      "fileGroup": null,
+      "implementedInCommit": null,
+      "mergedIntoId": null
+    }
+  ]
+}

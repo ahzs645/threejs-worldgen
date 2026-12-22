@@ -1,0 +1,236 @@
+{
+  "shotId": "trees/fg-species-lineup",
+  "pkg": "trees",
+  "scene": "scatter/vanilla/scatter.html",
+  "url": "scatter/vanilla/scatter.html?lineup",
+  "kind": "foreground",
+  "subject": "Complete lineup of all 29 procedural tree/plant species and 5 geological rock presets side by side",
+  "sourceFiles": [
+    "packages/trees/src/tree.ts",
+    "packages/trees/src/materials.ts",
+    "packages/trees/src/rocks.ts",
+    "packages/trees/src/impostors.ts",
+    "example/scatter/vanilla/scatter.ts"
+  ],
+  "roundId": "round-001",
+  "timestamp": "2026-12-07T05:25:28.750Z",
+  "reviewTimestamp": "2026-12-07T05-25-28-752Z",
+  "photo": "review-2026-12-07T05-25-28-752Z-photo.jpg",
+  "averageScoreOutOf50": 18.6,
+  "reviewsByModel": {
+    "gemini-4-neon": {
+      "model": "gemini-4-neon",
+      "timestamp": "2026-12-07T05:25:28.750Z",
+      "scoreOutOf50": 18.6,
+      "maxScore": 50,
+      "percent": 37.2,
+      "questions": [
+        {
+          "id": "lighting_contrast_shadow",
+          "factor": "Lighting & Shadow Contrast",
+          "maxScore": 5,
+          "score": 2.8,
+          "rationale": "Directional sun lighting (sunIntensity 3.2 in example/shared/demo-world.ts) casts crisp, coherent ground shadows diagonally left across the lineup and carves self-shadowing across tree crowns. However, the procedural bark normal relief in createBarkMaterial (bumpedNormal with 0.78 * barkContrast) creates overly harsh dark crevices on thick trunks while the flat horizon hills and sand plane lack believable ambient sky-ground bounce nuance."
+        },
+        {
+          "id": "grounding_contact_shadows",
+          "factor": "Grounding & Contact AO",
+          "maxScore": 5,
+          "score": 1.5,
+          "rationale": "Although addBranches extends trunks to y - 0.35 with root-collar AO darkening (collar = 0.56..1.0), grounding fails severely at the scene level: olive, cypress, mangrove, and deadSnag on the right stand beyond the 360x360 ground plane on submerged terrain (flatPad.elevation -0.06), and diagonal Worley ocean-foam streaks slice across dry ground right through trunk bases with zero leaf litter, soil mounds, or root scatter."
+        },
+        {
+          "id": "material_pbr_response",
+          "factor": "PBR Material Differentiation",
+          "maxScore": 5,
+          "score": 2,
+          "rationale": "createLeafMaterial differentiates foliage roughness (0.38..0.84) and chlorophyll SSS translucency from matte bark (roughness 0.84..0.96). Yet createBarkMaterial in packages/trees/src/materials.ts ignores p.barkStyle completely, giving smooth-barked species (baobab, jungleEmergent), fibrous redwood, and ringed palm the exact same glossy-crevice procedural pattern instead of species-distinct PBR surface behavior."
+        },
+        {
+          "id": "micro_detail_texture_scale",
+          "factor": "Micro-Detail & Texture Scale",
+          "maxScore": 5,
+          "score": 1.8,
+          "rationale": "addTube in packages/trees/src/tube-mesh.ts sets vScale = 1 / (2 * Math.PI * radii[0]), causing bark noise in createBarkMaterial to stretch vertically to ~5-9 m per cycle on thick trunks (redwood baseRadius 1.5, baobab 1.7, jungleEmergent 1.0)—producing giant clay-like vertical bands and diagonal stripes. Meanwhile the ground plane shows blurry macro noise and meter-wide cellular water-foam patterns."
+        },
+        {
+          "id": "geometry_silhouette_proportions",
+          "factor": "Geometry & Silhouette Fidelity",
+          "maxScore": 5,
+          "score": 2.2,
+          "rationale": "Redwood, cypress, baobab (trunkBulge 0.38), and mangrove (propRoots) establish recognizable macro forms, but several crowns fail anatomically: jungleEmergent and baobab read as skeletal broom-like sticks with sparse leaf dusting, redwood boughs stack like stiff horizontal pancake discs because crownTiers in species.ts is unused in space-colonization.ts, palm reads as ~6 flat ribbon triangles on a stick, and all 5 rocks plus >60% of the 29 species are out of frame."
+        },
+        {
+          "id": "anti_tiling_artifact_freedom",
+          "factor": "Anti-Tiling & Artifact Freedom",
+          "maxScore": 5,
+          "score": 1,
+          "rationale": "Severe visual artifacts dominate the shot: (1) a razor-sharp rectangular plane edge at x = +180 bisects the lineup where PlaneGeometry(360, 360) ends over submerged sand, (2) diagonal Worley shoreline foam bands from Ocean waves clip straight across the dry y = 0 ground plane and tree bases, (3) upper sky clouds show blocky stepped rectangular artifacts and radial smearing, and (4) wide trunks show diagonal spiral UV noise banding."
+        },
+        {
+          "id": "atmosphere_sky_depth",
+          "factor": "Atmosphere & Aerial Depth",
+          "maxScore": 5,
+          "score": 2,
+          "rationale": "The sky gradient, FogExp2 aerial perspective, and layered distant ridges provide basic depth cues toward the horizon. However, coarse rectangular cloud stepping in the upper sky and flat untextured cardboard-cutout distant mountain silhouettes over a featureless flat ocean shelf break atmospheric plausibility."
+        },
+        {
+          "id": "color_albedo_tonemapping",
+          "factor": "Natural Albedos & Tonemapping",
+          "maxScore": 5,
+          "score": 2.6,
+          "rationale": "ACESFilmicToneMapping (exposure 0.86) avoids highlight clipping and keeps broadleaf greens restrained rather than neon. Still, redwood bark (#7b3f2a at barkContrast 0.9) looks overly brick-red and contrasty against near-black fissures, conifer foliage reads overly dark against the sky, and stark white foam bands over dark muddy brown dirt create jarring tonal contrast."
+        },
+        {
+          "id": "scene_density_composition",
+          "factor": "Scene Detail Density & Transitions",
+          "maxScore": 5,
+          "score": 1.2,
+          "rationale": "For a showcase titled as the complete 29-species and 5-rock lineup, composition fails: the single linear row extends ~300+ m while camera at (x/2, 30, 90) crops off oak-spruce on the left, cactus-lilyPad on the right, and all 5 rocks (rx = 0..25). Trees stand on a bare featureless plane intersecting water with zero ground cover, rock scatter, or staging context."
+        },
+        {
+          "id": "photographic_plausibility",
+          "factor": "Overall Photographic Plausibility",
+          "maxScore": 5,
+          "score": 1.5,
+          "rationale": "While directional shadows and space-colonized tree skeletons show real 3D structure, the bisecting ground-plane edge, ocean foam cutting over dry land, blocky sky clouds, skeletal tropical canopies, and stretched pinstripe bark make the image read unmistakably as a broken WebGL debug view rather than a photograph or polished 3D showcase."
+        }
+      ],
+      "specificQuestions": [
+        {
+          "question": "Does the lineup framing showcase all 29 procedural species and all 5 geological rock presets cleanly on dry ground?",
+          "score": 0.5,
+          "answer": "No. example/scatter/vanilla/scatter.ts places all 29 species in a ~300 m single line starting at x = 0 while placing the 5 rocks at rx = 0..25, z = 18 and aiming the camera at (x/2, 30, 90)—cropping out oak through spruce, cactus through lilyPad, and every rock preset. Worse, flatPad.elevation is -0.06 and PlaneGeometry(360, 360) terminates at x = +180, leaving olive, cypress, mangrove, and deadSnag standing in shallow ocean water while waves generate Worley foam streaks across the brown ground plane."
+        },
+        {
+          "question": "Do thick-trunked species (redwood, baobab, jungleEmergent) exhibit physically scaled, species-accurate bark texture and relief?",
+          "score": 1.5,
+          "answer": "No. createBarkMaterial() in packages/trees/src/materials.ts ignores p.barkStyle entirely and evaluates one vertical crevice shader against uv().y. Because addTube() scales vScale = 1 / (2 * Math.PI * radii[0]), wide trunks (baseRadius 1.0-1.7 m) stretch bark noise to 5-9 m wavelengths, creating oversized red blocks on redwood, vertical clay bands on baobab, and diagonal zebra stripes on jungleEmergent."
+        },
+        {
+          "question": "Do visible tree crowns achieve natural branch hierarchy and cohesive foliage volume without sparse broom-twigs or flat discs?",
+          "score": 2,
+          "answer": "Only partially. Redwood and cypress hold recognizable macro silhouettes, but jungleEmergent (leafDensity 1.6, leafDepth 2, scaffoldBranches 0) and baobab (attractionPoints 450) look like skeletal bare sticks with minimal leaf dusting; redwood forms stiff horizontal disc tiers because crownTiers in species.ts is unused in space-colonization.ts; and palm reads as a flat star of wide triangular ribbons."
+        }
+      ],
+      "summary": "Severe scene-staging bugs in example/scatter/vanilla/scatter.ts dominate the shot (total 18.6/50): the 360x360 ground plane ends abruptly at x = +180 over submerged terrain (flatPad.elevation -0.06), clipping ocean waves/Worley foam diagonally across the lineup while cropping out >60% of the 29 species and all 5 rocks. At the package level, createBarkMaterial ignores p.barkStyle and stretches UV noise on thick trunks, crownTiers is unwired in space-colonization.ts, and several canopies (jungleEmergent, baobab, olive, palm) read sparse or toy-like.",
+      "defectsObserved": [
+        "PlaneGeometry(360, 360) at y = 0 ends at a razor-sharp diagonal/straight cutoff at x = +180, exposing submerged WorldTerrain sand (flatPad.elevation -0.06) beneath olive, cypress, mangrove, and deadSnag.",
+        "Diagonal Worley cellular ocean-foam bands from Ocean waves clip directly through the dry y = 0 ground plane and around tree trunk bases across the left and center of the frame.",
+        "Linear lineup spacing (x = 0 to ~300+) with camera at (x/2, 30, 90) crops out oak, beech, maple, birch, spruce on the left, cactus through lilyPad on the right, and all 5 rock presets (rx = 0..25, z = 18).",
+        "createBarkMaterial() ignores p.barkStyle and samples v scaled by 1/(2*PI*baseRadius), stretching bark crevices into 5-9 m clay bands on baobab, zebra stripes on jungleEmergent, and oversized red blocks on redwood.",
+        "jungleEmergent, baobab, olive, and mangrove crowns read as bare broom-like skeletons due to low attractionPoints/leafDensity/leafDepth and lack of scaffoldBranches on jungleEmergent.",
+        "Redwood foliage forms flat horizontal stacked pancake tiers because crownTiers in species.ts is never applied in space-colonization.ts and needle cards orient strictly upward in addLeafCards.",
+        "Palm renders as a sparse star of ~6 flat triangular ribbon strips (generatePalm in special.ts) with no crownshaft skirt or feathery leaflet break-up.",
+        "Upper sky clouds exhibit blocky pixelated rectangular raymarch artifacts and radial streaks over flat untextured distant mountain cutouts."
+      ]
+    }
+  },
+  "suggestions": [
+    {
+      "id": "sugg-trees-c49794c7b8",
+      "shotId": "trees/fg-species-lineup",
+      "title": "Fix lineup stage elevation, disable ocean clipping, and grid-frame all 29 species and 5 rocks",
+      "category": "scene-detail",
+      "targetFiles": [
+        "example/scatter/vanilla/scatter.ts"
+      ],
+      "description": "The current single-row lineup clips into Ocean waves at y = 0, terminates its 360x360 ground mesh mid-lineup at x = +180, and crops out more than half the species and all 5 rock presets.",
+      "codebaseChange": "In example/scatter/vanilla/scatter.ts, pass water: { ocean: false, rivers: false } and flatPad: { radius: 260, falloff: 180, elevation: 4.0 } (or omit water and raise ground/trees cleanly to y = 4.0 on a wider PlaneGeometry(700, 700) centered under the grid). Arrange the 29 species centered around x = 0 in 3 staggered Z-rows (tall trees in back z = -26, mid trees at z = 0, shrubs/ground plants + all 5 rocks in front z = 18) and fit camera.position and controls.target to the combined lineup bounds so every species and rock preset sits in frame on dry soil.",
+      "expectedBenefit": 9,
+      "effort": 2,
+      "proposedByModels": [
+        "gemini-4-neon"
+      ],
+      "firstSeenRound": "round-001",
+      "lastSeenRound": "round-001",
+      "lastUpdated": "2026-12-07T05:25:28.750Z",
+      "seenCount": 1,
+      "status": "open",
+      "rank": 46,
+      "fileGroup": null,
+      "implementedInCommit": null,
+      "mergedIntoId": null
+    },
+    {
+      "id": "sugg-trees-8fc7ffd4a0",
+      "shotId": "trees/fg-species-lineup",
+      "title": "Implement p.barkStyle shading modes and metric-scaled bark UVs in createBarkMaterial",
+      "category": "shader",
+      "targetFiles": [
+        "packages/trees/src/materials.ts",
+        "packages/trees/src/tube-mesh.ts"
+      ],
+      "description": "Every species uses the same coarse vertical furrow shader regardless of p.barkStyle, and addTube's circumference-normalized vScale stretches bark patterns to 5-9 m tall bands on thick trunks like redwood, baobab, and jungleEmergent.",
+      "codebaseChange": "In packages/trees/src/materials.ts (createBarkMaterial), branch procedural pattern and bumpedNormal amplitude on p.barkStyle ('smooth', 'fibrous', 'plated', 'ringed', 'birch', 'furrowed') instead of applying one deep crevice expression to all species—e.g., low-contrast smooth cortex mottling for baobab/jungleEmergent, fine dense vertical fibers for redwood/cypress, horizontal leaf-scar rings for palm/bamboo, and blocky bark plates for pine/spruce/fir. Compensate uv().y frequency by trunk circumference (multiplying v by Math.max(1, p.baseRadius * 4.5) or supplying metric length in addTube in packages/trees/src/tube-mesh.ts) so bark relief stays physically scaled (~0.25-0.5 m) regardless of trunk radius.",
+      "expectedBenefit": 8,
+      "effort": 3,
+      "proposedByModels": [
+        "gemini-4-neon"
+      ],
+      "firstSeenRound": "round-001",
+      "lastSeenRound": "round-001",
+      "lastUpdated": "2026-12-07T05:25:28.750Z",
+      "seenCount": 1,
+      "status": "open",
+      "rank": 114,
+      "fileGroup": null,
+      "implementedInCommit": null,
+      "mergedIntoId": null
+    },
+    {
+      "id": "sugg-trees-8c49ed2d78",
+      "shotId": "trees/fg-species-lineup",
+      "title": "Wire crownTiers into space-colonization and densify sparse tropical/arid crowns and conifer boughs",
+      "category": "geometry",
+      "targetFiles": [
+        "packages/trees/src/leaves.ts",
+        "packages/trees/src/space-colonization.ts",
+        "packages/trees/src/species.ts"
+      ],
+      "description": "jungleEmergent, baobab, olive, and mangrove look skeletal and sparse, while redwood reads as stiff horizontal pancake slabs because crownTiers is dead metadata and needle cards lie flat-horizontal.",
+      "codebaseChange": "In packages/trees/src/space-colonization.ts (createCrownField and sampleFromField), read params.crownTiers to bias attraction points into distinct tiered bough whorls with shaded inter-whorl gaps for conifers and layered emergent canopies. In packages/trees/src/species.ts, give jungleEmergent spreading scaffoldBranches (5, scaffoldSpread 0.72, scaffoldAngle 0.35), neutral tropism [0, 0.02, 0], leafDensity 3.4, and leafDepth 4; raise baobab attractionPoints (900), leafDensity (3.6), and leafDepth (4); and increase olive/mangrove leafDensity above 3.0. In packages/trees/src/leaves.ts (addLeafCards), give needle cards slight branch-roll variation and gentle downward/outward pitch so redwood and spruce read as volumetric boughs rather than flat discs.",
+      "expectedBenefit": 8,
+      "effort": 3,
+      "proposedByModels": [
+        "gemini-4-neon"
+      ],
+      "firstSeenRound": "round-001",
+      "lastSeenRound": "round-001",
+      "lastUpdated": "2026-12-07T05:25:28.750Z",
+      "seenCount": 1,
+      "status": "open",
+      "rank": 115,
+      "fileGroup": null,
+      "implementedInCommit": null,
+      "mergedIntoId": null
+    },
+    {
+      "id": "sugg-trees-215b177a00",
+      "shotId": "trees/fg-species-lineup",
+      "title": "Add radiating root-flare ground skirts and upgrade palm frond geometry and crownshaft detail",
+      "category": "geometry",
+      "targetFiles": [
+        "packages/trees/src/special.ts",
+        "packages/trees/src/species.ts",
+        "packages/trees/src/tree.ts"
+      ],
+      "description": "Trunk bases meet flat ground abruptly without surface root-flare ribs, and palm reads as a thin stick with ~6 uniform green ribbon triangles.",
+      "codebaseChange": "In packages/trees/src/tree.ts (addBranches), accentuate lower root-collar lobes (sharpening shoulder exponent below y = 0.45 m and flaring subPts[0] outward) so trunks visibly anchor into soil. In packages/trees/src/special.ts (generatePalm) and packages/trees/src/species.ts (species.palm), raise frond count (leafDensity 22), narrow strip width near the petiole base (v < 0.14), increase tip droop curvature along age, and add a short crownshaft plus 3-5 drooping tan dead-frond stubs beneath the live green crown.",
+      "expectedBenefit": 6,
+      "effort": 3,
+      "proposedByModels": [
+        "gemini-4-neon"
+      ],
+      "firstSeenRound": "round-001",
+      "lastSeenRound": "round-001",
+      "lastUpdated": "2026-12-07T05:25:28.750Z",
+      "seenCount": 1,
+      "status": "open",
+      "rank": 259,
+      "fileGroup": null,
+      "implementedInCommit": null,
+      "mergedIntoId": null
+    }
+  ]
+}

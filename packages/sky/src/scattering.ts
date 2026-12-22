@@ -4,7 +4,7 @@
  * computed here match what is drawn. Pure, no three.js.
  */
 import { DEFAULT_LAYERS, type AtmosphereLayers } from './layers.ts'
-import { clamp, smoothstep, type Vec3 } from './util.ts'
+import { clamp, hexToLinear, smoothstep, type Vec3 } from './util.ts'
 
 /** Physical atmosphere parameters. Plain JSON. Coefficients are per metre at sea level. */
 export interface AtmosphereOptions {
@@ -179,9 +179,99 @@ export function transmittance(a: AtmosphereOptions, planetRadius: number, p: Vec
   return od ? extinction(a, od) : [0, 0, 0]
 }
 
+/** Shared constants for Hillaire isotropic multiple-scattering (`f_ms`) on CPU and in TSL. */
+export const MULTIPLE_SCATTER_PARAMS = {
+  hemiAirmass: 1.8,
+  atmWeight: 0.45,
+  groundWeight: 0.2,
+  groundTauScale: 1.5,
+  upperStepH: 0.8,
+  sunAirmassScale: 0.045,
+  twilightMin: -0.22,
+  twilightMax: 0.12
+} as const
+
+/**
+ * Hillaire isotropic multiple-scattering transfer factor `f_ms` (0..0.85 per RGB channel) at `height`
+ * metres. Mirrors the TSL sky shader in `atmosphere.ts`.
+ */
+export function multipleScatteringFactor(
+  a: AtmosphereOptions,
+  height: number,
+  groundAlbedo: Vec3 = hexToLinear(a.groundColor),
+  out: Vec3 = [0, 0, 0]
+): Vec3 {
+  const h = Math.max(0, height)
+  const dr = Math.exp(-h / a.rayleighScaleHeight) * a.density
+  const dm = Math.exp(-h / a.mieScaleHeight) * a.density
+  const dz = Math.max(0, 1 - Math.abs(h - a.ozoneCenter) / a.ozoneWidth) * a.density
+  const odR = a.rayleighScaleHeight * dr
+  const odMs = a.mieScaleHeight * dm
+  const odMt = (a.mie + a.mieAbsorption) * odMs
+  const oFrac = 1 - smoothstep(a.ozoneCenter - a.ozoneWidth, a.ozoneCenter + a.ozoneWidth, h)
+  const odO = oFrac * a.ozoneWidth * a.density
+  const P = MULTIPLE_SCATTER_PARAMS
+  for (let c = 0; c < 3; c++) {
+    const tauS = a.rayleigh[c] * odR + a.mie * odMs
+    const tauT = a.rayleigh[c] * odR + odMt + a.ozone[c] * odO
+    const sigmaS = a.rayleigh[c] * dr + a.mie * dm
+    const sigmaT = sigmaS + a.mieAbsorption * dm + a.ozone[c] * dz
+    const omega = sigmaT > 1e-18 ? sigmaS / sigmaT : 0
+    const pAtm = (1 - Math.exp(-P.hemiAirmass * tauS)) * omega * P.atmWeight
+    const pGround = groundAlbedo[c] * P.groundWeight * Math.exp(-P.groundTauScale * tauT)
+    out[c] = clamp(pAtm + pGround, 0, 0.85)
+  }
+  return out
+}
+
+const _fms: Vec3 = [0, 0, 0]
+
+/**
+ * Isotropic multiple-scattering source radiance `L_ms` (`T_ms * f_ms / (1 - f_ms) / 4π`) at `height`
+ * metres and solar zenith cosine `muS`. Mirrors `atmosphere.ts`.
+ */
+export function multipleScattering(
+  a: AtmosphereOptions,
+  height: number,
+  muS: number,
+  groundAlbedo: Vec3 = hexToLinear(a.groundColor),
+  out: Vec3 = [0, 0, 0]
+): Vec3 {
+  if (!a.enabled || a.density <= 0) {
+    out[0] = out[1] = out[2] = 0
+    return out
+  }
+  const P = MULTIPLE_SCATTER_PARAMS
+  const twilight = smoothstep(P.twilightMin, P.twilightMax, muS)
+  if (twilight <= 0) {
+    out[0] = out[1] = out[2] = 0
+    return out
+  }
+  const fms = multipleScatteringFactor(a, height, groundAlbedo, _fms)
+  const hUpper = Math.max(0, height) + P.upperStepH * a.rayleighScaleHeight
+  const drU = Math.exp(-hUpper / a.rayleighScaleHeight) * a.density
+  const dmU = Math.exp(-hUpper / a.mieScaleHeight) * a.density
+  const oFracU = 1 - smoothstep(a.ozoneCenter - a.ozoneWidth, a.ozoneCenter + a.ozoneWidth, hUpper)
+  const odRU = a.rayleighScaleHeight * drU
+  const odMU = (a.mie + a.mieAbsorption) * a.mieScaleHeight * dmU
+  const odOU = oFracU * a.ozoneWidth * a.density
+  const muPos = Math.max(0, muS)
+  const airmass = 1 / (muPos + P.sunAirmassScale * Math.exp(-11 * muPos))
+  for (let c = 0; c < 3; c++) {
+    const tauU = a.rayleigh[c] * odRU + odMU + a.ozone[c] * odOU
+    const tMs = Math.exp(-tauU * airmass) * twilight
+    const gain = fms[c] / Math.max(1 - fms[c], 1e-4)
+    out[c] = (tMs * gain) / (4 * Math.PI)
+  }
+  return out
+}
+
+const _ms: Vec3 = [0, 0, 0]
+
 /**
  * Light scattered towards a camera at `o` (relative to the planet centre) looking along `d`, lit by a
- * sun in direction `sun` with radiance scale `intensity`. Same model as the sky shader (no discs).
+ * sun in direction `sun` with radiance scale `intensity`. Includes single scattering and Hillaire
+ * isotropic multiple scattering (no discs).
  */
 export function skyRadiance(
   a: AtmosphereOptions,
@@ -202,22 +292,27 @@ export function skyRadiance(
   const mu = d[0] * sun[0] + d[1] * sun[1] + d[2] * sun[2]
   const pr = phaseRayleigh(mu),
     pm = phaseMie(mu, a.mieG)
+  const groundAlbedo = hexToLinear(a.groundColor)
   const view: Vec3 = [0, 0, 0],
     sumR: Vec3 = [0, 0, 0],
     sumM: Vec3 = [0, 0, 0],
+    sumMs: Vec3 = [0, 0, 0],
     p: Vec3 = [0, 0, 0]
   for (let i = 0; i < a.steps; i++) {
     const t = t0 + (i + 0.5) * ds
     p[0] = o[0] + d[0] * t
     p[1] = o[1] + d[1] * t
     p[2] = o[2] + d[2] * t
-    densityAt(a, Math.hypot(p[0], p[1], p[2]) - planetRadius, _d)
+    const r = Math.hypot(p[0], p[1], p[2])
+    const h = r - planetRadius
+    densityAt(a, h, _d)
     const dr = _d[0] * ds,
       dm = _d[1] * ds,
       dz = _d[2] * ds
     view[0] += dr * 0.5
     view[1] += dm * 0.5
     view[2] += dz * 0.5 // optical depth to the sample's centre
+    const viewT = extinction(a, view)
     const light = opticalDepth(a, planetRadius, p, sun)
     if (light) {
       const T = extinction(a, [view[0] + light[0], view[1] + light[1], view[2] + light[2]])
@@ -226,11 +321,14 @@ export function skyRadiance(
         sumM[c] += T[c] * dm
       }
     }
+    const muS = r > 0 ? (p[0] * sun[0] + p[1] * sun[1] + p[2] * sun[2]) / r : 0
+    const ms = multipleScattering(a, h, muS, groundAlbedo, _ms)
+    for (let c = 0; c < 3; c++) sumMs[c] += viewT[c] * (a.rayleigh[c] * dr + a.mie * dm) * ms[c]
     view[0] += dr * 0.5
     view[1] += dm * 0.5
     view[2] += dz * 0.5
   }
-  return [0, 1, 2].map((c) => intensity * (sumR[c] * a.rayleigh[c] * pr + sumM[c] * a.mie * pm)) as Vec3
+  return [0, 1, 2].map((c) => intensity * (sumR[c] * a.rayleigh[c] * pr + sumM[c] * a.mie * pm + sumMs[c])) as Vec3
 }
 
 /** Relative luminance (Rec. 709) of linear RGB. */

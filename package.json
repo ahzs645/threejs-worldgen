@@ -10,6 +10,9 @@
   },
   "workspaces": [
     "packages/heightfield",
+    "packages/ragdoll",
+    "packages/character",
+    "packages/crowd",
     "packages/biomes",
     "packages/scatter",
     "packages/trees",
@@ -22,6 +25,7 @@
     "packages/vehicles",
     "packages/sky",
     "packages/grass",
+    "packages/wave-function-collapse",
     "packages/worldgen"
   ],
   "scripts": {
@@ -36,12 +40,14 @@
     "readme:cards": "node landing/readme-cards.mjs",
     "check:options": "node --conditions=worldgen-source scripts/options-coverage.mjs",
     "check:manifests": "node scripts/check-manifests.mjs",
+    "gate:forest": "node scripts/forest-gate.mjs",
     "lint": "biome lint .",
     "format": "biome format --write .",
     "check": "biome check ."
   },
   "devDependencies": {
     "@biomejs/biome": "^2.6.6",
+    "@codesandbox/sandpack-react": "^2.20.0",
     "@react-three/drei": "^10.7.9",
     "@react-three/fiber": "^9.8.1",
     "@types/node": "^26.6.4",
@@ -53,7 +59,7 @@
     "react": "^19.3.0",
     "react-dom": "^19.3.0",
     "three": "^0.186.1",
-    "tsup": "^8.5.1",
+    "tsup": "^9.0.0",
     "typedoc": "^0.28.20",
     "typescript": "^5.9.3",
     "vite": "^8.3.2"

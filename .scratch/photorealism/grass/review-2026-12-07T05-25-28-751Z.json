@@ -1,0 +1,239 @@
+{
+  "shotId": "grass/fg-corn-closeup",
+  "pkg": "grass",
+  "scene": "grass/vanilla/corn.html",
+  "url": "grass/vanilla/corn.html?view=2&t=40",
+  "kind": "foreground",
+  "subject": "Eye-level 1.7 m closeup inside corn rows showing stalks, leaves, ears, tassels, and soil",
+  "sourceFiles": [
+    "packages/grass/src/grass.ts",
+    "packages/grass/src/corn.ts",
+    "packages/grass/src/materials.ts",
+    "example/grass/vanilla/vanilla.ts",
+    "example/grass/vanilla/corn.ts",
+    "example/shared/shared.ts"
+  ],
+  "roundId": "round-001",
+  "timestamp": "2026-12-07T05:25:28.750Z",
+  "reviewTimestamp": "2026-12-07T05-25-28-751Z",
+  "photo": "review-2026-12-07T05-25-28-751Z-photo.jpg",
+  "averageScoreOutOf50": 20.5,
+  "reviewsByModel": {
+    "gemini-4-neon": {
+      "model": "gemini-4-neon",
+      "timestamp": "2026-12-07T05:25:28.750Z",
+      "scoreOutOf50": 20.5,
+      "maxScore": 50,
+      "percent": 41,
+      "questions": [
+        {
+          "id": "lighting_contrast_shadow",
+          "factor": "Lighting & Shadow Contrast",
+          "maxScore": 5,
+          "score": 2.5,
+          "rationale": "Direct sunlight casts clear stalk shadows onto the floor beneath the front corn row and creates sky-to-canopy contrast. However, the lower half of the corn wall crushes dark via aggressive baked `occlusion` (`0.22`), backlit leaf SSS (`translucency`) looks dim rather than glowing with golden-green chlorophyll transmission, and coarse shadow-map texels (`5.4 cm/texel` over a `220 m` shadow box) introduce dark self-shadow stippling on thin leaves."
+        },
+        {
+          "id": "grounding_contact_shadows",
+          "factor": "Grounding & Contact AO",
+          "maxScore": 5,
+          "score": 1.5,
+          "rationale": "Severe grounding artifact along the field border: `CornCanopy` sits `+0.03 m` above the terrain and protrudes out from under the outer corn row as a bright, sharp diagonal polygonal shelf/step over the dark grass ground. Inside the rows, stalks enter a flat untextured pale-beige plane without flared brace roots, tilled soil ridges, or root-collar AO, and the grass blades on the left stick cleanly out of smooth mud without tuft crowns."
+        },
+        {
+          "id": "material_pbr_response",
+          "factor": "PBR Material Differentiation",
+          "maxScore": 5,
+          "score": 2,
+          "rationale": "Upper corn leaves separate waxed top cuticles from paler undersides and matte dry husks/tassels. However, the exposed canopy floor at `dist < 10 m` (`lifted = 0`) behaves like flat pale-beige matte plaster with mismatched value and hue against the adjacent damp dark loam (`createGroundMaterial`), foreground grass blades read like stiff waxy plastic triangles, and leaf normal perturbation exhibits quantized speckle."
+        },
+        {
+          "id": "micro_detail_texture_scale",
+          "factor": "Micro-Detail & Texture Scale",
+          "maxScore": 5,
+          "score": 2,
+          "rationale": "Tassels (`getTasselTexture`), stalk nodes, and corn midribs read nicely at 1.7 m eye height. By contrast, the foreground grass (`perennialRyegrass` shortened to `0.35 m` while keeping `bladeWidth: 0.055`) has 5.5 cm wide blades (~10x real ryegrass width) spaced sparsely over blurry smooth brown soil lacking clods, grit, or thatch, and corn leaves exhibit fine dotted texture/normal aliasing."
+        },
+        {
+          "id": "geometry_silhouette_proportions",
+          "factor": "Geometry & Silhouette Fidelity",
+          "maxScore": 5,
+          "score": 2.5,
+          "rationale": "Close-up corn plants display convincing botanical anatomy: two-rank alternating arching leaves with folded midribs, wavy margins, swollen internode rings, ears with silk, and multi-branch drooping tassels. Yet every plant shares identical tassel/ear branching topology, leaves show segmented polygon curves, grass blades are coarse stiff wedges, and the receding row wall collapses into a solid dark wedge down the field edge."
+        },
+        {
+          "id": "anti_tiling_artifact_freedom",
+          "factor": "Anti-Tiling & Artifact Freedom",
+          "maxScore": 5,
+          "score": 1.5,
+          "rationale": "Three obvious visual artifacts: (1) diagonal rows of dark dots/beads (`perturbNormal` on 8-bit `getCornLeafTexture` + shadow-map acne on `DoubleSide` leaves) across the close corn blades; (2) a glaring raised polygonal curb/seam where the pale `CornCanopy` shelf (`+0.03 m`) cuts diagonally over dark terrain; (3) heavy stippled dither noise and stepped horizontal/vertical rectangular bands along the white cloud edges."
+        },
+        {
+          "id": "atmosphere_sky_depth",
+          "factor": "Atmosphere & Aerial Depth",
+          "maxScore": 5,
+          "score": 2,
+          "rationale": "Natural sky blue gradient, distant left horizon haze, and the overhead airplane establish depth. However, the volumetric cloud bank dominating the upper-left sky suffers from severe stippled noise dithering on its edges and blocky stepped raymarch banding, while the far-left meadow terminates in a flat grey fog strip."
+        },
+        {
+          "id": "color_albedo_tonemapping",
+          "factor": "Natural Albedos & Tonemapping",
+          "maxScore": 5,
+          "score": 2.5,
+          "rationale": "Corn foliage and dry golden-tan tassels have natural botanical color balance under ACES tone mapping. However, the foreground grass blades read too neon/chartreuse against the dark mud, the `CornCanopy` floor under the corn is unnaturally pale greyish-beige compared to the adjacent chocolate-brown soil, and lower stalk occlusion (`0.22`) over-darkens the interior."
+        },
+        {
+          "id": "scene_density_composition",
+          "factor": "Scene Detail Density & Transitions",
+          "maxScore": 5,
+          "score": 2,
+          "rationale": "The eye-level diagonal framing contrasting open meadow on the left with a tall corn wall on the right has strong visual composition. However, ground-level richness is sparse: bare mud beneath widely spaced grass blades, an empty headland ditch with zero weeds, wildflowers, clover, fallen dry basal corn leaves, or tilled soil furrows."
+        },
+        {
+          "id": "photographic_plausibility",
+          "factor": "Overall Photographic Plausibility",
+          "maxScore": 5,
+          "score": 2,
+          "rationale": "Reads immediately as a real-time WebGL test scene rather than an authentic field photograph due to the floating bright-tan canopy border seam, oversized sparse grass spikes in smooth clay, dotted aliasing on corn leaves, pitch-black receding canopy wall, and noisy/banded cloud rendering."
+        }
+      ],
+      "specificQuestions": [
+        {
+          "question": "Field-to-meadow ground transition: Does the cornfield soil integrate seamlessly with the surrounding meadow ground at 1.7 m eye level?",
+          "score": 1,
+          "answer": "No. `createCanopyMaterial` elevates the canopy mesh `0.03 m` above the terrain even when `lift = 0`, producing a sharp diagonal pale-beige polygonal curb/step jutting out onto the dark brown grass ground (`createGroundMaterial`), with mismatched soil color and zero furrow micro-relief."
+        },
+        {
+          "question": "Leaf surface shading & aliasing: Are corn leaf veins, normal relief, and self-shadows crisp and artifact-free up close?",
+          "score": 1.5,
+          "answer": "No. Close-up corn leaves display prominent dotted/beaded stippling caused by `dFdx/dFdy` normal perturbation on 8-bit `getCornLeafTexture` combined with `5.4 cm` shadow-map texel acne on thin `DoubleSide` ribbons, while lower leaves over-darken (`occlusion = 0.22`) and lack lively backlit SSS."
+        },
+        {
+          "question": "Grass blade scale & botanical variety: Does the foreground meadow grass match real-world blade width, tuft density, and soil litter?",
+          "score": 1.5,
+          "answer": "No. `corn.ts` overrides `perennialRyegrass` height to `0.35 m` while retaining `bladeWidth: 0.055` (5.5 cm wide) and `density: 46`, producing sparse stiff chartreuse spikes protruding from smooth brown mud with no tuft crowns, thatch, or headland weeds."
+        }
+      ],
+      "summary": "At eye level, the corn stalks, nodes, ears, and panicle tassels show commendable botanical modeling, but photorealism breaks down at the ground plane, leaf surfaces, grass blades, and sky: a floating +3 cm pale canopy polygon creates a glaring curb seam along the field border, leaves suffer from dotted normal/shadow-acne stippling, foreground grass reads as oversized 5.5 cm spikes in smooth mud, and the main cloud bank shows heavy stipple noise and raymarch banding.",
+      "defectsObserved": [
+        "Floating bright pale-beige `CornCanopy` edge (`+0.03 m` above terrain) creates a jagged polygonal step cutting diagonally across the dark grass soil.",
+        "Severe pale-vs-dark soil albedo mismatch and missing furrow/clod micro-detail between `CornCanopy` (`lifted = 0`) and `createGroundMaterial`.",
+        "Dotted/beaded stipple aliasing across close-up corn leaves from `dFdx/dFdy` bump over 8-bit `getCornLeafTexture` and coarse shadow-map self-shadow acne.",
+        "Foreground `perennialRyegrass` blades are `5.5 cm` wide and sparse (`46/m^2`) over smooth blurry brown clay with zero thatch or headland weeds.",
+        "Receding corn row edge (`15-60 m`) collapses into a solid dark vertical `CornCanopy` wall wedge.",
+        "Volumetric white cloud bank exhibits noisy stippled dithering along its edge and blocky horizontal/vertical stepped bands.",
+        "Lower stalks lack flared brace roots and fallen basal leaf litter, while `occlusion = 0.22` crushes the lower interior too dark."
+      ]
+    }
+  },
+  "suggestions": [
+    {
+      "id": "sugg-grass-27cb3dd2f2",
+      "shotId": "grass/fg-corn-closeup",
+      "title": "Hide `CornCanopy` near camera so textured furrow soil renders seamlessly without a +3 cm seam",
+      "category": "shader",
+      "targetFiles": [
+        "example/shared/shared.ts",
+        "packages/grass/src/corn-material.ts",
+        "packages/grass/src/corn.ts"
+      ],
+      "description": "In `fg-corn-closeup.png`, the `CornCanopy` mesh sits 3 cm above the terrain even inside `lodDistances.x`, creating a bright flat pale-beige curb/shelf cutting across the dark brown grass terrain and hiding `createGroundMaterial`'s richer soil shading.",
+      "codebaseChange": "In `createCanopyMaterial` (`packages/grass/src/corn-material.ts`), enable `transparent: true` or `alphaTest` fade (`smoothstep(0.02, 0.25, lifted)`) and reduce the near-field `h` offset to `0` where `lifted == 0` so `CornCanopy` disappears cleanly close to the camera; simultaneously feed row-aligned tilled furrow ridges (`sin(rows * 2π)`), darker rich loam/litter variation, and stalk-row contact AO into `createGroundMaterial` (`example/shared/shared.ts`) or `createCanopyMaterial`'s soil path.",
+      "expectedBenefit": 9,
+      "effort": 3,
+      "proposedByModels": [
+        "gemini-4-neon"
+      ],
+      "firstSeenRound": "round-001",
+      "lastSeenRound": "round-001",
+      "lastUpdated": "2026-12-07T05:25:28.750Z",
+      "seenCount": 1,
+      "status": "open",
+      "rank": 62,
+      "fileGroup": null,
+      "implementedInCommit": null,
+      "mergedIntoId": null
+    },
+    {
+      "id": "sugg-grass-f2f9497b67",
+      "shotId": "grass/fg-corn-closeup",
+      "title": "Eliminate corn leaf dotted bump/shadow-acne stippling and boost backlit chlorophyll SSS",
+      "category": "shader",
+      "targetFiles": [
+        "example/shared/demo-world.ts",
+        "packages/grass/src/corn-material.ts"
+      ],
+      "description": "Close corn leaves exhibit visible rows of dark stipple dots caused by `dFdx/dFdy` finite differences on quantized 8-bit `getCornLeafTexture` plus `DoubleSide` shadow-map acne from the wide `110 m` shadow frustum (`5.4 cm/texel`).",
+      "codebaseChange": "In `packages/grass/src/corn-material.ts`, replace raw `dFdx/dFdy` height perturbation on `leafTex.r` with analytical smooth vein normal derivatives in `uv()` space filtered by `fwidth(uv().x)` (or 16-bit/tangent-space normal map in `getCornLeafTexture`), soften `occlusion` floor from `0.22` to `0.42`, and strengthen warm backlit `translucency` (`lamina * 0.85`). In `example/shared/demo-world.ts` / `example/grass/vanilla/corn.ts`, allow tighter shadow frustum (`setShadowExtent(36)` on closeup views or increased `shadow.normalBias = 0.08` with smooth PCF) to eliminate leaf self-shadow dots.",
+      "expectedBenefit": 8,
+      "effort": 3,
+      "proposedByModels": [
+        "gemini-4-neon"
+      ],
+      "firstSeenRound": "round-001",
+      "lastSeenRound": "round-001",
+      "lastUpdated": "2026-12-07T05:25:28.750Z",
+      "seenCount": 1,
+      "status": "open",
+      "rank": 138,
+      "fileGroup": null,
+      "implementedInCommit": null,
+      "mergedIntoId": null
+    },
+    {
+      "id": "sugg-grass-891caa5de0",
+      "shotId": "grass/fg-corn-closeup",
+      "title": "Calibrate meadow grass blade width/density and add organic headland transitions & stalk brace roots",
+      "category": "scene-detail",
+      "targetFiles": [
+        "example/grass/shared/corn-shared.ts",
+        "example/grass/vanilla/corn.ts",
+        "packages/grass/src/corn.ts",
+        "packages/grass/src/presets.ts"
+      ],
+      "description": "Shortening `perennialRyegrass` to `0.35 m` while leaving `bladeWidth: 0.055` and `density: 46` yields stiff 5.5 cm plastic spikes in smooth brown mud, separated from the corn row by an abrupt empty strip.",
+      "codebaseChange": "In `example/grass/vanilla/corn.ts`, override grass with realistic meadow proportions (`bladeWidth: 0.015`, `density: 110`, `curvature: 0.55`, `clumping: 0.65`) and soften `farmGrassMap()` borders in `example/grass/shared/corn-shared.ts` using multi-frequency noise dithering (`0.8-1.6 m` irregular grassy headland + taller border weeds). In `createCornGeometry` (`packages/grass/src/corn.ts`), add flared basal brace roots at `y = 0..0.06` and scattered fallen dry basal leaves at `detail === 0`.",
+      "expectedBenefit": 8,
+      "effort": 3,
+      "proposedByModels": [
+        "gemini-4-neon"
+      ],
+      "firstSeenRound": "round-001",
+      "lastSeenRound": "round-001",
+      "lastUpdated": "2026-12-07T05:25:28.750Z",
+      "seenCount": 1,
+      "status": "open",
+      "rank": 139,
+      "fileGroup": null,
+      "implementedInCommit": null,
+      "mergedIntoId": null
+    },
+    {
+      "id": "sugg-grass-3722a79c7e",
+      "shotId": "grass/fg-corn-closeup",
+      "title": "Smooth volumetric cloud edge dithering and raymarch slice banding",
+      "category": "shader",
+      "targetFiles": [
+        "example/shared/globe.ts",
+        "packages/sky/src/clouds.ts"
+      ],
+      "description": "The prominent white cumulus cloud above the corn row shows distracting speckled edge noise and stepped horizontal/vertical raymarch banding.",
+      "codebaseChange": "In `packages/sky/src/clouds.ts`, increase default cloud march `steps` (`32 -> 48`), replace coarse screen-coordinate jitter with a low-discrepancy interleaved gradient noise offset, and apply smoother optical extinction (`smoothstep` density ramp) at low optical depth; tune `DEMO_GLOBE_CLOUDS` in `example/shared/globe.ts` so horizon clouds fade smoothly into Rayleigh/Mie haze.",
+      "expectedBenefit": 7,
+      "effort": 3,
+      "proposedByModels": [
+        "gemini-4-neon"
+      ],
+      "firstSeenRound": "round-001",
+      "lastSeenRound": "round-001",
+      "lastUpdated": "2026-12-07T07:20:46.930Z",
+      "seenCount": 1,
+      "status": "done",
+      "rank": 256,
+      "fileGroup": null,
+      "implementedInCommit": null,
+      "mergedIntoId": null,
+      "implementedInRound": "round-002"
+    }
+  ]
+}

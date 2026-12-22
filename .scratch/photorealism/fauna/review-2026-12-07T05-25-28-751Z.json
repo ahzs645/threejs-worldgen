@@ -1,0 +1,231 @@
+{
+  "shotId": "fauna/fg-fish-closeup",
+  "pkg": "fauna",
+  "scene": "fauna/vanilla/fauna.html",
+  "url": "fauna/vanilla/fauna.html",
+  "kind": "foreground",
+  "subject": "Close-up on procedural fish geometry, fins, scales/patterns, eye highlights, and water attenuation",
+  "sourceFiles": [
+    "packages/fauna/src/fish.ts",
+    "packages/fauna/src/birds.ts",
+    "packages/fauna/src/fauna.ts",
+    "example/fauna/vanilla/fauna.ts"
+  ],
+  "roundId": "round-001",
+  "timestamp": "2026-12-07T05:25:28.750Z",
+  "reviewTimestamp": "2026-12-07T05-25-28-751Z",
+  "photo": "review-2026-12-07T05-25-28-751Z-photo.jpg",
+  "averageScoreOutOf50": 18.6,
+  "reviewsByModel": {
+    "gemini-4-neon": {
+      "model": "gemini-4-neon",
+      "timestamp": "2026-12-07T05:25:28.750Z",
+      "scoreOutOf50": 18.6,
+      "maxScore": 50,
+      "percent": 37.2,
+      "questions": [
+        {
+          "id": "lighting_contrast_shadow",
+          "factor": "Lighting & Shadow Contrast",
+          "maxScore": 5,
+          "score": 2.5,
+          "rationale": "Overhead lighting establishes readable top-down shading and glossy clearcoat highlights along the Clownfish snout and Blue Tang ridge, but strong ambient fill washes out ventral under-chin and pectoral shadow crevices, dorsal fish caustics are nearly imperceptible compared to the sand below, and there are no background volumetric light rays."
+        },
+        {
+          "id": "grounding_contact_shadows",
+          "factor": "Grounding & Contact AO",
+          "maxScore": 5,
+          "score": 2,
+          "rationale": "Although both fish hover mid-water, close-up scrutiny exposes stiff, ungrounded anatomical seams: pectoral and pelvic fin sheets protrude flatly from the smooth flank with zero fleshy base collar or under-fin shadow occlusion, the operculum is a thin painted crease rather than an overlapping flap shadow, and top-row fin tips clip into the top edge of the viewport."
+        },
+        {
+          "id": "material_pbr_response",
+          "factor": "PBR Material Differentiation",
+          "maxScore": 5,
+          "score": 2,
+          "rationale": "Clearcoat gives realistic wet sheen on the smooth orange snout and corneal dome highlight, yet body scales produce noisy plastic/metallic mosaic speculars, fins look like completely opaque painted plastic paddles despite finTranslucency emissive tinting, and the Blue Tang eye lacks distinct iris/pupil material contrast."
+        },
+        {
+          "id": "micro_detail_texture_scale",
+          "factor": "Micro-Detail & Texture Scale",
+          "maxScore": 5,
+          "score": 1.5,
+          "rationale": "Close-up magnifies severe procedural scale flaws: oversized armor-like imbrication on a 10 cm Clownfish, a completely smooth plastic head terminating in a razor-sharp seam at gillCurveS, heavily staircase-pixelated white/black Clownfish stripe borders from discontinuous scaleRand, and broken checkerboard noise inside the Blue Tang dark stripe."
+        },
+        {
+          "id": "geometry_silhouette_proportions",
+          "factor": "Geometry & Silhouette Fidelity",
+          "maxScore": 5,
+          "score": 2,
+          "rationale": "At close range, DEFAULT_FISH_DETAIL (rings: 28, sides: 16, finColumns: 10) shows unmistakable polygonal segments along the Clownfish dorsal/caudal fins and Blue Tang body contour, a visible pinched triangular cap at the Tang tail stalk, flat paper-thin fin sheets, and slight eye-socket mesh faceting around sculptHeadFeatures."
+        },
+        {
+          "id": "anti_tiling_artifact_freedom",
+          "factor": "Anti-Tiling & Artifact Freedom",
+          "maxScore": 5,
+          "score": 1.3,
+          "rationale": "Multiple glaring close-up artifacts: rectangular 2x2 quad/cell specular glitch blocks inside the Blue Tang longitudinal stripe and Clownfish tail stalk, jagged pixel-stepped white bars, an unintended white X/mustache right across the Clownfish mouth (cos(0) = 1), an abrupt gill scale seam, a harsh background horizon band, and clipped top-row fins at the frame top."
+        },
+        {
+          "id": "atmosphere_sky_depth",
+          "factor": "Atmosphere & Aerial Depth",
+          "maxScore": 5,
+          "score": 1.5,
+          "rationale": "Background splits across a sharp dark horizon band between a blurry white-beige sand bed and a solid featureless cyan wall (fog-disabled UnderwaterDome), with zero visible sunbeams, marine snow bokeh, or subtle underwater scatter separation behind the fish."
+        },
+        {
+          "id": "color_albedo_tonemapping",
+          "factor": "Natural Albedos & Tonemapping",
+          "maxScore": 5,
+          "score": 2.5,
+          "rationale": "AgX avoids clipping on the white Clownfish bars, yet the flat orange (#ff6a10) and uniform royal blue (#1a4ad0) read slightly plastic without natural pigment variation or translucent fin warmth, Clownfish fins lack authentic black/white borders, and the Tang dark eye (#202020) disappears into its face."
+        },
+        {
+          "id": "scene_density_composition",
+          "factor": "Scene Detail Density & Transitions",
+          "maxScore": 5,
+          "score": 1.5,
+          "rationale": "Two isolated specimens hover in front of a bare sand floor and blank cyan backdrop with stray fin tips from the top gallery row intruding at the top border; there is no reef coral, anemone, rockwork, or suspended particulate depth cues."
+        },
+        {
+          "id": "photographic_plausibility",
+          "factor": "Overall Photographic Plausibility",
+          "maxScore": 5,
+          "score": 1.8,
+          "rationale": "Under close-up inspection, mosaic specular glitches, pixelated stripes, the white nose-bar artifact on the clownfish, opaque card fins, faceted curves, and the horizon seam unmistakably expose procedural CG construction."
+        }
+      ],
+      "specificQuestions": [
+        {
+          "question": "At close-up range, how cleanly do procedural scales, gill crease, and stripes avoid aliasing and head-to-body seams?",
+          "score": 1.3,
+          "answer": "Severely flawed: discontinuous scaleRand creates blocky staircased Clownfish stripes and broken mosaic squares inside the Tang stripe, sqrt(1-r^2) dome slopes plus hard cell switching cause rectangular specular glitches via dFdx/dFdy(bumpH), and scales stop abruptly at a sharp gill seam."
+        },
+        {
+          "question": "How authentic are the fin membranes, fin-ray geometry, and fin-to-body root transitions?",
+          "score": 1.8,
+          "answer": "Fins read as opaque rigid sheets with visible straight polygon segments along their curved outlines, parallel s*68 ray grooves instead of radial fanned rays, zero fleshy base collars at the flanks, and a pinched body cap seam at the Blue Tang tail stalk."
+        },
+        {
+          "question": "Do the eyes, cornea highlights, and snout/mouth geometry read as living anatomical structures?",
+          "score": 1.8,
+          "answer": "While corneal clearcoat adds a tight pinpoint specular, the Blue Tang eye is an indistinct dark button, the Clownfish eye sits on slightly faceted body quads, and the Clownfish mouth suffers from a white stripe X artifact right on the nose tip."
+        }
+      ],
+      "summary": "Close-up framing reveals critical shader and geometric weaknesses in the procedural fish: discontinuous cell hashing and steep sqrt scale domes produce specular mosaic glitches and jagged stripes, cos(0) stripe phase puts a white X across the clownfish mouth, fins read as faceted opaque plastic cards, and the background repeats the harsh horizon seam plus stray clipped fin tips from the upper gallery row.",
+      "defectsObserved": [
+        "Specular mosaic/rectangular glitch blocks on Blue Tang dark lateral stripe and Clownfish tail peduncle from discontinuous aFront/activeCell switching and dFdx/dFdy over steep sqrt scale slopes",
+        "Heavily jagged, staircase-pixelated Clownfish white bars and black borders caused by unsmoothed per-cell scaleRand in sMark/hMark",
+        "Unintended white stripe X/mustache across the Clownfish snout and mouth because cos(coord * st.x * 2pi) peaks at s = 0",
+        "Razor-sharp transition at gillCurveS from completely smooth glossy plastic head to oversized quilted body scales",
+        "Opaque, faceted sheet fins (finColumns: 10, FIN_ROWS = 4) with straight chord edges, rigid body intersections, and a pinched tail-stalk cap crease on the Blue Tang",
+        "Flat-looking eye integration (Tang #202020 iris indistinguishable from pupil; slight quad faceting around Clownfish cornea)",
+        "Harsh dark #0b4861 horizon seam cutting across the background behind both fish, plus clipped fins from the top gallery row peeking into the upper frame edge"
+      ]
+    }
+  },
+  "suggestions": [
+    {
+      "id": "sugg-fauna-8cb5db83da",
+      "shotId": "fauna/fg-fish-closeup",
+      "title": "Replace discontinuous scale hashing and sqrt bump derivatives with smooth analytic scales",
+      "category": "shader",
+      "targetFiles": [
+        "packages/fauna/src/fish-material.ts"
+      ],
+      "description": "In fg-fish-closeup.png, discontinuous cell switches (aFront, activeCell), infinite-slope sqrt(1 - (dA/0.52)^2) domes, dFdx/dFdy(bumpH), and per-cell scaleRand in sMark/hMark cause mosaic specular blocks, speckled stripes, and pixelated borders.",
+      "codebaseChange": "In createFishMaterial (packages/fauna/src/fish-material.ts), switch scale domes to smooth C1 polynomials pow(max(1 - r*r, 0), 2) and blend layer A/B smoothly without hard step switches; compute analytical local tangent-space normal perturbation directly from (localA, localB) instead of screen-space dFdx/dFdy(bumpH); drive sMark/hMark with continuous multi-octave noise instead of discontinuous scaleRand; raise small-fish freqS in applyFishSpecies (e.g. 65-95) with lower scaleBump (0.25-0.38); and feather fine scales across gillCurveS onto the cheek.",
+      "expectedBenefit": 9,
+      "effort": 3,
+      "proposedByModels": [
+        "gemini-4-neon"
+      ],
+      "firstSeenRound": "round-001",
+      "lastSeenRound": "round-001",
+      "lastUpdated": "2026-12-07T05:25:28.750Z",
+      "seenCount": 1,
+      "status": "open",
+      "rank": 47,
+      "fileGroup": null,
+      "implementedInCommit": null,
+      "mergedIntoId": null
+    },
+    {
+      "id": "sugg-fauna-67f062b260",
+      "shotId": "fauna/fg-fish-closeup",
+      "title": "Fix Clownfish nose stripe phase, add dark fin margins, and sharpen Tang eye contrast",
+      "category": "material",
+      "targetFiles": [
+        "packages/fauna/src/fish-material.ts",
+        "packages/fauna/src/fish-species.ts"
+      ],
+      "description": "Clownfish exhibits a white X across its lips because cos(coord * 3 * 2pi) peaks at s = 0, its fins lack characteristic black margins, and the Blue Tang eye (#202020) disappears into its head.",
+      "codebaseChange": "In createFishMaterial (packages/fauna/src/fish-material.ts) and FishPattern (packages/fauna/src/fish-species.ts), add a stripe phase offset (or mask bars near s < 0.08 when direction == 0) so Clownfish vertical bars align cleanly behind the eye, mid-flank, and peduncle; add an optional dark/pale fin-rim band near w in [0.82, 1.0] for species like clownfish; and tune tang eye color and subtle iris/limbus ring shading in fish-material.ts so the dark pupil reads crisply inside a distinct iris.",
+      "expectedBenefit": 8,
+      "effort": 2,
+      "proposedByModels": [
+        "gemini-4-neon"
+      ],
+      "firstSeenRound": "round-001",
+      "lastSeenRound": "round-001",
+      "lastUpdated": "2026-12-07T05:25:28.750Z",
+      "seenCount": 1,
+      "status": "open",
+      "rank": 111,
+      "fileGroup": null,
+      "implementedInCommit": null,
+      "mergedIntoId": null
+    },
+    {
+      "id": "sugg-fauna-b291e45c6a",
+      "shotId": "fauna/fg-fish-closeup",
+      "title": "Add translucent alpha-blended rayed fins, smooth fin collars, and sculpted 3D eyes",
+      "category": "geometry",
+      "targetFiles": [
+        "packages/fauna/src/fish-geometry.ts",
+        "packages/fauna/src/fish-material.ts"
+      ],
+      "description": "Close-up shows straight polygonal segments along fins, a pinched caudal peduncle cap on Blue Tang, stiff card intersections at fin roots, opaque plastic fin webs, and slight faceting around sculptHeadFeatures eyes.",
+      "codebaseChange": "In buildFishMesh and DEFAULT_FISH_DETAIL (packages/fauna/src/fish-geometry.ts), increase tessellation to { rings: 44, sides: 24, finColumns: 20 } with FIN_ROWS = 6, blend caudal peduncle termination smoothly into the tail sheet without a sharp cap pinch, flare fin roots into narrow fleshy base skirts, and generate dedicated high-density spherical corneal/orbital rings around eyeZ/eyeY. In createFishMaterial (packages/fauna/src/fish-material.ts), drive true fin-membrane translucency/opacity between rays toward the trailing edge and compute radial fin-ray coordinates from each fin's root.",
+      "expectedBenefit": 8,
+      "effort": 4,
+      "proposedByModels": [
+        "gemini-4-neon"
+      ],
+      "firstSeenRound": "round-001",
+      "lastSeenRound": "round-001",
+      "lastUpdated": "2026-12-07T05:25:28.750Z",
+      "seenCount": 1,
+      "status": "open",
+      "rank": 116,
+      "fileGroup": null,
+      "implementedInCommit": null,
+      "mergedIntoId": null
+    },
+    {
+      "id": "sugg-fauna-6a59f6f482",
+      "shotId": "fauna/fg-fish-closeup",
+      "title": "Blend close-up underwater horizon seam, boost dorsal caustics, and prevent row clipping",
+      "category": "lighting",
+      "targetFiles": [
+        "example/fauna/vanilla/fauna.ts"
+      ],
+      "description": "The dark horizon seam cuts right behind the fish bellies, dorsal fish caustics are faint, near-camera marine snow bokeh is absent, and upper gallery fin tips clip into the top frame edge.",
+      "codebaseChange": "In example/fauna/vanilla/fauna.ts, match createUnderwaterDome horizon color to scene.fog.color (#0b4861) so the seabed edge disappears into volumetric cyan-blue depth, boost dorsal fish caustic intensity (caustics.value.x = 0.75) and underwater sunbeam shafts, add soft defocused near-field marine snow flecks, and increase vertical gallery row spacing slightly in gallery() (from 0.7 to 0.88) so top-row fins stay clear of the close-up frame.",
+      "expectedBenefit": 7,
+      "effort": 2,
+      "proposedByModels": [
+        "gemini-4-neon"
+      ],
+      "firstSeenRound": "round-001",
+      "lastSeenRound": "round-001",
+      "lastUpdated": "2026-12-07T05:25:28.750Z",
+      "seenCount": 1,
+      "status": "open",
+      "rank": 208,
+      "fileGroup": null,
+      "implementedInCommit": null,
+      "mergedIntoId": null
+    }
+  ]
+}

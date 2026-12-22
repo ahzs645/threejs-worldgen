@@ -5,6 +5,7 @@
 // pulling away, and car tailpipes show mostly as condensation in cold or humid air. Electric vehicles
 // have no vents, so they emit nothing.
 import { type Object3D, Vector3, type Camera, type Renderer } from 'three/webgpu'
+import { merge } from 'threejs-heightfield'
 import { MOTION_STRIDE, ParticleSystem, SOURCE_STRIDE, type ParticleInput } from 'threejs-particles'
 import type { ExhaustVent } from './models.ts'
 import type { FleetSim, DeepPartial } from './sim.ts'
@@ -426,14 +427,4 @@ export class VehicleExhaust {
   dispose(): void {
     this.particles.dispose()
   }
-}
-
-function merge<T extends object>(target: T, input: object): T {
-  const t = target as Record<string, unknown>
-  for (const [k, v] of Object.entries(input)) {
-    if (v === undefined) continue
-    const plain = (x: unknown) => !!x && typeof x === 'object' && !Array.isArray(x)
-    t[k] = plain(v) && plain(t[k]) ? merge({ ...(t[k] as object) }, v as object) : structuredClone(v)
-  }
-  return target
 }

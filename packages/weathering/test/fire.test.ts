@@ -1,5 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
+import { PerspectiveCamera, type Renderer } from 'three/webgpu'
 import {
   FireSim,
   FIRE_STATE,
@@ -8,6 +9,7 @@ import {
   type FireInput,
   type FireLandscape
 } from '../src/fire-sim.ts'
+import { DEFAULT_WILDFIRE_LOOK, Wildfire } from '../src/fire-render.ts'
 import { Weather } from '../src/weather.ts'
 
 const DAY = 86400
@@ -211,4 +213,56 @@ test('lightning from the weather starts fires deterministically', () => {
   const a = run()
   assert.ok(a.stats.consumed > 0, 'a strike started a fire')
   assert.deepEqual(run().state, a.state)
+})
+
+test('Wildfire HDR flame intensity, perimeter point lights, and WebGL2 safe degradation', () => {
+  assert.ok(
+    DEFAULT_WILDFIRE_LOOK.flames.intensity >= 1.2,
+    `expected HDR flame intensity >= 1.2, got ${DEFAULT_WILDFIRE_LOOK.flames.intensity}`
+  )
+
+  const camera = new PerspectiveCamera(55, 1, 0.5, 5000)
+  camera.position.set(-100, 50, 100)
+  camera.updateMatrixWorld()
+
+  let computeCalls = 0
+  const webglMock = {
+    backend: { isWebGPUBackend: false },
+    compute() {
+      computeCalls++
+    }
+  } as unknown as Renderer
+
+  const fire = new Wildfire({
+    ...calm,
+    fallback: { wind: [6, 0], moisture: 0.05 },
+    residence: 600,
+    landscape: grass(),
+    weather: new Weather({ seed: 7 }),
+    renderer: webglMock,
+    camera
+  })
+
+  assert.equal(fire.perimeterLights.length, 3)
+  fire.update(10, 8, 0.016)
+  assert.equal(fire.light.intensity, 0)
+  for (const l of fire.perimeterLights) assert.equal(l.intensity, 0)
+
+  // Spread fire into a clear ellipse and ensure multiple perimeter lights activate at distinct front segments.
+  fire.ignite(0, 0, 10, 0)
+  fire.update(180, 50, 0.016)
+  assert.ok(fire.light.intensity > 0)
+  const active = fire.perimeterLights.filter((l) => l.intensity > 0)
+  assert.ok(active.length >= 2, `expected >= 2 active perimeter lights, got ${active.length}`)
+  // Active perimeter lights sit at distinct positions around the flaming front rather than collapsing to one point.
+  const dist01 = active[0].position.distanceTo(active[1].position)
+  assert.ok(dist01 > 5, `expected perimeter lights separated around the front, got ${dist01}`)
+
+  // Under WebGL2, compute passes are skipped and GPU particle meshes are hidden cleanly.
+  assert.equal(computeCalls, 0)
+  assert.equal(fire.systems.flames.object.visible, false)
+  assert.equal(fire.systems.smoke.object.visible, false)
+  assert.equal(fire.systems.embers.object.visible, false)
+
+  fire.dispose()
 })

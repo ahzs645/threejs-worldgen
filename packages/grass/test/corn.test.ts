@@ -1,16 +1,33 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { type Mesh, Object3D, PerspectiveCamera, Scene } from 'three/webgpu'
+import {
+  ClampToEdgeWrapping,
+  DirectionalLight,
+  GLSLNodeBuilder,
+  InstancedBufferAttribute,
+  InstancedBufferGeometry,
+  Mesh,
+  Object3D,
+  PerspectiveCamera,
+  Scene,
+  WGSLNodeBuilder,
+  WebGLBackend,
+  WebGPUBackend,
+  WebGPURenderer
+} from 'three/webgpu'
+import { lights } from 'three/tsl'
 import {
   Corn,
   FlattenMap,
   PLANT_STRIDE,
   createCanopyGeometry,
   createCornGeometry,
+  createCornUniforms,
   plantRows,
   pointInPolygon,
   type CornField
 } from '../src/index.ts'
+import { createCanopyMaterial, createCornMaterial, getCornLeafTexture, getTasselTexture } from '../src/corn-material.ts'
 
 // An L-shaped (concave) field with rows at 30°.
 const L: CornField = {
@@ -167,7 +184,18 @@ test('geometry: plant model levels of detail and the canopy surface', () => {
   assert.ok(counts[0] > counts[1] && counts[1] > counts[2], `vertex counts ${counts}`)
   const g = createCanopyGeometry([L], 1, () => 0)
   const pos = g.getAttribute('position')
+  const nrm = g.getAttribute('normal')
   const wall = g.getAttribute('aCanopy')
+  let wallVerts = 0
+  for (let i = 0; i < pos.count; i++) {
+    if (wall.getZ(i) > 0.5) {
+      wallVerts++
+      const len = Math.hypot(nrm.getX(i), nrm.getY(i), nrm.getZ(i))
+      assert.ok(Math.abs(len - 1) < 1e-3, `wall vertex ${i} unit normal`)
+      assert.ok(nrm.getY(i) > 0.5, `wall vertex ${i} tilts upward to catch sky light`)
+    }
+  }
+  assert.ok(wallVerts > 0, 'canopy geometry includes perimeter wall skirt vertices')
   let topArea = 0
   const idx = g.index!.array
   for (let t = 0; t < idx.length; t += 3) {
@@ -180,6 +208,20 @@ test('geometry: plant model levels of detail and the canopy surface', () => {
     topArea += Math.abs(ux * vz - uz * vx) / 2
   }
   assert.ok(Math.abs(topArea - (40 * 15 + 15 * 25)) < 1, `canopy area ${topArea}`)
+})
+
+test('corn: update() after dispose() is a no-op and rebuilds no chunks (grass #04)', () => {
+  const camera = new PerspectiveCamera()
+  camera.position.set(10, 2, 10)
+  const corn = new Corn({ camera, fields: [L] })
+  corn.update(Infinity)
+  assert.ok(corn.stats.chunks > 0)
+  corn.dispose()
+  const children = corn.object.children.length // the canopy surface, if any; chunk meshes are gone
+  assert.doesNotThrow(() => corn.update(Infinity), 'update() after dispose()')
+  assert.equal(corn.object.children.length, children, 'no chunk meshes rebuilt')
+  assert.equal(corn.stats.chunks, 0)
+  assert.equal(corn.stats.plants, 0)
 })
 
 test('corn: two fields on one scene update independently, disposing one leaves the other running', () => {
@@ -244,4 +286,200 @@ test('corn: an interactor given as a ref (a React ref to the tractor) flattens o
   assert.equal(corn.flattened(10, 10), 1, 'the mounted tractor flattens its radius')
   assert.equal(corn.flattened(10 + 1.2 + corn.flattenMap.texel, 10), 0)
   corn.dispose()
+})
+
+test('corn geometry: stalk nodes, sheaths, flag collar, ruffled leaves, panicle tassels and valid triangles', () => {
+  for (const d of [0, 1, 2]) {
+    const g = createCornGeometry(d)
+    const pos = g.getAttribute('position')
+    const nrm = g.getAttribute('normal')
+    const idx = g.index!.array
+    for (let i = 0; i < nrm.count; i++) {
+      const len = Math.hypot(nrm.getX(i), nrm.getY(i), nrm.getZ(i))
+      assert.ok(Math.abs(len - 1) < 1e-3, `LOD ${d} vertex ${i} unit normal`)
+    }
+    for (let t = 0; t < idx.length; t += 3) {
+      const [a, b, c] = [idx[t], idx[t + 1], idx[t + 2]]
+      const ux = pos.getX(b) - pos.getX(a),
+        uy = pos.getY(b) - pos.getY(a),
+        uz = pos.getZ(b) - pos.getZ(a)
+      const vx = pos.getX(c) - pos.getX(a),
+        vy = pos.getY(c) - pos.getY(a),
+        vz = pos.getZ(c) - pos.getZ(a)
+      const area = Math.hypot(uy * vz - uz * vy, uz * vx - ux * vz, ux * vy - uy * vx)
+      assert.ok(area > 1e-9, `LOD ${d} triangle ${t / 3} non-degenerate`)
+    }
+  }
+
+  const g0 = createCornGeometry(0)
+  const pos = g0.getAttribute('position')
+  const uv = g0.getAttribute('uv')
+  const part = g0.getAttribute('aPart')
+
+  let nodeVertices = 0
+  let maxNodeRadius = 0
+  let minMidRadius = Infinity
+  let sheathVerts = 0
+  let flagCollarVerts = 0
+  let tasselVerts = 0
+  let tasselMinY = Infinity
+  let tasselMaxY = -Infinity
+
+  for (let i = 0; i < pos.count; i++) {
+    const p = part.getX(i)
+    const node = part.getY(i)
+    const x = pos.getX(i),
+      y = pos.getY(i),
+      z = pos.getZ(i)
+    const r = Math.hypot(x, z)
+    if (p === 0 && y > 0.2 && y < 1.9) {
+      if (node > 0.9) {
+        nodeVertices++
+        maxNodeRadius = Math.max(maxNodeRadius, r)
+      } else if (node === 0) {
+        minMidRadius = Math.min(minMidRadius, r)
+      }
+    }
+    if (p === 1) {
+      if (uv.getY(i) < 0.08 && r < 0.03) sheathVerts++
+      if (y > 1.95 && y < 2.1 && r < 0.03) flagCollarVerts++
+    }
+    if (p === 2) {
+      tasselVerts++
+      tasselMinY = Math.min(tasselMinY, y)
+      tasselMaxY = Math.max(tasselMaxY, y)
+    }
+  }
+
+  assert.ok(nodeVertices > 0 && maxNodeRadius > minMidRadius * 1.15, 'stalk has swollen nodal rings')
+  assert.ok(sheathVerts > 50, 'leaves wrap the stalk in clasping sheaths')
+  assert.ok(flagCollarVerts > 0, 'flag-leaf collar frames STALK_TOP')
+  assert.ok(tasselVerts >= 200, `LOD 0 panicle tassel has rich crossed spikelet ribbons (${tasselVerts} verts)`)
+  assert.ok(tasselMinY < 2.05 && tasselMaxY > 2.35, 'tassel emerges inside flag collar and reaches full height')
+})
+
+test('corn textures: tassel spikelet alpha and parallel leaf venation are deterministic and mipmapped', () => {
+  const tt = getTasselTexture()
+  assert.equal(tt, getTasselTexture(), 'tassel texture is cached')
+  assert.equal(tt.image.width, 256)
+  assert.equal(tt.image.height, 256)
+  assert.equal(tt.wrapS, ClampToEdgeWrapping)
+  assert.equal(tt.wrapT, ClampToEdgeWrapping)
+  assert.equal(tt.generateMipmaps, true)
+  const td = tt.image.data as Uint8Array
+  let opaque = 0
+  let clear = 0
+  let blackHalo = 0
+  for (let i = 0; i < td.length; i += 4) {
+    if (td[i + 3] > 200) opaque++
+    else if (td[i + 3] === 0) {
+      clear++
+      if (td[i] < 40 || td[i + 1] < 40) blackHalo++
+    }
+  }
+  assert.ok(opaque > 10000 && clear > 20000, 'tassel card has distinct spikelet silhouette and gaps')
+  assert.equal(blackHalo, 0, 'transparent texels hold warm spikelet RGB so mipmaps never darken edges')
+
+  const lt = getCornLeafTexture()
+  assert.equal(lt, getCornLeafTexture(), 'leaf texture is cached')
+  assert.equal(lt.image.width, 512)
+  assert.equal(lt.image.height, 256)
+  assert.equal(lt.wrapS, ClampToEdgeWrapping)
+  const ld = lt.image.data as Uint8Array
+  let minR = 255
+  let maxR = 0
+  let frayedTip = 0
+  for (let y = 0; y < 256; y++) {
+    for (let x = 0; x < 512; x++) {
+      const o = (y * 512 + x) * 4
+      minR = Math.min(minR, ld[o])
+      maxR = Math.max(maxR, ld[o])
+      if (y < 180) assert.equal(ld[o + 3], 255, 'lower blade is solid')
+      if (y > 220 && ld[o + 3] < 100) frayedTip++
+    }
+  }
+  assert.ok(maxR - minR > 120, 'leaf texture encodes high-contrast parallel veins and midrib')
+  assert.ok(frayedTip > 5000, 'leaf tip encodes frayed longitudinal fiber splits')
+})
+
+test('corn materials: LOD 0 and canopy compile cleanly to WGSL and GLSL with expected PBR/SSS nodes', () => {
+  const canvas = { style: {}, width: 800, height: 600, addEventListener: () => {}, removeEventListener: () => {} }
+  const scene = new Scene()
+  const camera = new PerspectiveCamera()
+  const sun = new DirectionalLight('#fff', 3)
+  const u = createCornUniforms()
+  const base = createCornGeometry(0)
+  const g = new InstancedBufferGeometry()
+  g.setIndex(base.index)
+  for (const name of ['position', 'normal', 'uv', 'aPart']) g.setAttribute(name, base.getAttribute(name))
+  g.setAttribute('aOffset', new InstancedBufferAttribute(new Float32Array([0, 0, 0, 0]), 4))
+  g.setAttribute('aPlant', new InstancedBufferAttribute(new Float32Array([0.5, 0.5]), 2))
+  g.instanceCount = 1
+  const cornMat = createCornMaterial(u, 0)
+  assert.ok(cornMat.alphaTest > 0.3 && cornMat.alphaTest < 0.6)
+  assert.ok(cornMat.aoNode, 'corn material configures aoNode')
+  const cornMesh = new Mesh(g, cornMat)
+  const canopyMat = createCanopyMaterial(u)
+  assert.ok(canopyMat.emissiveNode, 'canopy material configures backlitSSSNode emissiveNode')
+  assert.ok(canopyMat.aoNode, 'canopy material configures contactAONode aoNode')
+  assert.ok(canopyMat.specularIntensityNode, 'canopy material configures specularIntensityNode')
+  assert.ok(canopyMat.specularColorNode, 'canopy material configures specularColorNode')
+  const canopyMesh = new Mesh(
+    createCanopyGeometry([L], 1, () => 0),
+    canopyMat
+  )
+  scene.add(sun, cornMesh, canopyMesh)
+
+  interface CompiledBuilder {
+    scene: Scene
+    camera: PerspectiveCamera
+    lightsNode: unknown
+    build(): void
+    vertexShader: string
+    fragmentShader: string
+  }
+
+  for (const [label, Builder, Backend] of [
+    ['WGSL', WGSLNodeBuilder, WebGPUBackend],
+    ['GLSL', GLSLNodeBuilder, WebGLBackend]
+  ] as const) {
+    const compile = (mesh: Mesh) => {
+      const renderer = new WebGPURenderer({ canvas: canvas as unknown as HTMLCanvasElement })
+      const be = new Backend({}) as unknown as {
+        renderer: WebGPURenderer
+        hasFeature: () => boolean
+        compatibilityCheck: () => boolean
+        getMaxAnisotropy: () => number
+      }
+      be.renderer = renderer
+      be.hasFeature = () => true
+      be.compatibilityCheck = () => true
+      be.getMaxAnisotropy = () => 4
+      ;(renderer as unknown as { backend: typeof be; hasFeature: () => boolean }).backend = be
+      ;(renderer as unknown as { hasFeature: () => boolean }).hasFeature = () => true
+      const b = new Builder(mesh, renderer) as unknown as CompiledBuilder
+      b.scene = scene
+      b.camera = camera
+      b.lightsNode = lights([sun])
+      b.build()
+      return b
+    }
+
+    const cb = compile(cornMesh)
+    assert.ok(!/dFdx|dFdy|fwidth|dpdx|dpdy/.test(cb.vertexShader), `${label} corn VS free of derivatives`)
+    assert.ok(/dpdx|dFdx/.test(cb.fragmentShader), `${label} corn FS computes vein normal derivatives`)
+    assert.ok(cb.fragmentShader.includes('discard'), `${label} corn FS compiles alpha cutout`)
+    assert.ok(
+      cb.fragmentShader.includes('0.35') && cb.fragmentShader.includes('0.75'),
+      `${label} upper/lower roughness`
+    )
+    assert.ok(cb.fragmentShader.includes('0.55'), `${label} warm SSS translucency`)
+    assert.ok(!/NaN|undefined/.test(cb.fragmentShader))
+
+    const kb = compile(canopyMesh)
+    assert.ok(!/dFdx|dFdy|fwidth|dpdx|dpdy/.test(kb.vertexShader), `${label} canopy VS free of derivatives`)
+    assert.ok(/dpdx|dFdx/.test(kb.fragmentShader), `${label} canopy FS computes row/streak normal derivatives`)
+    assert.ok(kb.fragmentShader.includes('3.2'), `${label} canopy FS compiles matching backlit SSS lobe`)
+    assert.ok(!/NaN|undefined/.test(kb.fragmentShader))
+  }
 })

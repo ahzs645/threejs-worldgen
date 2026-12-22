@@ -1,0 +1,155 @@
+[
+ {
+  "id": "gallery",
+  "page": "worldgen/vanilla/gallery.html",
+  "query": "",
+  "views": [
+   {
+    "name": "overview",
+    "settleMs": 4000
+   }
+  ]
+ },
+ {
+  "id": "gallery-imp",
+  "page": "worldgen/vanilla/gallery.html",
+  "query": "impostors",
+  "views": [
+   {
+    "name": "overview",
+    "settleMs": 4000
+   }
+  ]
+ },
+ {
+  "id": "world",
+  "page": "world.html",
+  "query": "",
+  "views": [
+   {
+    "name": "coastal",
+    "settleMs": 4000
+   }
+  ]
+ },
+ {
+  "id": "world-imp",
+  "page": "world.html",
+  "query": "impostors",
+  "views": [
+   {
+    "name": "coastal",
+    "settleMs": 4000
+   }
+  ]
+ },
+ {
+  "id": "world-forest",
+  "page": "world.html",
+  "query": "view=forest",
+  "views": [
+   {
+    "name": "forest",
+    "settleMs": 4000
+   }
+  ]
+ },
+ {
+  "id": "world-forest-imp",
+  "page": "world.html",
+  "query": "view=forest&impostors",
+  "views": [
+   {
+    "name": "forest",
+    "settleMs": 4000
+   }
+  ]
+ },
+ {
+  "id": "city",
+  "page": "city/vanilla/city.html",
+  "query": "",
+  "views": [
+   {
+    "name": "default",
+    "settleMs": 4000
+   }
+  ]
+ },
+ {
+  "id": "vehicles",
+  "page": "vehicles/vanilla/vehicles.html",
+  "query": "",
+  "views": [
+   {
+    "name": "default",
+    "settleMs": 4000
+   }
+  ]
+ },
+ {
+  "id": "vehicles-imp",
+  "page": "vehicles/vanilla/vehicles.html",
+  "query": "impostors",
+  "views": [
+   {
+    "name": "default",
+    "settleMs": 4000
+   }
+  ]
+ },
+ {
+  "id": "heightfield-imp",
+  "page": "heightfield/vanilla/heightfield.html",
+  "query": "impostors",
+  "views": [
+   {
+    "name": "ground",
+    "settleMs": 4000
+   }
+  ]
+ },
+ {
+  "id": "planet",
+  "page": "heightfield/vanilla/heightfield.html",
+  "query": "",
+  "views": [
+   {
+    "name": "ground",
+    "settleMs": 4000
+   },
+   {
+    "name": "alt1km",
+    "cam": {
+     "alt": 1000,
+     "back": 1732
+    },
+    "settleMs": 7000
+   },
+   {
+    "name": "alt10km",
+    "cam": {
+     "alt": 10000,
+     "back": 17320
+    },
+    "settleMs": 7000
+   },
+   {
+    "name": "alt100km",
+    "cam": {
+     "alt": 100000,
+     "back": 20000
+    },
+    "settleMs": 7000
+   },
+   {
+    "name": "orbit",
+    "cam": {
+     "alt": 240000,
+     "back": 1000
+    },
+    "settleMs": 7000
+   }
+  ]
+ }
+]

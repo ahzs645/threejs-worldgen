@@ -1,0 +1,236 @@
+{
+  "shotId": "trees/fg-species-closeup",
+  "pkg": "trees",
+  "scene": "scatter/vanilla/scatter.html",
+  "url": "scatter/vanilla/scatter.html?lineup&cam=42,8.5,30,42,6,0",
+  "kind": "foreground",
+  "subject": "Mid-distance inspection of procedural deciduous & conifer silhouettes, foliage alpha cards, and boulders",
+  "sourceFiles": [
+    "packages/trees/src/tree.ts",
+    "packages/trees/src/materials.ts",
+    "packages/trees/src/rocks.ts",
+    "packages/trees/src/impostors.ts",
+    "example/scatter/vanilla/scatter.ts"
+  ],
+  "roundId": "round-001",
+  "timestamp": "2026-12-07T05:25:28.750Z",
+  "reviewTimestamp": "2026-12-07T05-25-28-751Z",
+  "photo": "review-2026-12-07T05-25-28-751Z-photo.jpg",
+  "averageScoreOutOf50": 20.5,
+  "reviewsByModel": {
+    "gemini-4-neon": {
+      "model": "gemini-4-neon",
+      "timestamp": "2026-12-07T05:25:28.750Z",
+      "scoreOutOf50": 20.5,
+      "maxScore": 50,
+      "percent": 41,
+      "questions": [
+        {
+          "id": "lighting_contrast_shadow",
+          "factor": "Lighting & Shadow Contrast",
+          "maxScore": 5,
+          "score": 2.6,
+          "rationale": "Directional sun casts coherent elongated tree shadows onto the ground and illuminates outer crown edges, but with side/back sun angle the camera-facing foliage of the beech and maple sits in fairly uniform murky shadow, and bright white water-foam streaks across the ground overpower local shadow contrast."
+        },
+        {
+          "id": "grounding_contact_shadows",
+          "factor": "Grounding & Contact AO",
+          "maxScore": 5,
+          "score": 1.5,
+          "rationale": "Trunks intersect the flat y = 0 stage plane sharply with zero root-collar soil mounds, grass collars, or ground-plane contact AO, and glowing cyan-white ocean foam waves literally slice through the plane around all three tree bases."
+        },
+        {
+          "id": "material_pbr_response",
+          "factor": "PBR Material Differentiation",
+          "maxScore": 5,
+          "score": 2.3,
+          "rationale": "Foliage vs bark matte response is distinct and the birch trunk stands out cleanly from the darker beech and maple trunks, yet `createBarkMaterial` ignores `barkStyle: 'smooth'` on beech (giving it coarse vertical grooves), shaded leaves lack cuticle specular glints, and the clipping water-foam puddles break surface realism."
+        },
+        {
+          "id": "micro_detail_texture_scale",
+          "factor": "Micro-Detail & Texture Scale",
+          "maxScore": 5,
+          "score": 2.1,
+          "rationale": "Birch lenticel marks (`barkMarks: 0.9`) read well at 30 m though they persist onto fine upper twigs instead of dark terminal shoots; beech and maple bark shows chunky dark vertical bars, the flat terrain shows stretched low-frequency brown dirt, and the intruding Voronoi foam cells are oversized (~0.5-1 m)."
+        },
+        {
+          "id": "geometry_silhouette_proportions",
+          "factor": "Geometry & Silhouette Fidelity",
+          "maxScore": 5,
+          "score": 3,
+          "rationale": "Macro tree silhouettes are the highlight here: beech (left-center), maple (middle), and birch (right) show authentic species proportions, asymmetric lobed canopies, visible interior scaffold forks, and delicate pendulous birch twigs, though outer canopy rims still betray planar card rectangles and straight lower trunks."
+        },
+        {
+          "id": "anti_tiling_artifact_freedom",
+          "factor": "Anti-Tiling & Artifact Freedom",
+          "maxScore": 5,
+          "score": 1,
+          "rationale": "Two severe visual artifacts dominate the shot: (1) bright white/cyan Voronoi water-foam patches from `Ocean` (`seaLevel = 0`) intersecting and clipping across the flat y = 0 `lineup` ground plane, and (2) glaring rectangular vertical stair-step discontinuities inside the upper cumulus clouds."
+        },
+        {
+          "id": "atmosphere_sky_depth",
+          "factor": "Atmosphere & Aerial Depth",
+          "maxScore": 5,
+          "score": 2,
+          "rationale": "Sky Rayleigh gradient and distant hazy silhouette peaks convey outdoor scale, but the blocky raymarch step artifacts in the cumulus clouds and the abrupt horizontal strip where the flat 360 m ground plane ends severely undermine atmospheric depth."
+        },
+        {
+          "id": "color_albedo_tonemapping",
+          "factor": "Natural Albedos & Tonemapping",
+          "maxScore": 5,
+          "score": 2.6,
+          "rationale": "Tree foliage greens and bark colors are natural and non-neon under ACES tonemapping, though shaded interior foliage reads slightly crushed olive-black and the blinding cyan-white foam patches visually unbalance the scene."
+        },
+        {
+          "id": "scene_density_composition",
+          "factor": "Scene Detail Density & Transitions",
+          "maxScore": 5,
+          "score": 1.6,
+          "rationale": "The `lineup` stage places specimens in a rigid straight line on a barren flat brown plane; preset boulders/rocks are placed at z = 18 behind the camera (so zero boulders appear in the shot despite the prompt subject), and there is no grass, litter, or distant treeline backdrop."
+        },
+        {
+          "id": "photographic_plausibility",
+          "factor": "Overall Photographic Plausibility",
+          "maxScore": 5,
+          "score": 1.8,
+          "rationale": "Although the birch and deciduous tree shapes look credible at mid-distance, the ocean foam clipping through the dry ground plane, rectilinear cloud blocks, flat horizon edge, and ungrounded trunk intersections immediately betray a synthetic test stage."
+        }
+      ],
+      "specificQuestions": [
+        {
+          "question": "Are tree species silhouettes, scaffold branching, and foliage card distribution distinct and free of flat-card clumping?",
+          "score": 3,
+          "answer": "Mostly yes at macro level—beech, maple, and birch show clear species habit, crown gaps, and airy birch twigs—though outer canopy edges still expose repeating planar card silhouettes and slightly dark interior pockets."
+        },
+        {
+          "question": "Does species-specific bark styling (beech smooth vs maple furrowed vs birch lenticels) render accurately?",
+          "score": 2,
+          "answer": "Partially: birch reads well from afar (though fine upper twigs stay overly white), whereas beech (`barkStyle: 'smooth'`) renders with heavy vertical furrow stripes indistinguishable from furrowed bark."
+        },
+        {
+          "question": "Is the lineup ground plane cleanly integrated with world water, boulders, and sky clouds?",
+          "score": 1,
+          "answer": "No: Ocean waves/foam at seaLevel = 0 clip right across the y = 0 ground plane, clouds show sharp rectilinear raymarch slab steps, and the rocks at z = 18 sit outside the camera view."
+        }
+      ],
+      "summary": "Mid-distance specimen silhouettes of beech, maple, and birch demonstrate strong macro branching structure and natural foliage palettes, but the shot is heavily degraded by stage-integration and shader artifacts: Ocean waves and Voronoi shoreline foam clip straight through the flat y = 0 lineup ground plane, cumulus clouds exhibit sharp rectilinear raymarch stair-stepping, smooth beech bark renders with heavy vertical furrows, and all lineup rocks sit behind the camera.",
+      "defectsObserved": [
+        "Ocean mesh (`seaLevel = 0`, wave amplitude `0.45`) intersects the flat `y = 0` `PlaneGeometry(360, 360)` in `?lineup` mode because `example/scatter/vanilla/scatter.ts` does not omit `'water'`, painting bright cyan-white Voronoi foam streaks around the trees.",
+        "Cumulus clouds in the upper-center sky display sharp vertical rectilinear stair-step blocks with stippled IGN boundaries (`packages/sky/src/clouds.ts` low `steps = 32` over `90_000 m` horizon rays + `64^3` 3D noise volume).",
+        "`createBarkMaterial` in `packages/trees/src/materials.ts` ignores `p.barkStyle` (`beech` is `'smooth'`, `barkContrast: 0.22`), giving beech coarse vertical bark striping; `birch` retains pale bark on thin upper twigs.",
+        "Lineup tree trunks plant abruptly into the flat ground without root-collar soil skirts, grass tufts, or ground contact AO decals.",
+        "In `scatter.ts` (`lineup`), preset rocks/boulders are positioned at `z = 18` which falls behind/outside `cam=42,8.5,30 -> 42,6,0`, leaving zero boulders visible in the shot, and the 360 m ground plane ends in a flat barren horizon edge."
+      ]
+    }
+  },
+  "suggestions": [
+    {
+      "id": "sugg-trees-9b7ad10eec",
+      "shotId": "trees/fg-species-closeup",
+      "title": "Exclude Ocean/water or raise the lineup stage above seaLevel in scatter.ts",
+      "category": "other",
+      "targetFiles": [
+        "example/scatter/vanilla/scatter.ts",
+        "example/shared/demo-world.ts"
+      ],
+      "description": "Bright cyan-white Voronoi foam streaks from `Ocean` clip directly through the flat `y = 0` lineup ground plane around all three trees because `scatter.ts` omits `['scatter', 'trees', 'grass', 'props', 'vehicles']` without omitting `'water'`.",
+      "codebaseChange": "In `example/scatter/vanilla/scatter.ts` line 31, include `'water'` in `omit` when `lineup` is true (or raise `flatPad.elevation` and the lineup `PlaneGeometry` to `y = 2.0` well above `seaLevel = 0` wave crests) so ocean shoreline foam never intersects the dry specimen ground.",
+      "expectedBenefit": 10,
+      "effort": 1,
+      "proposedByModels": [
+        "gemini-4-neon"
+      ],
+      "firstSeenRound": "round-001",
+      "lastSeenRound": "round-001",
+      "lastUpdated": "2026-12-07T05:25:28.750Z",
+      "seenCount": 1,
+      "status": "open",
+      "rank": 19,
+      "fileGroup": null,
+      "implementedInCommit": null,
+      "mergedIntoId": null
+    },
+    {
+      "id": "sugg-trees-98e34cdd5f",
+      "shotId": "trees/fg-species-closeup",
+      "title": "Eliminate volumetric cloud raymarch stair-stepping in packages/sky",
+      "category": "shader",
+      "targetFiles": [
+        "example/shared/globe.ts",
+        "packages/sky/src/clouds.ts"
+      ],
+      "description": "Near-horizon cumulus clouds show crisp rectangular vertical slab steps because `cloudColorNode` marches only 32 steps across up to 90,000 m horizon rays (`dt ~ 2800 m`), saturating per-step opacity `a = 1 - exp(-den * 0.0035 * dt)` to opaque white on individual shell slices over a 64^3 3D texture.",
+      "codebaseChange": "In `packages/sky/src/clouds.ts`, increase default `steps` (e.g. 48-64) and `CLOUD_NOISE_SIZE` (from 64 to 96 or 128), steepen near-camera step packing (`uSample.pow(1.85)`), soften `shape(hb)` base ramp (`smoothstep(0, 0.14, hb)`) and `lowDeck` gain (`* 1.8` instead of `* 3`), and clamp per-step optical depth contribution or blend with a soft transmittance floor so single raymarch shells cannot snap into sharp rectangular white blocks.",
+      "expectedBenefit": 8,
+      "effort": 3,
+      "proposedByModels": [
+        "gemini-4-neon"
+      ],
+      "firstSeenRound": "round-001",
+      "lastSeenRound": "round-001",
+      "lastUpdated": "2026-12-07T07:20:46.950Z",
+      "seenCount": 1,
+      "status": "done",
+      "rank": 170,
+      "fileGroup": null,
+      "implementedInCommit": null,
+      "mergedIntoId": null,
+      "implementedInRound": "round-002"
+    },
+    {
+      "id": "sugg-trees-1b0abc74f1",
+      "shotId": "trees/fg-species-closeup",
+      "title": "Implement species-accurate barkStyle shading and dark birch upper twigs",
+      "category": "material",
+      "targetFiles": [
+        "packages/trees/src/bark-texture.ts",
+        "packages/trees/src/materials.ts",
+        "packages/trees/src/species.ts",
+        "packages/trees/src/tree.ts"
+      ],
+      "description": "Beech (`barkStyle: 'smooth'`) shows heavy vertical furrow striping identical to oak/maple because `createBarkMaterial` ignores `p.barkStyle`, while birch keeps white bark onto fine terminal shoots instead of transitioning to dark-brown twigs.",
+      "codebaseChange": "In `packages/trees/src/materials.ts` (`createBarkMaterial`), either branch procedural TSL grain/normal relief on `p.barkStyle` (subtle horizontal crease bands + lichen patches for `'smooth'`, horizontal lenticels + papery peels + radius-based dark brown twig tinting for `'birch'`, blocky scale fissures for `'plated'`) or sample the cached maps from `drawBarkPBRTextures` in `packages/trees/src/bark-texture.ts`. In `packages/trees/src/tree.ts` (`addBranches`), smoothly tint thin birch twigs (`radii < 0.04`) toward dark brown (`#3a2d25`).",
+      "expectedBenefit": 7,
+      "effort": 3,
+      "proposedByModels": [
+        "gemini-4-neon"
+      ],
+      "firstSeenRound": "round-001",
+      "lastSeenRound": "round-001",
+      "lastUpdated": "2026-12-07T05:25:28.750Z",
+      "seenCount": 1,
+      "status": "open",
+      "rank": 224,
+      "fileGroup": null,
+      "implementedInCommit": null,
+      "mergedIntoId": null
+    },
+    {
+      "id": "sugg-trees-7ee30d008e",
+      "shotId": "trees/fg-species-closeup",
+      "title": "Stage visible boulders, ground-collar skirts, and richer foliage specular/interior bounce in lineup view",
+      "category": "scene-detail",
+      "targetFiles": [
+        "example/scatter/vanilla/scatter.ts",
+        "packages/trees/src/leaves.ts",
+        "packages/trees/src/materials.ts"
+      ],
+      "description": "Preset boulders/rocks sit at z = 18 behind the camera in lineup mode, tree bases lack ground-collar contact transitions, and shadowed crown interiors read overly dark and flat.",
+      "codebaseChange": "In `example/scatter/vanilla/scatter.ts` (`lineup` branch), place rock presets (`boulder`, `rock`, `cliffChunk`) at `z = 4..8` alongside the trees so boulders frame the foreground, scatter grass/fern collar clusters around each trunk base, and add a subtle treeline/ridge backdrop behind `z = -40`. In `packages/trees/src/leaves.ts` (`addLeafCards`) and `packages/trees/src/materials.ts` (`createLeafMaterial`), raise the canopy `ao` floor from `0.42` to `0.52` and increase upper-leaf specular sheen (`specularIntensity ~0.4`, min roughness `0.28`) so sunlit crowns separate cleanly from shaded pockets.",
+      "expectedBenefit": 7,
+      "effort": 2,
+      "proposedByModels": [
+        "gemini-4-neon"
+      ],
+      "firstSeenRound": "round-001",
+      "lastSeenRound": "round-001",
+      "lastUpdated": "2026-12-07T05:25:28.750Z",
+      "seenCount": 1,
+      "status": "open",
+      "rank": 222,
+      "fileGroup": null,
+      "implementedInCommit": null,
+      "mergedIntoId": null
+    }
+  ]
+}

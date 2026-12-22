@@ -8,7 +8,7 @@ Size, colour and opacity follow lifetime curves. Built-in shading covers lit vol
 tongues, spark streaks and heat haze, all with soft depth fade. An optional coarse grid handles particle-to-grid and
 grid-to-particle passes. Wildfires in `threejs-weathering` are built on it.
 
-**[Live sandbox](https://askalice.github.io/threejs-worldgen/demo/particles.html)** ·
+**[Live sandbox](https://askalice.github.io/threejs-worldgen/demo/particles/vanilla/particles.html)** ·
 **[API docs](https://askalice.github.io/threejs-worldgen/docs/modules/threejs-particles.html)**
 
 ```bash
@@ -200,7 +200,7 @@ Notes for the material tickets: snow needs an SVD of F (clamp the singular value
 can use `C` for viscosity and return a new `temperature` from `plasticity` (it lives in the pool's `props.x`, so
 blackbody shading reads it). `buffers.state.z/w` are free per-particle slots. `MPMReference` runs the same substep on
 the CPU, so each material can be tested against the GPU the way `test/mpm.test.ts` does for jelly
-(`example/mpm.html?check` records the GPU side).
+(`example/particles/vanilla/mpm.html?check` records the GPU side).
 
 ### Snow
 
@@ -263,7 +263,7 @@ renderer.setAnimationLoop(() => {
   - Fine detail is in the normal only, never albedo, and fades out by `fwidth`. It has two parts: faint wind texture,
     stretched along a wandering, domain-warped direction (`relief`), and sparse ~6 mm glinting grains with a glossy,
     tilted clearcoat (`glints`).
-- `example/mpm-snow.html` shows footprints or wheel tracks in powder; `?scene=avalanche` releases a slab onto a
+- `example/particles/vanilla/mpm-snow.html` shows footprints or wheel tracks in powder; `?scene=avalanche` releases a slab onto a
   runout. `?check` records the GPU side of `test/mpm-snow.test.ts`.
 
 ### Lava
@@ -311,7 +311,7 @@ renderer.setAnimationLoop(() => {
   - Opening crust cracks glow at the melt's bulk temperature.
   - Ropy folds run across the surface flow on dark skin. They fade out by `fwidth`.
 - **Effects**: `lavaHeatSources(read, origin, { ages })` gives source tables for heat haze and spark `ParticleSystem`s.
-- **Demo**: `example/mpm-lava.html` is a vent on a volcano flank in a biomes world, with `?preset=aa` and `?night`.
+- **Demo**: `example/particles/vanilla/mpm-lava.html` is a vent on a volcano flank in a biomes world, with `?preset=aa` and `?night`.
   `?check` records the GPU side of `test/mpm-lava.test.ts`.
 
 ### Water (MPM): rain splashes, puddles, spray and waterfalls
@@ -364,7 +364,7 @@ renderer.setAnimationLoop(() => {
 - The core's `MPMEmit` gained `velocities` (per particle) and `tag` (stored in `buffers.state.z`).
 - **Resolution**: one MPM particle at Δx = 5 cm holds about 16 mL, roughly 500 raindrops. So splashes are drawn as
   drops, not resolved as crowns, and a jet narrower than about two cells clings to a slope instead of springing clear.
-- **Demo**: `example/mpm-water.html` has:
+- **Demo**: `example/particles/vanilla/mpm-water.html` has:
   - a dam break onto terrain;
   - rain splashing and filling puddles that drain and dry when it stops;
   - a stream falling 0.6 m off a ledge into a plunge pool and away down a bed.

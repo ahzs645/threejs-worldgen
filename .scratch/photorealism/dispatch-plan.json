@@ -1,0 +1,1284 @@
+{
+  "summary": {
+    "generatedAt": "2026-12-07T07:20:47.040Z",
+    "scope": "all",
+    "roundId": "latest",
+    "totalShots": 69,
+    "overallAverageOutOf50": 19.6,
+    "overallSpecificOutOf10": 3,
+    "overallTotalOutOf60": 22.6,
+    "environmentAverageOutOf50": 19.8,
+    "foregroundAverageOutOf50": 19.5,
+    "averageByModel": {
+      "gemini-4-neon": 19.3,
+      "claude-opus-5-5": 20.2,
+      "claude-fable-5-2": 20
+    },
+    "packageAverages": [
+      {
+        "pkg": "worldgen",
+        "shotsCount": 4,
+        "averageScoreOutOf50": 22.1,
+        "averageSpecificOutOf10": 3.4,
+        "averageTotalOutOf60": 25.5,
+        "photos": [
+          {
+            "shotId": "worldgen/env-world-coastal",
+            "roundId": "round-001",
+            "photoFile": "review-2026-12-07T05-25-28-750Z-photo.jpg",
+            "scoreOutOf50": 24
+          },
+          {
+            "shotId": "worldgen/env-world-forest",
+            "roundId": "round-001",
+            "photoFile": "review-2026-12-07T05-25-28-751Z-photo.jpg",
+            "scoreOutOf50": 21.3
+          },
+          {
+            "shotId": "worldgen/env-world-river",
+            "roundId": "round-001",
+            "photoFile": "review-2026-12-07T05-25-28-752Z-photo.jpg",
+            "scoreOutOf50": 18.1
+          },
+          {
+            "shotId": "worldgen/fg-asset-gallery",
+            "roundId": "round-001",
+            "photoFile": "review-2026-12-07T05-25-28-753Z-photo.jpg",
+            "scoreOutOf50": 25
+          }
+        ]
+      },
+      {
+        "pkg": "grass",
+        "shotsCount": 6,
+        "averageScoreOutOf50": 21.9,
+        "averageSpecificOutOf10": 3.5,
+        "averageTotalOutOf60": 25.4,
+        "photos": [
+          {
+            "shotId": "grass/env-golden-savanna",
+            "roundId": "round-001",
+            "photoFile": "review-2026-12-07T05-25-28-750Z-photo.jpg",
+            "scoreOutOf50": 25.2
+          },
+          {
+            "shotId": "grass/fg-corn-closeup",
+            "roundId": "round-001",
+            "photoFile": "review-2026-12-07T05-25-28-751Z-photo.jpg",
+            "scoreOutOf50": 20.5
+          },
+          {
+            "shotId": "grass/fg-corn-overview",
+            "roundId": "round-001",
+            "photoFile": "review-2026-12-07T05-25-28-752Z-photo.jpg",
+            "scoreOutOf50": 19.6
+          },
+          {
+            "shotId": "grass/fg-corn-tractor-track",
+            "roundId": "round-001",
+            "photoFile": "review-2026-12-07T05-25-28-753Z-photo.jpg",
+            "scoreOutOf50": 20.5
+          },
+          {
+            "shotId": "grass/fg-meadow-closeup",
+            "roundId": "round-001",
+            "photoFile": "review-2026-12-07T05-25-28-754Z-photo.jpg",
+            "scoreOutOf50": 22.3
+          },
+          {
+            "shotId": "grass/fg-meadow-hero",
+            "roundId": "round-001",
+            "photoFile": "review-2026-12-07T05-25-28-755Z-photo.jpg",
+            "scoreOutOf50": 23.2
+          }
+        ]
+      },
+      {
+        "pkg": "props",
+        "shotsCount": 5,
+        "averageScoreOutOf50": 21.8,
+        "averageSpecificOutOf10": 3,
+        "averageTotalOutOf60": 24.8,
+        "photos": [
+          {
+            "shotId": "props/env-rural-road",
+            "roundId": "round-001",
+            "photoFile": "review-2026-12-07T05-25-28-750Z-photo.jpg",
+            "scoreOutOf50": 24
+          },
+          {
+            "shotId": "props/env-street-night-wet",
+            "roundId": "round-002",
+            "photoFile": "review-2026-12-07T06-46-03-960Z-photo.jpg",
+            "scoreOutOf50": 18
+          },
+          {
+            "shotId": "props/fg-power-pylons",
+            "roundId": "round-001",
+            "photoFile": "review-2026-12-07T05-25-28-752Z-photo.jpg",
+            "scoreOutOf50": 24
+          },
+          {
+            "shotId": "props/fg-props-gallery",
+            "roundId": "round-001",
+            "photoFile": "review-2026-12-07T05-25-28-753Z-photo.jpg",
+            "scoreOutOf50": 22
+          },
+          {
+            "shotId": "props/fg-street-junction",
+            "roundId": "round-001",
+            "photoFile": "review-2026-12-07T05-25-28-754Z-photo.jpg",
+            "scoreOutOf50": 21
+          }
+        ]
+      },
+      {
+        "pkg": "wave-function-collapse",
+        "shotsCount": 8,
+        "averageScoreOutOf50": 21.6,
+        "averageSpecificOutOf10": 3.6,
+        "averageTotalOutOf60": 25.2,
+        "photos": [
+          {
+            "shotId": "wave-function-collapse/fg-grammar-building",
+            "roundId": "round-001",
+            "photoFile": "review-2026-12-07T04-50-05-257Z-photo.jpg",
+            "scoreOutOf50": 17
+          },
+          {
+            "shotId": "wave-function-collapse/fg-socket-closeup",
+            "roundId": "round-001",
+            "photoFile": "review-2026-12-07T04-50-05-258Z-photo.jpg",
+            "scoreOutOf50": 19.3
+          },
+          {
+            "shotId": "wave-function-collapse/fg-socket-courtyard",
+            "roundId": "round-001",
+            "photoFile": "review-2026-12-07T04-50-05-259Z-photo.jpg",
+            "scoreOutOf50": 19.9
+          },
+          {
+            "shotId": "wave-function-collapse/fg-socket-lshape",
+            "roundId": "round-002",
+            "photoFile": "review-2026-12-07T06-47-24-524Z-photo.jpg",
+            "scoreOutOf50": 25.3
+          },
+          {
+            "shotId": "wave-function-collapse/fg-volume-courtyard",
+            "roundId": "round-002",
+            "photoFile": "review-2026-12-07T06-47-26-519Z-photo.jpg",
+            "scoreOutOf50": 25.1
+          },
+          {
+            "shotId": "wave-function-collapse/fg-volume-r3f",
+            "roundId": "round-001",
+            "photoFile": "review-2026-12-07T04-50-05-262Z-photo.jpg",
+            "scoreOutOf50": 19
+          },
+          {
+            "shotId": "wave-function-collapse/fg-volume-stepped",
+            "roundId": "round-001",
+            "photoFile": "review-2026-12-07T04-50-05-263Z-photo.jpg",
+            "scoreOutOf50": 22.8
+          },
+          {
+            "shotId": "wave-function-collapse/fg-volume-storefront-closeup",
+            "roundId": "round-002",
+            "photoFile": "review-2026-12-07T06-47-54-852Z-photo.jpg",
+            "scoreOutOf50": 24.6
+          }
+        ]
+      },
+      {
+        "pkg": "biomes",
+        "shotsCount": 4,
+        "averageScoreOutOf50": 21.5,
+        "averageSpecificOutOf10": 3.7,
+        "averageTotalOutOf60": 25.1,
+        "photos": [
+          {
+            "shotId": "biomes/env-aerial",
+            "roundId": "round-001",
+            "photoFile": "review-2026-12-07T05-25-28-750Z-photo.jpg",
+            "scoreOutOf50": 16
+          },
+          {
+            "shotId": "biomes/env-coast",
+            "roundId": "round-002",
+            "photoFile": "review-2026-12-07T06-44-11-282Z-photo.jpg",
+            "scoreOutOf50": 17.8
+          },
+          {
+            "shotId": "biomes/env-orbit",
+            "roundId": "round-001",
+            "photoFile": "review-2026-12-07T05-25-28-752Z-photo.jpg",
+            "scoreOutOf50": 26.9
+          },
+          {
+            "shotId": "biomes/env-terminator",
+            "roundId": "round-001",
+            "photoFile": "review-2026-12-07T05-25-28-753Z-photo.jpg",
+            "scoreOutOf50": 25.1
+          }
+        ]
+      },
+      {
+        "pkg": "city",
+        "shotsCount": 5,
+        "averageScoreOutOf50": 21.5,
+        "averageSpecificOutOf10": 3.1,
+        "averageTotalOutOf60": 24.6,
+        "photos": [
+          {
+            "shotId": "city/env-metropolis-night",
+            "roundId": "round-001",
+            "photoFile": "review-2026-12-07T05-25-28-750Z-photo.jpg",
+            "scoreOutOf50": 15
+          },
+          {
+            "shotId": "city/env-town-aerial",
+            "roundId": "round-001",
+            "photoFile": "review-2026-12-07T05-25-28-751Z-photo.jpg",
+            "scoreOutOf50": 22.5
+          },
+          {
+            "shotId": "city/env-town-snow",
+            "roundId": "round-001",
+            "photoFile": "review-2026-12-07T05-25-28-752Z-photo.jpg",
+            "scoreOutOf50": 21
+          },
+          {
+            "shotId": "city/fg-farmstead",
+            "roundId": "round-002",
+            "photoFile": "review-2026-12-07T06-45-17-652Z-photo.jpg",
+            "scoreOutOf50": 24.5
+          },
+          {
+            "shotId": "city/fg-town-street",
+            "roundId": "round-001",
+            "photoFile": "review-2026-12-07T05-25-28-754Z-photo.jpg",
+            "scoreOutOf50": 24.7
+          }
+        ]
+      },
+      {
+        "pkg": "water",
+        "shotsCount": 4,
+        "averageScoreOutOf50": 20.9,
+        "averageSpecificOutOf10": 3.5,
+        "averageTotalOutOf60": 24.3,
+        "photos": [
+          {
+            "shotId": "water/env-coast-breeze",
+            "roundId": "round-002",
+            "photoFile": "review-2026-12-07T06-46-27-452Z-photo.jpg",
+            "scoreOutOf50": 20.3
+          },
+          {
+            "shotId": "water/env-coast-storm",
+            "roundId": "round-002",
+            "photoFile": "review-2026-12-07T06-46-36-882Z-photo.jpg",
+            "scoreOutOf50": 17.3
+          },
+          {
+            "shotId": "water/env-plane-lakes",
+            "roundId": "round-002",
+            "photoFile": "review-2026-12-07T06-46-54-818Z-photo.jpg",
+            "scoreOutOf50": 24.3
+          },
+          {
+            "shotId": "water/fg-sailboat-calm",
+            "roundId": "round-002",
+            "photoFile": "review-2026-12-07T06-46-52-084Z-photo.jpg",
+            "scoreOutOf50": 21.5
+          }
+        ]
+      },
+      {
+        "pkg": "scatter",
+        "shotsCount": 1,
+        "averageScoreOutOf50": 20.5,
+        "averageSpecificOutOf10": 3.2,
+        "averageTotalOutOf60": 23.7,
+        "photos": [
+          {
+            "shotId": "scatter/env-mixed-forest",
+            "roundId": "round-001",
+            "photoFile": "review-2026-12-07T05-25-28-750Z-photo.jpg",
+            "scoreOutOf50": 20.5
+          }
+        ]
+      },
+      {
+        "pkg": "trees",
+        "shotsCount": 3,
+        "averageScoreOutOf50": 20.1,
+        "averageSpecificOutOf10": 3.4,
+        "averageTotalOutOf60": 23.5,
+        "photos": [
+          {
+            "shotId": "trees/fg-forest-understory",
+            "roundId": "round-001",
+            "photoFile": "review-2026-12-07T05-25-28-750Z-photo.jpg",
+            "scoreOutOf50": 21.2
+          },
+          {
+            "shotId": "trees/fg-species-closeup",
+            "roundId": "round-001",
+            "photoFile": "review-2026-12-07T05-25-28-751Z-photo.jpg",
+            "scoreOutOf50": 20.5
+          },
+          {
+            "shotId": "trees/fg-species-lineup",
+            "roundId": "round-001",
+            "photoFile": "review-2026-12-07T05-25-28-752Z-photo.jpg",
+            "scoreOutOf50": 18.6
+          }
+        ]
+      },
+      {
+        "pkg": "vehicles",
+        "shotsCount": 6,
+        "averageScoreOutOf50": 19.8,
+        "averageSpecificOutOf10": 3,
+        "averageTotalOutOf60": 22.7,
+        "photos": [
+          {
+            "shotId": "vehicles/env-live-town",
+            "roundId": "round-001",
+            "photoFile": "review-2026-12-07T05-25-28-750Z-photo.jpg",
+            "scoreOutOf50": 22.7
+          },
+          {
+            "shotId": "vehicles/fg-gallery-cars",
+            "roundId": "round-001",
+            "photoFile": "review-2026-12-07T05-25-28-751Z-photo.jpg",
+            "scoreOutOf50": 19.5
+          },
+          {
+            "shotId": "vehicles/fg-gallery-overview",
+            "roundId": "round-001",
+            "photoFile": "review-2026-12-07T05-25-28-752Z-photo.jpg",
+            "scoreOutOf50": 18
+          },
+          {
+            "shotId": "vehicles/fg-gallery-rvs",
+            "roundId": "round-001",
+            "photoFile": "review-2026-12-07T05-25-28-753Z-photo.jpg",
+            "scoreOutOf50": 21.8
+          },
+          {
+            "shotId": "vehicles/fg-gallery-trucks",
+            "roundId": "round-001",
+            "photoFile": "review-2026-12-07T05-25-28-754Z-photo.jpg",
+            "scoreOutOf50": 19.3
+          },
+          {
+            "shotId": "vehicles/fg-live-harbour-carrier",
+            "roundId": "round-001",
+            "photoFile": "review-2026-12-07T05-25-28-755Z-photo.jpg",
+            "scoreOutOf50": 17.2
+          }
+        ]
+      },
+      {
+        "pkg": "fauna",
+        "shotsCount": 4,
+        "averageScoreOutOf50": 19.5,
+        "averageSpecificOutOf10": 3.3,
+        "averageTotalOutOf60": 22.8,
+        "photos": [
+          {
+            "shotId": "fauna/env-world-coast",
+            "roundId": "round-001",
+            "photoFile": "review-2026-12-07T05-25-28-750Z-photo.jpg",
+            "scoreOutOf50": 18.3
+          },
+          {
+            "shotId": "fauna/fg-fish-closeup",
+            "roundId": "round-001",
+            "photoFile": "review-2026-12-07T05-25-28-751Z-photo.jpg",
+            "scoreOutOf50": 18.6
+          },
+          {
+            "shotId": "fauna/fg-fish-gallery",
+            "roundId": "round-001",
+            "photoFile": "review-2026-12-07T05-25-28-752Z-photo.jpg",
+            "scoreOutOf50": 21
+          },
+          {
+            "shotId": "fauna/fg-world-livestock",
+            "roundId": "round-001",
+            "photoFile": "review-2026-12-07T05-25-28-753Z-photo.jpg",
+            "scoreOutOf50": 20.1
+          }
+        ]
+      },
+      {
+        "pkg": "sky",
+        "shotsCount": 4,
+        "averageScoreOutOf50": 17.5,
+        "averageSpecificOutOf10": 2.3,
+        "averageTotalOutOf60": 19.8,
+        "photos": [
+          {
+            "shotId": "sky/env-ground-day",
+            "roundId": "round-002",
+            "photoFile": "review-2026-12-07T06-45-48-516Z-photo.jpg",
+            "scoreOutOf50": 20.5
+          },
+          {
+            "shotId": "sky/env-ground-night",
+            "roundId": "round-001",
+            "photoFile": "review-2026-12-07T05-25-28-751Z-photo.jpg",
+            "scoreOutOf50": 15.5
+          },
+          {
+            "shotId": "sky/env-ground-sunset",
+            "roundId": "round-001",
+            "photoFile": "review-2026-12-07T05-25-28-752Z-photo.jpg",
+            "scoreOutOf50": 16.2
+          },
+          {
+            "shotId": "sky/env-orbit-limb",
+            "roundId": "round-002",
+            "photoFile": "review-2026-12-07T06-46-11-160Z-photo.jpg",
+            "scoreOutOf50": 17.8
+          }
+        ]
+      },
+      {
+        "pkg": "heightfield",
+        "shotsCount": 3,
+        "averageScoreOutOf50": 17.2,
+        "averageSpecificOutOf10": 2.6,
+        "averageTotalOutOf60": 19.7,
+        "photos": [
+          {
+            "shotId": "heightfield/env-valley-overview",
+            "roundId": "round-001",
+            "photoFile": "review-2026-12-07T05-25-28-750Z-photo.jpg",
+            "scoreOutOf50": 16
+          },
+          {
+            "shotId": "heightfield/fg-rock-outcrop",
+            "roundId": "round-001",
+            "photoFile": "review-2026-12-07T05-25-28-751Z-photo.jpg",
+            "scoreOutOf50": 17
+          },
+          {
+            "shotId": "heightfield/fg-stone-bridge",
+            "roundId": "round-001",
+            "photoFile": "review-2026-12-07T05-25-28-752Z-photo.jpg",
+            "scoreOutOf50": 18.5
+          }
+        ]
+      },
+      {
+        "pkg": "weathering",
+        "shotsCount": 3,
+        "averageScoreOutOf50": 16.5,
+        "averageSpecificOutOf10": 1.4,
+        "averageTotalOutOf60": 17.9,
+        "photos": [
+          {
+            "shotId": "weathering/env-plane-rain-storm",
+            "roundId": "round-001",
+            "photoFile": "review-2026-12-07T05-25-28-750Z-photo.jpg",
+            "scoreOutOf50": 20
+          },
+          {
+            "shotId": "weathering/env-planet-clouds",
+            "roundId": "round-001",
+            "photoFile": "review-2026-12-07T05-25-28-751Z-photo.jpg",
+            "scoreOutOf50": 11
+          },
+          {
+            "shotId": "weathering/fg-plane-wildfire",
+            "roundId": "round-001",
+            "photoFile": "review-2026-12-07T05-25-28-752Z-photo.jpg",
+            "scoreOutOf50": 18.5
+          }
+        ]
+      },
+      {
+        "pkg": "particles",
+        "shotsCount": 9,
+        "averageScoreOutOf50": 14.1,
+        "averageSpecificOutOf10": 1.8,
+        "averageTotalOutOf60": 15.9,
+        "photos": [
+          {
+            "shotId": "particles/fg-bonfire-embers",
+            "roundId": "round-001",
+            "photoFile": "review-2026-12-07T05-25-28-750Z-photo.jpg",
+            "scoreOutOf50": 21.2
+          },
+          {
+            "shotId": "particles/fg-bonfire-hero",
+            "roundId": "round-002",
+            "photoFile": "review-2026-12-07T06-48-24-312Z-photo.jpg",
+            "scoreOutOf50": 19.4
+          },
+          {
+            "shotId": "particles/fg-mpm-jelly",
+            "roundId": "round-001",
+            "photoFile": "review-2026-12-07T05-25-28-752Z-photo.jpg",
+            "scoreOutOf50": 13.5
+          },
+          {
+            "shotId": "particles/fg-mpm-lava-day",
+            "roundId": "round-002",
+            "photoFile": "review-2026-12-07T06-53-09-775Z-photo.jpg",
+            "scoreOutOf50": 12.5
+          },
+          {
+            "shotId": "particles/fg-mpm-lava-night",
+            "roundId": "round-002",
+            "photoFile": "review-2026-12-07T06-53-09-810Z-photo.jpg",
+            "scoreOutOf50": 6.8
+          },
+          {
+            "shotId": "particles/fg-mpm-snow-avalanche",
+            "roundId": "round-001",
+            "photoFile": "review-2026-12-07T05-25-28-755Z-photo.jpg",
+            "scoreOutOf50": 10
+          },
+          {
+            "shotId": "particles/fg-mpm-snow-footprints",
+            "roundId": "round-001",
+            "photoFile": "review-2026-12-07T05-25-28-756Z-photo.jpg",
+            "scoreOutOf50": 12
+          },
+          {
+            "shotId": "particles/fg-mpm-water-rain-puddles",
+            "roundId": "round-002",
+            "photoFile": "review-2026-12-07T06-48-40-202Z-photo.jpg",
+            "scoreOutOf50": 18.6
+          },
+          {
+            "shotId": "particles/fg-mpm-water-waterfall",
+            "roundId": "round-002",
+            "photoFile": "review-2026-12-07T06-48-20-024Z-photo.jpg",
+            "scoreOutOf50": 13
+          }
+        ]
+      }
+    ],
+    "averageByQuestion": [
+      {
+        "id": "lighting_contrast_shadow",
+        "factor": "Lighting & Shadow Contrast",
+        "averageOutOf5": 2.2
+      },
+      {
+        "id": "grounding_contact_shadows",
+        "factor": "Grounding & Contact AO",
+        "averageOutOf5": 1.7
+      },
+      {
+        "id": "material_pbr_response",
+        "factor": "PBR Material Differentiation",
+        "averageOutOf5": 2
+      },
+      {
+        "id": "micro_detail_texture_scale",
+        "factor": "Micro-Detail & Texture Scale",
+        "averageOutOf5": 1.8
+      },
+      {
+        "id": "geometry_silhouette_proportions",
+        "factor": "Geometry & Silhouette Fidelity",
+        "averageOutOf5": 2.3
+      },
+      {
+        "id": "anti_tiling_artifact_freedom",
+        "factor": "Anti-Tiling & Artifact Freedom",
+        "averageOutOf5": 1.6
+      },
+      {
+        "id": "atmosphere_sky_depth",
+        "factor": "Atmosphere & Aerial Depth",
+        "averageOutOf5": 2.1
+      },
+      {
+        "id": "color_albedo_tonemapping",
+        "factor": "Natural Albedos & Tonemapping",
+        "averageOutOf5": 2.3
+      },
+      {
+        "id": "scene_density_composition",
+        "factor": "Scene Detail Density & Transitions",
+        "averageOutOf5": 1.8
+      },
+      {
+        "id": "photographic_plausibility",
+        "factor": "Overall Photographic Plausibility",
+        "averageOutOf5": 1.7
+      }
+    ],
+    "openBacklogCount": 310,
+    "topSelectedCount": 15,
+    "workGroupCount": 7
+  },
+  "topCount": 15,
+  "groups": [
+    {
+      "groupId": "group-01-particles-668e49",
+      "packages": [
+        "particles"
+      ],
+      "targetFiles": [
+        "example/particles/shared/mpm-lava-scene.ts",
+        "example/particles/vanilla/mpm-lava.ts",
+        "packages/particles/src/mpm-lava.ts"
+      ],
+      "topRank": 1,
+      "suggestionIds": [
+        "sugg-particles-de9194f013",
+        "sugg-particles-6e57b1c545",
+        "sugg-particles-68462d57f9",
+        "sugg-particles-51761c724e",
+        "sugg-particles-70a3f256e2",
+        "sugg-particles-cf853eedfe"
+      ],
+      "suggestions": [
+        {
+          "id": "sugg-particles-de9194f013",
+          "shotId": "particles/fg-mpm-lava-night",
+          "title": "Fix MPMLava depth-discard bug and immediately activate pre-warmed magma lights and sparks at night",
+          "category": "shader",
+          "targetFiles": [
+            "example/particles/shared/mpm-lava-scene.ts",
+            "example/particles/vanilla/mpm-lava.ts",
+            "packages/particles/src/mpm-lava.ts"
+          ],
+          "description": "No lava flow, dynamic PointLights, or sparks appear in the night shot because MPMLava.compositeMaterial discards fragments when viewportDepthTexture().x is 0 under logarithmicDepthBuffer, and lavaStats.measure() leaves glows at intensity 0 and sparks/haze source-less until mpm.time > 0.5 and 1500 ms have elapsed.",
+          "codebaseChange": "Guard empty/sky depth (dSample <= 1e-6 or >= 1 - 1e-6 -> cameraFar) and add reversedDepthBuffer support in MPMLava.compositeMaterial (packages/particles/src/mpm-lava.ts); pre-warm ~120-180 lava steps in example/particles/vanilla/mpm-lava.ts followed by an immediate measure() call, and seed a baseline flickering vent PointLight at v.at + [0, 0.35, 0] in lavaStats so fissure walls, sparks, and magma glow are active on frame 1.",
+          "expectedBenefit": 10,
+          "effort": 3,
+          "proposedByModels": [
+            "gemini-4-neon"
+          ],
+          "firstSeenRound": "round-002",
+          "lastSeenRound": "round-002",
+          "lastUpdated": "2026-12-07T07:01:18.310Z",
+          "seenCount": 1,
+          "status": "open",
+          "rank": 1,
+          "fileGroup": "group-01-particles-668e49",
+          "mergedIntoId": null,
+          "implementedInCommit": null,
+          "implementedInRound": null,
+          "shotScoreOutOf50": 6.8,
+          "affectedShotIds": [
+            "particles/fg-mpm-lava-night"
+          ],
+          "memberSuggestionIds": [
+            "sugg-particles-de9194f013"
+          ],
+          "defaultScore": 18.8,
+          "rankingRationale": null
+        },
+        {
+          "id": "sugg-particles-6e57b1c545",
+          "shotId": "particles/fg-mpm-lava-day",
+          "title": "Guard empty sky depth and handle reversedDepthBuffer in MPMLava.compositeMaterial",
+          "category": "shader",
+          "targetFiles": [
+            "packages/particles/src/mpm-lava.ts"
+          ],
+          "description": "Zero lava pixels appear in the shot. In MPMLava.compositeMaterial, sceneZ reads viewportDepthTexture().x without guarding unpopulated/sky depth (0 or 1) and without handling reversedDepthBuffer; when dSample is 0 under logarithmicDepthBuffer, logarithmicDepthToViewZ(0) evaluates to cameraNear (0.05 m), causing the occlusion check at line 1490 to Discard() every single lava fragment.",
+          "codebaseChange": "Update sceneZ in MPMLava.compositeMaterial (packages/particles/src/mpm-lava.ts lines 1446-1451) to match sceneViewZ() in packages/particles/src/system.ts: guard dSample.lessThanEqual(1e-6).or(dSample.greaterThanEqual(1 - 1e-6)) to return cameraFar, and add a reversedDepthBuffer branch (sampling a FloatType depth texture on WebGPU when reversedDepthBuffer is active) so lava in front of empty/distant depth is never falsely discarded.",
+          "expectedBenefit": 10,
+          "effort": 2,
+          "proposedByModels": [
+            "gemini-4-neon"
+          ],
+          "firstSeenRound": "round-002",
+          "lastSeenRound": "round-002",
+          "lastUpdated": "2026-12-07T07:01:18.310Z",
+          "seenCount": 1,
+          "status": "open",
+          "rank": 2,
+          "fileGroup": "group-01-particles-668e49",
+          "mergedIntoId": null,
+          "implementedInCommit": null,
+          "implementedInRound": null,
+          "shotScoreOutOf50": 12.5,
+          "affectedShotIds": [
+            "particles/fg-mpm-lava-day"
+          ],
+          "memberSuggestionIds": [
+            "sugg-particles-6e57b1c545"
+          ],
+          "defaultScore": 17.38,
+          "rankingRationale": null
+        },
+        {
+          "id": "sugg-particles-68462d57f9",
+          "shotId": "particles/fg-mpm-lava-day",
+          "title": "Mount a synchronous local high-resolution volcanic basalt terrain patch beneath the MPM domain",
+          "category": "geometry",
+          "targetFiles": [
+            "example/particles/shared/mpm-lava-scene.ts",
+            "example/particles/vanilla/mpm-lava.ts"
+          ],
+          "description": "The LavaVentFissure rock group floats over a flat spotted plane with a visible straight corner because async worker-streamed WorldTerrain chunks at [-2217, 918] have not refined under the camera and no local ground mesh anchors the 16 m solver domain.",
+          "codebaseChange": "Add a synchronous local terrain patch builder in example/particles/shared/mpm-lava-scene.ts (modeled on createGlobePatchGeometry, e.g. a 64x64 m PlaneGeometry subdivided to ~0.35 m sampling world.height(x, z) centered on the vent with perimeter edge taper) shaded with a dark volcanic basalt/scoria PBR MeshStandardNodeMaterial (receiveShadow = true), mount it in example/particles/vanilla/mpm-lava.ts, and run extra synchronous terrain.update() ticks around v.at before first render.",
+          "expectedBenefit": 10,
+          "effort": 3,
+          "proposedByModels": [
+            "gemini-4-neon"
+          ],
+          "firstSeenRound": "round-002",
+          "lastSeenRound": "round-002",
+          "lastUpdated": "2026-12-07T07:01:18.310Z",
+          "seenCount": 1,
+          "status": "open",
+          "rank": 3,
+          "fileGroup": "group-01-particles-668e49",
+          "mergedIntoId": null,
+          "implementedInCommit": null,
+          "implementedInRound": null,
+          "shotScoreOutOf50": 12.5,
+          "affectedShotIds": [
+            "particles/fg-mpm-lava-day"
+          ],
+          "memberSuggestionIds": [
+            "sugg-particles-68462d57f9"
+          ],
+          "defaultScore": 17.38,
+          "rankingRationale": null
+        },
+        {
+          "id": "sugg-particles-51761c724e",
+          "shotId": "particles/fg-mpm-lava-night",
+          "title": "Lift night exposure, add subtle cool moonlit rim fill, and enable night stars",
+          "category": "lighting",
+          "targetFiles": [
+            "example/particles/shared/mpm-lava-scene.ts",
+            "example/particles/vanilla/mpm-lava.ts"
+          ],
+          "description": "exposureRange: [0.25, 0.7] with sun elevation -14 and no starfield or moonlit ambient fill crushes the entire volcanic landscape to pure black while rendering the night sky as a flat murky olive-grey slab.",
+          "codebaseChange": "In example/particles/vanilla/mpm-lava.ts, dynamically raise exposureRange when view.night is true (e.g. [0.65, 1.45] with nightAmbient: 0.22), enable Sky stars/moon lighting options for a deep nocturnal blue-black gradient with crisp stars, and add a low-intensity cool moonlit directional fill (#4d668a, intensity ~0.22) so dark basalt ridges separate cleanly against the sky while orange magma dominates local lighting.",
+          "expectedBenefit": 9,
+          "effort": 2,
+          "proposedByModels": [
+            "gemini-4-neon"
+          ],
+          "firstSeenRound": "round-002",
+          "lastSeenRound": "round-002",
+          "lastUpdated": "2026-12-07T07:01:18.310Z",
+          "seenCount": 1,
+          "status": "open",
+          "rank": 5,
+          "fileGroup": "group-01-particles-668e49",
+          "mergedIntoId": null,
+          "implementedInCommit": null,
+          "implementedInRound": null,
+          "shotScoreOutOf50": 6.8,
+          "affectedShotIds": [
+            "particles/fg-mpm-lava-night"
+          ],
+          "memberSuggestionIds": [
+            "sugg-particles-51761c724e"
+          ],
+          "defaultScore": 16.92,
+          "rankingRationale": null
+        },
+        {
+          "id": "sugg-particles-70a3f256e2",
+          "shotId": "particles/fg-mpm-lava-night",
+          "title": "Add a synchronous local volcanic terrain mesh and boost night magma PointLight bounce",
+          "category": "scene-detail",
+          "targetFiles": [
+            "example/particles/shared/mpm-lava-scene.ts",
+            "example/particles/vanilla/mpm-lava.ts"
+          ],
+          "description": "Without a visible ground mesh underneath the fissure, the night scene has no volcanic slope, scoria bank, or talus apron to catch warm orange PointLight falloff, leaving the bottom-right two-thirds solid black.",
+          "codebaseChange": "Create a synchronous local high-resolution volcanic basalt terrain patch around the 16 m MPM domain in example/particles/shared/mpm-lava-scene.ts with dark scoria/basalt PBR roughness variation (0.65-0.92 for grazing orange specular glints), and scale up glows PointLight intensity/range in lavaStats (line 550) and lavaPost HDR bloom slightly in night mode so warm magma light washes naturally across the fissure throat, levees, and downhill flank.",
+          "expectedBenefit": 9,
+          "effort": 3,
+          "proposedByModels": [
+            "gemini-4-neon"
+          ],
+          "firstSeenRound": "round-002",
+          "lastSeenRound": "round-002",
+          "lastUpdated": "2026-12-07T07:01:18.310Z",
+          "seenCount": 1,
+          "status": "open",
+          "rank": 6,
+          "fileGroup": "group-01-particles-668e49",
+          "mergedIntoId": null,
+          "implementedInCommit": null,
+          "implementedInRound": null,
+          "shotScoreOutOf50": 6.8,
+          "affectedShotIds": [
+            "particles/fg-mpm-lava-night"
+          ],
+          "memberSuggestionIds": [
+            "sugg-particles-70a3f256e2"
+          ],
+          "defaultScore": 16.92,
+          "rankingRationale": null
+        },
+        {
+          "id": "sugg-particles-cf853eedfe",
+          "shotId": "particles/fg-mpm-lava-day",
+          "title": "Pre-warm the MPM lava outflow and volcanic fume before the first presented frame",
+          "category": "physics",
+          "targetFiles": [
+            "example/particles/shared/mpm-lava-scene.ts",
+            "example/particles/vanilla/mpm-lava.ts"
+          ],
+          "description": "The simulation starts with 0 particles and steps at a fixed 1/60 s per animation frame, while lavaStats.measure() waits until mpm.time > 0.5 and 1500 ms elapsed; under slow WebGPU captures or initial page load, almost no lava has exited the fissure mouth and haze/sparks/glow lights remain uninitialized.",
+          "codebaseChange": "In example/particles/vanilla/mpm-lava.ts sandbox(), run an initial deterministic pre-warm pass (emitting layers via emitLayer and dispatching ~120-180 fixed lava.prepare(1/60) + fume.prepare steps, or seeding an initial molten lobe down v.dir) followed by an immediate measure() call before starting the animation loop so an active cooling pahoehoe tongue and backlit fume plume are present immediately.",
+          "expectedBenefit": 9,
+          "effort": 2,
+          "proposedByModels": [
+            "gemini-4-neon"
+          ],
+          "firstSeenRound": "round-002",
+          "lastSeenRound": "round-002",
+          "lastUpdated": "2026-12-07T07:01:18.310Z",
+          "seenCount": 1,
+          "status": "open",
+          "rank": 13,
+          "fileGroup": null,
+          "mergedIntoId": null,
+          "implementedInCommit": null,
+          "implementedInRound": null,
+          "shotScoreOutOf50": 12.5,
+          "affectedShotIds": [
+            "particles/fg-mpm-lava-day"
+          ],
+          "memberSuggestionIds": [
+            "sugg-particles-cf853eedfe"
+          ],
+          "defaultScore": 15.64,
+          "rankingRationale": null
+        }
+      ]
+    },
+    {
+      "groupId": "group-02-particles-d8e334",
+      "packages": [
+        "particles"
+      ],
+      "targetFiles": [
+        "packages/particles/src/fluid-surface.ts"
+      ],
+      "topRank": 4,
+      "suggestionIds": [
+        "sugg-particles-c5536cd10b"
+      ],
+      "suggestions": [
+        {
+          "id": "sugg-particles-c5536cd10b",
+          "shotId": "particles/fg-mpm-water-waterfall",
+          "title": "Handle reversedDepthBuffer in FluidSurface.sceneZAt so MPM water composites properly",
+          "category": "shader",
+          "targetFiles": [
+            "packages/particles/src/fluid-surface.ts"
+          ],
+          "description": "In WebGPU (`mpm-water.ts` sets `reversedDepthBuffer: hasWebGPU`), `FluidSurface.compositeMaterial`'s `sceneZAt` passes reversed hardware depth directly into `perspectiveDepthToViewZ`, producing `sceneZ ≈ cameraNear (0.03 m)` everywhere and culling 100% of the water surface (`coverage = 0`) while breaking refraction and mist occlusion.",
+          "codebaseChange": "In `packages/particles/src/fluid-surface.ts` (`compositeMaterial`, lines 815-822), update `sceneZAt` to mirror `particleMesh`'s reversed-depth handling: when `builder.renderer?.reversedDepthBuffer` is true, convert reversed depth using `perspectiveDepthToViewZ(float(1).sub(d), cameraNear, cameraFar)` (or Three's `reversedPerspectiveDepthToViewZ` / `orthographicDepthToViewZ(float(1).sub(d), ...)` for ortho, guarding `d <= 1e-6` as `cameraFar`), and verify float `DepthTexture` sampling under WebGPU reversed depth.",
+          "expectedBenefit": 10,
+          "effort": 1,
+          "proposedByModels": [
+            "gemini-4-neon"
+          ],
+          "firstSeenRound": "round-002",
+          "lastSeenRound": "round-002",
+          "lastUpdated": "2026-12-07T07:01:18.310Z",
+          "seenCount": 1,
+          "status": "open",
+          "rank": 4,
+          "fileGroup": "group-03-particles-d8e334",
+          "mergedIntoId": null,
+          "implementedInCommit": null,
+          "implementedInRound": null,
+          "shotScoreOutOf50": 13,
+          "affectedShotIds": [
+            "particles/fg-mpm-water-waterfall"
+          ],
+          "memberSuggestionIds": [
+            "sugg-particles-c5536cd10b"
+          ],
+          "defaultScore": 17.25,
+          "rankingRationale": null
+        }
+      ]
+    },
+    {
+      "groupId": "group-03-particles-32cecf",
+      "packages": [
+        "particles",
+        "weathering"
+      ],
+      "targetFiles": [
+        "example/particles/shared/mpm-snow-scene.ts",
+        "example/particles/vanilla/mpm-snow.ts",
+        "example/weathering/vanilla/weathering.ts",
+        "packages/particles/src/mpm-snow.ts",
+        "scripts/photorealism/catalog.mjs"
+      ],
+      "topRank": 7,
+      "suggestionIds": [
+        "sugg-particles-3b59a20c20",
+        "sugg-particles-0a31d2ef79",
+        "sugg-weathering-a495fa2909"
+      ],
+      "suggestions": [
+        {
+          "id": "sugg-particles-3b59a20c20",
+          "shotId": "particles/fg-mpm-snow-avalanche",
+          "title": "Fix sawtooth snowline spikes on the 38-degree gully using smooth vertex normals and noise-modulated slope thresholds",
+          "category": "shader",
+          "targetFiles": [
+            "example/particles/shared/mpm-snow-scene.ts"
+          ],
+          "description": "`snowy = attribute('cover', 'float').mul(smoothstep(0.68, 0.78, G.y))` in `snowStage` evaluates flat per-triangle `normalWorldGeometry.y` right at the 38-degree gully angle (`cos(38°) = 0.788`), snapping adjacent mesh triangles between white snow and brown rock.",
+          "codebaseChange": "In `example/particles/shared/mpm-snow-scene.ts` (`snowStage`, lines 608–691), replace `normalWorldGeometry` in the `snowy` retention factor with smooth interpolated vertex normals (`normalWorld`), lower the slope shedding range to `smoothstep(0.50, 0.68, smoothN.y)` so 38-degree gully snow stays solidly retained, add FBM noise perturbation (`mx_noise_float(P.mul(0.9))` + `mx_noise_float(P.mul(3.0))`) to the threshold for organic patchy rims, and push `farRange` downward offset in `farGroundTapered` from `-0.03` to `-0.15` so `3 m` `farRange` triangles never intersect `nearRing`.",
+          "expectedBenefit": 9,
+          "effort": 2,
+          "proposedByModels": [
+            "gemini-4-neon"
+          ],
+          "firstSeenRound": "round-001",
+          "lastSeenRound": "round-001",
+          "lastUpdated": "2026-12-07T05:25:28.750Z",
+          "seenCount": 1,
+          "status": "open",
+          "rank": 7,
+          "fileGroup": "group-02-particles-a02648",
+          "implementedInCommit": null,
+          "mergedIntoId": null,
+          "shotScoreOutOf50": 10,
+          "affectedShotIds": [
+            "particles/fg-mpm-snow-avalanche"
+          ],
+          "memberSuggestionIds": [
+            "sugg-particles-3b59a20c20"
+          ],
+          "defaultScore": 16.2,
+          "rankingRationale": null
+        },
+        {
+          "id": "sugg-particles-0a31d2ef79",
+          "shotId": "particles/fg-mpm-snow-avalanche",
+          "title": "Advance avalanche slab release, sharpen Voronoi debris blocks, and boost active spindrift powder plume",
+          "category": "physics",
+          "targetFiles": [
+            "example/particles/shared/mpm-snow-scene.ts",
+            "example/particles/vanilla/mpm-snow.ts",
+            "packages/particles/src/mpm-snow.ts",
+            "scripts/photorealism/catalog.mjs"
+          ],
+          "description": "The avalanche capture triggers `window.release?.()` only ~450 ms before screenshot readback and `refreshSpindrift` only polls every 150 ms for particles exceeding `minSpeed = 1.6 m/s`, resulting in zero visible sliding slab, debris clods, or billowing powder plume.",
+          "codebaseChange": "In `example/particles/vanilla/mpm-snow.ts` and `scripts/photorealism/catalog.mjs`, add a deterministic pre-step/release capture sequence in `setup.evalJs` (releasing the slab, stepping `mpm` + `surface` + `spindrift` for ~1.8 s of simulated avalanche surge, and immediately awaiting `refreshSpindrift(mpm, spindrift)`). In `packages/particles/src/mpm-snow.ts`, amplify Voronoi debris block relief (`debris: 1.2`, sharper `smoothstep(0.02, 0.1, spread)`), lower `snowSpindriftSources` `minSpeed` from `1.6` to `0.9 m/s`, and in `example/particles/shared/mpm-snow-scene.ts` raise `SPINDRIFT.rate` (`0.55`), `opacity` (`0.68`), and `silverLining` (`0.95`) for a dramatic sunlit turbulent powder plume.",
+          "expectedBenefit": 9,
+          "effort": 3,
+          "proposedByModels": [
+            "gemini-4-neon"
+          ],
+          "firstSeenRound": "round-001",
+          "lastSeenRound": "round-001",
+          "lastUpdated": "2026-12-07T05:25:28.750Z",
+          "seenCount": 1,
+          "status": "open",
+          "rank": 8,
+          "fileGroup": "group-02-particles-a02648",
+          "implementedInCommit": null,
+          "mergedIntoId": null,
+          "shotScoreOutOf50": 10,
+          "affectedShotIds": [
+            "particles/fg-mpm-snow-avalanche"
+          ],
+          "memberSuggestionIds": [
+            "sugg-particles-0a31d2ef79"
+          ],
+          "defaultScore": 16.2,
+          "rankingRationale": null
+        },
+        {
+          "id": "sugg-weathering-a495fa2909",
+          "shotId": "weathering/env-planet-clouds",
+          "title": "Frame orbital planet distance and terminator angle for planetary weather review",
+          "category": "lighting",
+          "targetFiles": [
+            "example/weathering/vanilla/weathering.ts",
+            "scripts/photorealism/catalog.mjs"
+          ],
+          "description": "Defaulting SurfaceControls to distance=550 m places the camera 240 m above a midday coastline (ndotl ~0.90), keeping WeatherClouds overhead out of frame and keeping planetBlend, orbitalNightFade, and WeatherAtmosphere limb invisible.",
+          "codebaseChange": "In scripts/photorealism/catalog.mjs for 'weathering/env-planet-clouds', use '?distance=280000' (or evalJs positioning SurfaceControls via window.controls.lookAt and shifting window.clock.time so the sunset terminator bisects the visible globe) and in example/weathering/vanilla/weathering.ts set the default sphere distance closer to R * 2.2 when ?distance is omitted and orient sunDir at a grazing terminator angle relative to origin [-30, -35] so cloud shadows, Rayleigh limb, and nightLightsMap read simultaneously.",
+          "expectedBenefit": 9,
+          "effort": 1,
+          "proposedByModels": [
+            "gemini-4-neon"
+          ],
+          "firstSeenRound": "round-001",
+          "lastSeenRound": "round-001",
+          "lastUpdated": "2026-12-07T05:25:28.750Z",
+          "seenCount": 1,
+          "status": "open",
+          "rank": 12,
+          "fileGroup": "group-02-particles-a02648",
+          "implementedInCommit": null,
+          "mergedIntoId": null,
+          "shotScoreOutOf50": 11,
+          "affectedShotIds": [
+            "weathering/env-planet-clouds"
+          ],
+          "memberSuggestionIds": [
+            "sugg-weathering-a495fa2909"
+          ],
+          "defaultScore": 15.98,
+          "rankingRationale": null
+        }
+      ]
+    },
+    {
+      "groupId": "group-04-vehicles-b9d032",
+      "packages": [
+        "vehicles"
+      ],
+      "targetFiles": [
+        "example/vehicles/vanilla/vehicles.ts",
+        "packages/vehicles/src/fleet.ts",
+        "packages/vehicles/src/sim.ts"
+      ],
+      "topRank": 9,
+      "suggestionIds": [
+        "sugg-vehicles-8eedb22988"
+      ],
+      "suggestions": [
+        {
+          "id": "sugg-vehicles-8eedb22988",
+          "shotId": "vehicles/fg-live-harbour-carrier",
+          "title": "Isolate coastal sea basin from WorldTerrain and align sea vessel elevation with spherical globeDrop",
+          "category": "physics",
+          "targetFiles": [
+            "example/vehicles/vanilla/vehicles.ts",
+            "packages/vehicles/src/fleet.ts",
+            "packages/vehicles/src/sim.ts"
+          ],
+          "description": "The carrier and cruise liner appear stranded on dry olive-brown WorldTerrain hills with a dry river channel because createDemoWorld does not omit 'terrain' (whose hills rise above SEA_LEVEL outside flatPad radius 950 m) and Ocean bends downward onto DEMO_GLOBE_RADIUS = 120_000 m (~39.7 m drop at r = 3086 m) whereas FleetSim and Fleet.updateWakes place ships at flat y = -1.0.",
+          "codebaseChange": "In example/vehicles/vanilla/vehicles.ts, add 'terrain' to createDemoWorld({ omit: [...] }) so coastalTerrain is the sole ground mesh (and ensure coastalTerrain spans smoothly below -20 m east of SHORE + 80 m). Additionally, add an optional planetRadius/globeDrop projection in FleetSim.placeVehicle (packages/vehicles/src/sim.ts) and Fleet.updateWakes (packages/vehicles/src/fleet.ts) — or keep Ocean flat in this coastal demo via radius: 0 — so ships, wakes, and Ocean wave surfaces align within millimetres across the entire harbour and open sea.",
+          "expectedBenefit": 10,
+          "effort": 3,
+          "proposedByModels": [
+            "gemini-4-neon"
+          ],
+          "firstSeenRound": "round-001",
+          "lastSeenRound": "round-001",
+          "lastUpdated": "2026-12-07T05:25:28.750Z",
+          "seenCount": 1,
+          "status": "open",
+          "rank": 9,
+          "fileGroup": "group-04-vehicles-b9d032",
+          "implementedInCommit": null,
+          "mergedIntoId": null,
+          "shotScoreOutOf50": 17.2,
+          "affectedShotIds": [
+            "vehicles/fg-live-harbour-carrier"
+          ],
+          "memberSuggestionIds": [
+            "sugg-vehicles-8eedb22988"
+          ],
+          "defaultScore": 16.2,
+          "rankingRationale": null
+        }
+      ]
+    },
+    {
+      "groupId": "group-05-sky-8e3dd5",
+      "packages": [
+        "sky"
+      ],
+      "targetFiles": [
+        "example/shared/globe.ts",
+        "example/sky/vanilla/sky.ts"
+      ],
+      "topRank": 10,
+      "suggestionIds": [
+        "sugg-sky-f97d681689"
+      ],
+      "suggestions": [
+        {
+          "id": "sugg-sky-f97d681689",
+          "shotId": "sky/env-orbit-limb",
+          "title": "Enable planetScale earthLike world, baked planet/night-lights maps, and disable debug shells in sky orbit view",
+          "category": "material",
+          "targetFiles": [
+            "example/shared/globe.ts",
+            "example/sky/vanilla/sky.ts"
+          ],
+          "description": "Because `createGlobeWorld` defaults to `planetScale: false` without baked planet albedo/specular/night-lights maps, the globe renders as speckled noisy gravel with tiny cyan ponds, while `shells: { enabled: true }` adds colliding debug labels and a hard outer glass ring.",
+          "codebaseChange": "In `example/sky/vanilla/sky.ts` (and `example/shared/globe.ts`), configure the sky globe with `planetScale: true` (using `earthLike` macro continental wavelengths, deep blue ocean basins, Hadley desert belts, and polar ice caps), bake and bind `bakePlanetMaps` + `renderPlanetNightLights` to `terrain.setPlanetMaps(...)` so oceans exhibit crisp orbital sun-glint speculars and night-side cities glow, and set `shells: { enabled: false }` by default.",
+          "expectedBenefit": 10,
+          "effort": 3,
+          "proposedByModels": [
+            "gemini-4-neon"
+          ],
+          "firstSeenRound": "round-002",
+          "lastSeenRound": "round-002",
+          "lastUpdated": "2026-12-07T07:01:18.310Z",
+          "seenCount": 1,
+          "status": "open",
+          "rank": 10,
+          "fileGroup": "group-05-sky-8e3dd5",
+          "mergedIntoId": null,
+          "implementedInCommit": null,
+          "implementedInRound": null,
+          "shotScoreOutOf50": 17.8,
+          "affectedShotIds": [
+            "sky/env-orbit-limb"
+          ],
+          "memberSuggestionIds": [
+            "sugg-sky-f97d681689"
+          ],
+          "defaultScore": 16.05,
+          "rankingRationale": null
+        }
+      ]
+    },
+    {
+      "groupId": "group-06-props-af000d",
+      "packages": [
+        "props"
+      ],
+      "targetFiles": [
+        "example/props/vanilla/props.ts"
+      ],
+      "topRank": 11,
+      "suggestionIds": [
+        "sugg-props-ecdd923440"
+      ],
+      "suggestions": [
+        {
+          "id": "sugg-props-ecdd923440",
+          "shotId": "props/env-street-night-wet",
+          "title": "Grade urban road corridors cleanly in terrain mesh and subdivide near the intersection to eliminate terrain burial and floating curbs",
+          "category": "geometry",
+          "targetFiles": [
+            "example/props/vanilla/props.ts"
+          ],
+          "description": "`worldGround(..., 3600, 320)` produces 11.25 m terrain quads that cannot conform to narrow 8–11 m urban roads on steep `hillOffset` slopes, causing hills to swallow the west arm/props and leaving vertical drop-offs and Z-fighting around `JunctionCornerSidewalks`.",
+          "codebaseChange": "In `example/props/vanilla/props.ts`, widen the flat urban grading basin in `hillOffset` (`dCity = smooth01(95, 240, ...)`) and flatten `urbanH` smoothly along all four urban road branches (not just a small box around `C`) using `urbanSidewalkDist`; build a higher-resolution inner terrain patch (1.5–2 m vertex spacing within 160 m of `C`) stitched into the outer ground mesh; sink roadbed terrain vertices cleanly `-0.18 m` under the entire carriageway+sidewalk footprint while matching `JunctionCornerSidewalks` vertex heights continuously to the incoming `RoadPath` curb heights to remove both Z-fighting and the floating arch.",
+          "expectedBenefit": 10,
+          "effort": 3,
+          "proposedByModels": [
+            "gemini-4-neon"
+          ],
+          "firstSeenRound": "round-002",
+          "lastSeenRound": "round-002",
+          "lastUpdated": "2026-12-07T07:01:18.310Z",
+          "seenCount": 1,
+          "status": "open",
+          "rank": 11,
+          "fileGroup": "group-06-props-af000d",
+          "mergedIntoId": null,
+          "implementedInCommit": null,
+          "implementedInRound": null,
+          "shotScoreOutOf50": 18,
+          "affectedShotIds": [
+            "props/env-street-night-wet"
+          ],
+          "memberSuggestionIds": [
+            "sugg-props-ecdd923440"
+          ],
+          "defaultScore": 16,
+          "rankingRationale": null
+        }
+      ]
+    },
+    {
+      "groupId": "group-07-particles-e02e65",
+      "packages": [
+        "particles"
+      ],
+      "targetFiles": [
+        "example/particles/shared/mpm-water-scene.ts"
+      ],
+      "topRank": 14,
+      "suggestionIds": [
+        "sugg-particles-8ee4661cf5",
+        "sugg-particles-2b444bbeac"
+      ],
+      "suggestions": [
+        {
+          "id": "sugg-particles-8ee4661cf5",
+          "shotId": "particles/fg-mpm-water-waterfall",
+          "title": "Snap bank props to terrain height in the active view and assert grounding",
+          "category": "physics",
+          "targetFiles": [
+            "example/particles/shared/mpm-water-scene.ts"
+          ],
+          "description": "bankProps placements (pushRock with lip(x)+dz) are not resolved against the actual ground heightfield, so rocks/twigs hover over the gorge.",
+          "codebaseChange": "In bankProps, compute y from the same ground height function used to build the terrain mesh (sample at x,z) minus Placement.sink, and orient by groundNormal(x,z); drop any placement whose x,z falls over the plunge gap (inPool/inStream) instead of leaving it at lip height. Add a test that every prop instance y lies within ±sink of ground(x,z).",
+          "expectedBenefit": 9,
+          "effort": 2,
+          "proposedByModels": [
+            "claude-opus-5-5"
+          ],
+          "firstSeenRound": "round-002",
+          "lastSeenRound": "round-002",
+          "lastUpdated": "2026-12-07T06:56:46.939Z",
+          "seenCount": 1,
+          "status": "open",
+          "rank": 14,
+          "fileGroup": null,
+          "mergedIntoId": null,
+          "implementedInCommit": null,
+          "implementedInRound": null,
+          "shotScoreOutOf50": 13,
+          "affectedShotIds": [
+            "particles/fg-mpm-water-waterfall"
+          ],
+          "memberSuggestionIds": [
+            "sugg-particles-8ee4661cf5"
+          ],
+          "defaultScore": 15.53,
+          "rankingRationale": null
+        },
+        {
+          "id": "sugg-particles-2b444bbeac",
+          "shotId": "particles/fg-mpm-water-waterfall",
+          "title": "Fix unnormalized bumpNormal scale on bank rocks and embed lip boulders properly",
+          "category": "material",
+          "targetFiles": [
+            "example/particles/shared/mpm-water-scene.ts"
+          ],
+          "description": "Passing dimensionless `[0..1]` noise with `strength = 0.14` into Mikkelsen's `bumpNormal` produces 14 cm height perturbations on 5–15 cm rocks, inverting normals into glossy black-and-sky camo patches; boulders along `lip(x)` also jut out of the vertical cliff wall.",
+          "codebaseChange": "In `example/particles/shared/mpm-water-scene.ts`, fix `bumpNormal` (lines 664-675) to normalize the gradient against metric world-space height (e.g., use metric bump amplitude `0.0025–0.004` m or scale `dh` by `sqrt(abs(det))` clamped to prevent normal inversion) and clamp minimum wet rock roughness to `0.24–0.32` in `rockMat` (line 775); increase icosahedron detail to `3` with sharper angular rock planes, increase `sink` to `r * 0.45`, and push lip-flanking boulders back onto the upper shoulder (`dz <= -0.09`) or lower plunge-pool toe with darkened ground contact AO.",
+          "expectedBenefit": 9,
+          "effort": 2,
+          "proposedByModels": [
+            "gemini-4-neon"
+          ],
+          "firstSeenRound": "round-002",
+          "lastSeenRound": "round-002",
+          "lastUpdated": "2026-12-07T07:01:18.310Z",
+          "seenCount": 1,
+          "status": "open",
+          "rank": 15,
+          "fileGroup": null,
+          "mergedIntoId": null,
+          "implementedInCommit": null,
+          "implementedInRound": null,
+          "shotScoreOutOf50": 13,
+          "affectedShotIds": [
+            "particles/fg-mpm-water-waterfall"
+          ],
+          "memberSuggestionIds": [
+            "sugg-particles-2b444bbeac"
+          ],
+          "defaultScore": 15.53,
+          "rankingRationale": null
+        }
+      ]
+    }
+  ]
+}

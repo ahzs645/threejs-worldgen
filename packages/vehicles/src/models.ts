@@ -1,16 +1,19 @@
 import { mulberry32, seedOf, type AssetParam } from 'threejs-biomes'
-import { MeshBuilder, paint, type MeshData, type Paint, type Vec3 } from './mesh.ts'
-import { LOOKALIKE_STYLES, lookalikeCar, type LookalikeStyle } from './cars.ts'
+import { FINISH, MeshBuilder, paint, type MeshData, type Paint, type Vec3 } from './mesh.ts'
+import { faceY, loftBody, mirrors, onEnd, onSide } from './body.ts'
+import { LOOKALIKE_STYLES, lookalikeCar, standardCar, type LookalikeStyle, type StandardCarStyle } from './cars.ts'
 import { PICKUP_STYLES, pickup } from './pickups.ts'
 import { TRAILER_KINDS, truck } from './trucks.ts'
 import { TRACTOR_FAMILIES, TRACTOR_IMPLEMENTS, tractor } from './tractor.ts'
 import {
   BODY,
+  CHROME,
   DARK,
   GLASS,
   GREY,
   HEAD,
   LIT,
+  PLASTIC,
   RIM,
   TAIL,
   TRIM,
@@ -22,10 +25,11 @@ import {
   num,
   pick,
   roadWheel,
+  smoothWheel,
   str,
-  type Rand
+  type Rand,
+  type WheelLook
 } from './kit.ts'
-import { FINISH } from './mesh.ts'
 
 /** Every vehicle the package generates. */
 export type VehicleType =
@@ -47,7 +51,7 @@ export type VehicleType =
 /** Where a vehicle moves. */
 export type VehicleDomain = 'land' | 'rail' | 'sea' | 'air' | 'space'
 
-/** One editable parameter of a vehicle, as JSON (same shape as `AssetParam` in threejs-worldgen). */
+/** One editable parameter of a vehicle, as JSON (alias of `AssetParam` in threejs-biomes). */
 export type ParamDef = AssetParam
 
 /** Parameter values of one vehicle (missing ones use the defaults in {@link VEHICLE_KINDS}). */
@@ -157,25 +161,300 @@ export interface VehicleModel {
 
 // ---------------------------------------------------------------- land
 
-const CAR_STYLES = {
-  sedan: { L: 4.6, W: 1.8, H: 1.45, r: 0.32, ride: 0.28, cabin: 0.48, at: -0.04, hood: 0.55, taper: 0.8, rake: 0.3 },
+interface CarSpec {
+  L: number
+  W: number
+  H: number
+  r: number
+  ww: number
+  frontOver: number
+  rearOver: number
+  belt: [number, number][]
+  bottom: [number, number][]
+  plan: [number, number][]
+  roof: [number, number][]
+  roofSpan: [number, number]
+  pillars: number[]
+  cPillar: number
+  topW: number
+  glassW: number
+  split: number
+  eTop: number
+  eBot: number
+  eGlass: number
+  fillet: [number, number]
+  rimRatio: number
+  rimStyle: WheelLook['rim']
+}
+
+const CAR_SPECS: Record<'sedan' | 'hatchback' | 'suv' | 'van' | 'bus', CarSpec> = {
+  sedan: {
+    L: 4.6,
+    W: 1.8,
+    H: 1.45,
+    r: 0.32,
+    ww: 0.215,
+    frontOver: 0.88,
+    rearOver: 0.94,
+    belt: [
+      [0, 0.86],
+      [0.04, 0.91],
+      [0.16, 0.92],
+      [0.48, 0.89],
+      [0.72, 0.84],
+      [0.88, 0.77],
+      [1, 0.66]
+    ],
+    bottom: [
+      [0, 0.36],
+      [0.05, 0.24],
+      [0.14, 0.17],
+      [0.86, 0.17],
+      [0.95, 0.21],
+      [1, 0.3]
+    ],
+    plan: [
+      [0, 0.84],
+      [0.05, 0.95],
+      [0.14, 1],
+      [0.86, 1],
+      [0.95, 0.92],
+      [1, 0.78]
+    ],
+    roof: [
+      [0.14, 0.91],
+      [0.22, 1.24],
+      [0.3, 1.41],
+      [0.45, 1.45],
+      [0.53, 1.4],
+      [0.62, 1.15],
+      [0.7, 0.85]
+    ],
+    roofSpan: [0.28, 0.54],
+    pillars: [0.44],
+    cPillar: 0.24,
+    topW: 0.72,
+    glassW: 0.91,
+    split: 0.52,
+    eTop: 3.8,
+    eBot: 5.2,
+    eGlass: 2.8,
+    fillet: [0.14, 0.16],
+    rimRatio: 0.68,
+    rimStyle: 'split'
+  },
   hatchback: {
     L: 3.9,
     W: 1.74,
     H: 1.5,
     r: 0.31,
-    ride: 0.28,
-    cabin: 0.55,
-    at: -0.1,
-    hood: 0.55,
-    taper: 0.84,
-    rake: 0.15
+    ww: 0.205,
+    frontOver: 0.76,
+    rearOver: 0.74,
+    belt: [
+      [0, 0.84],
+      [0.04, 0.92],
+      [0.18, 0.94],
+      [0.54, 0.9],
+      [0.74, 0.84],
+      [0.89, 0.77],
+      [1, 0.66]
+    ],
+    bottom: [
+      [0, 0.36],
+      [0.05, 0.23],
+      [0.14, 0.17],
+      [0.86, 0.17],
+      [0.95, 0.21],
+      [1, 0.29]
+    ],
+    plan: [
+      [0, 0.86],
+      [0.05, 0.96],
+      [0.15, 1],
+      [0.85, 1],
+      [0.95, 0.93],
+      [1, 0.78]
+    ],
+    roof: [
+      [0.04, 0.91],
+      [0.09, 1.28],
+      [0.16, 1.47],
+      [0.44, 1.5],
+      [0.52, 1.44],
+      [0.61, 1.16],
+      [0.69, 0.85]
+    ],
+    roofSpan: [0.15, 0.51],
+    pillars: [0.42],
+    cPillar: 0.13,
+    topW: 0.75,
+    glassW: 0.92,
+    split: 0.5,
+    eTop: 3.5,
+    eBot: 5,
+    eGlass: 2.7,
+    fillet: [0.14, 0.16],
+    rimRatio: 0.66,
+    rimStyle: 'spokes'
   },
-  suv: { L: 4.8, W: 1.95, H: 1.8, r: 0.38, ride: 0.42, cabin: 0.6, at: -0.1, hood: 0.55, taper: 0.88, rake: 0.1 },
-  truck: { L: 5.5, W: 2.0, H: 1.9, r: 0.4, ride: 0.45, cabin: 0.3, at: 0.12, hood: 0.55, taper: 0.9, rake: 0.05 },
-  van: { L: 5.2, W: 2.0, H: 2.3, r: 0.36, ride: 0.35, cabin: 0.8, at: -0.07, hood: 0.35, taper: 0.96, rake: 0.2 },
-  bus: { L: 11.5, W: 2.55, H: 3.1, r: 0.5, ride: 0.35, cabin: 0.97, at: 0, hood: 0.3, taper: 0.99, rake: 0.05 }
-} as const
+  suv: {
+    L: 4.8,
+    W: 1.95,
+    H: 1.8,
+    r: 0.38,
+    ww: 0.255,
+    frontOver: 0.88,
+    rearOver: 0.96,
+    belt: [
+      [0, 1.04],
+      [0.05, 1.12],
+      [0.4, 1.1],
+      [0.7, 1.06],
+      [0.88, 1.0],
+      [1, 0.84]
+    ],
+    bottom: [
+      [0, 0.44],
+      [0.06, 0.32],
+      [0.14, 0.26],
+      [0.86, 0.26],
+      [0.95, 0.32],
+      [1, 0.42]
+    ],
+    plan: [
+      [0, 0.9],
+      [0.05, 0.97],
+      [0.14, 1],
+      [0.86, 1],
+      [0.95, 0.94],
+      [1, 0.84]
+    ],
+    roof: [
+      [0.05, 1.11],
+      [0.1, 1.56],
+      [0.17, 1.78],
+      [0.5, 1.8],
+      [0.58, 1.73],
+      [0.65, 1.32],
+      [0.71, 1.05]
+    ],
+    roofSpan: [0.16, 0.56],
+    pillars: [0.35, 0.5],
+    cPillar: 0.12,
+    topW: 0.8,
+    glassW: 0.92,
+    split: 0.52,
+    eTop: 4.5,
+    eBot: 5.5,
+    eGlass: 3.2,
+    fillet: [0.13, 0.15],
+    rimRatio: 0.62,
+    rimStyle: 'split'
+  },
+  van: {
+    L: 5.2,
+    W: 1.98,
+    H: 2.3,
+    r: 0.36,
+    ww: 0.235,
+    frontOver: 0.92,
+    rearOver: 1.06,
+    belt: [
+      [0, 1.24],
+      [0.04, 1.3],
+      [0.68, 1.28],
+      [0.84, 1.18],
+      [0.94, 0.96],
+      [1, 0.8]
+    ],
+    bottom: [
+      [0, 0.4],
+      [0.05, 0.28],
+      [0.14, 0.22],
+      [0.86, 0.22],
+      [0.95, 0.28],
+      [1, 0.38]
+    ],
+    plan: [
+      [0, 0.94],
+      [0.05, 0.99],
+      [0.12, 1],
+      [0.86, 1],
+      [0.95, 0.95],
+      [1, 0.88]
+    ],
+    roof: [
+      [0.02, 1.29],
+      [0.05, 2.25],
+      [0.68, 2.3],
+      [0.75, 2.14],
+      [0.82, 1.48],
+      [0.86, 1.12]
+    ],
+    roofSpan: [0.05, 0.72],
+    pillars: [0.58],
+    cPillar: 0.48,
+    topW: 0.88,
+    glassW: 0.95,
+    split: 0.52,
+    eTop: 5.5,
+    eBot: 7,
+    eGlass: 4.5,
+    fillet: [0.1, 0.14],
+    rimRatio: 0.6,
+    rimStyle: 'steel'
+  },
+  bus: {
+    L: 11.4,
+    W: 2.46,
+    H: 3.05,
+    r: 0.5,
+    ww: 0.28,
+    frontOver: 2.1,
+    rearOver: 2.9,
+    belt: [
+      [0, 1.38],
+      [0.04, 1.42],
+      [0.95, 1.4],
+      [1, 1.28]
+    ],
+    bottom: [
+      [0, 0.38],
+      [0.05, 0.28],
+      [0.14, 0.24],
+      [0.86, 0.24],
+      [0.95, 0.28],
+      [1, 0.36]
+    ],
+    plan: [
+      [0, 0.96],
+      [0.03, 1],
+      [0.97, 1],
+      [1, 0.94]
+    ],
+    roof: [
+      [0.015, 1.41],
+      [0.035, 3.02],
+      [0.94, 3.05],
+      [0.975, 2.86],
+      [0.992, 1.3]
+    ],
+    roofSpan: [0.035, 0.94],
+    pillars: [0.16, 0.3, 0.44, 0.58, 0.72, 0.84],
+    cPillar: 0.05,
+    topW: 0.94,
+    glassW: 0.97,
+    split: 0.5,
+    eTop: 6,
+    eBot: 7,
+    eGlass: 6,
+    fillet: [0.18, 0.22],
+    rimRatio: 0.56,
+    rimStyle: 'dish'
+  }
+}
+
 const CAR_PALETTE = [
   '#b8282a',
   '#25384d',
@@ -215,84 +494,146 @@ const MIXED_CARS = [
 
 function car(p: VehicleParams, rand: Rand): VehicleModel {
   let style = str(p, 'style')
-  if (!(style in CAR_STYLES) && !(LOOKALIKE_STYLES as readonly string[]).includes(style)) style = pick(rand, MIXED_CARS)
+  if (!(style in CAR_SPECS) && style !== 'truck' && !(LOOKALIKE_STYLES as readonly string[]).includes(style))
+    style = pick(rand, MIXED_CARS)
   if ((LOOKALIKE_STYLES as readonly string[]).includes(style)) return lookalikeCar(style as LookalikeStyle, p, rand)
+  if (style === 'sedan' || style === 'hatchback' || style === 'suv' || style === 'van')
+    return standardCar(style as StandardCarStyle, p, rand)
   if (style === 'truck')
     return {
       ...pickup({ ...defaultParams('pickup'), style: 'fullSize', size: p.size }, rand),
       type: 'car',
       style: 'truck'
     }
-  const st = CAR_STYLES[style as keyof typeof CAR_STYLES]
-  const k = num(p, 'size') * jitter(rand, 0.05)
-  const L = st.L * k * jitter(rand, 0.04),
-    W = st.W * k,
-    H = st.H * k * jitter(rand, 0.04),
-    r = st.r * k,
-    ride = st.ride * k
+  const st = CAR_SPECS[style as keyof typeof CAR_SPECS]
+  const k = num(p, 'size') * jitter(rand, style === 'bus' ? 0.02 : 0.05)
+  const L = st.L * k * jitter(rand, style === 'bus' ? 0.02 : 0.04)
+  const W = st.W * k
+  const hk = k * jitter(rand, style === 'bus' ? 0.02 : 0.04)
+  const H = st.H * hk
+  const r = st.r * k
+  const zf = L / 2 - st.frontOver * k
+  const zr = -L / 2 + st.rearOver * k
+  const scaleProfile = (keys: [number, number][], s: number): [number, number][] => keys.map(([u, y]) => [u, y * s])
+  const passengerVan = style === 'van' && rand() < 0.45
   const m = new MeshBuilder()
-  const lowerTop = ride + (H - ride) * st.hood
-  m.box([0, (ride + lowerTop) / 2, 0], [W, lowerTop - ride, L], BODY, [0.98, 0.96])
-  m.box([0, ride + 0.12 * k, L / 2 - 0.05], [W * 0.98, 0.22 * k, 0.16], TRIM)
-  m.box([0, ride + 0.12 * k, -L / 2 + 0.05], [W * 0.98, 0.22 * k, 0.16], TRIM)
-  const cl = L * st.cabin,
-    cz = L * st.at
-  if (style === 'van' || style === 'bus') {
-    const band = (H - lowerTop) * 0.62
-    m.box(
-      [0, lowerTop + band / 2, cz],
-      [W * 0.99, band, cl],
-      style === 'bus' ? LIT : GLASS,
-      [st.taper, 0.99],
-      st.rake * 0.5
-    )
-    m.box(
-      [0, lowerTop + band + (H - lowerTop - band) / 2, cz + st.rake * 0.5],
-      [W * 0.99 * st.taper, H - lowerTop - band, cl - st.rake],
-      BODY,
-      [0.97, 0.98]
-    )
-    if (style === 'bus') m.box([0, H - 0.25 * k, L / 2 - 0.02], [W * 0.6, 0.22 * k, 0.06], paint('#ffb43a', 0, 0.9))
-  } else {
-    m.box(
-      [0, (lowerTop + H - 0.06) / 2, cz],
-      [W * 0.92, H - 0.06 - lowerTop, cl],
-      GLASS,
-      [st.taper, 0.72],
-      -st.rake * 0.2
-    )
-    m.box([0, H - 0.04, cz - st.rake * 0.1], [W * 0.92 * st.taper * 0.98, 0.08, cl * 0.7], BODY)
-  }
-  if (style === 'truck') {
-    const bedL = L * 0.42,
-      bz = -L / 2 + bedL / 2 + 0.1
-    for (const s of [-1, 1]) m.box([s * (W / 2 - 0.05), lowerTop + 0.2 * k, bz], [0.1, 0.4 * k, bedL], BODY)
-    m.box([0, lowerTop + 0.2 * k, -L / 2 + 0.12], [W, 0.4 * k, 0.1], BODY)
-  }
-  if ((style === 'suv' || style === 'hatchback') && rand() < 0.35)
-    for (const s of [-1, 1]) m.box([s * W * 0.32, H + 0.05, cz], [0.06, 0.06, cl * 0.6], TRIM)
-  if (style === 'sedan' && rand() < 0.2) m.box([0, lowerTop + 0.08, -L / 2 + 0.2], [W * 0.8, 0.06, 0.25], BODY)
+  const b = loftBody(m, {
+    L,
+    W,
+    H,
+    r,
+    axles: [zf, zr],
+    arch: style === 'suv' ? 1.18 : 1.14,
+    belt: scaleProfile(st.belt, hk),
+    bottom: scaleProfile(st.bottom, hk),
+    plan: st.plan,
+    split: st.split,
+    eTop: st.eTop,
+    eBot: st.eBot,
+    fillet: [st.fillet[0] * k, st.fillet[1] * k],
+    roof: scaleProfile(st.roof, hk),
+    roofSpan: st.roofSpan,
+    pillars: st.pillars,
+    cPillar: passengerVan ? 0.08 : st.cPillar,
+    topW: st.topW,
+    glassW: st.glassW,
+    eGlass: st.eGlass,
+    pillarPaint: TRIM
+  })
+
+  // Bumpers, grille, headlamps & rear lamps conformed cleanly onto the lofted body.
+  const bumperS = style === 'suv' || style === 'van' || style === 'bus' ? PLASTIC : TRIM
+  onEnd(m, b, 0, faceY(b, 1, 0.2), 1, [W * 0.84, 0.16 * hk, 0.12 * k], bumperS, 0.55, 6)
+  onEnd(m, b, 0, faceY(b, -1, 0.18), -1, [W * 0.86, 0.16 * hk, 0.12 * k], bumperS, 0.55, 6)
+  onEnd(
+    m,
+    b,
+    0,
+    faceY(b, 1, style === 'bus' ? 0.36 : 0.56),
+    1,
+    [W * (style === 'suv' ? 0.52 : 0.44), (style === 'suv' ? 0.22 : 0.14) * hk, 0.1 * k],
+    PLASTIC,
+    0.58,
+    5
+  )
   for (const s of [-1, 1]) {
-    m.box([s * W * 0.33, lowerTop - 0.16 * k, L / 2], [W * 0.2, 0.12 * k, 0.06], HEAD)
-    m.box([s * W * 0.36, lowerTop - 0.14 * k, -L / 2], [W * 0.16, 0.12 * k, 0.06], TAIL)
+    onEnd(
+      m,
+      b,
+      s * W * 0.34,
+      faceY(b, 1, style === 'bus' ? 0.32 : 0.72),
+      1,
+      [W * 0.19, 0.1 * hk, 0.1 * k],
+      HEAD,
+      0.55,
+      5
+    )
+    onEnd(
+      m,
+      b,
+      s * W * 0.35,
+      faceY(b, -1, style === 'van' || style === 'bus' ? 0.56 : 0.72),
+      -1,
+      [W * 0.16, (style === 'van' || style === 'bus' ? 0.24 : 0.1) * hk, 0.09 * k],
+      TAIL,
+      0.55,
+      5
+    )
   }
-  const over = style === 'bus' ? r * 4.2 : r * 2.1
-  const zf = L / 2 - over,
-    zr = -L / 2 + (style === 'bus' ? r * 6 : over)
-  const ww = 0.22 * k * (style === 'bus' ? 1.3 : 1)
-  const wheelX = W / 2 - ww * 0.45
-  const spin = { axis: 0 as const, rate: 1 / r, by: 'distance' as const }
+  if (style === 'bus') {
+    // Illuminated amber destination board and lit side passenger windows.
+    m.rounded([0, H - 0.3 * hk, L / 2 - 0.14 * k], [W * 0.52, 0.2 * hk, 0.08 * k], paint('#ffb43a', 0, 0.9), 5)
+    for (const s of [-1, 1])
+      for (let w = 0; w < 6; w++) {
+        const u0 = 0.09 + w * 0.14
+        m.rounded([s * (W * 0.478), 2.08 * hk, b.z(u0 + 0.05)], [0.03 * k, 0.92 * hk, L * 0.105], LIT, 6)
+      }
+    for (const s of [-1, 1])
+      m.rounded([s * (W / 2 + 0.05 * k), 1.68 * hk, L / 2 - 0.22 * k], [0.11 * k, 0.24 * hk, 0.1 * k], PLASTIC, 4)
+  } else {
+    mirrors(m, b, b.z(st.roof[st.roof.length - 1][0] - 0.02), st.belt[st.belt.length - 2][1] * hk + 0.16 * hk, BODY, [
+      0.18 * k,
+      0.12 * hk,
+      0.1 * k
+    ])
+    for (const s of [-1, 1])
+      for (const z of [b.z(0.55), b.z(0.36)])
+        onSide(m, b, z, st.belt[2][1] * hk - 0.08 * hk, s, [0.025 * k, 0.025 * hk, 0.16 * k], TRIM)
+  }
+  if ((style === 'suv' || style === 'hatchback') && rand() < 0.4)
+    for (const s of [-1, 1]) m.rounded([s * W * 0.3, H + 0.03 * hk, L * 0.04], [0.05 * k, 0.05 * hk, L * 0.34], TRIM, 4)
+  if (style === 'sedan' && rand() < 0.25)
+    m.rounded([0, b.top(-L * 0.44) + 0.025 * hk, -L * 0.44], [W * 0.72, 0.05 * hk, 0.16 * k], BODY, 4)
+
+  const ww = st.ww * k
+  const wheelX = W / 2 - ww * 0.62
+  const rimHex = pick(rand, ['#b8bdc2', '#3a3d42', '#8f959c'])
+  const wheelLook: WheelLook = {
+    rim: st.rimStyle,
+    spokes: st.rimStyle === 'dish' ? 8 : 5,
+    ratio: st.rimRatio,
+    color: style === 'bus' ? CHROME : paint(rimHex, 0, 0, FINISH.plain)
+  }
   const wheels: ModelPart = {
     name: 'wheel',
-    mesh: roadWheel(r, ww),
+    mesh: smoothWheel(r, ww, wheelLook),
     mounts: [-1, 1].flatMap((s) => [
-      { position: [s * wheelX, r, zf] as Vec3, spin, steer: 1 },
-      { position: [s * wheelX, r, zr] as Vec3, spin }
+      {
+        position: [s * wheelX, r, zf] as Vec3,
+        rotation: s < 0 ? ([0, Math.PI, 0] as Vec3) : undefined,
+        spin: { axis: 0 as const, rate: s / r, by: 'distance' as const },
+        steer: 1
+      },
+      {
+        position: [s * wheelX, r, zr] as Vec3,
+        rotation: s < 0 ? ([0, Math.PI, 0] as Vec3) : undefined,
+        spin: { axis: 0 as const, rate: s / r, by: 'distance' as const }
+      }
     ])
   }
   const vents: ExhaustVent[] = [
     {
-      position: [W * 0.3, ride * 0.8, -L / 2 - 0.02],
+      position: [W * 0.28, st.bottom[0][1] * hk * 0.72, -L / 2 - 0.02],
       direction: [0, -0.15, -1],
       kind: style === 'bus' ? 'stack' : 'tailpipe',
       radius: 0.035 * k
@@ -960,30 +1301,82 @@ function aircraftCarrier(p: VehicleParams, rand: Rand): VehicleModel {
     { y: 0, paint: ANTIFOUL }
   )
   const deckY = top + 1,
+    deckTop = deckY + 1,
     deckW = W * 1.7
-  const deck = paint('#3a3e44')
+  const deck = paint('#363a40')
+  const steel = paint('#4c525b')
+  const yellow = paint('#e8c33a')
+  const line = paint('#f2f2f2')
+  // Flight deck + angled landing sponson.
   m.box([W * 0.12, deckY, 0], [deckW, 2, L], deck, [1, 1])
   if (p.angledDeck)
     m.group([W * 0.45, deckY, -L * 0.12], [0, 0.16, 0], () => m.box([0, 0, 0], [W * 0.75, 1.98, L * 0.55], deck))
-  const line = paint('#f2f2f2')
-  m.box([W * 0.12, deckY + 1.02, L * 0.15], [0.5, 0.05, L * 0.6], line)
-  if (p.angledDeck)
-    m.group([W * 0.45, deckY + 1.02, -L * 0.12], [0, 0.16, 0], () =>
-      m.box([0, 0, 0], [0.5, 0.05, L * 0.5], paint('#e8c33a'))
-    )
+  // Hangar bay recessed doors along hull flanks.
+  for (const s of [-1, 1])
+    for (const z of [-L * 0.22, L * 0.08]) m.box([s * (W * 0.49), top * 0.65, z], [0.6, top * 0.45, L * 0.12], DARK)
+  // Perimeter catwalks & white life-raft canisters along deck edges.
+  const cwY = deckY - 0.35
+  for (const s of [-1, 1]) {
+    const cx = W * 0.12 + s * (deckW * 0.5 + 0.25)
+    m.box([cx, cwY, -L * 0.04], [1.1, 0.4, L * 0.84], steel)
+    for (let i = -3; i <= 3; i++)
+      m.cylinder('z', [cx + s * 0.25, cwY + 0.45, i * (L * 0.11)], 0.32, 1.2, paint('#e8ecf0'), 8)
+  }
+  // Aircraft deck-edge elevators (2 starboard forward/aft of island, 1 port aft).
+  const elevators: [number, number][] = [
+    [-W * 0.66, L * 0.24],
+    [-W * 0.66, -L * 0.22],
+    [W * 0.84, -L * 0.34]
+  ]
+  for (const [ex, ez] of elevators) {
+    m.box([ex, deckY + 0.02, ez], [W * 0.24, 2.02, L * 0.075], steel)
+    m.box([ex, deckTop + 0.02, ez], [W * 0.22, 0.04, L * 0.07], yellow)
+  }
+  // Bow steam catapults (tracks + raised jet blast deflectors).
+  for (const cx of [-W * 0.06, W * 0.24]) {
+    m.box([cx, deckTop + 0.02, L * 0.26], [0.42, 0.04, L * 0.34], DARK)
+    m.box([cx, deckTop + 0.02, L * 0.26], [0.9, 0.02, L * 0.34], yellow)
+    m.box([cx, deckTop + 0.55, L * 0.08], [3.6, 1.1, 0.35], steel, [1, 1], -0.45)
+  }
+  // Main centerline & edge stripes.
+  m.box([W * 0.12, deckTop + 0.02, L * 0.15], [0.5, 0.04, L * 0.6], line)
+  for (const s of [-1, 1]) m.box([W * 0.12 + s * (deckW * 0.46), deckTop + 0.02, 0], [0.35, 0.04, L * 0.92], line)
+  // Angled landing runway: waist catapults, dashed centerline, foul lines & 4 arresting wires.
+  if (p.angledDeck) {
+    m.group([W * 0.45, deckTop + 0.02, -L * 0.12], [0, 0.16, 0], () => {
+      for (let d = -5; d <= 5; d++) m.box([0, 0, d * (L * 0.042)], [0.55, 0.04, L * 0.024], line)
+      for (const s of [-1, 1]) m.box([s * W * 0.3, 0, 0], [0.45, 0.04, L * 0.5], yellow)
+      for (const cx of [-W * 0.1, W * 0.12]) {
+        m.box([cx, 0.01, L * 0.14], [0.38, 0.04, L * 0.22], DARK)
+        m.box([cx, 0.55, L * 0.02], [3.2, 1.0, 0.3], steel, [1, 1], -0.45)
+      }
+      for (let w = 0; w < 4; w++) m.box([0, 0.04, -L * 0.19 + w * 4.8], [W * 0.55, 0.08, 0.16], DARK)
+    })
+  } else {
+    for (let w = 0; w < 4; w++) m.box([W * 0.12, deckTop + 0.04, -L * 0.36 + w * 4.8], [W * 0.6, 0.08, 0.16], DARK)
+  }
+  // Island superstructure: stepped ops deck, PriFly, stack uptake, lattice mast, phased-array & dish radars.
   const ix = -W * 0.6,
     iz = L * 0.02
-  m.box([ix, deckY + 1 + 6, iz], [8, 12, L * 0.09], BODY, [0.9, 0.85])
-  m.box([ix, deckY + 1 + 10, iz], [8.2, 2, L * 0.07], LIT)
-  m.beam([ix, deckY + 13, iz], [ix, deckY + 26, iz - 2], 0.6, GREY)
-  m.box([ix, deckY + 22, iz - 2], [3, 1.2, 1.2], GREY)
-  m.box([ix, deckY + 26, iz - 2], [0.4, 0.4, 0.4], paint('#ff4040', 0, 1))
+  m.box([ix, deckTop + 6, iz], [8, 12, L * 0.09], BODY, [0.9, 0.85])
+  m.box([ix + 0.4, deckTop + 10, iz + L * 0.02], [7.6, 2.2, L * 0.045], LIT)
+  m.box([ix - 0.6, deckTop + 13.2, iz - L * 0.01], [5.8, 2.8, L * 0.045], BODY, [0.92, 0.9])
+  m.box([ix - 0.6, deckTop + 13.8, iz - L * 0.01], [6.0, 1.2, L * 0.038], GLASS)
+  m.box([ix - 0.5, deckTop + 15.2, iz - L * 0.025], [4.2, 2.2, 4.6], DARK, [0.85, 0.85])
+  // SPY phased-array radar billboards on the island flanks.
+  for (const s of [-1, 1]) m.box([ix + s * 3.85, deckTop + 8.5, iz + L * 0.02], [0.25, 2.6, 2.6], GREY)
+  // Mast, yardarm, radar dish & nav bar, aviation beacon.
+  m.beam([ix, deckTop + 12, iz + 1], [ix, deckTop + 26, iz - 2], 0.6, GREY)
+  m.beam([ix - 2.2, deckTop + 19, iz - 1], [ix + 2.2, deckTop + 19, iz - 1], 0.35, GREY)
+  m.box([ix, deckTop + 22, iz - 2], [4.2, 1.1, 1.1], GREY)
+  m.box([ix, deckTop + 24.4, iz - 2], [2.6, 0.45, 0.6], WHITE)
+  m.box([ix, deckTop + 26.2, iz - 2], [0.45, 0.45, 0.45], paint('#ff4040', 0, 1))
   const hosts: HostSpot[] = []
   for (let i = 0; i < spots; i++) {
     const row = i % 2,
       col = Math.floor(i / 2)
     hosts.push({
-      position: [-W * 0.15 - row * W * 0.32, deckY + 1, L * 0.42 - col * L * 0.09],
+      position: [-W * 0.15 - row * W * 0.32, deckTop, L * 0.42 - col * L * 0.09],
       yaw: Math.PI * (0.75 + row * 0.1)
     })
   }
@@ -1241,7 +1634,8 @@ function rocket(p: VehicleParams, rand: Rand): VehicleModel {
   const fairing = H * (1 - shares.reduce((a, b) => a + b, 0))
   const parts: ModelPart[] = []
   const exhausts: Exhaust[] = []
-  let y = 0
+  const baseLift = p.pad ? 1.0 + r * 0.72 : r * 0.72
+  let y = baseLift
   for (let s = 0; s < stages; s++) {
     const h = H * shares[s],
       rr = r * (1 - s * 0.12)
@@ -1286,9 +1680,9 @@ function rocket(p: VehicleParams, rand: Rand): VehicleModel {
           bx = Math.cos(a) * rr * 1.55,
           bz = Math.sin(a) * rr * 1.55,
           bh = h * 0.7
-        m.cylinder('y', [bx, bh / 2, bz], rr * 0.5, bh, WHITE, 10)
-        m.cylinder('y', [bx, bh + rr * 0.6, bz], rr * 0.5, rr * 1.2, WHITE, 10, 0.05)
-        m.cylinder('y', [bx, -rr * 0.3, bz], rr * 0.3, rr * 0.6, DARK, 8, rr * 0.12)
+        m.cylinder('y', [bx, baseLift + bh / 2, bz], rr * 0.5, bh, WHITE, 10)
+        m.cylinder('y', [bx, baseLift + bh + rr * 0.6, bz], rr * 0.5, rr * 1.2, WHITE, 10, 0.05)
+        m.cylinder('y', [bx, baseLift - rr * 0.3, bz], rr * 0.3, rr * 0.6, DARK, 8, rr * 0.12)
       }
     if (s === stages - 1)
       m.group([0, y + h, 0], [-Math.PI / 2, 0, 0], () =>
@@ -1318,25 +1712,68 @@ function rocket(p: VehicleParams, rand: Rand): VehicleModel {
     const m = new MeshBuilder()
     const concrete = paint('#8d8a84'),
       steel = paint('#b8442a')
-    m.box([0, -r * 1.2, 0], [r * 14, 1, r * 14], concrete)
-    m.box([0, -r * 1.2 + 0.52, 0], [r * 4, 0.05, r * 4], DARK)
+    const padW = r * 13.6
+    const trenchW = r * 3.0
+    const pierD = (padW - trenchW) / 2
+    // Concrete deck split by an open central flame trench along x (±x exhaust spill).
+    for (const sz of [-1, 1]) m.box([0, 0.5, sz * (trenchW / 2 + pierD / 2)], [padW, 1, pierD], concrete)
+    m.box([0, 0.12, 0], [padW, 0.24, trenchW], DARK)
+    // Angled steel flame deflector wedge inside the trench under the nozzles.
+    m.box([0, 0.42, 0], [trenchW * 1.4, 0.65, trenchW * 0.9], TRIM, [0.18, 0.92])
+    // Hold-down launch mount deck & bridges spanning the trench.
+    for (const sz of [-1, 1]) m.box([0, 0.96, sz * r * 1.35], [r * 4.2, 0.18, r * 0.65], TRIM)
+    for (const sx of [-1, 1]) m.box([sx * r * 1.35, 0.96, 0], [r * 0.65, 0.18, trenchW + r * 0.7], TRIM)
+    m.box([0, 1.025, 0], [r * 4.2, 0.05, r * 4.2], DARK)
+
+    // 4-sided cross-braced launch service tower (FSS) with floor platforms and umbilical/crew arms.
     const tx = r * 3.2,
       tw = r * 1.4,
-      th = H * 1.05
+      th = H * 1.05 + baseLift
     for (const [dx, dz] of [
       [-1, -1],
       [1, -1],
       [1, 1],
       [-1, 1]
     ])
-      m.beam([tx + (dx * tw) / 2, -r, (dz * tw) / 2], [tx + (dx * tw) / 2, th, (dz * tw) / 2], 0.35, steel)
-    for (let k = 0; k < 10; k++) {
-      const yy = (k / 10) * th
-      m.beam([tx - tw / 2, yy, -tw / 2], [tx + tw / 2, yy + th / 10, -tw / 2], 0.18, steel)
-      m.beam([tx - tw / 2, yy, tw / 2], [tx + tw / 2, yy + th / 10, tw / 2], 0.18, steel)
+      m.beam([tx + (dx * tw) / 2, 0.9, (dz * tw) / 2], [tx + (dx * tw) / 2, th, (dz * tw) / 2], 0.35, steel)
+    const bays = 10
+    for (let k = 0; k < bays; k++) {
+      const yy = 1.0 + (k / bays) * H * 1.05
+      const yNext = 1.0 + ((k + 1) / bays) * H * 1.05
+      for (const sz of [-1, 1]) {
+        m.beam([tx - tw / 2, yy, (sz * tw) / 2], [tx + tw / 2, yNext, (sz * tw) / 2], 0.16, steel)
+        m.beam([tx + tw / 2, yy, (sz * tw) / 2], [tx - tw / 2, yNext, (sz * tw) / 2], 0.16, steel)
+      }
+      for (const sx of [-1, 1]) {
+        m.beam([tx + (sx * tw) / 2, yy, -tw / 2], [tx + (sx * tw) / 2, yNext, tw / 2], 0.16, steel)
+        m.beam([tx + (sx * tw) / 2, yy, tw / 2], [tx + (sx * tw) / 2, yNext, -tw / 2], 0.16, steel)
+      }
+      if (k > 0 && k % 2 === 0) m.box([tx, yy, 0], [tw * 1.06, 0.18, tw * 1.06], TRIM)
     }
-    m.beam([tx - tw / 2, H * 0.7, 0], [r * 0.9, H * 0.7, 0], 0.5, steel)
-    m.box([tx, th + 0.5, 0], [0.3, 0.3, 0.3], paint('#ff4040', 0, 1))
+    m.box([tx, th * 0.5, 0], [tw * 0.36, th - 1.0, tw * 0.36], TRIM)
+    // Crew access arm & umbilical swing arms + hammerhead crane boom.
+    m.beam([tx - tw / 2, baseLift + H * 0.76, 0], [r * 0.9, baseLift + H * 0.76, 0], 0.48, steel)
+    m.beam([tx - tw / 2, baseLift + H * 0.45, 0], [r * 1.05, baseLift + H * 0.45, 0], 0.32, TRIM)
+    m.beam([tx - tw / 2, baseLift + H * 0.24, 0], [r * 1.05, baseLift + H * 0.24, 0], 0.32, TRIM)
+    m.beam([tx - tw * 0.6, th + 0.3, 0], [tx + tw * 0.9, th + 0.3, 0], 0.42, steel)
+    m.box([tx, th + 0.8, 0], [0.35, 0.35, 0.35], paint('#ff4040', 0, 1))
+
+    // Four corner lightning protection masts at the pad apron perimeter.
+    const mx = padW * 0.45
+    const mz = padW * 0.45
+    const mastH = H * 1.02 + baseLift
+    for (const [sx, sz] of [
+      [-1, -1],
+      [1, -1],
+      [1, 1],
+      [-1, 1]
+    ]) {
+      const px = sx * mx,
+        pz = sz * mz
+      m.box([px, 1.25, pz], [r * 0.8, 0.5, r * 0.8], concrete)
+      m.cylinder('y', [px, 1.5 + (mastH - 1.5) / 2, pz], 0.28, mastH - 1.5, GREY, 6, 0.08)
+      m.box([px, mastH + 0.2, pz], [0.28, 0.28, 0.28], paint('#ff4040', 0, 1))
+    }
     parts.push({ name: 'pad', mesh: m.build(), mounts: [{ position: [0, 0, 0], stage: -1 }] })
   }
   return model('rocket', `${stages}-stage`, 'space', parts, {

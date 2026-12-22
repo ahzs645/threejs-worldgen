@@ -4,7 +4,20 @@
  * fixed to the stars, so it rises and sets with them.
  */
 import { Vector3, Matrix3, Color } from 'three/webgpu'
-import { asin, atan, clamp, exp, float, mix, mx_fractal_noise_float, smoothstep, uniform, vec3 } from 'three/tsl'
+import {
+  abs,
+  asin,
+  atan,
+  clamp,
+  exp,
+  float,
+  mix,
+  mx_fractal_noise_float,
+  mx_fractal_noise_vec3,
+  smoothstep,
+  uniform,
+  vec3
+} from 'three/tsl'
 import { DEG, cross, fromColumns, hexToLinear, normalize, transpose, type Mat3, type Vec3 } from './util.ts'
 
 /** Milky Way settings. Plain JSON. */
@@ -115,11 +128,23 @@ export function milkyWayNode(u: MilkyWayUniforms, cel: any): { color: any; band:
   const w = u.width.mul(float(1).add(exp(l.mul(l).div(-0.6)).mul(0.8)))
   const band = exp(b.mul(b).div(w.mul(w)).negate())
   const p = cel.mul(u.detail).add(u.offset)
-  const clouds = mx_fractal_noise_float(p.mul(3.5), 5, 2.1, 0.55).mul(0.9).add(0.75).clamp(0.15, 2)
-  const lanes = smoothstep(-0.05, 0.35, mx_fractal_noise_float(p.mul(7).add(vec3(5.2, 1.3, 9.1)), 4, 2.2, 0.5))
-  const laneMask = exp(b.mul(b).div(w.mul(w).mul(0.18)).negate())
-  const dust = float(1).sub(lanes.mul(laneMask).mul(u.dust))
-  const glow = band.mul(clouds).mul(0.022).add(bulge.mul(0.03)).mul(dust)
-  const tint = mix(u.color, u.bulgeColor, bulge.clamp(0, 1))
-  return { color: tint.mul(glow).mul(u.intensity), band }
+  const gp = vec3(g.x.mul(0.9), g.y.mul(2.8), g.z.mul(0.9)).mul(u.detail).add(u.offset)
+  const warpVec = mx_fractal_noise_vec3(gp.mul(2.2).add(vec3(1.7, 4.9, 8.3)), 3, 2.05, 0.5)
+  const warped = gp.add(warpVec.mul(0.32))
+  const clouds = mx_fractal_noise_float(warped.mul(3.2), 5, 2.1, 0.55).mul(0.95).add(0.75).clamp(0.15, 2.1)
+  const fineGrain = smoothstep(0.15, 0.75, mx_fractal_noise_float(p.mul(38), 3, 2.2, 0.55))
+    .mul(0.45)
+    .add(0.78)
+  const riftBase = mx_fractal_noise_float(warped.mul(4.5).add(vec3(5.2, 1.3, 9.1)), 5, 2.2, 0.52)
+  const riftTendril = float(1).sub(abs(mx_fractal_noise_float(warped.mul(11.5).add(warpVec.mul(0.6)), 4, 2.1, 0.55)))
+  const lanes = smoothstep(0.0, 0.45, riftBase)
+    .mul(0.65)
+    .add(smoothstep(0.55, 0.92, riftTendril).mul(0.55))
+    .clamp(0, 1)
+  const laneMask = exp(b.mul(b).div(w.mul(w).mul(0.16)).negate())
+  const dust = float(1).sub(lanes.mul(laneMask).mul(u.dust).clamp(0, 0.92))
+  const dustEdge = smoothstep(0.15, 0.65, dust).mul(float(1).sub(smoothstep(0.65, 0.95, dust)))
+  const glow = band.mul(clouds).mul(fineGrain).mul(0.024).add(bulge.mul(0.032)).mul(dust)
+  const tint = mix(u.color, u.bulgeColor, bulge.add(dustEdge.mul(0.35)).clamp(0, 1))
+  return { color: tint.mul(glow).mul(u.intensity), band: band.mul(dust.mul(0.6).add(0.4)) }
 }

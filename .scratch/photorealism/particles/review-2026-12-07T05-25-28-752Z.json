@@ -1,0 +1,236 @@
+{
+  "shotId": "particles/fg-mpm-jelly",
+  "pkg": "particles",
+  "scene": "particles/vanilla/mpm.html",
+  "url": "particles/vanilla/mpm.html",
+  "kind": "foreground",
+  "subject": "Refractive translucent MLS-MPM soft jelly cube deforming onto procedural gravel/soil slope",
+  "sourceFiles": [
+    "packages/particles/src/system.ts",
+    "packages/particles/src/fluid-surface.ts",
+    "packages/particles/src/mpm-snow.ts",
+    "packages/particles/src/mpm-water.ts",
+    "packages/particles/src/mpm-lava.ts",
+    "example/particles/shared/mpm-scene.ts",
+    "example/particles/shared/mpm-snow-scene.ts",
+    "example/particles/shared/mpm-water-scene.ts",
+    "example/particles/shared/mpm-lava-scene.ts",
+    "example/particles/vanilla/particles.ts"
+  ],
+  "roundId": "round-001",
+  "timestamp": "2026-12-07T05:25:28.750Z",
+  "reviewTimestamp": "2026-12-07T05-25-28-752Z",
+  "photo": "review-2026-12-07T05-25-28-752Z-photo.jpg",
+  "averageScoreOutOf50": 13.5,
+  "reviewsByModel": {
+    "gemini-4-neon": {
+      "model": "gemini-4-neon",
+      "timestamp": "2026-12-07T05:25:28.750Z",
+      "scoreOutOf50": 13.5,
+      "maxScore": 50,
+      "percent": 27,
+      "questions": [
+        {
+          "id": "lighting_contrast_shadow",
+          "factor": "Lighting & Shadow Contrast",
+          "maxScore": 5,
+          "score": 2,
+          "rationale": "Directional sunlight (elevation 40 deg, intensity 3.4) produces readable dappled tree shadows on the mid-ground slope, and the procedural soil bump catches gentle directional grazing light. However, because the hero jelly cube and both jellyShadowCaster and jellyContactShadow are absent from the rendered frame, the foreground lacks its primary focal shadow and ambient occlusion contrast."
+        },
+        {
+          "id": "grounding_contact_shadows",
+          "factor": "Grounding & Contact AO",
+          "maxScore": 5,
+          "score": 1,
+          "rationale": "The primary deforming jelly cube and its terrain-conforming jellyContactShadow are completely missing from the scene. Background trees show minimal contact darkening at their trunk bases, and the foreground terrain intersection reveals two separate meshes overlapping at slightly mismatched heights."
+        },
+        {
+          "id": "material_pbr_response",
+          "factor": "PBR Material Differentiation",
+          "maxScore": 5,
+          "score": 1.5,
+          "rationale": "With the translucent crimson gelatin FluidSurface completely unrendered, the shot exhibits zero refractive, Fresnel, or Beer-Lambert subsurface response. Between the visible terrain layers, buildTerrain shows matte granular mineral variation while the protruding WorldTerrain slope on the right reads as flat, plastic-smooth olive clay with negligible roughness differentiation."
+        },
+        {
+          "id": "micro_detail_texture_scale",
+          "factor": "Micro-Detail & Texture Scale",
+          "maxScore": 5,
+          "score": 2,
+          "rationale": "createTerrainMaterial() on buildTerrain renders multi-octave procedural soil clods, pebbles, and grain across the lower-left foreground and central overlap island, though close up it reads slightly soft and blobby like Perlin noise mounds rather than crisp gravel grit. Across the straight seam on the right, WorldTerrain is noticeably smooth and lacks micro-detail at this close camera distance."
+        },
+        {
+          "id": "geometry_silhouette_proportions",
+          "factor": "Geometry & Silhouette Fidelity",
+          "maxScore": 5,
+          "score": 1.5,
+          "rationale": "The hero soft-body deforming cube silhouette is absent. The visible terrain slopes are smooth low-frequency hills without micro-terracing, ruts, or rocks, and the mid-ground scattered trees show somewhat repetitive, clumpy foliage cards."
+        },
+        {
+          "id": "anti_tiling_artifact_freedom",
+          "factor": "Anti-Tiling & Artifact Freedom",
+          "maxScore": 5,
+          "score": 0.5,
+          "rationale": "A severe straight-line geometric seam cuts diagonally from mid-left to bottom-right where buildTerrain meets stage.terrain (WorldTerrain offset by position.y = -0.04 in example/particles/vanilla/mpm.ts). On the right side of this line, coarser WorldTerrain triangles poke above buildTerrain, creating a jagged pond-shaped dual-mesh overlap island."
+        },
+        {
+          "id": "atmosphere_sky_depth",
+          "factor": "Atmosphere & Aerial Depth",
+          "maxScore": 5,
+          "score": 1.5,
+          "rationale": "Only a tiny corner sliver of pale grey-blue sky appears at the top-right. The low fog density (0.00055) yields almost no aerial separation between the foreground slope and the mid-ground trees."
+        },
+        {
+          "id": "color_albedo_tonemapping",
+          "factor": "Natural Albedos & Tonemapping",
+          "maxScore": 5,
+          "score": 2,
+          "rationale": "AgX tonemapping keeps exposure balanced with no clipped whites or crushed blacks, and soil/foliage hues are muted rather than neon. Still, without the crimson gelatin block to provide focal chromatic contrast, the palette looks drab and monotonous."
+        },
+        {
+          "id": "scene_density_composition",
+          "factor": "Scene Detail Density & Transitions",
+          "maxScore": 5,
+          "score": 1,
+          "rationale": "The foreground landing zone is completely empty because clearRadius (28 m) strips all grass and scatter and the jelly cube itself failed to appear. Camera framing points down at a bare terrain intersection seam with sparse grass and trees pushed into the upper edge."
+        },
+        {
+          "id": "photographic_plausibility",
+          "factor": "Overall Photographic Plausibility",
+          "maxScore": 5,
+          "score": 0.5,
+          "rationale": "Because the hero MPM jelly cube is completely missing and a stark straight-edge dual-terrain Z-intersection dominates the foreground, the screenshot reads unmistakably as a broken WebGL debug scene rather than a plausible real-world photograph."
+        }
+      ],
+      "specificQuestions": [
+        {
+          "question": "Is the refractive crimson MPM jelly cube visible, properly depth-tested against the terrain, and casting both directional and contact shadows?",
+          "score": 0,
+          "answer": "No. Neither the FluidSurface gelatin mesh, raw MPM sphere impostors, jellyShadowCaster directional shadow, nor jellyContactShadow appears anywhere in the frame."
+        },
+        {
+          "question": "How seamlessly does the MPM collider terrain (buildTerrain) blend into the surrounding WorldTerrain?",
+          "score": 0.5,
+          "answer": "Poorly. A ruler-straight diagonal mesh boundary cuts across the foreground, and WorldTerrain (offset by -0.04 m) protrudes above buildTerrain on the right slope to create a jagged overlapping cutout."
+        },
+        {
+          "question": "Does createTerrainMaterial() produce convincing gravel and soil micro-relief at close range?",
+          "score": 2,
+          "answer": "Partially. Multi-scale procedural noise gives readable earthy contrast on the buildTerrain side, but the bumps look somewhat doughy and lack discrete pebbles, clasts, or sharp mineral grit."
+        }
+      ],
+      "summary": "Critically compromised shot: the hero translucent crimson MPM jelly cube (and its directional/contact shadows) is completely absent from the rendered frame, leaving the camera staring at an empty hillside bisected by a severe straight-line intersection seam between buildTerrain and WorldTerrain.",
+      "defectsObserved": [
+        "Hero MPM jelly cube (FluidSurface), jellyShadowCaster directional shadow, and jellyContactShadow are completely missing from the frame.",
+        "Stark straight diagonal border and jagged overlapping cutout island in the foreground where stage.terrain (WorldTerrain at y = -0.04) intersects buildTerrain.",
+        "WorldTerrain protruding on the right half is smooth and untextured at close range, clashing sharply with the noisy procedural soil on the left.",
+        "Excessive clearRadius (28 m) leaves the foreground sterile with zero rocks, pebbles, or grass tufts around the landing site."
+      ]
+    }
+  },
+  "suggestions": [
+    {
+      "id": "sugg-particles-d9d9c0b98e",
+      "shotId": "particles/fg-mpm-jelly",
+      "title": "Add reversedDepthBuffer support to FluidSurface depth writing",
+      "category": "shader",
+      "targetFiles": [
+        "packages/particles/src/fluid-surface.ts"
+      ],
+      "description": "example/particles/vanilla/mpm.ts initializes WebGPURenderer with reversedDepthBuffer: hasWebGPU, yet FluidSurface.particleMesh() unconditionally writes m.depthNode = viewZToPerspectiveDepth(...). Under reversed depth (GreaterEqual test), closer sphere depths are smaller than farther ones, inverting depth ordering and pushing rawTex behind sceneZ so coverage culls the surface.",
+      "codebaseChange": "In FluidSurface.particleMesh() (packages/particles/src/fluid-surface.ts), replace the bare viewZToPerspectiveDepth(...) assignment on m.depthNode with a Fn((builder) => ...) block matching MPMSolver.buildSphereMaterial() in packages/particles/src/mpm.ts that checks builder.renderer?.reversedDepthBuffer and uses viewZToReversedPerspectiveDepth(min(vz, cameraNear.negate()), cameraNear, cameraFar) (plus orthographic/log depth branches).",
+      "expectedBenefit": 10,
+      "effort": 2,
+      "proposedByModels": [
+        "gemini-4-neon"
+      ],
+      "firstSeenRound": "round-001",
+      "lastSeenRound": "round-001",
+      "lastUpdated": "2026-12-07T07:20:46.937Z",
+      "seenCount": 1,
+      "status": "done",
+      "rank": 7,
+      "fileGroup": "group-03-particles-d8e334",
+      "implementedInCommit": null,
+      "mergedIntoId": null,
+      "implementedInRound": "round-002"
+    },
+    {
+      "id": "sugg-particles-4bd1b64b72",
+      "shotId": "particles/fg-mpm-jelly",
+      "title": "Remove the buildTerrain vs WorldTerrain intersection seam",
+      "category": "geometry",
+      "targetFiles": [
+        "example/particles/shared/mpm-scene.ts",
+        "example/particles/vanilla/mpm.ts"
+      ],
+      "description": "Setting stage.terrain.object.position.y = -0.04 in mpm.ts is smaller than the LOD triangle error of WorldTerrain on a sloped hillside, causing WorldTerrain to poke above buildTerrain along a sharp clipmap boundary and leave a jagged overlap island.",
+      "codebaseChange": "In example/particles/vanilla/mpm.ts, either omit 'terrain' in createDemoWorld({ omit: ['terrain', 'props', 'vehicles'] }) and extend buildTerrain in mpm-scene.ts with progressive concentric LOD rings out to the horizon, or add a smooth outer skirt/depression drop around buildTerrain's perimeter while sinking stage.terrain by -0.25 m outside the core domain and matching the outer border color/roughness to WorldTerrain.",
+      "expectedBenefit": 9,
+      "effort": 2,
+      "proposedByModels": [
+        "gemini-4-neon"
+      ],
+      "firstSeenRound": "round-001",
+      "lastSeenRound": "round-001",
+      "lastUpdated": "2026-12-07T05:25:28.750Z",
+      "seenCount": 1,
+      "status": "open",
+      "rank": 18,
+      "fileGroup": null,
+      "implementedInCommit": null,
+      "mergedIntoId": null
+    },
+    {
+      "id": "sugg-particles-b2a7bcf57d",
+      "shotId": "particles/fg-mpm-jelly",
+      "title": "Add fallback rendering when WebGPU compute is unsupported or unready",
+      "category": "physics",
+      "targetFiles": [
+        "example/particles/vanilla/mpm.ts",
+        "packages/particles/src/mpm.ts"
+      ],
+      "description": "If mpm.supported is false (e.g., WebGPU fallback), mpm.ts sets visible = false on mpm.object, fluid.object, shadowCaster.object, and contactShadow.object simultaneously, leaving an empty hillside with no subject at all.",
+      "codebaseChange": "In example/particles/vanilla/mpm.ts, when !mpm.supported, initialize or step a lightweight proxy mesh / low-res CPU MPMReference lattice (from packages/particles/src/mpm-reference.ts) or keep a translucent crimson MeshPhysicalNodeMaterial proxy visible so the gelatin block and its shadows never vanish silently.",
+      "expectedBenefit": 8,
+      "effort": 2,
+      "proposedByModels": [
+        "gemini-4-neon"
+      ],
+      "firstSeenRound": "round-001",
+      "lastSeenRound": "round-001",
+      "lastUpdated": "2026-12-07T05:25:28.750Z",
+      "seenCount": 1,
+      "status": "open",
+      "rank": 69,
+      "fileGroup": null,
+      "implementedInCommit": null,
+      "mergedIntoId": null
+    },
+    {
+      "id": "sugg-particles-6d4e235e7e",
+      "shotId": "particles/fg-mpm-jelly",
+      "title": "Tighten vegetation clearance and scatter pebbles near the slope",
+      "category": "scene-detail",
+      "targetFiles": [
+        "example/particles/shared/mpm-scene.ts",
+        "example/particles/vanilla/mpm.ts"
+      ],
+      "description": "clearRadius: Math.max(28, span * 0.9) removes all grass and scatter within 28 m of the center, leaving an unnaturally bare procedural slope around the jelly drop zone.",
+      "codebaseChange": "In example/particles/vanilla/mpm.ts, tighten clearRadius (or use an exclude predicate clearing only a 5 m radius around [cx0, cz0]) so Grass and understory scatter frame the mid-ground closer to the slope, and add instanced angular mineral pebbles and grit clasts to buildTerrain in mpm-scene.ts to give the refractive gelatin crisp silhouette features behind it.",
+      "expectedBenefit": 6,
+      "effort": 2,
+      "proposedByModels": [
+        "gemini-4-neon"
+      ],
+      "firstSeenRound": "round-001",
+      "lastSeenRound": "round-001",
+      "lastUpdated": "2026-12-07T05:25:28.750Z",
+      "seenCount": 1,
+      "status": "open",
+      "rank": 236,
+      "fileGroup": null,
+      "implementedInCommit": null,
+      "mergedIntoId": null
+    }
+  ]
+}

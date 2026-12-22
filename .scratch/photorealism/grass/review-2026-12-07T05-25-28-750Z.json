@@ -1,0 +1,234 @@
+{
+  "shotId": "grass/env-golden-savanna",
+  "pkg": "grass",
+  "scene": "grass/vanilla/index.html",
+  "url": "grass/vanilla/index.html",
+  "kind": "environment",
+  "subject": "Golden savanna grass preset under low 10° warm sunlight showing subsurface scattering",
+  "sourceFiles": [
+    "packages/grass/src/grass.ts",
+    "packages/grass/src/corn.ts",
+    "packages/grass/src/materials.ts",
+    "example/grass/vanilla/vanilla.ts",
+    "example/grass/vanilla/corn.ts",
+    "example/shared/shared.ts"
+  ],
+  "roundId": "round-001",
+  "timestamp": "2026-12-07T05:25:28.750Z",
+  "reviewTimestamp": "2026-12-07T05-25-28-750Z",
+  "photo": "review-2026-12-07T05-25-28-750Z-photo.jpg",
+  "averageScoreOutOf50": 25.2,
+  "reviewsByModel": {
+    "gemini-4-neon": {
+      "model": "gemini-4-neon",
+      "timestamp": "2026-12-07T05:25:28.750Z",
+      "scoreOutOf50": 25.2,
+      "maxScore": 50,
+      "percent": 50.4,
+      "questions": [
+        {
+          "id": "lighting_contrast_shadow",
+          "factor": "Lighting & Shadow Contrast",
+          "maxScore": 5,
+          "score": 2.8,
+          "rationale": "Low 10° warm sunlight establishes plausible directional sky falloff, golden rim accents on blades, and dark back-lit tree silhouettes on the right. However, the lower third of the grass canopy and underlying ground drop into near-pitch-black shadow due to aggressive AO (`aoNode` 0.26 in `createGroundMaterial` and `rootAO` 0.34 in `createGrassMaterial`) without warm straw bounce fill, and grass shadow casting cuts off at `shadowDistance: 20`."
+        },
+        {
+          "id": "grounding_contact_shadows",
+          "factor": "Grounding & Contact AO",
+          "maxScore": 5,
+          "score": 2.5,
+          "rationale": "Foreground blades enter the ground without visible hovering gaps, and the two rolling spheres nestle behind blades. Yet the contact zone reads as a heavy black void between sparse clumps rather than natural straw-to-soil crevice AO, and midground trees and small fern clusters sit abruptly on a flat dark brown soil band."
+        },
+        {
+          "id": "material_pbr_response",
+          "factor": "PBR Material Differentiation",
+          "maxScore": 5,
+          "score": 2.4,
+          "rationale": "`createGrassMaterial` differentiates waxy rib roughness (`0.35–0.65`) and subtle backlit chlorophyll translucency (`emissiveNode`), separating grass from tree foliage and soil. However, under low sun the golden blades still read as somewhat uniform matte-plastic strips without crisp fibrous sheen, and the two bare white `SphereGeometry` balls (`roughness: 0.35`, `#f4f4f0`) look unmistakably like synthetic test spheres."
+        },
+        {
+          "id": "micro_detail_texture_scale",
+          "factor": "Micro-Detail & Texture Scale",
+          "maxScore": 5,
+          "score": 2.3,
+          "rationale": "Up close, tapered blades show longitudinal vein contrast and natural height/width jitter, and background oak canopies exhibit crisp leaf clustering. Still, 1 m tall savanna blades (`bladeWidth: 0.045`) lack cellular straw grain, curled basal litter, or feathery panicle detail, while the exposed midground soil and volumetric cloud fringes display soft/noisy procedural falloff."
+        },
+        {
+          "id": "geometry_silhouette_proportions",
+          "factor": "Geometry & Silhouette Fidelity",
+          "maxScore": 5,
+          "score": 2.6,
+          "rationale": "Parabolic blade droop, midrib fold, and twist create organic wind-swept curves in the foreground alongside natural oak and spruce silhouettes in the distance. However, every grass instance uses the identical pointed needle strip (`createBladeGeometry`), missing the seedheads, broken culms, and basal tussocks that define real tall savanna grass, and the two smooth white spheres introduce blatant CG primitives."
+        },
+        {
+          "id": "anti_tiling_artifact_freedom",
+          "factor": "Anti-Tiling & Artifact Freedom",
+          "maxScore": 5,
+          "score": 2.2,
+          "rationale": "Cell-jittered clumping avoids repetitive tile grids in the grass. However, severe artifacts are visible: (1) an abrupt LOD thinning collapse past ~18–28 m leaving a wide bare dark-brown ring before the trees, (2) crisp sub-pixel stair-stepping aliasing on thin foreground blades crossing the pitch-black understory, (3) noisy stippled dithering on cloud borders, and (4) faint dotted horizontal wire artifacts from distant power-line props on the left."
+        },
+        {
+          "id": "atmosphere_sky_depth",
+          "factor": "Atmosphere & Aerial Depth",
+          "maxScore": 5,
+          "score": 2.8,
+          "rationale": "Warm Mie horizon glow toward the low sun and Rayleigh blue zenith with `fogNode` aerial perspective cleanly separate foreground grass, midground trees, and hazy horizon pines. Detracting from realism are the blocky low-frequency cloud shapes with stippled edges and a very flat featureless horizon ground line."
+        },
+        {
+          "id": "color_albedo_tonemapping",
+          "factor": "Natural Albedos & Tonemapping",
+          "maxScore": 5,
+          "score": 2.7,
+          "rationale": "The warm golden-ochre savanna palette (`#6e5220` to `#f0d27a`) avoids cartoonish neon saturation and pairs harmoniously with the cool upper sky. However, shadow values in the foreground grass base and midground dirt are overly crushed toward pitch black by multiplicative AO and ACES Filmic shadow toe, obscuring dry straw warmth."
+        },
+        {
+          "id": "scene_density_composition",
+          "factor": "Scene Detail Density & Transitions",
+          "maxScore": 5,
+          "score": 2.4,
+          "rationale": "The framing layers sweeping tall grass, a subtle curved clearing/path, mixed oak/birch/spruce woodland, and hazy horizon terrain. However, `clearRadius: 42` removes all foreground rocks, dry shrubs, and secondary flora, while the `density: 26` grass thins out too rapidly past 28 m to leave a sterile bare-mud midground gap, and the white physics balls break immersion."
+        },
+        {
+          "id": "photographic_plausibility",
+          "factor": "Overall Photographic Plausibility",
+          "maxScore": 5,
+          "score": 2.5,
+          "rationale": "At first glance the low-sun golden grass sweep and mixed woodland read as a solid realtime WebGL/WebGPU 3D showcase. Closer inspection reveals pitch-black gaps beneath sparse needle-like blades, an empty dark midground bald zone, missing seedheads/straw litter, noisy cloud edges, and two smooth white CG spheres, keeping it firmly in synthetic 3D demo territory."
+        }
+      ],
+      "specificQuestions": [
+        {
+          "question": "Under 10° grazing sunlight, does backlit blade subsurface translucency read with warm golden rim luminosity without crushing the lower canopy into black?",
+          "score": 2.4,
+          "answer": "Backlit blades acquire warm ochre coloration from `translucency()` in `packages/grass/src/material.ts`, but `rootAO` (`0.34`) combined with `createGroundMaterial` `aoNode` (`0.26`) crushes the understory and inter-clump gaps into near-black instead of warm sunlit dry straw bounce."
+        },
+        {
+          "question": "Does the golden savanna grass maintain a natural multi-scale transition from close-up culms and litter into the midground and tree line?",
+          "score": 2,
+          "answer": "No. `presets.goldenSavanna` starts at `density: 26` and `DEFAULTS.lods` drops density to `0.28` at `28 m` while `heightTaper` shrinks blades to `0.38`, creating a wide, bare dark-brown midground gap (`18–55 m`) before the woodland."
+        },
+        {
+          "question": "Do botanical silhouettes (seedheads, culm droop, and dry straw variation) and foreground props preserve savanna realism?",
+          "score": 2.1,
+          "answer": "All blades share the same pointed strip silhouette (`createBladeGeometry`) with no feathery savanna panicles or matted dead litter, and the two untextured white spheres (`balls` in `example/grass/vanilla/vanilla.ts`) visibly read as synthetic CG test objects."
+        }
+      ],
+      "summary": "Golden savanna grass shows warm directional palette harmony and believable foreground wind-swept curvature under 10° sun, scoring 25.2/50 overall. Major realism blockers are pitch-black crushed ground/root AO between sparse foreground clumps, an abrupt midground LOD bald zone (`18–55 m`) caused by low base density and aggressive distance thinning, uniform needle-strip blades lacking savanna seedheads and bright grazing rim scatter, stippled cloud edges, and two bare white CG spheres.",
+      "defectsObserved": [
+        "Foreground understory and ground visible between clumps are crushed nearly pitch-black (`aoNode` 0.26 in `createGroundMaterial` + `rootAO` 0.34 in `createGrassMaterial`).",
+        "Abrupt midground bald band (`~18–55 m`) of dark brown terrain before the trees due to `goldenSavanna` `density: 26`, `DEFAULTS.lods` dropping to `0.28` at `28 m`, and `heightTaper` scaling down to `0.38`.",
+        "Foreground blades show sub-pixel diagonal aliasing against the dark ground and lack feathery savanna seedheads/panicles or matted dry straw litter.",
+        "Two smooth, untextured bright white `SphereGeometry` balls (`example/grass/vanilla/vanilla.ts`) sit inside the grass as obvious CG test primitives.",
+        "Volumetric clouds display speckled/stippled dithered borders (upper right and left horizon), and faint horizontal utility wires appear behind the far-left pines."
+      ]
+    }
+  },
+  "suggestions": [
+    {
+      "id": "sugg-grass-ed18c2e994",
+      "shotId": "grass/env-golden-savanna",
+      "title": "Lift understory straw bounce, soften ground AO, and blend meadow carpet earlier",
+      "category": "material",
+      "targetFiles": [
+        "example/shared/shared.ts",
+        "packages/grass/src/material.ts"
+      ],
+      "description": "Gaps between foreground blades and the 18–55 m midground read as a pitch-black/dark-mud void because `createGroundMaterial` uses dark `loam`/`thatch` multiplied by `aoNode = 0.26` until `farBlend = smoothstep(22, 95, distToCam)`, while `createGrassMaterial` multiplies blade bases by `rootAO = 0.34`.",
+      "codebaseChange": "In `example/shared/shared.ts` (`createGroundMaterial`), lighten `thatch` and `warmSoil` with directional straw-litter noise tinted toward `u.baseColor`/`u.tipColor`, pull `farBlend` inward to `smoothstep(8, 38, distToCam)`, and raise `material.aoNode` minimum from `0.26` to `0.52` (ramping to `0.86` with `farBlend`). In `packages/grass/src/material.ts` (`albedo` and `translucency`), raise `rootAO` floor from `0.34` to `0.50` and add soft warm sky/ground bounce into `wrapExcess` so shaded clump bases retain golden straw warmth.",
+      "expectedBenefit": 9,
+      "effort": 2,
+      "proposedByModels": [
+        "gemini-4-neon"
+      ],
+      "firstSeenRound": "round-001",
+      "lastSeenRound": "round-001",
+      "lastUpdated": "2026-12-07T05:25:28.750Z",
+      "seenCount": 1,
+      "status": "open",
+      "rank": 104,
+      "fileGroup": null,
+      "implementedInCommit": null,
+      "mergedIntoId": null
+    },
+    {
+      "id": "sugg-grass-f05bb5bd19",
+      "shotId": "grass/env-golden-savanna",
+      "title": "Increase goldenSavanna density and extend LOD retention across the midground",
+      "category": "geometry",
+      "targetFiles": [
+        "packages/grass/src/grass-settings.ts",
+        "packages/grass/src/material.ts",
+        "packages/grass/src/presets.ts"
+      ],
+      "description": "At `density: 26`, `DEFAULTS.lods` (`10 / 28 / 65 / 130 m`) thins grass to ~7 short blades/m² by `28 m`, exposing bare terrain across the midground before reaching the distant trees.",
+      "codebaseChange": "In `packages/grass/src/presets.ts` (`presets.goldenSavanna`), raise `density` from `26` to `52`, narrow `bladeWidth` from `0.045` to `0.032` for finer culms, and raise `colorVariation` (`0.26`) and `patchiness` (`0.55`). In `packages/grass/src/grass-settings.ts` (`DEFAULTS.lods`) and `packages/grass/src/material.ts`, push LOD distances out (e.g. `14 / 38 / 80 / 150 m` with densities `1 / 0.42 / 0.16 / 0.04`) and lift `heightTaper` floor from `0.38` to `0.62` while blending distant blade tips toward the sunlit meadow average.",
+      "expectedBenefit": 8,
+      "effort": 2,
+      "proposedByModels": [
+        "gemini-4-neon"
+      ],
+      "firstSeenRound": "round-001",
+      "lastSeenRound": "round-001",
+      "lastUpdated": "2026-12-07T05:25:28.750Z",
+      "seenCount": 1,
+      "status": "open",
+      "rank": 195,
+      "fileGroup": null,
+      "implementedInCommit": null,
+      "mergedIntoId": null
+    },
+    {
+      "id": "sugg-grass-6f100af9b4",
+      "shotId": "grass/env-golden-savanna",
+      "title": "Add procedural grass panicle seedheads and Fresnel rim scatter under low sun",
+      "category": "shader",
+      "targetFiles": [
+        "packages/grass/src/grass-geometry.ts",
+        "packages/grass/src/material.ts"
+      ],
+      "description": "Every blade tapers uniformly to a sharp green-style strip point without the wispy golden seedheads and luminous backlit grazing halo characteristic of 1 m tall savanna grass in 10° sunlight.",
+      "codebaseChange": "In `packages/grass/src/material.ts`, use `seed` to flag ~22% of tall blades (`t > 0.72`) as seed-bearing culms: modulate `width` in `position` with multi-lobed spikelet swells above `t = 0.72`, break silhouette alpha/albedo in `albedo` into pale warm `#f7e6ad` chaff/awn flecks, and add a view-grazing Fresnel factor (`pow(1 - abs(dot(worldN, viewDir)), 2.2)`) into `translucency()` weighted toward `t > 0.45` so low-sun backlit plumes glow naturally.",
+      "expectedBenefit": 8,
+      "effort": 3,
+      "proposedByModels": [
+        "gemini-4-neon"
+      ],
+      "firstSeenRound": "round-001",
+      "lastSeenRound": "round-001",
+      "lastUpdated": "2026-12-07T05:25:28.750Z",
+      "seenCount": 1,
+      "status": "open",
+      "rank": 196,
+      "fileGroup": null,
+      "implementedInCommit": null,
+      "mergedIntoId": null
+    },
+    {
+      "id": "sugg-grass-15617a236f",
+      "shotId": "grass/env-golden-savanna",
+      "title": "Add foreground savanna clutter and replace stark white spheres with weathered boulders",
+      "category": "scene-detail",
+      "targetFiles": [
+        "example/grass/vanilla/vanilla.ts",
+        "example/shared/demo-world.ts"
+      ],
+      "description": "`clearRadius: 42` strips secondary ground rocks and scrub around the camera, while the two smooth `#f4f4f0` spheres (`balls`) break photographic believability.",
+      "codebaseChange": "In `example/grass/vanilla/vanilla.ts`, replace the smooth white `#f4f4f0` material on `balls` with a mottled procedural rock/weathered-boulder node material (or disable/tumble weathered stones cleanly via URL/preset mode), and use a path-scoped `exclude` callback in `createDemoWorld` (from `example/shared/demo-world.ts`) instead of `clearRadius: 42` so low `rock`, `boulder`, and dry `shrub` layers populate the midground and clearing edges naturally.",
+      "expectedBenefit": 7,
+      "effort": 2,
+      "proposedByModels": [
+        "gemini-4-neon"
+      ],
+      "firstSeenRound": "round-001",
+      "lastSeenRound": "round-001",
+      "lastUpdated": "2026-12-07T05:25:28.750Z",
+      "seenCount": 1,
+      "status": "open",
+      "rank": 248,
+      "fileGroup": null,
+      "implementedInCommit": null,
+      "mergedIntoId": null
+    }
+  ]
+}

@@ -3,10 +3,10 @@
 Tickets that do not belong to one published package. Flat, no milestone grouping.
 
 - [01: Screen-space reflections with sky fallback](issues/01-screen-space-reflections-with-sky-fallback.md)
-- [02: Volumetric atmosphere and clouds](issues/02-volumetric-atmosphere-and-clouds.md)
+- [02: Volumetric atmosphere and clouds](issues/02-volumetric-atmosphere-and-clouds.md) — resolved
 - [03: Seamless LOD swaps](issues/03-seamless-lod-swaps.md)
-- [04: Seabed depth shading](issues/04-seabed-depth-shading.md)
-- [05: Aerial-range ground detail](issues/05-aerial-range-ground-detail.md)
+- [04: Seabed depth shading](issues/04-seabed-depth-shading.md) — resolved
+- [05: Aerial-range ground detail](issues/05-aerial-range-ground-detail.md) — resolved
 - [06: Inland water via Rivers and Lakes](issues/06-inland-water-via-rivers-and-lakes.md)
 - [07: Particles exported API is documented and honest](issues/07-particles-exported-api-documented-and-honest.md)
 - [08: One R3F wrapper lifecycle hook](issues/08-one-r3f-wrapper-lifecycle-hook.md)
@@ -17,9 +17,62 @@ Tickets that do not belong to one published package. Flat, no milestone grouping
 - [13: Rule: generation is never random — seeded and procedural, but looks random](issues/13-rule-generation-is-never-random-seeded-and-procedural-but-lo.md)
 - [14: Rule: optimized instancing and buffer geometry wherever possible](issues/14-rule-optimized-instancing-and-buffer-geometry-wherever-possi.md)
 - [15: Epic: Houdini-style ragdoll + MoGraph/Mixamo animation hybrid for crowd agents](issues/15-epic-houdini-style-ragdoll-mograph-mixamo-animation-hybrid-f.md)
-- [16: Ragdoll joint limits and motors (threejs-ragdoll)](issues/16-ragdoll-joint-limits-and-motors-threejs-ragdoll.md)
-- [17: States, triggers and blending (threejs-character)](issues/17-states-triggers-and-blending-threejs-character.md)
-- [18: Crowds of agents (threejs-crowd)](issues/18-crowds-of-agents-threejs-crowd.md)
+- [16: Ragdoll joint limits and motors (threejs-ragdoll)](issues/16-ragdoll-joint-limits-and-motors-threejs-ragdoll.md) — resolved
+- [17: States, triggers and blending (threejs-character)](issues/17-states-triggers-and-blending-threejs-character.md) — resolved
+- [18: Crowds of agents (threejs-crowd)](issues/18-crowds-of-agents-threejs-crowd.md) — in-progress (far LOD split to 84)
 - [19: Rule: no jaggies or sparkle — procedural AA (fwidth), smooth state fields, anisotropic filtering, Earth-like palettes](issues/19-rule-no-jaggies-or-sparkle-procedural-aa-fwidth-smooth-state.md)
 - [20: threejs-photoreal: shared render pipeline with the three.js equivalents of Blender's realism settings](issues/20-threejs-photoreal-shared-render-pipeline-with-the-three-js-e.md)
 - [21: React component nits found while building the R3F sandboxes (#65)](issues/21-react-component-nits-found-while-building-the-r3f-sandboxes.md)
+- [28: Rebalance shared outdoor IBL, exposure, shadow range, sun-aware aerial haze & ground in example/shared](issues/28-shared-outdoor-environment-ibl-exposure-shadows-aerial-haze-and-ground.md) — P0 · Wave 1 · done
+- [29: Complete demo index with particles & MPM sandboxes, activate world.html card & lighten OG scrim](issues/29-complete-demo-index-with-particles-mpm-demos-and-refresh-og-mosaic.md) — P0 · Wave 2
+- [30: Recapture clean chrome-free landing & OG screenshots across all upgraded demos](issues/30-recapture-chrome-free-landing-media-across-all-upgraded-demos.md) — P2 · Wave 3
+- [63: Forests — distance-LOD forest cover, creeks, corridors and flora diversity](issues/63-forests-distance-lod-forest-cover-creeks-corridors-and-flora-diversity.md) — mapped: [map.md](map.md)
+- [64: Research: how to render forests from ground to orbit](issues/64-research-far-field-forest-representation.md) — map · AFK · resolved
+- [65: Task: forest baseline — reference shots, fps and per-tier cost](issues/65-task-forest-baseline-shots-and-cost.md) — map · AFK · resolved
+- [66: Prototype: far-field forest look](issues/66-prototype-far-field-forest-look.md) — map · HITL · resolved
+- [67: Grilling: where forests grow and how dense](issues/67-grilling-forest-cover-rules.md) — map · HITL · resolved
+- [68: Grilling: road and power-line corridors through forest](issues/68-grilling-road-and-power-line-corridors.md) — map · HITL · resolved
+- [69: Research: creek networks in infinite and planet worlds](issues/69-research-creek-networks-in-infinite-worlds.md) — map · AFK · resolved
+- [70: Grilling: which shrubs and plants to add](issues/70-grilling-shrub-and-plant-diversity.md) — map · HITL · resolved
+- [71: Scene `onBeforeRender` hook chains drop or resurrect siblings when disposed out of order](issues/71-scene-onbeforerender-hook-chains-break-on-non-lifo-dispose.md) — resolved
+- [72: Grilling: creek character — ponds, dry washes and the river hand-off](issues/72-grilling-creek-character-ponds-washes-and-rivers.md) — map · HITL · resolved
+- [73: Grilling: clearings around settlements and farms](issues/73-grilling-clearings-around-settlements-and-farms.md) — map · HITL · resolved
+- [74: Research: streaming and build budget for forests and the settlement network](issues/74-research-streaming-and-build-budget-for-forests-and-networks.md) — map · AFK · resolved
+- [75: Grilling: moving the worldgen gallery onto the shared world path](issues/75-grilling-gallery-migration-onto-the-shared-world.md) — map · HITL · resolved
+- [76: Grilling: settlement network built in tiles — populations and road shape](issues/76-grilling-settlement-network-in-tiles.md) — map · HITL · resolved
+- [77: Ragdoll colliders beyond the heightfield (props, trees, other ragdolls)](issues/77-ragdoll-colliders-beyond-the-heightfield.md) — resolved
+- [78: Ragdoll landing page and demo thumbnail](issues/78-ragdoll-landing-page-and-thumbnail.md) — resolved
+- [79: Gallery and world pages cost ~2× the GPU time on WebGPU that they cost on WebGL](issues/79-gallery-and-world-pages-cost-2x-gpu-on-webgpu.md) — resolved
+- [80: `scripts/photorealism/capture.mjs` returns black frames for the vehicles scene on WebGPU](issues/80-photorealism-capture-returns-black-frames-on-webgpu.md) — resolved
+- [81: threejs-character: retargeting, partial ragdoll, foot IK and effector layers](issues/81-character-retargeting-partial-ragdoll-foot-ik-effectors.md) — needs-triage
+- [82: Character landing page and demo thumbnail](issues/82-character-landing-page-and-thumbnail.md) — resolved
+- [83: Other WebGPU pages force logarithmic depth and lose early-Z](issues/83-other-webgpu-pages-force-logarithmic-depth-and-lose-early-z.md) — resolved
+- [84: Crowd far LOD from baked bone-matrix textures](issues/84-crowd-far-lod-baked-bone-matrix-textures.md) — resolved
+- [85: Crowd landing page and demo thumbnail](issues/85-crowd-landing-page-and-thumbnail.md) — resolved
+- [86: Cache the sculpted livestock meshes between world builds](issues/86-cache-sculpted-livestock-meshes.md) — resolved
+- [87: Crop generators for every biome's farmland mix](issues/87-biome-farmland-crop-generators.md) — resolved
+- [88: Ragdoll, character and crowd R3F demos draw the planet terrain overhead and black ground](issues/88-ragdoll-character-crowd-r3f-demos-render-terrain-overhead.md) — resolved
+- [89: Ragdoll human body and fantasy clothing](issues/89-ragdoll-human-body-and-fantasy-clothing.md) — resolved
+- [90: Water's scene-depth copy fails under reversed depth inside a RenderPipeline](issues/90-water-scene-depth-copy-fails-under-reversed-depth-in-a-render-pipeline.md) — needs-triage
+- [91: Grilling: altitude hand-off on the planet (10 km to orbit, cube-face edges, radial up)](issues/91-grilling-altitude-handoff-on-planet.md) — map · HITL
+- [92: Grilling: lighting, haze, snow and night on distant forest tiers](issues/92-grilling-lighting-and-weather-on-distant-forest.md) — map · HITL
+- [93: Grilling: forest verification shot list, perf gates and landing media refresh](issues/93-grilling-forest-verification-shots-and-media.md) — map · HITL
+- [99: Finish consolidating the options deep merge](issues/99-finish-consolidating-the-deep-merge.md) — open
+- [100: Dev dependency security advisories](issues/100-dev-dependency-security-advisories.md) — open
+- [126: Edge, riparian and dry flora](issues/126-edge-riparian-dry-flora.md) — resolved
+- [131: WebGPU demo-world pages draw nothing: multisampled depth binding](issues/131-webgpu-demo-world-pages-draw-nothing-multisampled-depth-binding.md) — done
+- [134: GD building demos fail on Pages and in every checkout but the main one](issues/134-gd-building-demo-fails-outside-the-main-checkout.md) — resolved
+- [135: Crowd demo reported broken, not reproduced](issues/135-crowd-demo-reported-broken.md) — needs-info
+- [136: Forest gate exits 1 with no message when its GPU lock wait times out](issues/136-forest-gate-exits-silently-when-the-gpu-lock-wait-times-out.md) — ready-for-agent
+- [137: Far flora impostors read fuller than the meshes they replace](issues/137-far-flora-impostors-read-fuller-than-their-meshes.md) — needs-triage
+- [138: Place understory and forest-floor flora on the forest pages by canopy light](issues/138-place-understory-by-canopy-light.md) — resolved
+- [139: Near forest-floor pieces: fallen branches, cones and leaf clumps](issues/139-near-forest-floor-pieces.md) — needs-triage
+- [142: `?cam=` and `setCamera` misplace the camera on SurfaceControls pages](issues/142-cam-param-misplaces-surface-controls-camera.md) — resolved
+- [144: Pages build fails on a scatter doc link to an unexported function](issues/144-pages-build-fails-on-a-scatter-typedoc-link.md) — resolved
+- [146: CI fails on main: format drift in trees materials.ts](issues/146-ci-fails-on-a-trees-format-drift.md) — resolved
+- [145: Gallery runs slower when nothing is uploaded per frame (main thread waits in `setIndexBuffer`)](issues/145-gallery-slower-when-nothing-uploads-per-frame.md) — needs-triage
+- [147: Distant creek ribbons break into dashes](issues/147-distant-creek-ribbons-break-into-dashes.md) — ready-for-human
+- [148: Understory by canopy light on createDemoWorld and the world showcase](issues/148-understory-on-demo-world-and-showcase.md) — needs-triage
+- [151: Grass and sedge show under the pond water at pond margins](issues/151-flora-shows-under-pond-water-at-margins.md) — needs-triage
+- [155: The GPU lock stays held by a job's leftover Vite](issues/155-gpu-lock-held-by-a-leftover-vite.md) — needs-triage
+- [156: Timing-budget tests fail `npm test` under machine load](issues/156-timing-budget-tests-fail-npm-test-under-load.md) — needs-triage

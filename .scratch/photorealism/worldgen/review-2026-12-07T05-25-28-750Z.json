@@ -1,0 +1,234 @@
+{
+  "shotId": "worldgen/env-world-coastal",
+  "pkg": "worldgen",
+  "scene": "world.html",
+  "url": "world.html",
+  "kind": "environment",
+  "subject": "Combined world coastal overlook integrating terrain, ocean, rivers, forests, grass, fauna, and sky",
+  "sourceFiles": [
+    "packages/worldgen/src/index.ts",
+    "packages/worldgen/src/blender.ts",
+    "example/worldgen/vanilla/world.ts",
+    "example/worldgen/vanilla/gallery.ts",
+    "example/shared/demo-world.ts"
+  ],
+  "roundId": "round-001",
+  "timestamp": "2026-12-07T05:25:28.750Z",
+  "reviewTimestamp": "2026-12-07T05-25-28-750Z",
+  "photo": "review-2026-12-07T05-25-28-750Z-photo.jpg",
+  "averageScoreOutOf50": 24,
+  "reviewsByModel": {
+    "gemini-4-neon": {
+      "model": "gemini-4-neon",
+      "timestamp": "2026-12-07T05:25:28.750Z",
+      "scoreOutOf50": 24,
+      "maxScore": 50,
+      "percent": 48,
+      "questions": [
+        {
+          "id": "lighting_contrast_shadow",
+          "factor": "Lighting & Shadow Contrast",
+          "maxScore": 5,
+          "score": 2,
+          "rationale": "Sunlight illuminates the coastal trees and bay, but because world.ts calls s.sky.follow(s.controls.target) where sites.coastal places the target 140 m out over open ocean while sun.shadow.camera is ±90 m, the entire foreground grassy bluff and shrubs sit outside the shadow frustum—leaving foreground shrubs completely unshadowed and flatly lit."
+        },
+        {
+          "id": "grounding_contact_shadows",
+          "factor": "Grounding & Contact AO",
+          "maxScore": 5,
+          "score": 2.2,
+          "rationale": "Shoreline tree trunks meet the sand/grass without hovering and water shoreline foam hugs the beach cleanly. However, foreground shrubs in the meadow cast zero shadow and lack base AO/grass thinning, making them look like floating olive sponges, and a small coastal palm left of center sprouts right inside the surf edge."
+        },
+        {
+          "id": "material_pbr_response",
+          "factor": "PBR Material Differentiation",
+          "maxScore": 5,
+          "score": 2.8,
+          "rationale": "Bay water exhibits convincing Fresnel sky reflection and shallow Beer–Lambert turquoise absorption, and foreground grass blades show matte-to-waxy shading. Yet the bay reflects a coarse 64 px sky cubemap into broad oily wave bands, beach sand lacks a wet-shoreline specular darkening band, and terrain past the 85 m grass cutoff reads smooth and uniform."
+        },
+        {
+          "id": "micro_detail_texture_scale",
+          "factor": "Micro-Detail & Texture Scale",
+          "maxScore": 5,
+          "score": 2.6,
+          "rationale": "Close-up grass blades and the lacy white shoreline foam read at credible real-world scale, and tree bark shows dark vertical contrast. Past the 85 m WebGL grass radius, on the dry beach, and on distant mountain ridges, surface micro-texture collapses into flat smooth shading, while foreground shrubs read as soft cotton-like puffs."
+        },
+        {
+          "id": "geometry_silhouette_proportions",
+          "factor": "Geometry & Silhouette Fidelity",
+          "maxScore": 5,
+          "score": 3.1,
+          "rationale": "The coastal deciduous trees have strong, organic trunk-to-limb proportions and natural sky gaps through their crowns, and foreground grass blades bend with realistic droop. By contrast, foreground shrubs appear as soft spherical blobs lacking woody twig definition, and distant mountain ridges are smooth low-poly cones."
+        },
+        {
+          "id": "anti_tiling_artifact_freedom",
+          "factor": "Anti-Tiling & Artifact Freedom",
+          "maxScore": 5,
+          "score": 1.4,
+          "rationale": "Severe rendering artifact in the sky: clouds appear as giant rectilinear, stair-stepped pixelated blocks with coarse stippled edges—driven by passing J2000 state.time (~8.38e8 s) directly into Clouds.update's u.wind (quantizing float32 texture3D UVs by multiple texels) plus an overlapping WeatherClouds sphere without setOrigin. Additionally, the bay shows repeating horizontal wave bands."
+        },
+        {
+          "id": "atmosphere_sky_depth",
+          "factor": "Atmosphere & Aerial Depth",
+          "maxScore": 5,
+          "score": 2.2,
+          "rationale": "Cool atmospheric haze separates the coastal bay from distant mountain headlands cleanly. However, the badly quantized rectangular cloud blocks sitting mid-sky and behind the horizon mountains completely shatter sky believability."
+        },
+        {
+          "id": "color_albedo_tonemapping",
+          "factor": "Natural Albedos & Tonemapping",
+          "maxScore": 5,
+          "score": 3.1,
+          "rationale": "AgX tonemapping keeps sky, grass, trees, and water naturally balanced with believable muted greens and warm sand without neon clipping, though the beach sand and distant mid-ground grass terrain read slightly monochromatic."
+        },
+        {
+          "id": "scene_density_composition",
+          "factor": "Scene Detail Density & Transitions",
+          "maxScore": 5,
+          "score": 2.4,
+          "rationale": "Nice coastal composition layering grass bluff, shrubs, coastal trees, beach, and distant bay/mountains. However, the razor-straight grass-to-sand contour looks synthetic, and the shore/meadow lacks boulders, pebbles, driftwood, coastal reeds, wildflowers, or rock outcrops."
+        },
+        {
+          "id": "photographic_plausibility",
+          "factor": "Overall Photographic Plausibility",
+          "maxScore": 5,
+          "score": 2.2,
+          "rationale": "Despite natural-looking coastal trees and dense foreground grass, the blatantly blocky/pixelated clouds in the sky, shadowless floating foreground shrubs, banded bay reflections, and abrupt mid-range grass cutoff mark it immediately as synthetic CG."
+        }
+      ],
+      "specificQuestions": [
+        {
+          "question": "What causes the giant rectilinear pixelated blocks in the clouds and how well do clouds integrate with the coastal sky?",
+          "score": 1,
+          "answer": "Severely broken (1.0): in packages/sky/src/clouds.ts, Clouds.update multiplies o.wind by J2000 state.time (~8.38e8 s), pushing u.wind to ~628,407 and sampleDetail(q.mul(3.1)) UVs near 2e6 where float32 ULP quantization snaps texture3D lookups across 8–16 texels of the 64^3 volume into orthogonal voxel blocks with IGN stippled borders—further compounded by world.ts mounting an overlapping WeatherClouds shell without calling setOrigin."
+        },
+        {
+          "question": "Are foreground shrubs, coastal trees, and grass properly grounded by directional shadows and shoreline placement rules?",
+          "score": 2,
+          "answer": "No: findSurfaceSites aims coastal controls.target 140 m out in the bay and s.sky.follow(s.controls.target) centers the ±90 m shadow frustum over open water, leaving foreground shrubs completely unshadowed and floating visually, while biomeDensity omits a seaLevel check so a coastal palm spawns directly in the surf."
+        },
+        {
+          "question": "How realistic are the ocean surface reflections and the land-to-beach coastal transition?",
+          "score": 2.4,
+          "answer": "Mixed: shoreline foam lacing is credible, but the mid-bay shows repeating dark/light horizontal wave stripes from broad Gerstner swells reflecting the 64 px sky environment, and the grass-to-sand boundary forms an unnaturally clean elevation line with zero rocks, pebbles, or wet-sand specular falloff."
+        }
+      ],
+      "summary": "24.0 / 50 — Promising coastal layout with natural deciduous tree silhouettes, dense foreground grass, and clean shoreline foam, severely undermined by float32-quantized blocky/pixelated sky clouds (J2000 time overflowing texture3D UVs + un-anchored WeatherClouds), missing foreground shadows (shadow camera follows controls.target 140 m out over the ocean), a palm spawning in the surf, and banded bay wave reflections.",
+      "defectsObserved": [
+        "Center-top and horizon clouds render as giant rectilinear pixelated voxel blocks with coarse IGN stipple dots along their boundaries.",
+        "Foreground shrubs and coastal trees cast virtually no visible shadows onto the grass or beach because the ±90 m shadow frustum is centered at controls.target 140 m out over the water.",
+        "A small palm tree left of center sits directly inside the shoreline surf due to biomeDensity ignoring world.options.seaLevel.",
+        "Mid-bay ocean surface displays repetitive horizontal dark-navy and pale-silver wave stripes.",
+        "Grass ends abruptly at 85 m (WebGL2 maxDistance) and along a straight height contour above the tan sand, with no beach rocks, driftwood, wet-sand speculars, or meadow wildflowers.",
+        "Foreground shrubs look like soft amorphous olive cotton balls with no visible interior stems or ground contact AO."
+      ]
+    }
+  },
+  "suggestions": [
+    {
+      "id": "sugg-worldgen-04d9ea6007",
+      "shotId": "worldgen/env-world-coastal",
+      "title": "Wrap cloud wind UVs per texture tile period to eliminate float32 voxel blockiness and remove redundant WeatherClouds in surface view",
+      "category": "shader",
+      "targetFiles": [
+        "example/worldgen/vanilla/world.ts",
+        "packages/sky/src/clouds.ts"
+      ],
+      "description": "Clouds.update passes J2000 state.time (~8.38e8 s) un-wrapped into u.wind (~628,407), quantizing float32 texture3D UVs in sampleMacro/sampleDetail into giant rectangular voxel blocks, while world.ts also draws an overlapping WeatherClouds sphere without calling setOrigin.",
+      "codebaseChange": "In packages/sky/src/clouds.ts (Clouds.update and cloudColorNode), wrap each wind component modulo the shared rational period of sampleMacro (0.42) and sampleDetail (3.1)—for example wrapping u.wind modulo 50 (since 50*0.42 = 21 and 50*3.1 = 155 are exact integers) or passing wrapped macroWind/detailWind uniforms in [0, 1) and keeping u.offset within [0, 50) so all texture3D UVs stay small and float32-exact. Also increase CLOUD_NOISE_SIZE or smooth stepJitter dithering. In example/worldgen/vanilla/world.ts (createSurfaceRuntime), disable or remove WeatherClouds in surface mode (or call clouds.setOrigin(world.frame.origin) and only enable it for high-altitude/orbit storm decks) so it never double-draws over Sky.clouds.",
+      "expectedBenefit": 10,
+      "effort": 2,
+      "proposedByModels": [
+        "gemini-4-neon"
+      ],
+      "firstSeenRound": "round-001",
+      "lastSeenRound": "round-001",
+      "lastUpdated": "2026-12-07T07:20:46.963Z",
+      "seenCount": 1,
+      "status": "done",
+      "rank": 37,
+      "fileGroup": null,
+      "implementedInCommit": null,
+      "mergedIntoId": null,
+      "implementedInRound": "round-002"
+    },
+    {
+      "id": "sugg-worldgen-62fddf992f",
+      "shotId": "worldgen/env-world-coastal",
+      "title": "Center directional shadow frustum near camera-foreground vista rather than distant ocean target",
+      "category": "lighting",
+      "targetFiles": [
+        "example/worldgen/vanilla/world.ts"
+      ],
+      "description": "Because findSurfaceSites sets coastal controls.target 140 m offshore and loop calls s.sky.follow(s.controls.target) with a ±90 m shadow box, every foreground shrub and coastal grass patch lies outside shadow coverage and appears detached.",
+      "codebaseChange": "In example/worldgen/vanilla/world.ts (loop), compute a shadow follow anchor biased toward the camera's forward ground focus—e.g. lerping between s.camera.position and s.controls.target (clamped within ~65 m ahead of the camera)—and widen sky.sun.shadow.camera bounds slightly (e.g. ±115 m at 4096 px or cascaded bias tuning) so foreground shrubs, grass, and coastal trees all cast crisp grounding shadows onto the bluff and beach.",
+      "expectedBenefit": 8,
+      "effort": 2,
+      "proposedByModels": [
+        "gemini-4-neon"
+      ],
+      "firstSeenRound": "round-001",
+      "lastSeenRound": "round-001",
+      "lastUpdated": "2026-12-07T05:25:28.750Z",
+      "seenCount": 1,
+      "status": "open",
+      "rank": 172,
+      "fileGroup": null,
+      "implementedInCommit": null,
+      "mergedIntoId": null
+    },
+    {
+      "id": "sugg-worldgen-131f0dff4b",
+      "shotId": "worldgen/env-world-coastal",
+      "title": "Fix coastal seaLevel scatter check, break up the sand-to-grass contour, and add rocks/shrub twig detail",
+      "category": "scene-detail",
+      "targetFiles": [
+        "example/worldgen/vanilla/world.ts",
+        "packages/biomes/src/biomes.ts",
+        "packages/biomes/src/terrain-material.ts"
+      ],
+      "description": "A coastal palm spawns in the surf because biomeDensity omits the seaLevel check used by grassTerrain; grass abruptly ends along a uniform contour and at 85 m, leaving sterile sand and flat mid-ground terrain; shrubs read as fuzzy cotton puffs.",
+      "codebaseChange": "In example/worldgen/vanilla/world.ts (biomeDensity), add the same seaLevel guard as grassTerrain (`if (vegSample.elevation < world.options.seaLevel - globeDrop(x, z) + 0.65) return 0` for non-reeds), extend grass maxDistance slightly or match Grass far-LOD meadowAvg albedo to terrain-material ground color, and bump shrub simplifiedDetail or scatter coastal boulders/pebbles/wildflowers/tallGrassTuft. In packages/biomes/src/biomes.ts (coast), increase pebble/boulder coastal scatter and vary coast groundTint. In packages/biomes/src/terrain-material.ts (createTerrainMaterial), widen sandJitter noise and add a wet-swash darkening & low-roughness specular band for aboveSea in [0, 0.35].",
+      "expectedBenefit": 8,
+      "effort": 3,
+      "proposedByModels": [
+        "gemini-4-neon"
+      ],
+      "firstSeenRound": "round-001",
+      "lastSeenRound": "round-001",
+      "lastUpdated": "2026-12-07T05:25:28.750Z",
+      "seenCount": 1,
+      "status": "open",
+      "rank": 175,
+      "fileGroup": null,
+      "implementedInCommit": null,
+      "mergedIntoId": null
+    },
+    {
+      "id": "sugg-worldgen-4af7decefc",
+      "shotId": "worldgen/env-world-coastal",
+      "title": "Break up periodic mid-bay wave stripes and improve grazing water reflection breakup",
+      "category": "shader",
+      "targetFiles": [
+        "packages/water/src/material.ts",
+        "packages/water/src/ocean.ts"
+      ],
+      "description": "Looking across the bay, broad Gerstner swells reflect the 64 px sky cubemap into repeating horizontal dark-blue and silver bands because mid-range capillary normals filter out faster than broad wave slopes.",
+      "codebaseChange": "In packages/water/src/material.ts (createWaterMaterial), apply multi-direction domain distortion and amplitude modulation across the long-wavelength swell octaves (nSwell/nWind/nGust and waveGroup) with anisotropic wind-streak micro-roughness modulation (windRoughFactor) so reflections break up organically across 50–400 m overlooks without shimmering. In packages/water/src/ocean.ts (DEFAULT_OCEAN), widen wave directional spread slightly (from 0.55 to ~0.72) to avoid parallel cross-bay wave banding.",
+      "expectedBenefit": 7,
+      "effort": 3,
+      "proposedByModels": [
+        "gemini-4-neon"
+      ],
+      "firstSeenRound": "round-001",
+      "lastSeenRound": "round-001",
+      "lastUpdated": "2026-12-07T05:25:28.750Z",
+      "seenCount": 1,
+      "status": "open",
+      "rank": 239,
+      "fileGroup": null,
+      "implementedInCommit": null,
+      "mergedIntoId": null
+    }
+  ]
+}

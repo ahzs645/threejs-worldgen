@@ -57,8 +57,8 @@ export interface FishDetail {
   finColumns: number
 }
 
-/** Default {@link FishDetail}: ~600 vertices. */
-export const DEFAULT_FISH_DETAIL: FishDetail = { rings: 20, sides: 12, finColumns: 7 }
+/** Default {@link FishDetail}: ~1,100 vertices with refined snout/jaw/eye silhouette and smooth fin curves. */
+export const DEFAULT_FISH_DETAIL: FishDetail = { rings: 28, sides: 16, finColumns: 10 }
 
 /** Accumulates vertices and triangles. */
 export class MeshBuilder {
@@ -295,14 +295,68 @@ export function fishSection(shape: FishShape, u: number): Section {
     e = shape.peduncle + (1 - shape.peduncle) * (0.5 + 0.5 * Math.cos(Math.PI * t))
   }
   const nose = Math.max(0, 1 - u / a)
+  // Subtle gill-cover cheek fullness around s ≈ 0.22–0.28 and sleeker lateral lip taper at the snout.
+  const cheek = Math.exp(-(((u * B - 0.24) / 0.11) ** 2))
+  const lipTaper = 1 - 0.14 * nose * nose
   return {
     z: 0.5 - u * B,
     y: -shape.mouth.tilt * shape.depth * 0.15 * nose * nose,
     top: shape.depth * shape.back * e,
     bottom: shape.depth * (1 - shape.back) * e,
-    halfWidth: shape.width * 0.5 * e * (1 - 0.5 * smooth(a, 1, u)),
+    halfWidth: shape.width * 0.5 * e * (1 - 0.5 * smooth(a, 1, u)) * (lipTaper + 0.08 * cheek),
     s: u * B
   }
+}
+
+/**
+ * Refines head vertices (mouth cleft/lip contour and subtle orbital socket + corneal bulge) in place
+ * without altering topology so body watertightness is preserved.
+ */
+function sculptHeadFeatures(
+  b: MeshBuilder,
+  bodyVertCount: number,
+  bodyIndexCount: number,
+  shape: FishShape,
+  mouthY: number,
+  eyeZ: number,
+  eyeY: number
+): void {
+  const p = b.position
+  const D = shape.depth
+  const mouthLen = Math.max(shape.mouth.size, 0.015)
+  const eyeR = Math.max(shape.eye.size, 0.005)
+  const lipSigma = Math.max(D * 0.05, 0.006)
+  for (let v = 0; v < bodyVertCount; v++) {
+    const k = v * 3
+    let x = p[k]
+    const y = p[k + 1]
+    let z = p[k + 2]
+    const s = 0.5 - z
+    // Mouth cleft groove + slight lip fullness along the snout without flipping x or pushing past z = 0.5.
+    if (s < mouthLen * 1.45) {
+      const along = Math.max(0, 1 - s / (mouthLen * 1.35))
+      const dy = (y - mouthY) / lipSigma
+      const cleft = Math.exp(-(dy * dy))
+      const lipRing = Math.exp(-((Math.abs(dy) - 1.35) ** 2))
+      const indent = 0.006 * D * along * cleft
+      const lipOut = 0.0025 * D * along * lipRing
+      if (Math.abs(x) > 1e-5) x += Math.sign(x) * Math.max(-Math.abs(x) * 0.35, lipOut - indent)
+      z = Math.min(0.5, z - 0.004 * along * cleft)
+    }
+    // Orbital socket ring + subtle corneal dome bulge on both flanks.
+    if (Math.abs(x) > 1e-5) {
+      const de = Math.hypot(z - eyeZ, y - eyeY) / eyeR
+      if (de < 1.45) {
+        const socket = Math.exp(-(((de - 1.08) / 0.24) ** 2))
+        const cornea = de < 0.95 ? (1 - (de / 0.95) ** 2) ** 1.5 : 0
+        const delta = (0.065 * cornea - 0.02 * socket) * eyeR
+        if (Math.abs(x) + delta > 1e-5) x += Math.sign(x) * delta
+      }
+    }
+    p[k] = x
+    p[k + 2] = z
+  }
+  b.smoothNormals(0, bodyVertCount, 0, bodyIndexCount)
 }
 
 /** Builds a fish mesh from a {@link FishShape}. Total length is 1 (nose z = 0.5, tail tip z = −0.5). */
@@ -312,14 +366,23 @@ export function buildFishMesh(shape: FishShape, detail: FishDetail = DEFAULT_FIS
   const sh = { ...shape, bodyLength: B }
   const sec = (u: number) => fishSection(sh, u)
   const bodyIndexCount = loftBody(b, sec, Math.max(4, detail.rings), Math.max(4, detail.sides), shape.squareness)
+  const bodyVertCount = b.position.length / 3
   const D = shape.depth
+  const eyeSec = sec(Math.min(1, shape.eye.position / B))
+  const eh = Math.max(-0.95, Math.min(0.95, shape.eye.height))
+  const eyeZ = 0.5 - shape.eye.position
+  const eyeY = eyeSec.y + eh * (eh >= 0 ? eyeSec.top : eyeSec.bottom)
+  const mouthY = sec(0).y + shape.mouth.tilt * D * 0.2
+  sculptHeadFeatures(b, bodyVertCount, bodyIndexCount, sh, mouthY, eyeZ, eyeY)
+
   const K = Math.max(3, detail.finColumns)
+  const FIN_ROWS = 4
 
   // Median fins: on the back (dorsal) or belly (anal), rooted a little inside the body.
   const median = (fin: { start: number; length: number; height: number; sweep: number }, up: 1 | -1) => {
     if (fin.length <= 0 || fin.height <= 0) return
     b.sheet(
-      3,
+      FIN_ROWS,
       K,
       (r, c) => {
         const v = c / (K - 1)
@@ -327,7 +390,7 @@ export function buildFishMesh(shape: FishShape, detail: FishDetail = DEFAULT_FIS
         const q = sec(s / B)
         const rootY = q.y + up * (up > 0 ? q.top : q.bottom) * 0.8
         const h = fin.height * Math.sin(Math.PI * v) ** 0.6 * (1.15 - 0.3 * v)
-        const t = r / 2
+        const t = r / (FIN_ROWS - 1)
         return [0, rootY + up * h * t, 0.5 - s - fin.sweep * h * t]
       },
       [1, 0, 0],
@@ -356,7 +419,7 @@ export function buildFishMesh(shape: FishShape, detail: FishDetail = DEFAULT_FIS
         const rootA = 0.25 * fin.size * v
         const ea = rad * Math.cos(phi) + rootA * 0.3,
           eb = rad * Math.sin(phi)
-        const t = r / 2
+        const t = r / (FIN_ROWS - 1)
         const a = rootA + (ea - rootA) * t,
           bb = eb * t
         return [px + back[0] * a + out[0] * bb, py + back[1] * a + out[1] * bb, pz + back[2] * a + out[2] * bb]
@@ -366,7 +429,7 @@ export function buildFishMesh(shape: FishShape, detail: FishDetail = DEFAULT_FIS
         back[2] * out[0] - back[0] * out[2],
         back[0] * out[1] - back[1] * out[0]
       ]
-      b.sheet(3, K, point, n, PART.paired, D)
+      b.sheet(FIN_ROWS, K, point, n, PART.paired, D)
     }
   }
   paired(shape.pectoral)
@@ -392,14 +455,14 @@ export function buildFishMesh(shape: FishShape, detail: FishDetail = DEFAULT_FIS
     }
   }
   b.sheet(
-    3,
+    FIN_ROWS,
     T,
     (r, c) => {
       const v = (c / (T - 1)) * 2 - 1
       const rootY = end.y + (v >= 0 ? v * end.top : v * end.bottom) * 0.9
       const edgeY = end.y + v * tail.height * 0.5 * (v >= 0 ? 1 + tail.asymmetry * 0.3 : 1 - tail.asymmetry * 0.6)
       const edgeZ = zr - Lt * reach(v) * (v < 0 ? 1 - tail.asymmetry * 0.5 : 1)
-      const t = r / 2
+      const t = r / (FIN_ROWS - 1)
       return [0, rootY + (edgeY - rootY) * t, zr + (edgeZ - zr) * t]
     },
     [1, 0, 0],
@@ -408,9 +471,7 @@ export function buildFishMesh(shape: FishShape, detail: FishDetail = DEFAULT_FIS
   )
 
   const data = b.build(bodyIndexCount) as FishMeshData
-  const eyeSec = sec(Math.min(1, shape.eye.position / B))
-  const eh = Math.max(-0.95, Math.min(0.95, shape.eye.height))
-  data.eye = [0.5 - shape.eye.position, eyeSec.y + eh * (eh >= 0 ? eyeSec.top : eyeSec.bottom), shape.eye.size]
-  data.mouth = [sec(0).y + shape.mouth.tilt * D * 0.2, shape.mouth.size]
+  data.eye = [eyeZ, eyeY, shape.eye.size]
+  data.mouth = [mouthY, shape.mouth.size]
   return data
 }

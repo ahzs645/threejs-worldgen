@@ -285,6 +285,22 @@ test('dispose retires geometries and material instead of freeing them synchronou
   mock.timers.reset()
 })
 
+test('update() after dispose() is a no-op: no throw, no tiles or meshes rebuilt (grass #04)', () => {
+  mock.timers.enable({ apis: ['setTimeout'] })
+  const grass = new Grass({ camera: camera(), tileSize: 25, maxDistance: 30 })
+  grass.update(Infinity)
+  assert.ok(grass.object.children.length > 0)
+
+  // The scatter demo disposes on `beforeunload`, but its frame loop keeps calling update() until navigation commits.
+  grass.dispose()
+  assert.doesNotThrow(() => grass.update(Infinity), 'update() after dispose()')
+  assert.doesNotThrow(() => grass.update(Infinity), 'second update() after dispose()')
+  assert.equal(grass.object.children.length, 0, 'no tile meshes rebuilt')
+  assert.equal(grass.stats.tiles, 0)
+  assert.equal(grass.stats.instances, 0)
+  mock.timers.reset()
+})
+
 test('repeated create/dispose cycles free every geometry', () => {
   mock.timers.enable({ apis: ['setTimeout'] })
   const counts: number[] = []

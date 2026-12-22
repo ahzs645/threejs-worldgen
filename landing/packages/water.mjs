@@ -17,8 +17,8 @@ export default {
   thumb: 'water/thumb.jpg',
   thumbAlt: 'Waves breaking on a sandy beach beside a river mouth',
   demos: [
-    { label: 'three.js demo', href: 'water.html' },
-    { label: 'Planet demo', href: 'water.html?planet' }
+    { label: 'three.js demo', href: 'water/vanilla/water.html' },
+    { label: 'Planet demo', href: 'water/vanilla/water.html?planet' }
   ],
   stats: [
     ['1', 'draw call for the sea'],

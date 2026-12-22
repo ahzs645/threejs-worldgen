@@ -1,0 +1,231 @@
+{
+  "shotId": "weathering/env-planet-clouds",
+  "pkg": "weathering",
+  "scene": "weathering/vanilla/weathering.html",
+  "url": "weathering/vanilla/weathering.html",
+  "kind": "environment",
+  "subject": "Planetary weather fronts with cloud deck, cloud shadows, atmosphere limb, and night lights",
+  "sourceFiles": [
+    "packages/weathering/src/weather.ts",
+    "packages/weathering/src/clouds.ts",
+    "packages/weathering/src/atmosphere.ts",
+    "packages/weathering/src/precipitation.ts",
+    "packages/weathering/src/wildfire.ts",
+    "example/weathering/vanilla/weathering.ts"
+  ],
+  "roundId": "round-001",
+  "timestamp": "2026-12-07T05:25:28.750Z",
+  "reviewTimestamp": "2026-12-07T05-25-28-751Z",
+  "photo": "review-2026-12-07T05-25-28-751Z-photo.jpg",
+  "averageScoreOutOf50": 11,
+  "reviewsByModel": {
+    "gemini-4-neon": {
+      "model": "gemini-4-neon",
+      "timestamp": "2026-12-07T05:25:28.750Z",
+      "scoreOutOf50": 11,
+      "maxScore": 50,
+      "percent": 22,
+      "questions": [
+        {
+          "id": "lighting_contrast_shadow",
+          "factor": "Lighting & Shadow Contrast",
+          "maxScore": 5,
+          "score": 1,
+          "rationale": "Illumination across the coastal plain is almost completely flat midday sun (ndotl ~0.90 at origin [-30, -35]), with zero cast cloud shadows, zero terrain self-shadowing, and no twilight terminator or night-side contrast visible."
+        },
+        {
+          "id": "grounding_contact_shadows",
+          "factor": "Grounding & Contact AO",
+          "maxScore": 5,
+          "score": 1,
+          "rationale": "There are no surface rocks, trees, or cloud formations to ground; the sole contact boundary is a rigid, unfeathered tan shoreline band dividing the flat olive terrain from the ocean gradient with zero wave wash or crevice AO."
+        },
+        {
+          "id": "material_pbr_response",
+          "factor": "PBR Material Differentiation",
+          "maxScore": 5,
+          "score": 1,
+          "rationale": "Both the olive landmass and the ocean render like uniform smooth/matte gradient shaders—zero ocean Fresnel reflection or sun glint, zero wet shoreline specular contrast, and no surface roughness variation."
+        },
+        {
+          "id": "micro_detail_texture_scale",
+          "factor": "Micro-Detail & Texture Scale",
+          "maxScore": 5,
+          "score": 0.5,
+          "rationale": "Foreground and midground terrain is an almost featureless blurry olive-brown expanse because detailDistance (220 m) fades out rapidly and no 3D Ocean/Scatter assets load when planet=true, leaving zero grit, ripples, or wave relief."
+        },
+        {
+          "id": "geometry_silhouette_proportions",
+          "factor": "Geometry & Silhouette Fidelity",
+          "maxScore": 5,
+          "score": 1,
+          "rationale": "Only a gently curved sphere horizon and smooth rolling coastal slope are visible; no mountain silhouettes, rocky headlands, volumetric cloud decks, or coastal topography break the primitive spherical arc."
+        },
+        {
+          "id": "anti_tiling_artifact_freedom",
+          "factor": "Anti-Tiling & Artifact Freedom",
+          "maxScore": 5,
+          "score": 2.5,
+          "rationale": "No repeating tile grid or Z-fighting appears, but the razor-sharp cutout edge where the dark-navy ocean meets the pale grey sky and the artificial uniform sandBand strip read clearly as synthetic CG boundaries."
+        },
+        {
+          "id": "atmosphere_sky_depth",
+          "factor": "Atmosphere & Aerial Depth",
+          "maxScore": 5,
+          "score": 1,
+          "rationale": "WeatherAtmosphere.createAerialMaterial fades altFade to zero below 0.55 * H (2420 m), leaving zero atmospheric horizon haze over the ocean and producing a hard unblended horizon cutout against a flat pale-grey sky with no visible Rayleigh limb halo."
+        },
+        {
+          "id": "color_albedo_tonemapping",
+          "factor": "Natural Albedos & Tonemapping",
+          "maxScore": 5,
+          "score": 1.5,
+          "rationale": "Albedos are muddy olive-brown and saturated teal-navy without natural aerial desaturation, sky bounce, or crisp sunlit cloud whites; reads as an ungraded basic shader test rather than filmic Earth imagery."
+        },
+        {
+          "id": "scene_density_composition",
+          "factor": "Scene Detail Density & Transitions",
+          "maxScore": 5,
+          "score": 0.5,
+          "rationale": "The composition completely misses the intended orbital planet subject—trapped ~240 m over an empty coastal shelf with only faint diagonal cloud streaks in the upper-left corner, zero cloud shadows, zero atmosphere limb, and zero night city lights."
+        },
+        {
+          "id": "photographic_plausibility",
+          "factor": "Overall Photographic Plausibility",
+          "maxScore": 5,
+          "score": 1,
+          "rationale": "Reads unmistakably as a bare, untextured procedural sphere/heightfield viewport (anchor 1) and fails to show planetary weather fronts, cloud decks, or orbital atmosphere."
+        }
+      ],
+      "specificQuestions": [
+        {
+          "question": "Does the orbital framing reveal planetary weather fronts, the twilight terminator, and night city lights?",
+          "score": 0.5,
+          "answer": "No. In example/weathering/vanilla/weathering.ts, SurfaceControls defaults to distance=550 m when no ?distance= query parameter is supplied (and catalog.mjs supplies none), leaving the camera ~240 m above a daytime coastal plain (ndotl ~0.90) where planetBlend, orbitalNightFade, and aerialVeil are all inactive."
+        },
+        {
+          "question": "Are cloud decks, cyclonic bands, and ground cloud shadows distinct and volumetrically convincing?",
+          "score": 0.5,
+          "answer": "No. With WeatherClouds positioned at altitude=2200 m above a 240 m camera, only grazing edge streaks appear in the top-left sky; additionally, WeatherClouds.sphereDensity ignores live u.coverage and uses a single 0.009 tangent parallax tap on a 1-shell SphereGeometry."
+        },
+        {
+          "question": "How smoothly does the atmosphere limb and aerial haze integrate the planet horizon into space?",
+          "score": 0.5,
+          "answer": "Poorly. Because WeatherAtmosphere.createAerialMaterial zeroes altFade below 2420 m altitude and createSkyMaterial sits behind depth-tested terrain/ocean, the navy sea terminates in a hard cutout edge against a flat grey sky with no horizon scattering or orbital limb glow."
+        }
+      ],
+      "summary": "Critically misframed and visually barren: the default 550 m camera distance places the viewer 240 m above an unpopulated coastal plain instead of in planetary orbit, completely hiding the cloud fronts, cloud shadows, Rayleigh limb, and night lights while exposing smooth untextured terrain and a hard cutout ocean horizon.",
+      "defectsObserved": [
+        "Camera trapped at low altitude (~240 m above ground) instead of orbital distance, missing the planetary disc, fronts, limb, and night lights.",
+        "Only faint grey diagonal wisps appear in the top-left sky; overhead cloud deck and surface cloud shadows are absent from the frame.",
+        "Hard razor-sharp cutout edge between dark-navy ocean and flat pale-grey sky due to aerialVeil fading to zero below 2420 m altitude.",
+        "Foreground landmass is a featureless blurry olive-brown gradient with a rigid thin sandBand stripe and zero ocean waves, specular reflections, rocks, or vegetation."
+      ]
+    }
+  },
+  "suggestions": [
+    {
+      "id": "sugg-weathering-a495fa2909",
+      "shotId": "weathering/env-planet-clouds",
+      "title": "Frame orbital planet distance and terminator angle for planetary weather review",
+      "category": "lighting",
+      "targetFiles": [
+        "example/weathering/vanilla/weathering.ts",
+        "scripts/photorealism/catalog.mjs"
+      ],
+      "description": "Defaulting SurfaceControls to distance=550 m places the camera 240 m above a midday coastline (ndotl ~0.90), keeping WeatherClouds overhead out of frame and keeping planetBlend, orbitalNightFade, and WeatherAtmosphere limb invisible.",
+      "codebaseChange": "In scripts/photorealism/catalog.mjs for 'weathering/env-planet-clouds', use '?distance=280000' (or evalJs positioning SurfaceControls via window.controls.lookAt and shifting window.clock.time so the sunset terminator bisects the visible globe) and in example/weathering/vanilla/weathering.ts set the default sphere distance closer to R * 2.2 when ?distance is omitted and orient sunDir at a grazing terminator angle relative to origin [-30, -35] so cloud shadows, Rayleigh limb, and nightLightsMap read simultaneously.",
+      "expectedBenefit": 9,
+      "effort": 1,
+      "proposedByModels": [
+        "gemini-4-neon"
+      ],
+      "firstSeenRound": "round-001",
+      "lastSeenRound": "round-001",
+      "lastUpdated": "2026-12-07T05:25:28.750Z",
+      "seenCount": 1,
+      "status": "open",
+      "rank": 12,
+      "fileGroup": "group-03-particles-32cecf",
+      "implementedInCommit": null,
+      "mergedIntoId": null
+    },
+    {
+      "id": "sugg-weathering-11e8af41b4",
+      "shotId": "weathering/env-planet-clouds",
+      "title": "Add continuous low-altitude horizon haze to WeatherAtmosphere aerial scattering",
+      "category": "shader",
+      "targetFiles": [
+        "packages/weathering/src/atmosphere.ts"
+      ],
+      "description": "WeatherAtmosphere.createAerialMaterial sets altFade = smoothstep(H * 0.55, H * 1.35, camAlt), turning aerial perspective completely off below 2420 m and causing a hard blue-to-grey cutout along the curved planet horizon.",
+      "codebaseChange": "In WeatherAtmosphere.createAerialMaterial (packages/weathering/src/atmosphere.ts), replace the hard altFade shutdown below 0.55 * H with a continuous distance-based Rayleigh/Mie in-scattering factor driven by hitT (1 - exp(-hitT * density)) weighted by (1 - altFade) so low-altitude planetary views smoothly blend distant ocean/terrain into createSkyMaterial without a sharp horizon edge.",
+      "expectedBenefit": 7,
+      "effort": 3,
+      "proposedByModels": [
+        "gemini-4-neon"
+      ],
+      "firstSeenRound": "round-001",
+      "lastSeenRound": "round-001",
+      "lastUpdated": "2026-12-07T05:25:28.750Z",
+      "seenCount": 1,
+      "status": "open",
+      "rank": 126,
+      "fileGroup": null,
+      "implementedInCommit": null,
+      "mergedIntoId": null
+    },
+    {
+      "id": "sugg-weathering-5d6270a5c7",
+      "shotId": "weathering/env-planet-clouds",
+      "title": "Apply live coverage, multi-tap self-shadowing, and dual-layer cirrus depth in WeatherClouds",
+      "category": "shader",
+      "targetFiles": [
+        "packages/weathering/src/clouds.ts"
+      ],
+      "description": "On spheres, WeatherClouds.sphereDensity ignores the live u.coverage uniform (unlike planeDensity) and uses a single thin shell with a single 0.009 parallax sample, producing flat wispy bands rather than sculpted cyclonic cloud decks.",
+      "codebaseChange": "In WeatherClouds.createMaterial (packages/weathering/src/clouds.ts), fold u.coverage into sphereDensity (clamp(tex.r + u.coverage * 0.45, 0, 1) sharpened by wisp/puff noise), upgrade the single tangentSun parallax tap to a 3-step Beer-Lambert optical thickness accumulation along tangentSun, derive screen-space or finite-difference normal relief from tex.g + wisp, and render a subtle high-altitude cirrus veil shell at altitude * 1.35.",
+      "expectedBenefit": 8,
+      "effort": 3,
+      "proposedByModels": [
+        "gemini-4-neon"
+      ],
+      "firstSeenRound": "round-001",
+      "lastSeenRound": "round-001",
+      "lastUpdated": "2026-12-07T05:25:28.750Z",
+      "seenCount": 1,
+      "status": "open",
+      "rank": 48,
+      "fileGroup": null,
+      "implementedInCommit": null,
+      "mergedIntoId": null
+    },
+    {
+      "id": "sugg-weathering-3978657704",
+      "shotId": "weathering/env-planet-clouds",
+      "title": "Add ocean specular wave normals and mid-range surface detail on planet terrain",
+      "category": "material",
+      "targetFiles": [
+        "example/weathering/vanilla/weathering.ts",
+        "packages/biomes/src/terrain-material.ts"
+      ],
+      "description": "Because example/weathering/vanilla/weathering.ts disables 3D Ocean and Scatter when planet=true, and WorldTerrain fades near detail at 220 m before planetBlend starts at pxFootprint=12 m, low-to-mid altitude planetary views look like smooth plastic gradients.",
+      "codebaseChange": "In packages/biomes/src/terrain-material.ts, add animated wind-wave normal perturbation and low specular roughness (~0.14) to submerged terrain fragments (submerge > 0.1) bridged smoothly into surfaceMaskMap.r water speculars, widen midBand / farDetail albedo and normal relief across the 1–12 m pixel footprint gap, and optionally enable local Ocean/Scatter around origin in example/weathering/vanilla/weathering.ts when SurfaceControls.distance < 8000.",
+      "expectedBenefit": 7,
+      "effort": 3,
+      "proposedByModels": [
+        "gemini-4-neon"
+      ],
+      "firstSeenRound": "round-001",
+      "lastSeenRound": "round-001",
+      "lastUpdated": "2026-12-07T07:20:46.962Z",
+      "seenCount": 1,
+      "status": "done",
+      "rank": 150,
+      "fileGroup": null,
+      "implementedInCommit": null,
+      "mergedIntoId": null,
+      "implementedInRound": "round-002"
+    }
+  ]
+}

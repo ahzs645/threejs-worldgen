@@ -54,3 +54,7 @@ Once #33 lands, erosion can be baked and stepped (`step(dt)`), but nothing runs 
 **Out of scope:**
 - Erosion on infinite or streamed worlds.
 - Learned or neural acceleration (separate spike).
+
+## Comments
+
+- **2026-12-08** — Reconciled against working tree: not started — depends on #44, and no erosion solver, live mode, weather-driven rain source or water-depth field exists in packages/particles, biomes, water or weathering. All four acceptance criteria remain.

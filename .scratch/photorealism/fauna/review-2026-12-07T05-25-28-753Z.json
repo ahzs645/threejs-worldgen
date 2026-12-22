@@ -1,0 +1,235 @@
+{
+  "shotId": "fauna/fg-world-livestock",
+  "pkg": "fauna",
+  "scene": "fauna/vanilla/fauna.html",
+  "url": "fauna/vanilla/fauna.html?world",
+  "kind": "foreground",
+  "subject": "Blender livestock herd (Holstein/brown cows, sheep, pig, chickens) grazing on coastal pasture",
+  "sourceFiles": [
+    "packages/city/src/blender-assets.ts",
+    "packages/fauna/src/fish.ts",
+    "packages/fauna/src/birds.ts",
+    "packages/fauna/src/fauna.ts",
+    "example/fauna/vanilla/fauna.ts"
+  ],
+  "roundId": "round-001",
+  "timestamp": "2026-12-07T05:25:28.750Z",
+  "reviewTimestamp": "2026-12-07T05-25-28-753Z",
+  "photo": "review-2026-12-07T05-25-28-753Z-photo.jpg",
+  "averageScoreOutOf50": 20.1,
+  "reviewsByModel": {
+    "gemini-4-neon": {
+      "model": "gemini-4-neon",
+      "timestamp": "2026-12-07T05:25:28.750Z",
+      "scoreOutOf50": 20.1,
+      "maxScore": 50,
+      "percent": 40.2,
+      "questions": [
+        {
+          "id": "lighting_contrast_shadow",
+          "factor": "Lighting & Shadow Contrast",
+          "maxScore": 5,
+          "score": 1.5,
+          "rationale": "Almost zero directional shadow contrast: the shot camera ([first.x + 11, first.y + 4.2, first.z + 11] in scripts/photorealism/catalog.mjs) looks nearly along the sun azimuth (145 deg), flat-front-lighting the cows and pushing shadows away from view, while environmentIntensity: 0.72 and normalBias: 0.04 over shadowRange: 65 (6.3 cm/texel) erase cast shadows from animals and the birch trunk on the grass."
+        },
+        {
+          "id": "grounding_contact_shadows",
+          "factor": "Grounding & Contact AO",
+          "maxScore": 5,
+          "score": 1.3,
+          "rationale": "Severe grounding issues: mountLivestockHerd (example/fauna/vanilla/fauna.ts) places the brown cow at [3.4, 1.4] directly in the glaring white shoreline water/foam band with legs disappearing without contact AO or ripples. The Holstein cow and sheep stand in 0.55 m grass without parting/flattening blades (Grass interactors unused), the pig is mostly occluded behind the brown cow, and both 0.34 m chickens are completely buried under the grass."
+        },
+        {
+          "id": "material_pbr_response",
+          "factor": "PBR Material Differentiation",
+          "maxScore": 5,
+          "score": 2.3,
+          "rationale": "The nearby silver birch bark shows convincing matte fissures/lenticels, sheep fleece shows soft matte wool shading, and foreground grass blades exhibit subtle waxy response. However, the brown cow reads like smooth uniform matte caramel plastic/clay, and foreground water reads as opaque white Voronoi geometry and solid foam tape."
+        },
+        {
+          "id": "micro_detail_texture_scale",
+          "factor": "Micro-Detail & Texture Scale",
+          "maxScore": 5,
+          "score": 2,
+          "rationale": "Foreground kentuckyBluegrass blades, ferns, and birch bark show crisp metric scale and local detail, yet the brown cow's hide (512x512 UV across the whole body in scripts/blender/rural.py) looks completely smooth at 12 m, and foreground water caustics are blown up into huge ~1 m wide polygonal bars."
+        },
+        {
+          "id": "geometry_silhouette_proportions",
+          "factor": "Geometry & Silhouette Fidelity",
+          "maxScore": 5,
+          "score": 3,
+          "rationale": "The Catmull-Clark Blender livestock models (Holstein cow, brown cow, sheep) exhibit strong anatomical silhouettes (head, ears, horns, udder, hoof stance) and grass blades curve naturally, though the brown cow's rigid cylindrical tail tip looks stiff and the pig/chickens fail to read in the silhouette composition."
+        },
+        {
+          "id": "anti_tiling_artifact_freedom",
+          "factor": "Anti-Tiling & Artifact Freedom",
+          "maxScore": 5,
+          "score": 1.5,
+          "rationale": "Two prominent visual breaks: (1) unwarped bright white polygonal Voronoi grid dominating the entire foreground water (evalVoronoiRidge in packages/water/src/material.ts), and (2) an abrupt horizontal line across the mid-ground where Grass stops at maxDistance: 85 (example/shared/demo-world.ts line 714), exposing a stark flat brown dirt plane beneath the background trees."
+        },
+        {
+          "id": "atmosphere_sky_depth",
+          "factor": "Atmosphere & Aerial Depth",
+          "maxScore": 5,
+          "score": 2.2,
+          "rationale": "Background forest canopy layers softly toward the sky horizon, though close framing leaves limited atmospheric depth and top volumetric clouds (packages/sky/src/clouds.ts) show soft dithered/pixelated edges."
+        },
+        {
+          "id": "color_albedo_tonemapping",
+          "factor": "Natural Albedos & Tonemapping",
+          "maxScore": 5,
+          "score": 2.3,
+          "rationale": "Grass greens, birch trunk contrast, and Holstein cow patches sit fairly naturally under AgXToneMapping, but stark blown-out white shoreline foam, bright white Voronoi water polygons, flat caramel brown cow coat, and slightly chalky-sage tree foliage disrupt tonal realism."
+        },
+        {
+          "id": "scene_density_composition",
+          "factor": "Scene Detail Density & Transitions",
+          "maxScore": 5,
+          "score": 2,
+          "rationale": "Dense grass blades and ferns give good foreground pasture cover, yet herd staging fails to show the pig clearly or the chickens at all, the brown cow stands awkwardly in the surf/foam edge, and the mid-ground transitions abruptly into sterile bare dirt under the forest."
+        },
+        {
+          "id": "photographic_plausibility",
+          "factor": "Overall Photographic Plausibility",
+          "maxScore": 5,
+          "score": 2,
+          "rationale": "Near grass and Holstein/sheep silhouettes resemble a respectable real-time 3D showcase, but the glaring Voronoi polygon water, white foam edge, shadowless clay-smooth brown cow standing in water, invisible chickens, and bare dirt strip behind the pasture break photographic suspension of disbelief."
+        }
+      ],
+      "specificQuestions": [
+        {
+          "question": "Are all six livestock animals (Holstein cow, brown cow, sheep, pig, white/brown chickens) clearly visible, well-framed, and grounded on dry pasture?",
+          "score": 1,
+          "answer": "No: the brown cow stands ankle-deep in bright white shoreline water/foam, the pig is largely occluded behind the brown cow, and both 0.34 m chickens are completely buried beneath 0.55 m tall grass; none visibly flatten grass or cast anchored shadows."
+        },
+        {
+          "question": "How natural do the animal coats, anatomy, and specular/roughness response look at close-up range?",
+          "score": 2.3,
+          "answer": "Cows and sheep show solid anatomical proportions and believable Holstein patches and sheep fleece, but the brown cow coat reads overly uniform and clay-smooth with flat front-lit shading and a stiff hanging tail."
+        },
+        {
+          "question": "How cohesive is the pasture-to-shoreline and pasture-to-forest transition?",
+          "score": 1.3,
+          "answer": "Weak transitions on both edges: grass cuts off sharply at the waterline into stark white foam/Voronoi water, and terminates in a hard horizontal band at 85 m (Grass maxDistance in demo-world.ts) exposing bare flat brown dirt under the forest."
+        }
+      ],
+      "summary": "Score 20.1/50. The Blender cow/sheep silhouettes, birch bark, and foreground grass blades provide a strong geometric base, but photographic realism is undermined by giant white polygonal Voronoi water caustics and harsh white shore foam, poor herd placement (brown cow standing in water, pig occluded, chickens hidden in tall grass), absent directional shadows from front-lit framing and high IBL fill, flat brown cow hide shading, and a hard 85 m grass cutoff exposing bare brown dirt under the forest.",
+      "defectsObserved": [
+        "Massive bright white straight-edged Voronoi polygon network covering foreground shallow water",
+        "Harsh bright white solid shoreline foam edge clipping directly beneath the brown cow's hooves",
+        "Brown cow placed on wet shoreline edge; pig occluded behind brown cow; both chickens buried beneath 0.55 m grass",
+        "No visible cast shadows on grass/terrain under cows, sheep, or birch tree (front-lit azimuth 145 vs camera offset [+11, +4.2, +11], environmentIntensity 0.72, normalBias 0.04)",
+        "Brown cow coat reads flat/clay-smooth without visible hair/AO detail",
+        "Grass blades pass rigidly through hooves without parting/flattening (Grass interactors unused)",
+        "Abrupt horizontal grass termination at 85 m exposing bare flat brown dirt under background forest"
+      ]
+    }
+  },
+  "suggestions": [
+    {
+      "id": "sugg-fauna-9c66d28b82",
+      "shotId": "fauna/fg-world-livestock",
+      "title": "Stage herd on dry grazed pasture, clear grass under hooves/chickens, and cross-light camera angle",
+      "category": "scene-detail",
+      "targetFiles": [
+        "example/fauna/vanilla/fauna.ts",
+        "packages/grass/src/grass-settings.ts",
+        "scripts/photorealism/catalog.mjs"
+      ],
+      "description": "The brown cow stands in shoreline foam, the pig is hidden behind it, both 0.34 m chickens disappear inside 0.55 m grass, and front-lit camera framing kills shadow modeling.",
+      "codebaseChange": "In example/fauna/vanilla/fauna.ts (mountLivestockHerd, lines 381-434), require a 6 m dry-margin probe >= seaLevel + 1.2 m and low slope before choosing (px, pz), adjust LIVESTOCK_OFFSETS so the pig and both chickens stand forward in open view, register animal positions into env.grass.set({ interactors }) (defined in packages/grass/src/grass-settings.ts) and optionally apply a local GrassMap patch shortening grass to ~0.12-0.18 m around the grazing herd so chickens and hooves read cleanly; update catalog.mjs (line 360 evalJs) to frame cross-lit from an oblique side angle rather than aligned with azimuth 145.",
+      "expectedBenefit": 9,
+      "effort": 2,
+      "proposedByModels": [
+        "gemini-4-neon"
+      ],
+      "firstSeenRound": "round-001",
+      "lastSeenRound": "round-001",
+      "lastUpdated": "2026-12-07T05:25:28.750Z",
+      "seenCount": 1,
+      "status": "open",
+      "rank": 58,
+      "fileGroup": null,
+      "implementedInCommit": null,
+      "mergedIntoId": null
+    },
+    {
+      "id": "sugg-fauna-0fd841a1e5",
+      "shotId": "fauna/fg-world-livestock",
+      "title": "Replace blocky Voronoi water caustics and soften glaring white shore foam",
+      "category": "shader",
+      "targetFiles": [
+        "packages/water/src/material.ts"
+      ],
+      "description": "Foreground water is overwhelmed by giant straight-sided white Voronoi hexagons and a solid white foam strip right under the pasture edge.",
+      "codebaseChange": "In packages/water/src/material.ts (lines 1032-1059 & 1108-1165), domain-warp cUv1/cUv2 in evalVoronoiRidge with mx_noise_vec3, narrow the caustic ridge (smoothstep(0, 0.12, e1)), drop the linear r1+r2 wireframe outline boost, and attenuate caustic additive scale; simultaneously taper swashFloor/foamLace opacity along calm river banks so shallow water blends smoothly over wet darkened bank soil and pebbles instead of forming a thick white stripe.",
+      "expectedBenefit": 9,
+      "effort": 2,
+      "proposedByModels": [
+        "gemini-4-neon"
+      ],
+      "firstSeenRound": "round-001",
+      "lastSeenRound": "round-001",
+      "lastUpdated": "2026-12-07T07:20:46.927Z",
+      "seenCount": 1,
+      "status": "done",
+      "rank": 71,
+      "fileGroup": null,
+      "implementedInCommit": null,
+      "mergedIntoId": null,
+      "implementedInRound": "round-002"
+    },
+    {
+      "id": "sugg-fauna-f08ce2e06c",
+      "shotId": "fauna/fg-world-livestock",
+      "title": "Restore crisp directional shadows on livestock and grass by lowering IBL fill and shadow bias",
+      "category": "lighting",
+      "targetFiles": [
+        "example/fauna/vanilla/fauna.ts"
+      ],
+      "description": "High environmentIntensity (0.72) and coarse 65 m / 2048 shadow map with normalBias 0.04 wash out all ground and grass shadows beneath the cows, sheep, and trees.",
+      "codebaseChange": "In example/fauna/vanilla/fauna.ts (lines 462-476), lower sky.lighting.environmentIntensity from 0.72 to ~0.35, set shadowMapSize: 4096 and call env.setShadowExtent(36) around the livestock herd (or tighten shadowRange), and reduce sun.shadow.normalBias to 0.015 so thin livestock legs, bellies, and birch trunks cast crisp anchored shadows onto Grass and WorldTerrain.",
+      "expectedBenefit": 8,
+      "effort": 2,
+      "proposedByModels": [
+        "gemini-4-neon"
+      ],
+      "firstSeenRound": "round-001",
+      "lastSeenRound": "round-001",
+      "lastUpdated": "2026-12-07T05:25:28.750Z",
+      "seenCount": 1,
+      "status": "open",
+      "rank": 134,
+      "fileGroup": null,
+      "implementedInCommit": null,
+      "mergedIntoId": null
+    },
+    {
+      "id": "sugg-fauna-de497d9ed1",
+      "shotId": "fauna/fg-world-livestock",
+      "title": "Eliminate mid-ground 85 m grass cutoff and enrich brown cow hide contrast",
+      "category": "material",
+      "targetFiles": [
+        "example/shared/demo-world.ts",
+        "packages/biomes/src/terrain-material.ts",
+        "scripts/blender/rural.py"
+      ],
+      "description": "Grass abruptly disappears at 85 m leaving a bare brown dirt gap beneath the forest, and the brown cow's hide reads as overly smooth clay at mid-range.",
+      "codebaseChange": "In example/shared/demo-world.ts (line 714), extend grass maxDistance from 85 to ~160 m with smooth far billboard fade and align WorldTerrain understory soil/grass ground color in packages/biomes/src/terrain-material.ts with the grass meadow average so no bare brown stripe appears at LOD end; in scripts/blender/rural.py (_cow_hide_mat, lines 761-810), increase hair-streak tonal variance, add deeper shoulder/flank/belly AO shading and roughness breakup (roughness 0.55-0.90, normal_strength 0.85) before re-exporting livestock GLBs.",
+      "expectedBenefit": 7,
+      "effort": 3,
+      "proposedByModels": [
+        "gemini-4-neon"
+      ],
+      "firstSeenRound": "round-001",
+      "lastSeenRound": "round-001",
+      "lastUpdated": "2026-12-07T05:25:28.750Z",
+      "seenCount": 1,
+      "status": "open",
+      "rank": 220,
+      "fileGroup": null,
+      "implementedInCommit": null,
+      "mergedIntoId": null
+    }
+  ]
+}

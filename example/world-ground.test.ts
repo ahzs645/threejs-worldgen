@@ -1,7 +1,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { createSample, type WorldSample } from 'threejs-biomes'
-import { worldGround } from './world-ground.ts'
+import { worldGround } from './shared/world-ground.ts'
 
 // A plane rising 1 m per 2 m along x, with water below x = 0; ground() records the slope it is given.
 function plane() {

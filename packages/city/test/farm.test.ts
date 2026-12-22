@@ -3,6 +3,7 @@ import assert from 'node:assert/strict'
 import { World } from '../../biomes/src/world.ts'
 import {
   buildingGeometry,
+  City,
   cityData,
   fieldGeometry,
   generateNetworks,
@@ -224,4 +225,69 @@ test('every farm of a seeded world has a driveway joined to the road network', (
     )
   }
   assert.ok(built >= 3, `${built} of ${farms.length} built`)
+})
+
+test('off-origin farmstead on a spherical globe evaluates radial slope and grades roads smoothly', async () => {
+  const world = new World({
+    seed: 11,
+    surface: 'sphere',
+    radius: 120_000,
+    origin: [90, 0],
+    climate: { poleTemperature: 16, equatorTemperature: 28, hadleyBelts: 0 }
+  })
+  const data = generatePopulation(world, { radius: 24_000, totalPopulation: 3_000_000, zipf: 1.5 })
+  const network = generateNetworks(data)
+  const cell = (s: { settlement: { cell: string } }) => data.cells[data.index.get(s.settlement.cell)!]
+  const rdist = (s: { x: number; z: number; road: { points: [number, number][] } | null }) =>
+    s.road ? nearestOnPolyline(s.road.points, s.x, s.z).distance : 0
+  const score = (s: { settlement: { cell: string } }) => cell(s).slope + cell(s).water * 0.3
+  const fs = planCities(data, undefined, network)
+    .filter((s) => s.size === 'farmstead')
+    .sort((a, b) => rdist(a) - rdist(b))
+    .slice(0, 16)
+    .sort((a, b) => score(a) - score(b))[0]
+  assert.ok(fs && Math.hypot(fs.x, fs.z) > 20_000, 'expected far off-origin farmstead site on globe')
+
+  const site = Site.fromFrame(world.frame, fs.x, fs.z, 300, 15)
+  assert.ok(site.slope(fs.x, fs.z) < 0.12, `expected radial slope < 0.12, got ${site.slope(fs.x, fs.z)}`)
+  assert.ok(Math.abs(site.height(fs.x, fs.z) - world.height(fs.x, fs.z)) < 1e-2)
+
+  const city = await City.create({
+    world,
+    origin: world.frame.origin,
+    size: 'farmstead',
+    center: [fs.x, fs.z],
+    radius: fs.radius,
+    seed: fs.seed,
+    farm: { road: fs.road!.points, roadType: fs.road!.type },
+    props: { enabled: false },
+    wfc: { mode: 'off' }
+  })
+  try {
+    assert.ok(city.stats.ready && city.plan?.farm, 'farmstead plan should succeed off-origin on globe')
+    assert.ok(city.buildings.length >= 3, `expected >= 3 farm buildings, got ${city.buildings.length}`)
+    assert.ok(city.plan.farm.fields.length >= 4, `expected >= 4 fields, got ${city.plan.farm.fields.length}`)
+    assertJoined(city.plan)
+    for (const n of city.plan.graph.nodes) {
+      assert.ok(
+        Math.abs(n.y - city.plan.site.height(n.x, n.z)) < 0.15,
+        `road node ${n.id} deviated from ground: ${n.y} vs ${city.plan.site.height(n.x, n.z)}`
+      )
+    }
+  } finally {
+    city.dispose()
+  }
+})
+
+test('planFarm falls back to flattest dry candidate when no spot strictly meets maxSlope, while rejecting cliffs', () => {
+  const gentleBowl: SiteFn = (x, z) => {
+    const d = Math.hypot(x - 60, z + 30)
+    return { height: 0.15 * d + 0.0005 * d * d, waterLevel: NaN }
+  }
+  const p = farm(gentleBowl, { farm: { maxSlope: 0.12, search: 160 } })
+  assert.ok(p.farm, 'expected fallback to select flattest candidate between maxSlope and fieldMaxSlope')
+  assert.ok(p.buildings.length >= 3, 'expected farm buildings on fallback yard')
+
+  const steepCliff = farm((x) => ({ height: x * 0.4, waterLevel: NaN }))
+  assert.equal(steepCliff.farm, null, 'steep cliff above fieldMaxSlope must still abort')
 })

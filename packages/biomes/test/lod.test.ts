@@ -75,3 +75,24 @@ test('hysteresis stops a level boundary oscillating as the camera drifts', () =>
   // Without history the same 9000 ↔ 10500 drift flips the level, which is the bug the margin fixes.
   assert.equal(merged(converge(world, at(10500))), true)
 })
+
+test('flat-world LOD still draws the ground from above viewDistance (biomes #92)', () => {
+  // The camera's height used to count fully against `viewDistance`, so above it every chunk was culled.
+  const world = new World({ seed: 1 })
+  const sel = converge(world, [0, 50_000, 0])
+  const roots = new Set(sel.show.map((k) => `${Math.floor(k.x / 2 ** k.level)},${Math.floor(k.y / 2 ** k.level)}`))
+  // Ground under the camera and out to twice viewDistance along it is drawn.
+  const reach = Math.floor((2 * lod.viewDistance) / lod.rootSize)
+  for (const [x, z] of [
+    [0, 0],
+    [reach, 0],
+    [-reach - 1, 0],
+    [0, reach],
+    [0, -reach - 1]
+  ])
+    assert.ok(roots.has(`${x},${z}`), `root ${x},${z} drawn from 50 km up (${roots.size} roots)`)
+  // Near the ground nothing changes: the ring of roots still ends near viewDistance.
+  const low = converge(world, [0, 10, 0])
+  const far = Math.max(...low.show.map((k) => Math.abs(Math.floor(k.x / 2 ** k.level) + 0.5) * lod.rootSize))
+  assert.ok(far < lod.viewDistance + lod.rootSize * 1.5, `ground drawn out to ${far} m from 10 m up`)
+})

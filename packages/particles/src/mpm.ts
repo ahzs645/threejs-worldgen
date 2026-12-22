@@ -1,4 +1,11 @@
-import { StorageBufferAttribute, Vector3, Vector4, type ComputeNode, type Renderer } from 'three/webgpu'
+import {
+  MeshStandardNodeMaterial,
+  StorageBufferAttribute,
+  Vector3,
+  Vector4,
+  type ComputeNode,
+  type Renderer
+} from 'three/webgpu'
 import {
   Fn,
   If,
@@ -6,6 +13,9 @@ import {
   atomicAdd,
   atomicLoad,
   atomicStore,
+  cameraFar,
+  cameraNear,
+  cameraWorldMatrix,
   clamp,
   determinant,
   dot,
@@ -20,13 +30,24 @@ import {
   mat3,
   max,
   min,
+  modelWorldMatrixInverse,
+  normalize,
+  positionGeometry,
+  positionView,
   select,
+  sqrt,
   storage,
   uniform,
   uniformArray,
+  varying,
   vec2,
   vec3,
-  vec4
+  vec4,
+  viewZToLogarithmicDepth,
+  viewZToOrthographicDepth,
+  viewZToPerspectiveDepth,
+  viewZToReversedOrthographicDepth,
+  viewZToReversedPerspectiveDepth
 } from 'three/tsl'
 import { particleRandom } from './emitter.ts'
 import { mpmMaterial, type MPMMaterial } from './mpm-materials.ts'
@@ -87,8 +108,8 @@ export interface MPMBuffers {
  * step. The domain is a fixed-size grid placed anywhere (`origin`, or {@link MPMSolver.center} to follow
  * the camera); particles outside it freeze.
  *
- * Particles live in a {@link ParticleSystem} pool and draw through its unlit shading, coloured by volume
- * change. Materials come from the registry ({@link registerMPMMaterial}); the core ships `jelly`.
+ * Particles live in a {@link ParticleSystem} pool and draw as depth-writing lit sphere impostors, coloured
+ * by volume change. Materials come from the registry ({@link registerMPMMaterial}); the core ships `jelly`.
  *
  * @example
  * ```ts
@@ -146,6 +167,7 @@ export class MPMSolver {
   }[]
 
   private readonly renderer: Renderer
+  private readonly sphereMaterial: MeshStandardNodeMaterial
   private readonly gridAtomic: any
   private readonly heightData: Float32Array<ArrayBuffer>
   private readonly p2gNode: ComputeNode
@@ -165,6 +187,8 @@ export class MPMSolver {
   private serial = 0
   private shiftPending = false
   private warned = false
+  private hasUploaded = false
+  private clearedVelocity = false
 
   /**
    * Creates a solver. Settings not given use `DEFAULT_MPM`. `capacity`, `resolution`, `cellSize` and which
@@ -194,6 +218,11 @@ export class MPMSolver {
     })
     this.object = this.particles.object
     this.object.name = 'MPM particles'
+    this.particles.object.material.dispose()
+    this.sphereMaterial = this.buildSphereMaterial()
+    ;(this.particles.object as unknown as { material: MeshStandardNodeMaterial }).material = this.sphereMaterial
+    this.object.castShadow = true
+    this.object.receiveShadow = true
 
     const [nx, ny, nz] = this.resolution
     const cells = nx * ny * nz
@@ -256,6 +285,11 @@ export class MPMSolver {
     return this.bakeHeights()
   }
 
+  /** Kinematic colliders currently registered via {@link MPMSolver.setColliders}. */
+  get colliders(): readonly MPMCollider[] {
+    return this.colliderList
+  }
+
   /**
    * Sets the kinematic colliders (spheres or capsules, world metres; at most `MPM_MAX_COLLIDERS`), e.g. feet or
    * wheels, each frame as they move. Give them their `velocity` so they push material along (footprints, tracks).
@@ -310,7 +344,9 @@ export class MPMSolver {
       F.set([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0], s * 12)
       S.set([id, 1, spec.tag ?? 0, 0], s * 4)
     }
-    // Upload only the slots written (one or two runs around the ring).
+    // Upload full buffers before the first GPU step (or when overwriting the whole pool) so stale partial update ranges
+    // pushed prior to StorageBuffer creation cannot overwrite simulated GPU state on later uploads.
+    const fullUpload = !this.hasUploaded || (this.head === 0 && k >= this.capacity)
     const runs: [number, number][] = [[this.head, Math.min(k, this.capacity - this.head)]]
     if (runs[0][1] < k) runs.push([0, k - runs[0][1]])
     for (const [node, stride] of [
@@ -321,9 +357,15 @@ export class MPMSolver {
       [b.deformation, 12],
       [b.state, 4]
     ] as const) {
-      for (const [start, count] of runs) node.value.addUpdateRange(start * stride, count * stride)
-      node.value.needsUpdate = true
+      const attr = node.value
+      if (fullUpload || (node === b.velocity && this.clearedVelocity)) {
+        attr.clearUpdateRanges()
+      } else {
+        for (const [start, count] of runs) attr.addUpdateRange(start * stride, count * stride)
+      }
+      attr.needsUpdate = true
     }
+    this.clearedVelocity = false
     this.head = (this.head + k) % this.capacity
     this.count = Math.min(this.capacity, this.count + k)
     this.serial += k
@@ -340,10 +382,14 @@ export class MPMSolver {
     return this
   }
 
+  /** Whether the solver's renderer uses the WebGPU backend (compute passes and MPM simulation need WebGPU). */
+  get supported(): boolean {
+    return Boolean((this.renderer as unknown as { backend?: { isWebGPUBackend?: boolean } }).backend?.isWebGPUBackend)
+  }
+
   /** {@link MPMSolver.step}'s compute passes for `dt`, to batch with other work in one `renderer.compute([...])`. */
   prepare(dt: number): ComputeNode[] {
-    const backend = (this.renderer as unknown as { backend?: { isWebGPUBackend?: boolean } }).backend
-    if (!backend?.isWebGPUBackend) {
+    if (!this.supported) {
       this.object.visible = false
       if (!this.warned) console.warn('threejs-particles: MPM needs the WebGPU backend; particles are hidden.')
       this.warned = true
@@ -354,7 +400,10 @@ export class MPMSolver {
     this.shiftPending = false
     const { substeps, dt: sub } = mpmTimeStep(this.options, dt)
     this.substeps = sub > 0 ? substeps : 0
-    if (!this.substeps || !this.count) return nodes
+    if (!this.substeps || !this.count) {
+      if (nodes.length > 0) this.hasUploaded = true
+      return nodes
+    }
     this.uniforms.dt.value = sub
     this.uniforms.stressScale.value = -sub / (((MPM_DENSITY_UNIT * MPM_PPC_AXIS ** 3) / 4) * this.options.cellSize ** 2)
     const colliders = packMPMColliders(this.colliderList, this.options.origin, this.options.friction, this.colliderData)
@@ -362,6 +411,7 @@ export class MPMSolver {
     this.uniforms.colliders.value = colliders
     for (let s = 0; s < substeps; s++) nodes.push(this.p2gNode, this.gridNode, this.g2pNode)
     this.time += sub * substeps
+    if (nodes.length > 0) this.hasUploaded = true
     return nodes
   }
 
@@ -402,11 +452,18 @@ export class MPMSolver {
 
   /** Removes every particle. */
   clear(): this {
-    const kill = Fn(() => {
-      this.buffers.velocity.element(instanceIndex).assign(vec4(0))
-    })().compute(this.capacity, [64])
-    this.renderer.compute(kill)
-    kill.dispose()
+    const velAttr = this.buffers.velocity.value
+    ;(velAttr.array as Float32Array).fill(0)
+    velAttr.clearUpdateRanges()
+    velAttr.needsUpdate = true
+    if (this.supported && this.count > 0) {
+      const kill = Fn(() => {
+        this.buffers.velocity.element(instanceIndex).assign(vec4(0))
+      })().compute(this.capacity, [64])
+      this.renderer.compute(kill)
+      kill.dispose()
+    }
+    this.clearedVelocity = true
     this.count = this.head = 0
     return this
   }
@@ -436,6 +493,11 @@ export class MPMSolver {
       curves: { color: o.render.colors },
       render: { size: (o.render.size * o.cellSize) / MPM_PPC_AXIS, opacity: o.render.opacity }
     })
+    const useAlphaHash = o.render.opacity < 1
+    if (this.sphereMaterial.alphaHash !== useAlphaHash) {
+      this.sphereMaterial.alphaHash = useAlphaHash
+      this.sphereMaterial.needsUpdate = true
+    }
     if (!prev || String(prev.origin) !== String(o.origin)) {
       // Snap the move to whole cells so the grid and the particles stay aligned.
       const from = prev?.origin ?? o.origin
@@ -457,6 +519,61 @@ export class MPMSolver {
     bakeMPMFriction(this.frictionFn, this.options, this.heightData, this.resolution[0] * this.resolution[2])
     this.buffers.heights.value.needsUpdate = true
     return this
+  }
+
+  /**
+   * Self-contained depth-writing analytical lit sphere impostor material on `this.particles.object`
+   * using `this.particles.buffers.position` for raw `MPMSolver` debug rendering.
+   */
+  private buildSphereMaterial(): MeshStandardNodeMaterial {
+    const pb = this.particles.buffers
+    const P = pb.position.element(instanceIndex)
+    const V = pb.velocity.element(instanceIndex)
+    const Q = pb.props.element(instanceIndex)
+    const alive = select(V.w.greaterThan(0), float(1), float(0))
+    const diameter = float(this.particles.uniforms.size).mul(float(Q.y))
+    const radius = diameter.mul(0.5)
+
+    const corner = positionGeometry.xy
+    const right = vec3(1, 0, 0).transformDirection(cameraWorldMatrix).transformDirection(modelWorldMatrixInverse)
+    const up = vec3(0, 1, 0).transformDirection(cameraWorldMatrix).transformDirection(modelWorldMatrixInverse)
+
+    const m = new MeshStandardNodeMaterial({
+      roughness: 0.24,
+      metalness: 0,
+      transparent: false,
+      depthTest: true,
+      depthWrite: true
+    })
+    m.name = 'MPM sphere impostor'
+    m.positionNode = P.xyz.add(right.mul(corner.x).add(up.mul(corner.y)).mul(diameter.mul(alive)))
+
+    const q = varying(corner.mul(2))
+    const vAlive = varying(alive)
+    const vStrain = varying(P.w)
+    const vRadius = varying(float(radius))
+    const r2 = dot(q, q)
+    const nz = float(sqrt(max(float(1).sub(r2), float(0))))
+
+    m.maskNode = r2.lessThanEqual(1).and(vAlive.greaterThan(0.5))
+    m.normalNode = normalize(vec3(q.x, q.y, nz))
+    m.colorNode = this.particles.curves.colorAt(vStrain)
+    m.opacityNode = this.particles.uniforms.opacity
+    m.receivedShadowPositionNode = cameraWorldMatrix.mul(vec4(positionView.add(vec3(0, 0, nz.mul(vRadius))), 1)).xyz
+    m.depthNode = Fn((builder: any) => {
+      const vz = positionView.z.add(nz.mul(vRadius))
+      if (builder.camera?.isOrthographicCamera) {
+        return builder.renderer?.reversedDepthBuffer
+          ? viewZToReversedOrthographicDepth(vz, cameraNear, cameraFar)
+          : viewZToOrthographicDepth(vz, cameraNear, cameraFar)
+      }
+      const safeVz = min(vz, cameraNear.negate())
+      if (builder.renderer?.logarithmicDepthBuffer) return viewZToLogarithmicDepth(safeVz, cameraNear, cameraFar)
+      return builder.renderer?.reversedDepthBuffer
+        ? viewZToReversedPerspectiveDepth(safeVz, cameraNear, cameraFar)
+        : viewZToPerspectiveDepth(safeVz, cameraNear, cameraFar)
+    })()
+    return m
   }
 
   // ---- compute ----

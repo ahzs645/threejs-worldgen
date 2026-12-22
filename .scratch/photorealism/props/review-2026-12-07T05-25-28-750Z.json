@@ -1,0 +1,233 @@
+{
+  "shotId": "props/env-rural-road",
+  "pkg": "props",
+  "scene": "props/vanilla/props.html",
+  "url": "props/vanilla/props.html",
+  "kind": "environment",
+  "subject": "Rural gravel road with timber power poles, catenary wires, stone well, mailboxes, and pasture fence",
+  "sourceFiles": [
+    "packages/props/src/props.ts",
+    "packages/props/src/roads.ts",
+    "packages/props/src/geometry.ts",
+    "example/props/vanilla/props.ts"
+  ],
+  "roundId": "round-001",
+  "timestamp": "2026-12-07T05:25:28.750Z",
+  "reviewTimestamp": "2026-12-07T05-25-28-750Z",
+  "photo": "review-2026-12-07T05-25-28-750Z-photo.jpg",
+  "averageScoreOutOf50": 24,
+  "reviewsByModel": {
+    "gemini-4-neon": {
+      "model": "gemini-4-neon",
+      "timestamp": "2026-12-07T05:25:28.750Z",
+      "scoreOutOf50": 24,
+      "maxScore": 50,
+      "percent": 48,
+      "questions": [
+        {
+          "id": "lighting_contrast_shadow",
+          "factor": "Lighting & Shadow Contrast",
+          "maxScore": 5,
+          "score": 3,
+          "rationale": "Afternoon sunlight produces natural dappled oak/birch canopy shadows across the left gravel road and crisp timber pole shadows across the grass. However, catenary cables cast no shadows (`castShadow: false` in `packages/props/src/props.ts`), contact shadows under shrubs, fence pickets, and the stone well are weak, and shaded slopes lack bounce fill."
+        },
+        {
+          "id": "grounding_contact_shadows",
+          "factor": "Grounding & Contact AO",
+          "maxScore": 5,
+          "score": 1.5,
+          "rationale": "A critical road-grounding failure appears on the right-center: the gravel `RoadPath` is abruptly sliced off by a coarse `11.25 m` `ground.terrain` triangle (`3600 / 320` in `example/props/vanilla/props.ts`) poking above the road ribbon, exposing a bare olive-green `terrainMat` patch where grass was cleared before the road re-emerges further right. Elsewhere, the dirt lane rides stiffly above the grass, scatter shrubs look pasted onto the meadow without base AO, and fence bottoms sit in tall unweathered grass."
+        },
+        {
+          "id": "material_pbr_response",
+          "factor": "PBR Material Differentiation",
+          "maxScore": 5,
+          "score": 2.5,
+          "rationale": "The gravel road (`RoadSurface`) achieves credible matte aggregate roughness variation (`0.78-0.99`) and darkened wheel tracks, contrasting with timber poles and painted fence pickets. However, the exposed bare terrain triangle, the smooth brown dirt lane, the stone well, and the green scatter shrubs all read with fairly flat diffuse response lacking subtle gravel dust sheen, damp ruts, or foliage translucency."
+        },
+        {
+          "id": "micro_detail_texture_scale",
+          "factor": "Micro-Detail & Texture Scale",
+          "maxScore": 5,
+          "score": 2.5,
+          "rationale": "Crushed gravel aggregate (`speck`, `gravelCells`, `gravelMed`) reads nicely at foreground-to-midground distance, and birch trunk bark on the left is sharp. Conversely, the dirt lane climbing the hillside loses rut/pothole relief (`midFade`) and looks like a smooth brown strip, the distant terrain hill is blurred low-frequency green noise, and the stone well shows the same oversized dark-outlined Voronoi cracks."
+        },
+        {
+          "id": "geometry_silhouette_proportions",
+          "factor": "Geometry & Silhouette Fidelity",
+          "maxScore": 5,
+          "score": 2.5,
+          "rationale": "Timber `power-pole` assemblies with dual crossarms, steel V-braces, porcelain insulators, and `catenaryPoints` conductors have authentic silhouette proportions, and the oak/birch trees frame the road naturally. However, the `fence` uses suburban dog-eared pickets whose color alternates incoherently every `2.5 m`, the lower power-pole crossarm insulators carry zero wires while top wires are 3 cm square prisms (`cylinder(4, false)`), and the `well` roof is a thin unadorned V-slab."
+        },
+        {
+          "id": "anti_tiling_artifact_freedom",
+          "factor": "Anti-Tiling & Artifact Freedom",
+          "maxScore": 5,
+          "score": 1.5,
+          "rationale": "Severe geometry clipping artifact on the right where the gravel road terminates in a straight diagonal razor edge against bare terrain before popping back out further right. Additionally, the foreground picket fence abruptly flips white -> dark brown -> white along the same continuous run (`r() < 0.6` evaluated per segment in `packages/props/src/catalog.ts`), and `DirtJunctionApron` meets the gravel road with a sharp brown-to-grey seam."
+        },
+        {
+          "id": "atmosphere_sky_depth",
+          "factor": "Atmosphere & Aerial Depth",
+          "maxScore": 5,
+          "score": 3,
+          "rationale": "The rolling meadow hills, distant tree line, and horizon haze (`fogDensity: 0.00045`, `skyFog: true`) convey credible depth layering, and only a clean sliver of soft cloud/sky appears at the top-right without the coarse block artifacts seen in Shot 1. Slightly stronger aerial haze separation on the far ridge would enhance photographic scale."
+        },
+        {
+          "id": "color_albedo_tonemapping",
+          "factor": "Natural Albedos & Tonemapping",
+          "maxScore": 5,
+          "score": 3,
+          "rationale": "Muted gravel grey-tan, natural dirt earth tones, timber greys, and AgX tonemapping keep the palette mostly grounded. Detractors are the overly uniform green grass/terrain across the hillside, the jarring contrast of bright white picket segments against dark brown panels in the foreground fence, and flat dark-olive scatter shrubs."
+        },
+        {
+          "id": "scene_density_composition",
+          "factor": "Scene Detail Density & Transitions",
+          "maxScore": 5,
+          "score": 2.5,
+          "rationale": "Strong compositional framing of the gravel road fork, catenary power line, trees, well, and fence. However, secondary rural realism is sparse: roadside drainage ditches, culverts, loose edge gravel, gate/driveway turnoffs, and the mailboxes configured in `lots` (placed outside `spots.rural`'s frustum) are absent, and the lower utility crossarm sits unwired."
+        },
+        {
+          "id": "photographic_plausibility",
+          "factor": "Overall Photographic Plausibility",
+          "maxScore": 5,
+          "score": 2,
+          "rationale": "Although the curving gravel road and sagging overhead lines initially suggest a countryside scene, suspension of disbelief breaks immediately on the clipped gravel road disappearing into a bare terrain triangle on the right, the alternating white-and-brown picket fence panels, the flat brown tape-like dirt lane, and the toy-like Voronoi stone well."
+        }
+      ],
+      "specificQuestions": [
+        {
+          "question": "Does the gravel `RoadPath` remain cleanly draped above `ground.terrain` across the rural curve and dirt fork without terrain triangles piercing through?",
+          "score": 1,
+          "answer": "No. Immediately past the dirt lane junction on the right, a coarse `11.25 m` terrain triangle pierces above the `0.09 m` road ribbon, slicing the gravel road off cleanly across a bare olive terrain patch before the road re-emerges further right."
+        },
+        {
+          "question": "Does the roadside `fence` maintain consistent rural material and color across a continuous run?",
+          "score": 1.5,
+          "answer": "No. Because `catalog.ts` rolls `r() < 0.6` independently for every `2.5 m` segment seed, the single foreground fence line abruptly alternates between bright white painted pickets and dark brown wood pickets."
+        },
+        {
+          "question": "Do the dirt-to-gravel junction (`DirtJunctionApron`) and hillside dirt lane transition organically into the grassy verge?",
+          "score": 1.5,
+          "answer": "No. `DirtJunctionApron` meets the gravel road along a hard brown-to-grey material seam, and the uphill `dirt` ribbon reads as a smooth flat brown strip with overly crisp parallel borders."
+        }
+      ],
+      "summary": "The curving gravel road, dappled tree shadows, and catenary power poles give `env-rural-road` a solid structural layout, but photorealism is undermined by a severe terrain-vs-road clipping bug that buries ~15 m of gravel road under a bare coarse terrain triangle, a picket fence that randomly flips between white and brown panels every 2.5 m, an unfeathered dirt-to-gravel seam, and unwired secondary pole insulators.",
+      "defectsObserved": [
+        "Gravel `RoadPath` is abruptly sliced off on the right-center by a coarse `11.25 m` `ground.terrain` triangle rising above the `0.09 m` ribbon offset, leaving a bare olive `terrainMat` gap before gravel reappears further right.",
+        "Foreground `fence` switches abruptly from white painted pickets to dark brown wood pickets and back to white within the same continuous run.",
+        "`DirtJunctionApron` joins the gravel road with a sharp brown-to-grey color cut and no gravel aggregate blending; the uphill `dirt` ribbon looks flat and tape-like.",
+        "Lower crossarm insulators on `power-pole` (`arm2`) have no catenary wires attached, while top wires are 4-sided `wire` prisms (`0.03 m` thick) that cast no shadows.",
+        "Stone `well` in the right foreground shows coarse Voronoi cell cracks and a thin featureless plank V-roof; no mailboxes are visible within the `spots.rural` camera view despite being part of the shot subject."
+      ]
+    }
+  },
+  "suggestions": [
+    {
+      "id": "sugg-props-aa5085b38c",
+      "shotId": "props/env-rural-road",
+      "title": "Prevent coarse terrain triangles from piercing rural `RoadPath` ribbons",
+      "category": "geometry",
+      "targetFiles": [
+        "example/props/vanilla/props.ts",
+        "packages/props/src/roads.ts"
+      ],
+      "description": "Right past the dirt fork in `env-rural-road`, a `ground.terrain` triangle (`3600/320 = 11.25 m` grid) pokes above the `0.09 m` gravel `RoadPath`, burying ~15 m of road under bare terrain.",
+      "codebaseChange": "In `packages/props/src/roads.ts` (`roadRibbon`), sample terrain height across a denser lateral/mid-station footprint (`±0.5*W`, `±W`, and edge midpoints) and increase default rural `offset` to `0.14` with steeper verge skirts (`ground(x, z) - 0.28`). In `example/props/vanilla/props.ts`, increase `roadClearance` terrain depression (`drop`) under rural roads to `0.48 m` across `distFromEdge <= 2.0` tapering out to `11 m` so coarse terrain triangles always stay beneath the roadbed.",
+      "expectedBenefit": 10,
+      "effort": 3,
+      "proposedByModels": [
+        "gemini-4-neon"
+      ],
+      "firstSeenRound": "round-001",
+      "lastSeenRound": "round-001",
+      "lastUpdated": "2026-12-07T05:25:28.750Z",
+      "seenCount": 1,
+      "status": "open",
+      "rank": 30,
+      "fileGroup": null,
+      "implementedInCommit": null,
+      "mergedIntoId": null
+    },
+    {
+      "id": "sugg-props-2e088f8aef",
+      "shotId": "props/env-rural-road",
+      "title": "Keep fence style and paint color coherent per continuous fence run and favor rural rail fences",
+      "category": "geometry",
+      "targetFiles": [
+        "packages/props/src/catalog.ts",
+        "packages/props/src/placement.ts"
+      ],
+      "description": "Every `2.5 m` segment of the foreground picket fence independently rolls `r() < 0.6` (`white` vs `WOOD`), causing an unnatural white-brown-white alternating stripe along one continuous fence.",
+      "codebaseChange": "In `packages/props/src/catalog.ts` (`fence`), separate `'picket'` (painted) vs `'picket-cedar'` or derive the white-vs-wood choice from a run-level variant/seed rather than per-segment `p.seed`, keeping only subtle per-picket weathering jitter. In `packages/props/src/placement.ts` (`decorateRoads` & `FENCE_STYLES`), bias rural farmland roads toward weathered `'rail'` fences and pass a consistent run variant across all segments in each `40 m` fence block.",
+      "expectedBenefit": 8,
+      "effort": 2,
+      "proposedByModels": [
+        "gemini-4-neon"
+      ],
+      "firstSeenRound": "round-001",
+      "lastSeenRound": "round-001",
+      "lastUpdated": "2026-12-07T05:25:28.750Z",
+      "seenCount": 1,
+      "status": "open",
+      "rank": 171,
+      "fileGroup": null,
+      "implementedInCommit": null,
+      "mergedIntoId": null
+    },
+    {
+      "id": "sugg-props-dbbbda7e6b",
+      "shotId": "props/env-rural-road",
+      "title": "Feather dirt-to-gravel junction apron and break up rural road shoulder edges in `RoadSurface`",
+      "category": "shader",
+      "targetFiles": [
+        "example/props/vanilla/props.ts",
+        "packages/props/src/roads.ts"
+      ],
+      "description": "`DirtJunctionApron` meets the gravel road with a sharp material cut, and the hillside dirt lane looks like a smooth flat brown ribbon with straight edges.",
+      "codebaseChange": "In `packages/props/src/roads.ts` (`RoadSurface.build`), add noise-perturbed edge blending (`alat + mx_noise_float(p.mul(1.8)) * 0.25`) so rural `gravel` and `dirt` shoulders fade organically into earthy verge tones, and keep `dirtBump` rut relief and tire-track contrast active further out (`midFade` extended to `2.2` footprint). In `example/props/vanilla/props.ts`, encode apron blend factor in `DirtJunctionApron` UVs (`s - dirtApronEnd`) so the first `3 m` of the apron fades smoothly from gravel aggregate into dirt.",
+      "expectedBenefit": 8,
+      "effort": 3,
+      "proposedByModels": [
+        "gemini-4-neon"
+      ],
+      "firstSeenRound": "round-001",
+      "lastSeenRound": "round-001",
+      "lastUpdated": "2026-12-07T05:25:28.750Z",
+      "seenCount": 1,
+      "status": "open",
+      "rank": 173,
+      "fileGroup": null,
+      "implementedInCommit": null,
+      "mergedIntoId": null
+    },
+    {
+      "id": "sugg-props-537d4252f4",
+      "shotId": "props/env-rural-road",
+      "title": "Wire secondary crossarm insulators and place a rural mailbox lot in the `spots.rural` foreground",
+      "category": "scene-detail",
+      "targetFiles": [
+        "example/props/vanilla/props.ts",
+        "packages/props/src/catalog.ts",
+        "packages/props/src/geometry.ts",
+        "packages/props/src/props.ts"
+      ],
+      "description": "The lower crossarm (`arm2`) on `power-pole` carries unused insulators, wires are rigid 4-sided prisms (`0.03 m`), and the rural mailboxes configured in `lots` sit outside the `spots.rural` frame.",
+      "codebaseChange": "In `packages/props/src/catalog.ts` (`power-pole`), push the lower crossarm insulator tips (`[±0.78, arm2 + 0.25, 0.15]`) to `k.attach` so `Props.layout` strings secondary distribution wires across spans, and in `packages/props/src/geometry.ts` refine `wire` from `cylinder(4, false)` to `cylinder(6, false)` with `DEFAULT_PROPS.cables.thickness = 0.02`. In `example/props/vanilla/props.ts`, adjust one `lots` entry near `[318, 18]` so a weathered `mailbox-us` sits visibly beside the gravel/dirt fork.",
+      "expectedBenefit": 6,
+      "effort": 2,
+      "proposedByModels": [
+        "gemini-4-neon"
+      ],
+      "firstSeenRound": "round-001",
+      "lastSeenRound": "round-001",
+      "lastUpdated": "2026-12-07T05:25:28.750Z",
+      "seenCount": 1,
+      "status": "open",
+      "rank": 277,
+      "fileGroup": null,
+      "implementedInCommit": null,
+      "mergedIntoId": null
+    }
+  ]
+}

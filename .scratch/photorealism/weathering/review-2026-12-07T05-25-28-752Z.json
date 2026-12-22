@@ -1,0 +1,236 @@
+{
+  "shotId": "weathering/fg-plane-wildfire",
+  "pkg": "weathering",
+  "scene": "weathering/vanilla/weathering.html",
+  "url": "weathering/vanilla/weathering.html?surface=plane",
+  "kind": "foreground",
+  "subject": "Spreading forest wildfire showing flame/ember plumes, scorched charred trunks/soil, and smoke haze",
+  "sourceFiles": [
+    "packages/weathering/src/weather.ts",
+    "packages/weathering/src/clouds.ts",
+    "packages/weathering/src/atmosphere.ts",
+    "packages/weathering/src/precipitation.ts",
+    "packages/weathering/src/wildfire.ts",
+    "example/weathering/vanilla/weathering.ts"
+  ],
+  "roundId": "round-001",
+  "timestamp": "2026-12-07T05:25:28.750Z",
+  "reviewTimestamp": "2026-12-07T05-25-28-752Z",
+  "photo": "review-2026-12-07T05-25-28-752Z-photo.jpg",
+  "averageScoreOutOf50": 18.5,
+  "reviewsByModel": {
+    "gemini-4-neon": {
+      "model": "gemini-4-neon",
+      "timestamp": "2026-12-07T05:25:28.750Z",
+      "scoreOutOf50": 18.5,
+      "maxScore": 50,
+      "percent": 37,
+      "questions": [
+        {
+          "id": "lighting_contrast_shadow",
+          "factor": "Lighting & Shadow Contrast",
+          "maxScore": 5,
+          "score": 1.5,
+          "rationale": "Moderate directional key shading appears on the distant mountain ridge and broadleaf tree crowns, and a faint warm glow reflects at the far riverbank, but there are zero cast sun shadows anywhere under the foreground or midground forest. In packages/sky/src/day-night.ts, DayNight sets sun.shadow.camera to +/-60 m around sky.follow(orbitControls.target) at (0, height(0,0)+5, 0) in example/weathering/vanilla/weathering.ts, leaving the foreground forest near (-260, z=260) completely outside the shadow frustum."
+        },
+        {
+          "id": "grounding_contact_shadows",
+          "factor": "Grounding & Contact AO",
+          "maxScore": 5,
+          "score": 1.5,
+          "rationale": "Tree trunks sit at terrain height rather than floating in midair, but with zero cast shadows, zero root-flare ambient occlusion, and virtually no foreground grass, litter, or rock skirts, trunks stick out of smooth brown mud like pasted props. Far-bank conifers and the tiny shoreline fire patch likewise lack any grounding shadow or scorch halo."
+        },
+        {
+          "id": "material_pbr_response",
+          "factor": "PBR Material Differentiation",
+          "maxScore": 5,
+          "score": 2,
+          "rationale": "Basic matte-vs-specular separation exists between rough foliage/terrain and the reflective river water, yet the foreground soil reads as uniform matte olive-brown clay with no humus or wet-bank roughness variation. Because the fire has barely ignited, none of the char, ash, or glowing ember PBR material states from packages/weathering/src/states.ts (applyMaterialStates) or scorched tree bark/foliage from packages/trees/src/materials.ts are visible."
+        },
+        {
+          "id": "micro_detail_texture_scale",
+          "factor": "Micro-Detail & Texture Scale",
+          "maxScore": 5,
+          "score": 1.5,
+          "rationale": "Close foreground leaf cards resolve crisp foliage spray texture, but the surrounding forest floor is almost completely featureless smooth brown mud without soil grit, grass blades, twigs, or fallen leaves. On the background mountain, strata bands and talus/rock transitions read as low-frequency airbrushed procedural noise rather than fine rocky aggregate or weathered outcrops."
+        },
+        {
+          "id": "geometry_silhouette_proportions",
+          "factor": "Geometry & Silhouette Fidelity",
+          "maxScore": 5,
+          "score": 2.5,
+          "rationale": "Broadleaf crowns (oak, beech, maple) have credible organic branching silhouettes and the distant mountain ridgeline has natural elevation variation, though repeated foreground blob crowns and spiky dark left-side conifers (fir) look synthetic. Terrain riverbanks are overly smooth rounded heightfield slopes lacking boulders, root ledges, or fallen burnt snags."
+        },
+        {
+          "id": "anti_tiling_artifact_freedom",
+          "factor": "Anti-Tiling & Artifact Freedom",
+          "maxScore": 5,
+          "score": 2,
+          "rationale": "No Z-fighting or UV seam breaks are visible, but the distant mountain exhibits glaring horizontal sedimentary zebra striping driven by sin(warpedElev) in packages/biomes/src/terrain-material.ts (strataDetail), alongside a soft smeared transition band above the treeline. Across the river, repetitive Voronoi-like white caustic webbing and a sharp pixelated white shoreline foam band repeat uniformly bank to bank."
+        },
+        {
+          "id": "atmosphere_sky_depth",
+          "factor": "Atmosphere & Aerial Depth",
+          "maxScore": 5,
+          "score": 2,
+          "rationale": "Distant left-horizon peaks fade subtly into blue-grey exponential fog, yet the sky dome is an empty cloudless gradient and the defining wildfire smoke column, downwind smoke haze, and sun reddening (Wildfire.sunTransmittance / plumeOcclusion) are completely absent from the frame."
+        },
+        {
+          "id": "color_albedo_tonemapping",
+          "factor": "Natural Albedos & Tonemapping",
+          "maxScore": 5,
+          "score": 2.5,
+          "rationale": "AgXToneMapping keeps foliage greens and sky tones restrained and free of neon clipping, but the valley floor is a monotonous muddy olive-brown, distant conifers crush toward near-black silhouettes, the river reads overly cyan-turquoise with bright white caustic lines, and the scene lacks warm blackbody firelight against dark soot/ash tonal contrast."
+        },
+        {
+          "id": "scene_density_composition",
+          "factor": "Scene Detail Density & Transitions",
+          "maxScore": 5,
+          "score": 1.5,
+          "rationale": "For a foreground wildfire shot, both density and composition fail: example/weathering/vanilla/weathering.ts omits threejs-grass groundcover, leaving bare brown soil between sparsely spaced trees, and frames the scene from (-260, y, 260) across a wide river toward (0, 0) ~368 m away, reducing the ignition to a tiny 15 px orange smudge on the opposite shore."
+        },
+        {
+          "id": "photographic_plausibility",
+          "factor": "Overall Photographic Plausibility",
+          "maxScore": 5,
+          "score": 1.5,
+          "rationale": "Reads unmistakably as a synthetic WebGL CG terrain/tree demo rather than a forest wildfire photograph: shadowless trees on bare mud, repetitive striped mountain rock, uniform river caustics, an empty sky, and only a faint distant orange shoreline dot where flames, embers, charred trunks, and smoke plumes should dominate."
+        }
+      ],
+      "specificQuestions": [
+        {
+          "question": "Are active flame tongues, lofted ember streaks, rising smoke/pyrocumulus plumes, and downwind smoke haze clearly readable as a spreading forest wildfire?",
+          "score": 0.5,
+          "answer": "No. Only a ~15 px faint orange shoreline glow and tiny reflection streak appear at (0, 0) across the river. In scripts/photorealism/catalog.mjs, fire.ignite(0, 0, 12) runs in evalJs after waitMs, leaving ~450 ms + 6 frames in scripts/photorealism/capture.mjs (~33 s sim time at clock.scale=60 and ~0.55 s GPU particle dt), while (0, 0) abuts the river firebreak (WorldLandscape.cell in packages/weathering/src/fire-sim.ts) and Wildfire.smokeOptions() starts opacity at 0 over a 45-90 s life."
+        },
+        {
+          "question": "Do burnt terrain cells and nearby trees display convincing blackened char, grey-white ash patches, glowing ember cracks, scorched foliage browning, and leaf drop?",
+          "score": 0.5,
+          "answer": "No char, ash, glowing cracks, or scorched/defoliated trees are visible. Because FireSim.scar() ramps with burn progress over residence * (0.5 + load) (~225+ s for tree fuel), ~30 s of burning yields scar < 0.16, staying below the aaStep(0.45, v) char threshold in packages/weathering/src/states.ts, and example/weathering/vanilla/weathering.ts passes only burn (not heat or ash) to createVegetationLayers."
+        },
+        {
+          "question": "Do foreground forest trees sit convincingly in vegetated undergrowth with crisp sun-cast shadows and root-flare contact AO?",
+          "score": 1,
+          "answer": "No. Foreground deciduous trees stand on completely bare smooth brown terrain with zero cast ground shadows and no grass/litter skirt. example/weathering/vanilla/weathering.ts does not instantiate threejs-grass, and Sky's default +/-60 m shadow camera in packages/sky/src/day-night.ts follows orbitControls.target at (0, y, 0), ~260-360 m away from the foreground trees."
+        }
+      ],
+      "summary": "Critically under-delivers on its wildfire subject and foreground forest realism (18.5/50). Because capture ignites (0, 0, 12) right on the river firebreak only ~0.55 s of wall-clock time before snapshotting—while framing from 368 m across the river—the wildfire reduces to a tiny ~15 px orange shoreline smudge with zero visible flames, embers, rising smoke plume, charred soil, or scorched trunks; meanwhile, missing grass groundcover, out-of-frustum sun shadows, uniform river caustics, and horizontal sedimentary stripes on the distant mountain keep the entire frame looking like an early synthetic CG test.",
+      "defectsObserved": [
+        "Wildfire is barely visible: only a tiny ~15 px orange glow appears at (0, 0) on the far riverbank with no flame tongues, embers, smoke column, char scar, or burnt/defoliated trees.",
+        "Foreground and midground trees cast zero shadows on the ground because DayNight's +/-60 m shadow frustum is centered on (0, y, 0) ~368 m from the foreground bank.",
+        "Forest floor is bare, flat olive-brown mud lacking grass blades, dry fuel litter, rocks, or root-flare contact AO.",
+        "Background mountain shows repetitive horizontal sedimentary zebra stripes and an airbrushed rock-to-slope transition band above the treeline.",
+        "River shows repetitive cellular white-cyan caustic webbing and a jagged, high-contrast white foam band along both banks.",
+        "Sky is an empty cloudless blue gradient with no wildfire smoke veil, aerial haze modulation, or sunlit cloud structure."
+      ]
+    }
+  },
+  "suggestions": [
+    {
+      "id": "sugg-weathering-765d712cb9",
+      "shotId": "weathering/fg-plane-wildfire",
+      "title": "Pre-warm wildfire sim and GPU plumes, boost crown fire scale, and reframe shot inland",
+      "category": "physics",
+      "targetFiles": [
+        "example/weathering/vanilla/weathering.ts",
+        "packages/weathering/src/fire-render.ts",
+        "packages/weathering/src/fire-sim.ts",
+        "scripts/photorealism/catalog.mjs"
+      ],
+      "description": "Wildfire ignition at (0, 0, 12) lands on the river firebreak 368 m from the camera and runs for only ~0.55 s before capture, so FireSim advances ~1-2 cells, scar never reaches the 0.45 char threshold, and smoke puffs with life [45, 90] and opacity curve [0, 0.75, ...] remain near zero opacity under 1.5 m.",
+      "codebaseChange": "Add Wildfire.prewarm(seconds, dtStep = 1) in packages/weathering/src/fire-render.ts that runs sim.runTo(sim.time + seconds, Infinity), calls rebuild(), and dispatches stepped compute/sort passes via renderer.compute so mature burn scars, active front flames, embers, and a developed smoke plume exist immediately after ignition. In Wildfire.smokeOptions() and flameOptions(), raise initial smoke opacity curve start from 0 to 0.14 with faster initial upward velocity (4.5 m/s) and increase tree/crown flame scale (size ~2.4, height ~3.2, crownHeight ~14, gridLift ~0.35). In scripts/photorealism/catalog.mjs for weathering/fg-plane-wildfire, find/ignite an unsubmerged forested hillside patch inland from the river (via FireSim.canBurn / world.sample), call fire.prewarm(180), and pass setup.camera/setup.target ~75-110 m from the advancing fire front framing charred foreground trees, flames, and rising smoke.",
+      "expectedBenefit": 9,
+      "effort": 3,
+      "proposedByModels": [
+        "gemini-4-neon"
+      ],
+      "firstSeenRound": "round-001",
+      "lastSeenRound": "round-001",
+      "lastUpdated": "2026-12-07T05:25:28.750Z",
+      "seenCount": 1,
+      "status": "open",
+      "rank": 43,
+      "fileGroup": null,
+      "implementedInCommit": null,
+      "mergedIntoId": null
+    },
+    {
+      "id": "sugg-weathering-f559111a35",
+      "shotId": "weathering/fg-plane-wildfire",
+      "title": "Expand and follow sun shadow frustum across foreground forest",
+      "category": "lighting",
+      "targetFiles": [
+        "example/weathering/vanilla/weathering.ts",
+        "packages/sky/src/day-night.ts"
+      ],
+      "description": "Every foreground tree trunk and canopy sits on bare terrain with zero cast shadows because DayNight initializes sun.shadow.camera to +/-60 m around orbitControls.target at (0, y, 0), hundreds of meters away from the camera's foreground bank.",
+      "codebaseChange": "In packages/sky/src/day-night.ts (DayNight constructor and LightingOptions), increase default shadow frustum span (e.g., left/bottom -160, right/top 160, near 1, far 600, lightDistance 240, or expose a shadowRadius option) while keeping texel snapping in DayNight.update. In example/weathering/vanilla/weathering.ts, point sky.follow(...) at an anchor biased ~80 m forward along the camera view direction (or size sky.sun.shadow.camera around the visible foreground-to-midground span) so foreground tree trunks, crowns, and terrain ridges cast crisp ground shadows.",
+      "expectedBenefit": 8,
+      "effort": 2,
+      "proposedByModels": [
+        "gemini-4-neon"
+      ],
+      "firstSeenRound": "round-001",
+      "lastSeenRound": "round-001",
+      "lastUpdated": "2026-12-07T05:25:28.750Z",
+      "seenCount": 1,
+      "status": "open",
+      "rank": 108,
+      "fileGroup": null,
+      "implementedInCommit": null,
+      "mergedIntoId": null
+    },
+    {
+      "id": "sugg-weathering-502fcf586a",
+      "shotId": "weathering/fg-plane-wildfire",
+      "title": "Add weathered grass groundcover and denser understory scatter",
+      "category": "scene-detail",
+      "targetFiles": [
+        "example/weathering/vanilla/weathering.ts"
+      ],
+      "description": "The forest floor is sterile, featureless olive-brown mud without grass blades, shrubs, rocks, or litter collars around tree bases, breaking grounding and depriving the wildfire simulation of visible surface grass fuel.",
+      "codebaseChange": "In example/weathering/vanilla/weathering.ts, instantiate Grass from threejs-grass across the plane terrain (alongside Scatter and Rivers) wired to fieldNodes.wetness, fieldNodes.snow, fireNodes.burn, and fireNodes.heat so dry grass carpets unburnt clearings and chars/flattens inside the burn scar. Also raise shrub, fern, boulder, and rock densities and cluster weights in species around biome transitions and tree root zones to anchor trunks and break up flat soil.",
+      "expectedBenefit": 8,
+      "effort": 3,
+      "proposedByModels": [
+        "gemini-4-neon"
+      ],
+      "firstSeenRound": "round-001",
+      "lastSeenRound": "round-001",
+      "lastUpdated": "2026-12-07T05:25:28.750Z",
+      "seenCount": 1,
+      "status": "open",
+      "rank": 110,
+      "fileGroup": null,
+      "implementedInCommit": null,
+      "mergedIntoId": null
+    },
+    {
+      "id": "sugg-weathering-0fecb409f5",
+      "shotId": "weathering/fg-plane-wildfire",
+      "title": "Add charred bark/ground bump relief, burning tree ember glow, and break up mountain rock strata",
+      "category": "shader",
+      "targetFiles": [
+        "packages/biomes/src/terrain-material.ts",
+        "packages/trees/src/materials.ts",
+        "packages/weathering/src/states.ts"
+      ],
+      "description": "Terrain rock on the distant mountain shows uniform horizontal zebra stripes from sin(warpedElev), while burnt surfaces in applyMaterialStates lack alligator-char normal relief and trees receive only burn without heat ember fissures.",
+      "codebaseChange": "In packages/weathering/src/states.ts (applyMaterialStates), add high-frequency Worley char-crust bump perturbation via bump(normal, ...) scaled by charred so burnt ground and bark develop blistered charcoal micro-relief, and extend WeatherInputs in packages/trees/src/materials.ts (createBarkMaterial / createLeafMaterial) with optional heat and ash nodes wired from fire.node(...) in example/weathering/vanilla/weathering.ts for glowing trunk fissures at the flame front. In packages/biomes/src/terrain-material.ts (strataDetail), domain-warp warpedElev using multi-scale 3D noise (p.xz and normalWorldGeometry slope tilt) and attenuate macroBeds contrast over distance so mountain cliffs read as fractured rock rather than horizontal bands.",
+      "expectedBenefit": 7,
+      "effort": 3,
+      "proposedByModels": [
+        "gemini-4-neon"
+      ],
+      "firstSeenRound": "round-001",
+      "lastSeenRound": "round-001",
+      "lastUpdated": "2026-12-07T05:25:28.750Z",
+      "seenCount": 1,
+      "status": "open",
+      "rank": 207,
+      "fileGroup": null,
+      "implementedInCommit": null,
+      "mergedIntoId": null
+    }
+  ]
+}

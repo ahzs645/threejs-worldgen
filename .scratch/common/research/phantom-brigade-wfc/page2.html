@@ -1,0 +1,2019 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<!-- saved from url=(0053)https://forums.tigsource.com/index.php?topic=54424.20 -->
+<html xmlns="http://www.w3.org/1999/xhtml"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+	<meta http-equiv="Content-Type" content="text/html">
+        
+	<meta name="description" content="Phantom Brigade - Mech, Turn-Based, Tactical RPG">
+	<meta name="keywords" content="PHP, MySQL, bulletin, board, free, open, source, smf, simple, machines, forum">
+	<link rel="stylesheet" href="./page2_files/vs.min.css">
+	<script src="./page2_files/highlight.min.js"></script>
+	<script src="./page2_files/jquery.min.js"></script>
+	<script>
+	$(document).ready(function() {
+		hljs.configure({useBR: true});
+
+		$('div.code').each(function(i, block) {
+		  hljs.highlightBlock(block);
+		});
+	});
+	</script>
+	<script language="JavaScript" type="text/javascript" src="./page2_files/script.js"></script>
+	<script language="JavaScript" type="text/javascript">
+		var smf_theme_url = "https://forums.tigsource.com/Themes/tigsource";
+		var smf_images_url = "https://forums.tigsource.com/Themes/tigsource/images";
+		var smf_scripturl = "https://forums.tigsource.com/index.php";
+		var smf_iso_case_folding = false;
+		var smf_charset = "UTF-8";
+	</script>
+	<title>Phantom Brigade - Mech, Turn-Based, Tactical RPG</title>
+	<link rel="stylesheet" type="text/css" href="./page2_files/style.css">
+	<link rel="stylesheet" type="text/css" href="./page2_files/print.css" media="print">
+	<link rel="help" href="https://forums.tigsource.com/index.php?action=help" target="_blank">
+	<link rel="search" href="https://forums.tigsource.com/index.php?action=search">
+	<link rel="contents" href="https://forums.tigsource.com/index.php">
+	<link rel="alternate" type="application/rss+xml" title="TIGSource Forums - RSS" href="https://forums.tigsource.com/index.php?type=rss;action=.xml">
+	<link rel="prev" href="https://forums.tigsource.com/index.php?topic=54424.0;prev_next=prev">
+	<link rel="next" href="https://forums.tigsource.com/index.php?topic=54424.0;prev_next=next">
+	<link rel="index" href="https://forums.tigsource.com/index.php?board=27.0"><meta http-equiv="X-UA-Compatible" content="IE=EmulateIE7">
+
+	<script language="JavaScript" type="text/javascript">
+		var current_header = false;
+
+		function shrinkHeader(mode)
+		{
+			document.cookie = "upshrink=" + (mode ? 1 : 0);
+			document.getElementById("upshrink").src = smf_images_url + (mode ? "/upshrink2.gif" : "/upshrink.gif");
+
+			document.getElementById("upshrinkHeader").style.display = mode ? "none" : "";
+			document.getElementById("upshrinkHeader2").style.display = mode ? "none" : "";
+
+			current_header = mode;
+		}
+	</script>
+		<script language="JavaScript" type="text/javascript">
+			var current_header_ic = false;
+
+			function shrinkHeaderIC(mode)
+			{
+				document.cookie = "upshrinkIC=" + (mode ? 1 : 0);
+				document.getElementById("upshrink_ic").src = smf_images_url + (mode ? "/expand.gif" : "/collapse.gif");
+
+				document.getElementById("upshrinkHeaderIC").style.display = mode ? "none" : "";
+
+				current_header_ic = mode;
+			}
+		</script>
+<style>
+    @font-face {
+      font-family: 'ElevenReader-Inter';
+      font-style: normal;
+      font-weight: 400;
+      font-display: swap;
+      src: url('chrome-extension://mahgnmmldchnmmdfkfcoindpgkadhhhc/fonts/Inter-Regular.woff2') format('woff2');
+    }
+    @font-face {
+      font-family: 'ElevenReader-Inter';
+      font-style: normal;
+      font-weight: 500;
+      font-display: swap;
+      src: url('chrome-extension://mahgnmmldchnmmdfkfcoindpgkadhhhc/fonts/Inter-Medium.woff2') format('woff2');
+    }
+  </style></head>
+<body id="page_bg" cz-shortcut-listen="true">
+	<div id="wrapper">
+	
+		<div id="header-l">
+			<div id="header-r">
+				<div id="header">
+					<div id="logo-bg"><a href="https://forums.tigsource.com/index.php" title=""></a></div><div id="news">TIGSource has an official Discord server now!<br><br><b>LINK:<b> <b><a href="https://discord.gg/m9fBD8V" target="_blank">https://discord.gg/m9fBD8V</a></b></b></b></div>
+				</div>
+			</div>
+		</div>
+		
+		<div id="shadow-l">
+		<div id="shadow-r">
+			<div id="mainbody">
+				<div id="toolbar">
+					<div id="nav">
+						
+	<ul><li><a href="https://forums.tigsource.com/index.php">Home</a></li><li><a href="https://www.tigsource.com/">TIGSource</a></li><li><a href="https://forums.tigsource.com/index.php?action=help">Help</a></li><li><a href="https://forums.tigsource.com/index.php?action=search">Search</a></li><li><a href="https://forums.tigsource.com/index.php?action=login">Login</a></li><li><a href="https://forums.tigsource.com/index.php?action=register">Register</a></li></ul>
+					</div>
+				</div>
+				
+				<div id="showcase">
+					 
+	<div class="userinfo">	
+							Welcome, <b>Guest</b>. Please <a href="https://forums.tigsource.com/index.php?action=login">login</a> or <a href="https://forums.tigsource.com/index.php?action=register">register</a>.<br>Did you miss your <a href="https://forums.tigsource.com/index.php?action=activate">activation email?</a>
+							<script language="JavaScript" type="text/javascript" src="./page2_files/sha1.js"></script>
+
+							<form action="https://forums.tigsource.com/index.php?action=login2" method="post" accept-charset="UTF-8" style="margin: 4px 0;" onsubmit="hashLoginPassword(this, 'a9a627e6267fbbf75b288f30c62fc7a8');">
+									<input type="text" name="user" style="margin-bottom: 4px;" size="10">
+									<input type="password" name="passwrd" style="margin-bottom: 4px;" size="10"><br>
+									<select name="cookielength">
+										<option value="60">1 Hour</option>
+										<option value="1440">1 Day</option>
+										<option value="10080">1 Week</option>
+										<option value="43200">1 Month</option>
+										<option value="-1" selected="selected">Forever</option>
+									</select>
+									<input type="submit" value="Login">
+
+									<input type="hidden" name="hash_passwrd" value="">
+					</form>Login with username, password and session length<br><br>	</div>
+				<div class="searchfield">
+					<form action="https://forums.tigsource.com/index.php?action=search2" method="post" style="margin: 4px 0;">
+							<input type="text" name="search" value="" size="30" style="margin-bottom: 4px;">&nbsp;
+							<input type="submit" name="submit" value="Search" style="margin-bottom: 4px;"><br>
+							<a href="https://forums.tigsource.com/index.php?action=search;advanced">Advanced search</a>
+							<input type="hidden" name="advanced" value="0">
+							<input type="hidden" name="topic" value="54424">
+					</form><br>					
+					<b>1418896</b> Posts in <b>70968</b> Topics- by <span style="white-space: nowrap;"><b>65862</b> Members</span> -
+							Latest Member: <b> <a href="https://forums.tigsource.com/index.php?action=profile;u=122372">nincaty</a></b><br><br>December 06, 2026, 09:05:46 AM
+							<br><br><em>Need hosting?</em> <a href="https://www.digitalocean.com/?refcode=c3735ae9a6de">Check out Digital Ocean</a>
+							<br><span style="font-size: 10px;">
+							(<a href="https://forums.tigsource.com/index.php?topic=47972.0">more details in this thread</a>)
+							</span>
+							</div>
+							<div class="clr"></div>
+  
+				 </div>
+<a name="top"></a>
+<a name="msg1237649"></a>
+<div><span class="pathway"><a href="https://forums.tigsource.com/index.php" class="pathway">TIGSource Forums</a><img src="./page2_files/arrow.png" style="margin: 0 12px 0 12px" alt=""><a href="https://forums.tigsource.com/index.php#4" class="pathway">Community</a><img src="./page2_files/arrow.png" style="margin: 0 12px 0 12px" alt=""><a href="https://forums.tigsource.com/index.php?board=27.0" class="pathway">DevLogs</a><img src="./page2_files/arrow.png" style="margin: 0 12px 0 12px" alt="">Phantom Brigade - Mech, Turn-Based, Tactical RPG</span></div>
+<div class="nav" style="margin-bottom: 2px;"> <a href="https://forums.tigsource.com/index.php?topic=54424.0;prev_next=prev#new">« previous</a> <a href="https://forums.tigsource.com/index.php?topic=54424.0;prev_next=next#new">next »</a></div>
+<table width="100%" cellpadding="0" cellspacing="0" border="0" class="tborder" style="margin-bottom:5px;">
+	<tbody><tr class="catbg">
+		<td class="middletext">Pages: <a class="navPages" href="https://forums.tigsource.com/index.php?topic=54424.0">1</a> [<b>2</b>] <a class="navPages" href="https://forums.tigsource.com/index.php?topic=54424.40">3</a> </td>
+		<td align="right" class="postbuttons">
+			
+			<table cellpadding="0" cellspacing="0">
+				<tbody><tr>
+					<td><a href="https://forums.tigsource.com/index.php?action=printpage;topic=54424.0" target="_blank"><img src="./page2_files/print.gif" alt="Print" border="0"></a></td>
+				</tr>
+			</tbody></table>
+		</td>
+	</tr>
+</tbody></table>
+<table width="100%" cellpadding="3" cellspacing="0" border="0" class="tborder" style="border-bottom: 0px; --darkreader-inline-border-bottom: 0px;" data-darkreader-inline-border-bottom="">
+		<tbody><tr class="catbg3">
+				<td valign="middle" width="2%" style="padding-left: 6px;">
+						<img src="./page2_files/hot_post.gif" align="bottom" alt="">
+				</td>
+				<td width="13%"> Author</td>
+				<td valign="middle" width="85%" style="padding-left: 6px;" id="top_subject">
+						Topic: Phantom Brigade - Mech, Turn-Based, Tactical RPG &nbsp;(Read 54683 times)
+				</td>
+		</tr>
+</tbody></table>
+<form action="https://forums.tigsource.com/index.php?action=quickmod2;topic=54424.20" method="post" accept-charset="UTF-8" name="quickModForm" id="quickModForm" style="margin: 0;" onsubmit="return in_edit_mode == 1 ? modify_save('a9a627e6267fbbf75b288f30c62fc7a8') : confirm('Are you sure you want to do this?');">
+<table cellpadding="0" cellspacing="0" border="0" width="100%" class="bordercolor">
+	<tbody><tr><td style="padding: 1px 1px 0 1px;">
+		<table width="100%" cellpadding="3" cellspacing="0" border="0">
+			<tbody><tr><td class="windowbg">
+				<table width="100%" cellpadding="5" cellspacing="0" style="table-layout: fixed;">
+					<tbody><tr>
+						<td valign="top" width="16%" rowspan="2" style="overflow: hidden;">
+							<b><a href="https://forums.tigsource.com/index.php?action=profile;u=33479" title="View the profile of whilefun">whilefun</a></b>
+							<div class="smalltext">
+								Level 1<br>
+								<img src="./page2_files/star.gif" alt="*" border="0"><br><br>
+								<div style="overflow: auto; width: 100%;"><img src="./page2_files/logo_square_80.png" alt="" class="avatar" border="0"></div><br>
+								Making games<br>
+								<br>
+								
+								
+								
+								<br>
+								<a href="https://forums.tigsource.com/index.php?action=profile;u=33479"><img src="./page2_files/profile_sm.gif" alt="View Profile" title="View Profile" border="0"></a>
+								<a href="http://www.whilefun.com/" title="Dev blog, games, and other stuff" target="_blank"><img src="./page2_files/www_sm.gif" alt="WWW" border="0"></a>
+							</div>
+						</td>
+						<td valign="top" width="85%" height="100%">
+							<table width="100%" border="0"><tbody><tr>
+								<td valign="middle"><a href="https://forums.tigsource.com/index.php?topic=54424.msg1237649#msg1237649"><img src="./page2_files/xx.gif" alt="" border="0"></a></td>
+								<td valign="middle">
+									<div style="font-weight: bold;" id="subject_1237649">
+										<a href="https://forums.tigsource.com/index.php?topic=54424.msg1237649#msg1237649">Re: Phantom Brigade - Mech, Turn-Based, Tactical RPG</a>
+									</div>
+									<div class="smalltext">« <b>Reply #20 on:</b> April 09, 2016, 06:11:23 AM »</div></td>
+								<td align="right" class="postbuttons">
+								</td>
+							</tr></tbody></table>
+							<hr width="100%" size="1" class="hrcolor">
+							<div class="post">This is such a good thread&nbsp; <img src="./page2_files/monoclepop.gif" alt="My Word!" border="0"></div>
+						</td>
+					</tr>
+					<tr>
+						<td valign="bottom" class="smalltext" width="85%">
+							<table width="100%" border="0" style="table-layout: fixed;"><tbody><tr>
+								<td colspan="2" class="smalltext" width="100%">
+								</td>
+							</tr><tr>
+								<td valign="bottom" class="smalltext" id="modified_1237649">
+								</td>
+								<td align="right" valign="bottom" class="smalltext">
+									<img src="./page2_files/ip.gif" alt="" border="0">
+									Logged
+								</td>
+							</tr></tbody></table>
+							<hr width="100%" size="1" class="hrcolor">
+							<div class="signature"><div align="center"><a href="https://forums.tigsource.com/index.php?topic=52510.0" target="_blank"><img src="./page2_files/MGM_Logo_Banner.png" alt="" border="0"></a><br><a href="http://www.whilefun.com/" target="_blank">Website</a> | <a href="https://twitter.com/whilefun" target="_blank">Twitter</a></div></div>
+						</td>
+					</tr>
+				</tbody></table>
+			</td></tr>
+		</tbody></table>
+	</td></tr>
+	<tr><td style="padding: 1px 1px 0 1px;">
+		<a name="msg1238672"></a>
+		<table width="100%" cellpadding="3" cellspacing="0" border="0">
+			<tbody><tr><td class="windowbg2">
+				<table width="100%" cellpadding="5" cellspacing="0" style="table-layout: fixed;">
+					<tbody><tr>
+						<td valign="top" width="16%" rowspan="2" style="overflow: hidden;">
+							<b><a href="https://forums.tigsource.com/index.php?action=profile;u=80069" title="View the profile of DrTurkey">DrTurkey</a></b>
+							<div class="smalltext">
+								TIGBaby<br>
+								<img src="./page2_files/starmanbaby.gif" alt="*" border="0"><br><br>
+								
+								
+								
+								<br>
+								<a href="https://forums.tigsource.com/index.php?action=profile;u=80069"><img src="./page2_files/profile_sm.gif" alt="View Profile" title="View Profile" border="0"></a>
+							</div>
+						</td>
+						<td valign="top" width="85%" height="100%">
+							<table width="100%" border="0"><tbody><tr>
+								<td valign="middle"><a href="https://forums.tigsource.com/index.php?topic=54424.msg1238672#msg1238672"><img src="./page2_files/xx.gif" alt="" border="0"></a></td>
+								<td valign="middle">
+									<div style="font-weight: bold;" id="subject_1238672">
+										<a href="https://forums.tigsource.com/index.php?topic=54424.msg1238672#msg1238672">Re: Phantom Brigade - Mech, Turn-Based, Tactical RPG</a>
+									</div>
+									<div class="smalltext">« <b>Reply #21 on:</b> April 12, 2016, 08:05:38 AM »</div></td>
+								<td align="right" class="postbuttons">
+								</td>
+							</tr></tbody></table>
+							<hr width="100%" size="1" class="hrcolor">
+							<div class="post">This...this looks amazing.<br><br>If only there was a way of talking more directly. Oh well&nbsp; <img src="./page2_files/wink.gif" alt="Wink" border="0"><br><br>Best of luck boys, big fan.</div>
+						</td>
+					</tr>
+					<tr>
+						<td valign="bottom" class="smalltext" width="85%">
+							<table width="100%" border="0" style="table-layout: fixed;"><tbody><tr>
+								<td colspan="2" class="smalltext" width="100%">
+								</td>
+							</tr><tr>
+								<td valign="bottom" class="smalltext" id="modified_1238672">
+								</td>
+								<td align="right" valign="bottom" class="smalltext">
+									<img src="./page2_files/ip.gif" alt="" border="0">
+									Logged
+								</td>
+							</tr></tbody></table>
+						</td>
+					</tr>
+				</tbody></table>
+			</td></tr>
+		</tbody></table>
+	</td></tr>
+	<tr><td style="padding: 1px 1px 0 1px;">
+		<a name="msg1239022"></a>
+		<table width="100%" cellpadding="3" cellspacing="0" border="0">
+			<tbody><tr><td class="windowbg">
+				<table width="100%" cellpadding="5" cellspacing="0" style="table-layout: fixed;">
+					<tbody><tr>
+						<td valign="top" width="16%" rowspan="2" style="overflow: hidden;">
+							<b><a href="https://forums.tigsource.com/index.php?action=profile;u=78665" title="View the profile of C7">C7</a></b>
+							<div class="smalltext">
+								Level 0<br>
+								<img src="./page2_files/starsmall.gif" alt="*" border="0"><img src="./page2_files/starsmall.gif" alt="*" border="0"><br><br>
+								<div style="overflow: auto; width: 100%;"><img src="./page2_files/g6JYC16.jpg" alt="" class="avatar" border="0"></div><br>
+								
+								
+								
+								<br>
+								<a href="https://forums.tigsource.com/index.php?action=profile;u=78665"><img src="./page2_files/profile_sm.gif" alt="View Profile" title="View Profile" border="0"></a>
+								<a href="http://www.phantombrigadegame.com/" title="Phantom Brigade" target="_blank"><img src="./page2_files/www_sm.gif" alt="WWW" border="0"></a>
+							</div>
+						</td>
+						<td valign="top" width="85%" height="100%">
+							<table width="100%" border="0"><tbody><tr>
+								<td valign="middle"><a href="https://forums.tigsource.com/index.php?topic=54424.msg1239022#msg1239022"><img src="./page2_files/xx.gif" alt="" border="0"></a></td>
+								<td valign="middle">
+									<div style="font-weight: bold;" id="subject_1239022">
+										<a href="https://forums.tigsource.com/index.php?topic=54424.msg1239022#msg1239022">Re: Phantom Brigade - Mech, Turn-Based, Tactical RPG</a>
+									</div>
+									<div class="smalltext">« <b>Reply #22 on:</b> April 13, 2016, 08:12:54 AM »</div></td>
+								<td align="right" class="postbuttons">
+								</td>
+							</tr></tbody></table>
+							<hr width="100%" size="1" class="hrcolor">
+							<div class="post">Dr Turkey, I'm always available if you'd like to chat more directly. You can message me on the forums, send me a message on twitter, or <br>send me an email at chad @ tetragonworks.com<br><br>Whilefun, Thanks! We're trying to make sure we have lots of interesting content in the dev log. Especially if you like technical details.<br><br>Superb Joe, thanks, Artyom is indeed quite skilled with computers. <img src="./page2_files/wink.gif" alt="Wink" border="0"><br><br>Lugalias, thank you! Glad you're enjoying the devlog. We're aiming to have new ones out every week.<br></div>
+						</td>
+					</tr>
+					<tr>
+						<td valign="bottom" class="smalltext" width="85%">
+							<table width="100%" border="0" style="table-layout: fixed;"><tbody><tr>
+								<td colspan="2" class="smalltext" width="100%">
+								</td>
+							</tr><tr>
+								<td valign="bottom" class="smalltext" id="modified_1239022">
+								</td>
+								<td align="right" valign="bottom" class="smalltext">
+									<img src="./page2_files/ip.gif" alt="" border="0">
+									Logged
+								</td>
+							</tr></tbody></table>
+							<hr width="100%" size="1" class="hrcolor">
+							<div class="signature"><a href="https://forums.tigsource.com/index.php?topic=54424.0" target="_blank">Phantom Brigade Devlog</a>&nbsp; <a href="http://www.tetragonworks.com/" target="_blank">Tetragon Works</a>&nbsp; <a href="https://twitter.com/c7_jenkins" target="_blank">@C7_Jenkins</a></div>
+						</td>
+					</tr>
+				</tbody></table>
+			</td></tr>
+		</tbody></table>
+	</td></tr>
+	<tr><td style="padding: 1px 1px 0 1px;">
+		<a name="msg1240296"></a>
+		<table width="100%" cellpadding="3" cellspacing="0" border="0">
+			<tbody><tr><td class="windowbg2">
+				<table width="100%" cellpadding="5" cellspacing="0" style="table-layout: fixed;">
+					<tbody><tr>
+						<td valign="top" width="16%" rowspan="2" style="overflow: hidden;">
+							<b><a href="https://forums.tigsource.com/index.php?action=profile;u=79732" title="View the profile of bac9">bac9</a></b>
+							<div class="smalltext">
+								Level 0<br>
+								<img src="./page2_files/starsmall.gif" alt="*" border="0"><img src="./page2_files/starsmall.gif" alt="*" border="0"><br><br>
+								<div style="overflow: auto; width: 100%;"><img src="./page2_files/U3jHyz8.png" alt="" class="avatar" border="0"></div><br>
+								
+								
+								
+								<br>
+								<a href="https://forums.tigsource.com/index.php?action=profile;u=79732"><img src="./page2_files/profile_sm.gif" alt="View Profile" title="View Profile" border="0"></a>
+								<a href="https://www.tetragonworks.com/" title="" target="_blank"><img src="./page2_files/www_sm.gif" alt="WWW" border="0"></a>
+							</div>
+						</td>
+						<td valign="top" width="85%" height="100%">
+							<table width="100%" border="0"><tbody><tr>
+								<td valign="middle"><a href="https://forums.tigsource.com/index.php?topic=54424.msg1240296#msg1240296"><img src="./page2_files/xx.gif" alt="" border="0"></a></td>
+								<td valign="middle">
+									<div style="font-weight: bold;" id="subject_1240296">
+										<a href="https://forums.tigsource.com/index.php?topic=54424.msg1240296#msg1240296">Re: Phantom Brigade - Mech, Turn-Based, Tactical RPG</a>
+									</div>
+									<div class="smalltext">« <b>Reply #23 on:</b> April 16, 2016, 10:54:55 AM »</div></td>
+								<td align="right" class="postbuttons">
+								</td>
+							</tr></tbody></table>
+							<hr width="100%" size="1" class="hrcolor">
+							<div class="post"><a href="https://forums.tigsource.com/index.php?topic=54424.msg1232002#msg1232002" target="_blank"><b><span style="font-size: 20pt; line-height: 1.3em;">■ </span></b>List of all posts</a><br><b><span style="font-size: 20pt; line-height: 1.3em;">■ </span>Part 4:</b><br><span style="font-size: 20pt; line-height: 1.3em;">Under the armor</span><br><br>Let's take a break from talking about the scene system and take a look at the mechs.<br><br><a href="http://i.imgur.com/tlxIS7I.png" target="_blank"><img src="./page2_files/tlxIS7Im.png" alt="" border="0"></a> ■ <span style="font-size: 7pt; line-height: 1.3em;">2490x1292</span><br><br>As is customary for every single game involving giant robots, we must invent our own way to call them. All the catchy ones like "heavy gears" are taken, so for now we call them "walker platforms" (WAPs). But recounting the search for tech names would probably make a pretty boring devblog post, so let's take a look at the art work instead. And it starts not with the flashy armor, but with the underlying skeleton.<br><br>We had a couple of requirements in mind from the get go:<br><br><ul style="margin-top: 0; margin-bottom: 0;"><li>First of all, the bodies of our mechs have to be very customizable. Customization is a necessity for two reasons - first, it gives players an opportunity to control brigades that looks exactly to their preference, and secondly, it greatly simplifies work for us as a small team. If you can create a new enemy type by creating a new customization preset instead of authoring and exporting a new unified model, that's worth a lot in terms of development speed.</li><li>Mechs have to be able to wield a sizeable selection of varied weapons</li></ul><br>Next, there are some constraints we wanted to impose on our style.<br><br><ul style="margin-top: 0; margin-bottom: 0;"><li>The mechs should not be small enough to look like armored suits, but should not be gigantic to the point of making normal points of size reference like cars, doors and windows unreadable from frames they fit in. We decided on a ballpark of 6-8 meters, or around two building floors.</li><li>The game needs expressive characters, since we want the player to have at least some emotional investment into the squad. Since it's not a game about infantry, like XCOM, or a first person game, or a game with frequent and elaborate character-driven cutscenes, motion captured animations and so on, we'd like the mechs themselves to be expressive. They need to support a wide range of poses - they need to be able to recoil, point at things, run, slide, jump, dodge, crouch and so on. They need to work as fluidly moving characters in closeup action scenes. In short, we need as many degrees of freedom as possible.</li><li>Another thing we want to improve relatability with is proportions and structure - we want vaguely human-like structure for our mechs. Two legs and two arms. A head. It shouldn't be a futuristic biomechanical design with tentacles, cloth-covered arms with twice the leg length and so on; it shouldn't be a tank with tracks; it shouldn't be a MechWarrior-like glass cockpit mounted onto inverted legs.</li><li>We want the pilots to sit in a standardized pod, not directly in the mechs. Because it looks cool (duh), and because it simplifies the artwork we have to do: after all, what is easier - to make hatches, animated jaw-like openings, individual cockpit designs for each torso piece, or to just design a single armored capsule with a single interior, and leave a neat cavity for it in every torso piece?</li><li>We wanted to avoid hidden 3d joints and make all poses mechanically believable.</li></ul><br>So, with that, I modeled some 1d joints and took some stabs at the modeling of a "skeleton", mostly trying to get the degrees of freedom right first.<br><br><a href="http://i.imgur.com/tbFIXOG.jpg" target="_blank"><img src="./page2_files/tbFIXOGm.jpg" alt="" border="0"></a> ■ <span style="font-size: 7pt; line-height: 1.3em;">2490x1292</span><br><a href="http://i.imgur.com/3kSBHBb.jpg" target="_blank"><img src="./page2_files/3kSBHBbm.jpg" alt="" border="0"></a> ■ <span style="font-size: 7pt; line-height: 1.3em;">2490x1292</span><br><br>As I quickly discovered, though, you really need a mountain of 1d joints to give your skeleton human-like degree of freedom. Take a close look at your arm when you outstretch it horizontally, for example - it wouldn't have been possible to do that if your shoulder had a single joint rotating on a single plane. Your hand simultaneously rolls, twists and yaws in different places. I attempted to solve that by adding more twist joints and a new 2d joint into the mix, then doing tests like crouch poses to see how easy it would be to animate the skeleton.<br><br><a href="http://i.imgur.com/kHPuglI.jpg" target="_blank"><img src="./page2_files/kHPuglIm.jpg" alt="" border="0"></a> ■ <span style="font-size: 7pt; line-height: 1.3em;">1920x1080</span><br><a href="http://i.imgur.com/W8HL774.jpg" target="_blank"><img src="./page2_files/W8HL774m.jpg" alt="" border="0"></a> ■ <span style="font-size: 7pt; line-height: 1.3em;">1920x1080</span><br><br>Then I looked some more at that design, taking a look at possible weapon setups and posing the frame with them. We also had to start looking at the pod enclosure as soon as possible - after all, they were integral part of every mech, so they might as well be a part of the base frame. Here you can see, for example, one of the ideas for pod placement, with the torso skeleton acting as a frame flowing around the "casket" with a pilot, and an early weapon attachment idea (lazy wrist pose of sorts):<br><br><a href="http://http//i.imgur.com/Aq6xrhu.png" target="_blank"><img src="./page2_files/Aq6xrhum.png" alt="" border="0"></a> ■ <span style="font-size: 7pt; line-height: 1.3em;">1024x558</span><br><a href="http://i.imgur.com/p2JsNTs.jpg" target="_blank"><img src="./page2_files/p2JsNTsm.jpg" alt="" border="0"></a> ■ <span style="font-size: 7pt; line-height: 1.3em;">600x426</span><br><br>Here is an example of a model with that weapon setup and a backpack-like attachment of a cylindrical pilot pod.<br><br><a href="http://i.imgur.com/wJw0K4L.png" target="_blank"><img src="./page2_files/wJw0K4Lm.png" alt="" border="0"></a> ■ <span style="font-size: 7pt; line-height: 1.3em;">2493x1268</span><br><a href="http://i.imgur.com/EXktZDj.png" target="_blank"><img src="./page2_files/EXktZDjm.png" alt="" border="0"></a> ■ <span style="font-size: 7pt; line-height: 1.3em;">2493x1268</span><br><a href="http://i.imgur.com/htYHa1w.jpg" target="_blank"><img src="./page2_files/htYHa1wm.jpg" alt="" border="0"></a> ■ <span style="font-size: 7pt; line-height: 1.3em;">2486x1268</span><br><br>Another test, with a coffin-like pod enclosure that acts as an attachment point for shoulders and the head:<br><br><a href="http://i.imgur.com/PxS3HNL.jpg" target="_blank"><img src="./page2_files/PxS3HNLm.jpg" alt="" border="0"></a> ■ <span style="font-size: 7pt; line-height: 1.3em;">1920x1080</span><br><br>We ended up with four distinct joint types: a flat joint (for twists), a biaxial joint, an L shaped flat joint (for shoulders and hips) and a plain old single-axis joint (for knees, elbows and other places like those):<br><br><a href="http://i.imgur.com/zwZvsUg.png" target="_blank"><img src="./page2_files/zwZvsUgm.png" alt="" border="0"></a> ■ <span style="font-size: 7pt; line-height: 1.3em;">1920x1080</span><br><br>The frame designs themselves never really felt entirely satisfying, though. This is something we'd have to lock down, something that will be the base for many armor pieces in the game, so it has to be right from the get go. Mostly, we were dissatisfied with flexibility (some poses worked badly, like outstretching hands to the left and right, grabbing two-handed weapons), proportions (limbs were a bit too long), weapon grip (lazy wrist didn't make sense for much outside of heavy weaponry) and pod integration. We wanted something that looked closer to bulky, grounded designs from Front Mission. So I tried again and came up with this skeleton:<br><br><a href="http://i.imgur.com/Z5SG3je.jpg" target="_blank"><img src="./page2_files/Z5SG3jem.jpg" alt="" border="0"></a> ■ <span style="font-size: 7pt; line-height: 1.3em;">1920x1080</span><br><br>Outside of the really rigid torso section, this was much a much more versatile skeleton. It also mapped more closely to the standard humanoid rig, giving us an opportunity to use humanoid inverse kinematics. So, let's improve it by adding a waist pitch joint, proper subdivided feet, tweaked proportions, a torso with a pod enclosure, and armor attachment frame:<br><br><a href="http://i.imgur.com/89b8w0w.jpg" target="_blank"><img src="./page2_files/89b8w0wm.jpg" alt="" border="0"></a> ■ <span style="font-size: 7pt; line-height: 1.3em;">1920x1080</span><br><br>The pod enclosure is one of my favorite parts. Next images are based on an older version of the model, so feet are incorrect and armor is in a draft phase, but you can see how the pod and other parts work in more detail there:<br><br><a href="http://i.imgur.com/uAHLbvK.png" target="_blank"><img src="./page2_files/uAHLbvKm.png" alt="" border="0"></a> ■ <span style="font-size: 7pt; line-height: 1.3em;">2492x1268</span><br><a href="http://i.imgur.com/yxvdJg3.png" target="_blank"><img src="./page2_files/yxvdJg3m.png" alt="" border="0"></a> ■ <span style="font-size: 7pt; line-height: 1.3em;">2492x1268</span><br><a href="http://i.imgur.com/wfQT4y5.png" target="_blank"><img src="./page2_files/wfQT4y5m.png" alt="" border="0"></a> ■ <span style="font-size: 7pt; line-height: 1.3em;">2492x1268</span><br><a href="http://i.imgur.com/xdV95nf.png" target="_blank"><img src="./page2_files/xdV95nfm.png" alt="" border="0"></a> ■ <span style="font-size: 7pt; line-height: 1.3em;">2492x1268</span><br><br>As you can see, this setup is nicely poseable:<br><br><a href="http://i.imgur.com/oHbUr8A.png" target="_blank"><img src="./page2_files/oHbUr8Am.png" alt="" border="0"></a> ■ <span style="font-size: 7pt; line-height: 1.3em;">2492x1268</span><br><a href="http://i.imgur.com/oSDcZhz.png" target="_blank"><img src="./page2_files/oSDcZhzm.png" alt="" border="0"></a> ■ <span style="font-size: 7pt; line-height: 1.3em;">2492x1268</span><br><a href="http://i.imgur.com/PntsLob.png" target="_blank"><img src="./page2_files/PntsLobm.png" alt="" border="0"></a> ■ <span style="font-size: 7pt; line-height: 1.3em;">2492x1268</span><br><br>There is also a question of hands. Some games opt not to use them at all, attaching weapons directly to wrists or even replacing forearms with them, but we thought that it's important to have human-like hands to make the mechs more relatable, to allow them to be, in a way, mirrors of their pilots. Here is how our hand looks up close:<br><br><a href="http://i.imgur.com/deuHyOp.png" target="_blank"><img src="./page2_files/deuHyOpm.png" alt="" border="0"></a> ■ <span style="font-size: 7pt; line-height: 1.3em;">2492x1268</span><br><a href="http://i.imgur.com/vTmrDUr.png" target="_blank"><img src="./page2_files/vTmrDUrm.png" alt="" border="0"></a> ■ <span style="font-size: 7pt; line-height: 1.3em;">2492x1268</span><br><br>Ingame model of the hand is less detailed, of course, but we felt it was important to figure out where every joint should be to make the right decisions in design. We don't want to hide the mechanics behind cloth or "cheat" through use of deformable skinned geometry - we want the designs to be mechanically sound, after all. In the same vein, here is the feet design - we've decided to split that area into multiple pieces, including a rotatable tongue-like section for mounting additional armor around a joint which can rotate away from the leg when it bends:<br><br><a href="http://i.imgur.com/bVzkR8w.png" target="_blank"><img src="./page2_files/bVzkR8wm.png" alt="" border="0"></a> ■ <span style="font-size: 7pt; line-height: 1.3em;">2492x1268</span><br><br>And that's how we've ended up with our current frame proportions and designs. Some work remains, though - for example, we want to make special designs for joints depending on the load they bear - wrist joint shouldn't look identical to the waist yaw joint, and ankle joint should look more bulky than a shoulder joint. This won't change the proportions of the mechs, though, so we've postponed that work for a bit in favor of armor tests.<br><br><a href="http://i.imgur.com/oQVlmOg.jpg" target="_blank"><img src="./page2_files/oQVlmOgm.jpg" alt="" border="0"></a> ■ <span style="font-size: 7pt; line-height: 1.3em;">1920x1080</span><br><br>Initially I wanted to take a look at the armor design in this post too, but I guess it's too long as it is. It's an interesting subject for a number of reasons (tons of repetitive details up close, huge bulky shapes requiring proper shading to be readable from afar, the need for heavy customization support), and we came up with a ton of workflow and shader tricks to speed up the process, so it warrants it's own post full of shader gifs and baking tips. <img src="./page2_files/smiley.gif" alt="Smiley" border="0"><br><br>See you next time!</div>
+						</td>
+					</tr>
+					<tr>
+						<td valign="bottom" class="smalltext" width="85%">
+							<table width="100%" border="0" style="table-layout: fixed;"><tbody><tr>
+								<td colspan="2" class="smalltext" width="100%">
+								</td>
+							</tr><tr>
+								<td valign="bottom" class="smalltext" id="modified_1240296">
+									« <i>Last Edit: April 16, 2016, 11:03:30 AM by bac9</i> »
+								</td>
+								<td align="right" valign="bottom" class="smalltext">
+									<img src="./page2_files/ip.gif" alt="" border="0">
+									Logged
+								</td>
+							</tr></tbody></table>
+						</td>
+					</tr>
+				</tbody></table>
+			</td></tr>
+		</tbody></table>
+	</td></tr>
+	<tr><td style="padding: 1px 1px 0 1px;">
+		<a name="msg1240428"></a>
+		<table width="100%" cellpadding="3" cellspacing="0" border="0">
+			<tbody><tr><td class="windowbg">
+				<table width="100%" cellpadding="5" cellspacing="0" style="table-layout: fixed;">
+					<tbody><tr>
+						<td valign="top" width="16%" rowspan="2" style="overflow: hidden;">
+							<b><a href="https://forums.tigsource.com/index.php?action=profile;u=46742" title="View the profile of cykboy">cykboy</a></b>
+							<div class="smalltext">
+								Level 2<br>
+								<img src="./page2_files/star.gif" alt="*" border="0"><img src="./page2_files/star.gif" alt="*" border="0"><br><br>
+								ye<br>
+								<br>
+								
+								
+								
+								<br>
+								<a href="https://forums.tigsource.com/index.php?action=profile;u=46742"><img src="./page2_files/profile_sm.gif" alt="View Profile" title="View Profile" border="0"></a>
+							</div>
+						</td>
+						<td valign="top" width="85%" height="100%">
+							<table width="100%" border="0"><tbody><tr>
+								<td valign="middle"><a href="https://forums.tigsource.com/index.php?topic=54424.msg1240428#msg1240428"><img src="./page2_files/xx.gif" alt="" border="0"></a></td>
+								<td valign="middle">
+									<div style="font-weight: bold;" id="subject_1240428">
+										<a href="https://forums.tigsource.com/index.php?topic=54424.msg1240428#msg1240428">Re: Phantom Brigade - Mech, Turn-Based, Tactical RPG</a>
+									</div>
+									<div class="smalltext">« <b>Reply #24 on:</b> April 17, 2016, 02:30:50 AM »</div></td>
+								<td align="right" class="postbuttons">
+								</td>
+							</tr></tbody></table>
+							<hr width="100%" size="1" class="hrcolor">
+							<div class="post">Idea and concept seems familiar.. best of luck on the development.</div>
+						</td>
+					</tr>
+					<tr>
+						<td valign="bottom" class="smalltext" width="85%">
+							<table width="100%" border="0" style="table-layout: fixed;"><tbody><tr>
+								<td colspan="2" class="smalltext" width="100%">
+								</td>
+							</tr><tr>
+								<td valign="bottom" class="smalltext" id="modified_1240428">
+								</td>
+								<td align="right" valign="bottom" class="smalltext">
+									<img src="./page2_files/ip.gif" alt="" border="0">
+									Logged
+								</td>
+							</tr></tbody></table>
+						</td>
+					</tr>
+				</tbody></table>
+			</td></tr>
+		</tbody></table>
+	</td></tr>
+	<tr><td style="padding: 1px 1px 0 1px;">
+		<a name="msg1242203"></a>
+		<table width="100%" cellpadding="3" cellspacing="0" border="0">
+			<tbody><tr><td class="windowbg2">
+				<table width="100%" cellpadding="5" cellspacing="0" style="table-layout: fixed;">
+					<tbody><tr>
+						<td valign="top" width="16%" rowspan="2" style="overflow: hidden;">
+							<b><a href="https://forums.tigsource.com/index.php?action=profile;u=79732" title="View the profile of bac9">bac9</a></b>
+							<div class="smalltext">
+								Level 0<br>
+								<img src="./page2_files/starsmall.gif" alt="*" border="0"><img src="./page2_files/starsmall.gif" alt="*" border="0"><br><br>
+								<div style="overflow: auto; width: 100%;"><img src="./page2_files/U3jHyz8.png" alt="" class="avatar" border="0"></div><br>
+								
+								
+								
+								<br>
+								<a href="https://forums.tigsource.com/index.php?action=profile;u=79732"><img src="./page2_files/profile_sm.gif" alt="View Profile" title="View Profile" border="0"></a>
+								<a href="https://www.tetragonworks.com/" title="" target="_blank"><img src="./page2_files/www_sm.gif" alt="WWW" border="0"></a>
+							</div>
+						</td>
+						<td valign="top" width="85%" height="100%">
+							<table width="100%" border="0"><tbody><tr>
+								<td valign="middle"><a href="https://forums.tigsource.com/index.php?topic=54424.msg1242203#msg1242203"><img src="./page2_files/xx.gif" alt="" border="0"></a></td>
+								<td valign="middle">
+									<div style="font-weight: bold;" id="subject_1242203">
+										<a href="https://forums.tigsource.com/index.php?topic=54424.msg1242203#msg1242203">Re: Phantom Brigade - Mech, Turn-Based, Tactical RPG</a>
+									</div>
+									<div class="smalltext">« <b>Reply #25 on:</b> April 24, 2016, 07:19:02 PM »</div></td>
+								<td align="right" class="postbuttons">
+								</td>
+							</tr></tbody></table>
+							<hr width="100%" size="1" class="hrcolor">
+							<div class="post"><a href="https://forums.tigsource.com/index.php?topic=54424.msg1232002#msg1232002" target="_blank"><b><span style="font-size: 20pt; line-height: 1.3em;">■ </span></b>List of all posts</a><br><b><span style="font-size: 20pt; line-height: 1.3em;">■ </span>Part 5:</b><br><span style="font-size: 20pt; line-height: 1.3em;">Mech shaders and more workflow tricks</span><br><br><a href="http://i.imgur.com/K7FXLQk.jpg" target="_blank"><img src="./page2_files/K7FXLQkm.jpg" alt="" border="0"></a> ■ <span style="font-size: 7pt; line-height: 1.3em;">1920x1080</span><br><br>Pretty early in development, we've realized that we'll need an awful lot of stuff from our surface shaders. First of all, we needed to support the as much customization as possible. Secondly, we needed the surfaces to show location damage our mechs can take. Thirdly, we needed, if possible, to reduce the amount of art work required for our mechs - the less texture work and special assets required, the better.<br><br>The shaders we came up solve those goals neatly, at least for now. First of all, let's take a look at the "reducing amount of work" part of the question. What are the most time-consuming and unrewarding parts of a day of a production artist?<br><br><ul style="margin-top: 0; margin-bottom: 0;"><li>Unwrapping the models</li><li>Producing the cages, configuring baking, managing baking results, e.g. creating packed maps</li><li>Painting edge highlights, wear, color blocks and other repetitive stuff over your unwrap</li></ul><br>So let's automate everything.<br><br>The most obvious optimization many developers do is baking of some maps and using them to drive the shader output. For instance, hardly anyone creates <a href="http://i.imgur.com/dGel4mf.jpg" target="_blank">ambient occlusion</a> maps by hand - baking them is much more reasonable. We do that too, but more importantly, we are baking a per-mesh curvature map and processing it (e.g. adding world space radius-consistent edge blur). Here is a simple example of a curvature map:<br><br><a href="http://i.imgur.com/wQQPzrL.jpg" target="_blank"><img src="./page2_files/wQQPzrLm.jpg" alt="" border="0"></a> ■ <span style="font-size: 7pt; line-height: 1.3em;">1920x1080</span><br><br>It's pretty much a combined map of concavity and convexity, with cavities occupying 0-127 range and exposed edges occupying 127-255 range. Such an image is immensely useful - it describes the shape of an object, and it's no coincidence software like Quixel DDO and Substance Designer is frequently using it to drive generation of edge wear, cavity dirt masks and other shape-sensitive texture elements.<br><br>We asked ourselves, though - do we really want to use bakes like those to author PBR textures at all? We don't want a particular albedo, particular roughness, particular metalness locked down in a bitmap - we want a user to be able to customize everything, choose between ceramic and metallic coatings, various tints, various wears and so on. So why not build a tiny SD-like algorithm right into our shader, pushing out PBR outputs for deferred renderer based on nothing but a set of simple floats and context information from curvature/AO bakes?<br><br>Also, we want most objects to have multiple parts with different surface properties. That's just common sense and good design - no one likes a box made out of monotonous plastic, but add some metal insets, rubber seams and polymer panels, and we're talking. Traditionally, that's achieved with multi-material meshes. But since our mechs are made out of quite a few pieces, all of which should be independently movable and swappable, going that route will quadruple (or worse) the drawcalls per mech. Isn't there any other way to render a mesh split into zones with different PBR attributes?<br><br>So, at first, we made a surface shader that grabs the following inputs:<br><br><ul style="margin-top: 0; margin-bottom: 0;"><li>4 albedo colors - primary, secondary, tertiary, background</li><li>RGB vertex colors</li><li>Curvature/AO packed map</li></ul><br>And does this:<br><br><ul style="margin-top: 0; margin-bottom: 0;"><li>Samples the vertex color and takes the values in RGB channels as lerp factors for overlaying primary, secondary and tertiary albedo over background albedo</li><li>Separates the curvature map into cavity mask and edge mask</li><li>Washes out albedo and increases smoothness on edge masked areas</li><li>Darkens the albedo and descreases smoothness on cavity masked areas</li></ul><br>If we author meshes deliberately containing only red (255,0,0), green (0,255,0), blue (0,0,255) and black (0,0,0) RGB vertex colors, and never let vertices in the same triangle to differ in color (leaving UV-like seams between sets of faces with particularly colored vertices), then voila - we now have a powerful way to drive mixing of up to four sets of PBR properties, at almost no cost. The idea isn't restricted to albedo - you can mix smoothness values, metalness values, overlays and so on with the very same principle. Basically, you get four materials at the cost of one, which is similar to tricks often used for detail mapping in terrain shaders.<br><br>To help visualize, here are some examples of those vertex colors on a mesh:<br><br><a href="http://i.imgur.com/QMyquj6.png" target="_blank"><img src="./page2_files/QMyquj6m.png" alt="" border="0"></a> ■ <span style="font-size: 7pt; line-height: 1.3em;">494x456</span><br><a href="http://i.imgur.com/tQE9IZZ.jpg" target="_blank"><img src="./page2_files/tQE9IZZm.jpg" alt="" border="0"></a> ■ <span style="font-size: 7pt; line-height: 1.3em;">723x622</span><br><br>And here is the result:<br><br><a href="https://i.imgur.com/5QGy6O5.jpg" target="_blank"><img src="./page2_files/5QGy6O5m.jpg" alt="" border="0"></a> ■ <span style="font-size: 7pt; line-height: 1.3em;">2272x1268</span><br><a href="http://i.imgur.com/ZLNo6h3.jpg" target="_blank"><img src="./page2_files/ZLNo6h3m.jpg" alt="" border="0"></a> ■ <span style="font-size: 7pt; line-height: 1.3em;">2272x1268</span><br><br>The results here looks a bit better than the description above would suggest, though. In particular, there is neat high-frequency variation in smoothness and edge wear, and there is some detail which would be awkward to pack into a lightmap UV used by AO and curvature. Where does that come from?<br><br>First, we started using a globally shared texture map with some helpful stuff packed into it's channels:<br><br><a href="http://i.imgur.com/gogAwSk.jpg" target="_blank"><img src="./page2_files/gogAwSkm.jpg" alt="" border="0"></a> ■ <span style="font-size: 7pt; line-height: 1.3em;">640x640</span><br>■ <b>R</b> <span style="font-size: 7pt; line-height: 1.3em;">Basic high-frequency detail for albedo and smoothness variations</span><br><br><a href="http://i.imgur.com/h1p5FqW.jpg" target="_blank"><img src="./page2_files/h1p5FqWm.jpg" alt="" border="0"></a> ■ <span style="font-size: 7pt; line-height: 1.3em;">640x640</span><br>■ <b>G</b> <span style="font-size: 7pt; line-height: 1.3em;">Rectangular shapes, useful for peeling (we'll get to that in a bit) and color blocking</span><br><br><a href="http://i.imgur.com/ubRN4Nf.jpg" target="_blank"><img src="./page2_files/ubRN4Nfm.jpg" alt="" border="0"></a> ■ <span style="font-size: 7pt; line-height: 1.3em;">640x640</span><br>■ <b>B</b> <span style="font-size: 7pt; line-height: 1.3em;">Regular noise, useful for alpha clipping, height based blending, brightness variations and other stuff</span><br><br><a href="http://i.imgur.com/7FF94yD.jpg" target="_blank"><img src="./page2_files/7FF94yDm.jpg" alt="" border="0"></a> ■ <span style="font-size: 7pt; line-height: 1.3em;">640x640</span><br>■ <b>A</b> <span style="font-size: 7pt; line-height: 1.3em;">Cross-hatched mask for material blending and smoothness variations</span><br><br>Using the alpha channel of that shared texture to modulate the edge-peeling mask or using level-adjusted cavity mask combined with red channel to drive dirt gives obvious improvements to the result. And those operations are so simple that it makes no sense to do them externally and render them into a texture - instead, we leave everything configurable.<br><br><br>_____________________________<br><br><br>To get to the subject of workflow for a minute, here are some interesting bits. For example, UVs: since hardsurface shapes are relatively simple to split and since we need boring, non-overlapping UV mapping for curvature/AO bakes, we automatically generate all our UV mapping. That's right, not a minute is spent on it - we do color blocking, detail placement, shape changes and so on, while UVs are generated either by IPackThat packing of splits by hard edges, or by Enlighten lightmapping UV generator, or even by simple Flatten mapping.<br><br>And vertex colors. They can be very inconvenient to author, so it's preferrable to bake them, of course. The most obvious workflow is to create four materials (primary, secondary, tertiary and background), then bake diffuse into vertex color using something like VertexPaint modifier. There is a small problem with that approach, though - materials belong to submeshes, or triangles, not to individual vertices. So, in contrast with UV coordinates and normals, material edges do not actually create seams, which will lead to undesirable vertex color leaking when you directly bake multi-material colors to vertex colors of a mesh:<br><br><a href="http://i.imgur.com/MDyGG2U.gif" target="_blank"><img src="./page2_files/MDyGG2Um.gif" alt="" border="0"></a> ■ <span style="font-size: 7pt; line-height: 1.3em;">546x565</span><br><br>There is a straightforward way to solve that, of course - detaching every face with a particular material into a separate mesh, baking vertex colors, then merging everything back. To hell with that, though: do you really want to edit 3 separate instances if you want to add an extrusion passing through 3 materials? Do you want to deal with 3d software losing your smoothing groups on detach operations? Yeah, neither do we. So, Instead, I wrote a Unity script that takes a Mesh instance and does the following:<br><br><ul style="margin-top: 0; margin-bottom: 0;"><li>Unity treats multi-material meshes as "submesh" collections, where every submesh is a separate triangle array. So, we iterate through those submeshes, and on every iteration, fetch their triangles (trios of vertex indexes)</li><li>From those triangles, we build a list of all vertex indexes used by that submesh</li><li>Then, we create new vertex entries in pre-created UV/position/normal/tangent/color lists, determining new vertex index from new length of one of those lists and copying the info from old vertex indexes referenced in triangles (since that happens per submesh, new vertices arise on material borders)</li><li>We map old vertex indexes to new vertex indexes with a dictionary as we go through that process</li><li>By using that dictionary, we can convert every single triangle of every single submesh into new vertex indexes</li><li>Those converted triangles are then used to build a single triangle list, which is used to assemble a mesh with no submeshes</li></ul><br>This operation cleanly creates duplicate vertices for sharp vertex color borders - at every point where the same vertex was reused by more than one submesh.<br><br>Ah yeah, and let's not bake vertex colors at all - instead, at the very same step, we can exploit the fact that submesh arrays in meshes and material arrays in mesh renderers mirror each other, parse material name of material from index of a submesh, get a color from it (for example, asset processor can have a method that returns color 255,0,0 from material name "vc_red" or "vc_primary"), and apply that color to every single vertex we take out of a submesh. Voila, free material to vertex color conversion, simultaneous with edge fixing.<br><br><br>_____________________________<br><br><br>Back to the shaders. We now have a way to cheaply render nice surfaces with edge wear, cavities, dirt, different attribute zones and so on, and assets for that are easy to author: we make a multi-material shape, export it, auto-generate UVs, then bake it, then feed it to our asset processing script which fixes the edges, assigns vertex colors, creates a material, and assigns inputs to it.<br><br>That's neat state of things. It's as close to an ideal workflow with a "do all production art for me" button as you can probably get. Design untextured shapes all day, get a production ready result from them in minutes.<br><br>Problem is, hardsurface designs aren't all about low-frequency shapes. They also require details: rivets, hatches, panels, seams, bolts, fasteners and so on. Those little things have some very inconvenient properties:<br><br><ul style="margin-top: 0; margin-bottom: 0;"><li>They are very frequently repeated, used in pairs, dozens or even hundreds over a hardsurface design</li><li>They waste a lot of UV space with their tiny, incredibly numerous UV islands, especially due to margins preventing mip bleed in auto-generated UVs</li><li>In contrast with the main shape, they very rarely get exposed to different ambient occlusion and always have the same curvature in all copies, which makes them even less palatable in the main UV space</li><li>While geometry curvature-based texturing is fine for surfaces, you still want stuff like labels, highpoly-baked rivets, intricately detailed vents and other detail sometimes, and that's where it won't be enough.</li></ul> <br><br>We want, at the very least, this kind of detail and density:<br><br><a href="http://i.imgur.com/YD09wHd.png" target="_blank"><img src="./page2_files/YD09wHdm.png" alt="" border="0"></a> ■ <span style="font-size: 7pt; line-height: 1.3em;">2272x1256</span><br><a href="http://i.imgur.com/Q3odlyU.png" target="_blank"><img src="./page2_files/Q3odlyUm.png" alt="" border="0"></a> ■ <span style="font-size: 7pt; line-height: 1.3em;">2272x1256</span><br><a href="http://i.imgur.com/E7n84PY.jpg" target="_blank"><img src="./page2_files/E7n84PYm.jpg" alt="" border="0"></a> ■ <span style="font-size: 7pt; line-height: 1.3em;">2272x1256</span><br><br>So let's solve those issues. Most obvious solution to the problem of wasted UV space is splitting details into a separate, manually authored UV map, used to create a PBR material that is reused for every single instance of every single detail type. Great for performance too - we can dynamically batch all detail elements in the mech then, if conditions are right.<br><br>There are some problems with that approach, though. The detail rendered with a shared material using an atlas:<br><br><ul style="margin-top: 0; margin-bottom: 0;"><li>Won't have surface colors and PBR properties</li><li>Won't have transitions to surfaces, making it impossible to insert it seamlessly, in an unnoticeable way</li><li>Will z-fight with the surface at every opportunity</li><li>Won't have any way of blending with baked ambient occlusion of the surface, looking jarringly lit in dark, occluded areas</li></ul><br>All that is solvable. <br><br>We can assign vertex colors to our detail mesh in the very same way we do with a surface mesh, through material recognition, but since we're working in software where UV mapping is attached to materials and detail has pre-authored UV mapping, that would be inconvenient. Instead, we export a file with multiple child meshes inside, each grouping detail over a particular zone of a surface mesh and named in the same way as parseable surface materials. Our asset processing script goes through the detail mesh, finds the parents determining vertex colors of all the meshes inside, applies them, then merges everything into a single mesh. And when we have vertex colors following the surface, it's easy to replicate exactly the same approach to zone rendering as in the surface shader described above.<br><br>Z-fighting is easy to solve - we just tell the shader to offset vertices towards normal and towards camera a bit - a trick common to most decal shaders.<br><br>Transitions between details and surfaces are a bit trickier. We obviously can't completely match a surface, especially if it has some overlay like a camo pattern applied on top, so we want the next best thing - blending color and PBR attribute matched details into the surfaces over a smooth border. There is a tiny problem with that, though - we're using deferred rendering, so traditional alpha blending is impossible to use. And alpha testing looks bad. It can be improved with dithering, but without a screen-space postprocessing effect similar to one in GTAV, dithered borders look bad too, and get extremely ugly with a distance:<br><br><a href="http://i.imgur.com/bsE8Ay4.jpg" target="_blank"><img src="./page2_files/bsE8Ay4m.jpg" alt="" border="0"></a> ■ <span style="font-size: 7pt; line-height: 1.3em;">2272x1256</span><br><br>It stays somewhat passable when blending occurs against a coplanar flat surface, but when we need to blend in a sharp cavity, like a seam, it falls apart as a pixelated mess. We need true alpha blending, somehow.<br><br>Thankfully, there is a way to get it, thanks to the little-known <b>finalgbuffer </b>function introduced to deferred renderer in Unity 5.3. Basically, all surface shaders in deferred rendering output results to four render targets, ignoring alpha, with the only way to avoid output being alpha testing/clipping. But if we get access to a point where surface shader outputs are being blended with four render targets, we can modify their alpha and blending mode in a way that will keep some portion of existing RT content intact - and that's exactly what finalgbuffer function offers. You can't do stuff like properly ordered glass and vegetation with that trick, but blending two coplanar surfaces together can be done. In fact, that function was initially introduced for Unity 5.3 terrain shader, where it's used to allow splat mapping to work in multiple passes. But it happens to be perfect for our deferred decals. Here is how blending looks:<br><br><a href="http://i.imgur.com/nOiCKvw.jpg" target="_blank"><img src="./page2_files/nOiCKvwm.jpg" alt="" border="0"></a> ■ <span style="font-size: 7pt; line-height: 1.3em;">2272x1256</span><br><br>What probably raises concern is world space normal render target. While interpolation between two albedo colors yields a valid color still, interpolation between two normals usually gives you a broken normal, as there is no way to normalize the result without access to the underlying pixel color in a blending operation. We completely avoid that issue, though, since we only ever need the transitions to occur on areas coplanar with an underlying surface. A result of linear interpolation of two identical normals is still the same vaild normal, no matter the lerp factor:<br><br><a href="http://i.imgur.com/gE0GVwK.jpg" target="_blank"><img src="./page2_files/gE0GVwKm.jpg" alt="" border="0"></a> ■ <span style="font-size: 7pt; line-height: 1.3em;">2272x1256</span><br><br>Only remaining issue is smoothness blending - very inconveniently, Unity packs it into alpha of the specular render target, which makes it impossible to blend specular correctly without also writing 100% smoothness value everywhere. We solve that by defining a separate blending mode for alpha channels (which only affects specular+smoothness render targets, since no other targets use alpha), and performing an additional, simple additive pass restricted to writing to alpha. That still won't allow us to blend smoothness with a semi-transparent border, but it's good enough and unnoticeable, considering that all other PBR components are blended smoothly.<br><br>Back to the last issue of detail being unable to match the baked ambient occlusion from surface mesh textures. That problem has a very simple solution: since detail meshes have quite a bit higher vertex density and small surface area, using a unique unwrap and texture is completely unnecessary: baking AO per-vertex and packing it into vertex color alpha actually looks good enough. Here is an example:<br><br><a href="http://i.imgur.com/FSc2oKV.jpg" target="_blank"><img src="./page2_files/FSc2oKVm.jpg" alt="" border="0"></a> ■ <span style="font-size: 7pt; line-height: 1.3em;">2272x1256</span><br><a href="http://i.imgur.com/NsLwgGX.jpg" target="_blank"><img src="./page2_files/NsLwgGXm.jpg" alt="" border="0"></a> ■ <span style="font-size: 7pt; line-height: 1.3em;">2272x1256</span><br><br><br><br>_____________________________<br><br><br>With detail shader and meshes out of the way, let's take a look at some of the things we can do with the information fed into the surface shaders. We needed damage? Let's do it by combining a noise map with structure map and peeling map (all sourced from a single global texture) and some coefficients and points. This can be improved by some changes like timed emissive on edges (molten damage outlines), but it looks good enough for now (<i>very big gifs next</i>):<br><br><a href="http://i.imgur.com/L1yCXa1.gif" target="_blank"><img src="./page2_files/L1yCXa1m.gif" alt="" border="0"></a> ■ <span style="font-size: 7pt; line-height: 1.3em;">GIF, 1300x800</span><br><a href="http://i.imgur.com/CikJYwL.gif" target="_blank"><img src="./page2_files/CikJYwLm.gif" alt="" border="0"></a> ■ <span style="font-size: 7pt; line-height: 1.3em;">GIF, 1300x800</span><br><br>Customizing properties (like albedo) of each zone of each mech part is, obviously, trivial, since vertex colors express zone masks, not PBR properties themselves:<br><br><a href="http://i.imgur.com/LzgrJ5Z.gif" target="_blank"><img src="./page2_files/LzgrJ5Zm.gif" alt="" border="0"></a> ■ <span style="font-size: 7pt; line-height: 1.3em;">GIF, 1300x800</span><br><br>Introducing an overlay is also a good way to add variation - e.g. camo patterns:<br><br><a href="http://i.imgur.com/Veg4oXW.gif" target="_blank"><img src="./page2_files/Veg4oXWm.gif" alt="" border="0"></a> ■ <span style="font-size: 7pt; line-height: 1.3em;">GIF, 1300x800</span><br><br><br>_____________________________<br><br><br>As you can see, our shader and conent pipeline make it pretty easy to author content while giving us pleasant visual results and supporting all the features we want. I can go into more detail on the shaders or pipeline details if anyone wants them.</div>
+						</td>
+					</tr>
+					<tr>
+						<td valign="bottom" class="smalltext" width="85%">
+							<table width="100%" border="0" style="table-layout: fixed;"><tbody><tr>
+								<td colspan="2" class="smalltext" width="100%">
+								</td>
+							</tr><tr>
+								<td valign="bottom" class="smalltext" id="modified_1242203">
+									« <i>Last Edit: April 24, 2016, 07:49:04 PM by bac9</i> »
+								</td>
+								<td align="right" valign="bottom" class="smalltext">
+									<img src="./page2_files/ip.gif" alt="" border="0">
+									Logged
+								</td>
+							</tr></tbody></table>
+						</td>
+					</tr>
+				</tbody></table>
+			</td></tr>
+		</tbody></table>
+	</td></tr>
+	<tr><td style="padding: 1px 1px 0 1px;">
+		<a name="msg1242205"></a>
+		<table width="100%" cellpadding="3" cellspacing="0" border="0">
+			<tbody><tr><td class="windowbg">
+				<table width="100%" cellpadding="5" cellspacing="0" style="table-layout: fixed;">
+					<tbody><tr>
+						<td valign="top" width="16%" rowspan="2" style="overflow: hidden;">
+							<b><a href="https://forums.tigsource.com/index.php?action=profile;u=80047" title="View the profile of thekosmonaut">thekosmonaut</a></b>
+							<div class="smalltext">
+								Level 0<br>
+								<img src="./page2_files/starsmall.gif" alt="*" border="0"><img src="./page2_files/starsmall.gif" alt="*" border="0"><img src="./page2_files/starsmall.gif" alt="*" border="0"><br><br>
+								
+								
+								
+								<br>
+								<a href="https://forums.tigsource.com/index.php?action=profile;u=80047"><img src="./page2_files/profile_sm.gif" alt="View Profile" title="View Profile" border="0"></a>
+							</div>
+						</td>
+						<td valign="top" width="85%" height="100%">
+							<table width="100%" border="0"><tbody><tr>
+								<td valign="middle"><a href="https://forums.tigsource.com/index.php?topic=54424.msg1242205#msg1242205"><img src="./page2_files/xx.gif" alt="" border="0"></a></td>
+								<td valign="middle">
+									<div style="font-weight: bold;" id="subject_1242205">
+										<a href="https://forums.tigsource.com/index.php?topic=54424.msg1242205#msg1242205">Re: Phantom Brigade - Mech, Turn-Based, Tactical RPG</a>
+									</div>
+									<div class="smalltext">« <b>Reply #26 on:</b> April 24, 2016, 07:22:22 PM »</div></td>
+								<td align="right" class="postbuttons">
+								</td>
+							</tr></tbody></table>
+							<hr width="100%" size="1" class="hrcolor">
+							<div class="post">you guys rock!</div>
+						</td>
+					</tr>
+					<tr>
+						<td valign="bottom" class="smalltext" width="85%">
+							<table width="100%" border="0" style="table-layout: fixed;"><tbody><tr>
+								<td colspan="2" class="smalltext" width="100%">
+								</td>
+							</tr><tr>
+								<td valign="bottom" class="smalltext" id="modified_1242205">
+								</td>
+								<td align="right" valign="bottom" class="smalltext">
+									<img src="./page2_files/ip.gif" alt="" border="0">
+									Logged
+								</td>
+							</tr></tbody></table>
+							<hr width="100%" size="1" class="hrcolor">
+							<div class="signature"><a href="https://forums.tigsource.com/index.php?topic=55376.0" target="_blank"><img src="./page2_files/BK4NLCC.gif" alt="" border="0"></a><br><a href="https://twitter.com/kosmonautgames" target="_blank"> Kosmonaut Games Twitter </a></div>
+						</td>
+					</tr>
+				</tbody></table>
+			</td></tr>
+		</tbody></table>
+	</td></tr>
+	<tr><td style="padding: 1px 1px 0 1px;">
+		<a name="msg1247191"></a>
+		<table width="100%" cellpadding="3" cellspacing="0" border="0">
+			<tbody><tr><td class="windowbg2">
+				<table width="100%" cellpadding="5" cellspacing="0" style="table-layout: fixed;">
+					<tbody><tr>
+						<td valign="top" width="16%" rowspan="2" style="overflow: hidden;">
+							<b><a href="https://forums.tigsource.com/index.php?action=profile;u=79732" title="View the profile of bac9">bac9</a></b>
+							<div class="smalltext">
+								Level 0<br>
+								<img src="./page2_files/starsmall.gif" alt="*" border="0"><img src="./page2_files/starsmall.gif" alt="*" border="0"><br><br>
+								<div style="overflow: auto; width: 100%;"><img src="./page2_files/U3jHyz8.png" alt="" class="avatar" border="0"></div><br>
+								
+								
+								
+								<br>
+								<a href="https://forums.tigsource.com/index.php?action=profile;u=79732"><img src="./page2_files/profile_sm.gif" alt="View Profile" title="View Profile" border="0"></a>
+								<a href="https://www.tetragonworks.com/" title="" target="_blank"><img src="./page2_files/www_sm.gif" alt="WWW" border="0"></a>
+							</div>
+						</td>
+						<td valign="top" width="85%" height="100%">
+							<table width="100%" border="0"><tbody><tr>
+								<td valign="middle"><a href="https://forums.tigsource.com/index.php?topic=54424.msg1247191#msg1247191"><img src="./page2_files/xx.gif" alt="" border="0"></a></td>
+								<td valign="middle">
+									<div style="font-weight: bold;" id="subject_1247191">
+										<a href="https://forums.tigsource.com/index.php?topic=54424.msg1247191#msg1247191">Re: Phantom Brigade - Mech, Turn-Based, Tactical RPG</a>
+									</div>
+									<div class="smalltext">« <b>Reply #27 on:</b> May 14, 2016, 12:20:22 PM »</div></td>
+								<td align="right" class="postbuttons">
+								</td>
+							</tr></tbody></table>
+							<hr width="100%" size="1" class="hrcolor">
+							<div class="post"><a href="https://forums.tigsource.com/index.php?topic=54424.msg1232002#msg1232002" target="_blank"><b><span style="font-size: 20pt; line-height: 1.3em;">■ </span></b>List of all posts</a><br><b><span style="font-size: 20pt; line-height: 1.3em;">■ </span>Part 6:</b><br><span style="font-size: 20pt; line-height: 1.3em;">Iterating on walker designs</span><br><br><a href="http://i.imgur.com/j0TEaY2.jpg" target="_blank"><img src="./page2_files/j0TEaY2m.jpg" alt="" border="0"></a> ■ <span style="font-size: 7pt; line-height: 1.3em;">2272x1273</span><br><br>Since the workflow for parts and other similar assets is more or less established now, it's time to take a look at our mechs again. On the promo images, we had nothing but shoulder pads done with a proper amount of detail, and overall, the designs of the armor and underlying frame weren't entirely satisfying to us. To remind, here is how they looked before:<br><br><a href="https://i.imgur.com/89b8w0w.jpg" target="_blank"><img src="./page2_files/89b8w0wm(1).jpg" alt="" border="0"></a> ■ <span style="font-size: 7pt; line-height: 1.3em;">1920x1080</span><br><br>Let's jump into the issues we can see here!<br><br><ul style="margin-top: 0; margin-bottom: 0;"><li>Biaxial joints looked too flimsy, at least in thigh and feet</li><li>Uniform limb width on the frame looked strange, as if limbs were Canadarm-like manipulators bearing no load</li><li>Waist joint was too small, especially since it was topped by two pitch joints of exactly the same radius</li><li>Neck wasn't properly covered, creating an impression of a head hanging in air, and head design itself wasn't that nice</li><li>Torso looked like a beer gut, betraying no hint of an actual function behind the shape (housing the pod), it's solid structure clashed visually with the airy supports on the limbs (thin elements with cutouts)</li><li>Transition from arms to palms is very abrupt, with the cross section area jumping down dramatically</li><li></li></ul>So, as usual, we started fixing the issues. First, the joints. We've thought a bit about it, and came up with a better shape that kept most of the rotation range intact while looking more sturdy:<br><br><a href="https://i.imgur.com/4bf61J2.png" target="_blank"><img src="./page2_files/4bf61J2m.png" alt="" border="0"></a> ■ <span style="font-size: 7pt; line-height: 1.3em;">1724x1021</span><br><a href="https://i.imgur.com/2QGc5Y9.png" target="_blank"><img src="./page2_files/2QGc5Y9m.png" alt="" border="0"></a> ■ <span style="font-size: 7pt; line-height: 1.3em;">1600x662</span><br><br>Next, the limbs. There was a practical reason for uniform width and simple shape of of the frame limbs: to allow for see-through designs and proper damage visualization, armor never clips with the limbs and must have proper internal surfaces:<br><br><a href="http://i.imgur.com/eszvBV2.jpg" target="_blank"><img src="./page2_files/eszvBV2m.jpg" alt="" border="0"></a> ■ <span style="font-size: 7pt; line-height: 1.3em;">1440x677</span><br><br>Obviously, the more simple our limb shape, the less time we'll have to spend modeling the internal surfaces of the armor that are hugging them. Inward-facing surfaces will take UV space and polygons that way. Still, since armor can be shot through, blown off, or simply removed in the hangar, we have to make the naked frame look presentable. So we've settled on a compromise shape:<br><br><a href="http://i.imgur.com/pgmYA0L.png" target="_blank"><img src="./page2_files/pgmYA0Lm.png" alt="" border="0"></a> ■ <span style="font-size: 7pt; line-height: 1.3em;">2148x1220</span><br><br>In a nutshell, we've made limbs thicker around some joints, where human limbs typically are - on an opposite site of a shoulder joint, on an opposite side of a pelvis joint, at the knees and over the elbow. We've also extended the armor supports out, closer to the joints, since armor pieces will typically stretch there to protect the joints anyway. <br><br>With the torso, the process was a bit more complicated. We've decided to add armor support panels (colored in red on images above) into the torso, to bridge the visual disconnect with the limbs. But slapping the support frame on top of existing torso surfaces would've made this already large body part even thicker - and in contrast with the limbs, that's really undesirable - we want to keep lean armor designs possible. So, instead of slapping those on top of existing surfaces, we've used the existing thickness of the torso, burrowing the panels in it where possible. The most important touch is see-through cuts similar to ones on limb panels: they make the torso visually lighter, and allow the function behind the torso shape to be seen from any angle - the pilot pod hull will be clearly visible through those new cuts:<br><br><a href="http://i.imgur.com/RTKRfwF.png" target="_blank"><img src="./page2_files/RTKRfwFm.png" alt="" border="0"></a> ■ <span style="font-size: 7pt; line-height: 1.3em;">1583x1105</span><br><br>As you've probably already noticed, the waist joint has a more appropriate radius for supporting the torso above:<br><br><a href="http://i.imgur.com/ThGkm0y.png" target="_blank"><img src="./page2_files/ThGkm0ym.png" alt="" border="0"></a> ■ <span style="font-size: 7pt; line-height: 1.3em;">1037x526</span><br><br>With the neck, though, it's hard to do the same. We want the head and neck to have the smallest footprint possible on the armor below, since it directly impacts how close the armor can hug the neck. Also, a bottom heavy shape you'd intuitively expect from a human neck makes little sense with a simple joint structure we have here. So, the compromise was to design the head pieces with the heavy downward-rotated elements which will partially occlude the neck joints. That improves the silhouette - even more so if there is a bulky armor as a backdrop.<br><br><a href="http://i.imgur.com/XB6PWsf.png" target="_blank"><img src="./page2_files/XB6PWsfm.png" alt="" border="0"></a> ■ <span style="font-size: 7pt; line-height: 1.3em;">1200x1149</span><br><br>The hand transition now has a biaxial joint part variant that gets thinner towards the palm. This makes the silhouette smoother - and as a bonus, gives an additional pitch point for nicer hand poses (e.g. for a palm-forward "stop" gesture).<br><br><a href="http://i.imgur.com/uIntrfy.png" target="_blank"><img src="./page2_files/uIntrfym.png" alt="" border="0"></a> ■ <span style="font-size: 7pt; line-height: 1.3em;">1746x1132</span><br><br>All in all, the frame looks better now. Especially when we bring everything into engine and texturing/lighting highlights the shapes further.<br><br><a href="http://i.imgur.com/uyV6630.png" target="_blank"><img src="./page2_files/uyV6630m.png" alt="" border="0"></a> ■ <span style="font-size: 7pt; line-height: 1.3em;">1669x1024</span><br><a href="http://i.imgur.com/K7FXLQk.jpg" target="_blank"><img src="./page2_files/K7FXLQkm.jpg" alt="" border="0"></a> ■ <span style="font-size: 7pt; line-height: 1.3em;">1920x1080</span><br><br><br>_______________________________________<br><br>That's it for the walker frame. But we don't send mechs into battles naked, and old armor pieces had some issues of their own:<br><br><a href="https://i.imgur.com/JrNdOiM.png" target="_blank"><img src="./page2_files/JrNdOiMm.png" alt="" border="0"></a> ■ <span style="font-size: 7pt; line-height: 1.3em;">1399x723</span><br><br>For one, that armor isn't very consistent visually. A bit of shape language is shared between the pieces (e.g. surfaces usually meet at a 45 degree angle), but overall, the pieces aren't complementing each other all that well. An obvious solution here is to start with that language, a set of shared elements and tropes that can be reused across all pieces - instead of diving into modeling straight in. So we did that, starting with a set of reusable detail.<br><br><a href="http://i.imgur.com/uYASczs.png" target="_blank"><img src="./page2_files/uYASczsm.png" alt="" border="0"></a> ■ <span style="font-size: 7pt; line-height: 1.3em;">2275x976</span><br><br>As you remember from the previous post, we've moved all complex detail (that ends up cluttering UVs with pointlessly repeated tiny islands) out from auto-mapped surfaces. Instead, that kind of detail is authored once, mapped to an atlas, and rendered on top of surfaces using a deferred decal shader. We've looked at the shader before, so instead, let's look at the modeling process. This is how we place the details - using normal snapping, we easily glue pieces to any surface orientation:<br><br><img src="./page2_files/6ZUGOBA.gif" alt="" border="0"><br><br>Beyond that set of consistent details that should be used on every surface in an armor set, we've also settled on some basic shape for those surfaces. Shape tropes, if you will. For example, in a certain set, each piece should incorporate panels extruded by 7cm, flowing between two planes and clamped in at least two points with a particular detail mesh attached over a particular bevel. Err, hard to describe it, let's just illustrate:<br><br><a href="http://i.imgur.com/e3APo6L.png" target="_blank"><img src="./page2_files/e3APo6Lm.png" alt="" border="0"></a> ■ <span style="font-size: 7pt; line-height: 1.3em;">2235x910</span><br><br>When every element in the armor has something like this in it's shape, everything starts to belong together, even if the silhouettes and sizes between the parts are wildly different. A torso armor will never look very similar to a shoulder pad, but when they both use the same shape language and details, they start to mesh together really well.<br><br><a href="http://i.imgur.com/R4zzXgQ.png" target="_blank"><img src="./page2_files/R4zzXgQm.png" alt="" border="0"></a> ■ <span style="font-size: 7pt; line-height: 1.3em;">1829x650</span><br><br>Ah, and lets not forget the best part about real-world modeling - plastering your stuff with fancy decals. Arrows, serial numbers, warnings, sensor and port markings and so on - you can't have a proper mech without that goodness. So we made some of those too:<br><br><a href="http://i.imgur.com/NjvzJc6.png" target="_blank"><img src="./page2_files/NjvzJc6m.png" alt="" border="0"></a> ■ <span style="font-size: 7pt; line-height: 1.3em;">577x754</span><br><br>I swear, slapping those decals onto surfaces is the best part, there is something deeply satisfying about the act. Anyway, to sum things about the armor up:<br><br><ul style="margin-top: 0; margin-bottom: 0;"><li>Armor needs to share some shapes between the pieces</li><li>It's great for detail density to jump from lows to highs, but every piece should have areas of both - don't leave a torso without any detail at all while keeping a shoulder densely packed with it.</li><li>Atlased, reusable detail is love - it saves you UV space, it makes the look of an armor set consistent, it allows you to edit all instances of any given detail bit with a single brush stroke in a unified atlas, and it dramatically speeds up the modeling process.</li></ul><br>Okay. Since we now know what to look at, let's drop the final images.<br><br><a href="http://i.imgur.com/PWwkT6Q.jpg" target="_blank"><img src="./page2_files/PWwkT6Qm.jpg" alt="" border="0"></a> ■ <span style="font-size: 7pt; line-height: 1.3em;">2272x1273</span><br><a href="http://i.imgur.com/RmwxqP1.jpg" target="_blank"><img src="./page2_files/RmwxqP1m.jpg" alt="" border="0"></a> ■ <span style="font-size: 7pt; line-height: 1.3em;">2272x1273</span><br><a href="http://i.imgur.com/RyvFfIQ.jpg" target="_blank"><img src="./page2_files/RyvFfIQm.jpg" alt="" border="0"></a> ■ <span style="font-size: 7pt; line-height: 1.3em;">2272x1273</span><br><a href="http://i.imgur.com/fK6yRlM.jpg" target="_blank"><img src="./page2_files/fK6yRlMm.jpg" alt="" border="0"></a> ■ <span style="font-size: 7pt; line-height: 1.3em;">2272x1273</span><br><a href="http://i.imgur.com/UkXHkN5.jpg" target="_blank"><img src="./page2_files/UkXHkN5m.jpg" alt="" border="0"></a> ■ <span style="font-size: 7pt; line-height: 1.3em;">2272x1273</span><br><a href="http://i.imgur.com/HbFPc8E.jpg" target="_blank"><img src="./page2_files/HbFPc8Em.jpg" alt="" border="0"></a> ■ <span style="font-size: 7pt; line-height: 1.3em;">2272x1273</span><br><br><br>_______________________________________<br><br>And that's it for today! I hope you've enjoyed the details. As always, feel free to ask any questions, I'm happy to talk more about the workflow.<br><br><a href="http://i.imgur.com/2Z4hsZ3.jpg" target="_blank"><img src="./page2_files/2Z4hsZ3m.jpg" alt="" border="0"></a> ■ <span style="font-size: 7pt; line-height: 1.3em;">2272x1273</span><br><br>P.S.: Some stuff that didn't make the cut but is worth noting anyway:<br><br><ul style="margin-top: 0; margin-bottom: 0;"><li>We've sped up the workflow for multi-part meshes like hands. SU can't export pivots to FBX, and it was an issue for a while, forcing us to export elements like those with all hierarchy flattened and all pieces moved to local 0,0,0. Now we simply pack a special helper mesh into each part, which is then used by asset processor script in Unity to produce three points from mesh bounds, which then provide reconstructed position and rotation. In other words, we can now smuggle pivots through environments completely unable to handle them. I don't miss setting up positions and rotations of 67 frame pieces for even a second, I tell you.</li><li>We've implemented an intelligent blur for curvature maps, which takes UV island map, derives flow vectors from it, and blurs the curvature inward, into the UV islands. That's amazingly useful for pixel-wide lowpoly curvature bakes from Substance Designer - we can now extract smoothly featered cavity and edge highlights of any radius from them.</li><li>We've improved the auto-rotated joints, now they bridge to any orientation of feet, thigh and shoulder joints correctly. To remind, those pieces are freely rotated by animators on XYZ axes, and biaxial joints I have modeled aren't manually animated at all - instead, a special script adjusts their two-step rotations automatically:</li></ul><br><a href="http://i.imgur.com/KHhXKa7.gif" target="_blank"><img src="./page2_files/KHhXKa7m.gif" alt="" border="0"></a> ■ <span style="font-size: 7pt; line-height: 1.3em;">animated GIF</span></div>
+						</td>
+					</tr>
+					<tr>
+						<td valign="bottom" class="smalltext" width="85%">
+							<table width="100%" border="0" style="table-layout: fixed;"><tbody><tr>
+								<td colspan="2" class="smalltext" width="100%">
+								</td>
+							</tr><tr>
+								<td valign="bottom" class="smalltext" id="modified_1247191">
+									« <i>Last Edit: May 14, 2016, 12:27:35 PM by bac9</i> »
+								</td>
+								<td align="right" valign="bottom" class="smalltext">
+									<img src="./page2_files/ip.gif" alt="" border="0">
+									Logged
+								</td>
+							</tr></tbody></table>
+						</td>
+					</tr>
+				</tbody></table>
+			</td></tr>
+		</tbody></table>
+	</td></tr>
+	<tr><td style="padding: 1px 1px 0 1px;">
+		<a name="msg1247194"></a>
+		<table width="100%" cellpadding="3" cellspacing="0" border="0">
+			<tbody><tr><td class="windowbg">
+				<table width="100%" cellpadding="5" cellspacing="0" style="table-layout: fixed;">
+					<tbody><tr>
+						<td valign="top" width="16%" rowspan="2" style="overflow: hidden;">
+							<b><a href="https://forums.tigsource.com/index.php?action=profile;u=3098" title="View the profile of Alec S.">Alec S.</a></b>
+							<div class="smalltext">
+								Level 10<br>
+								<img src="./page2_files/starmod.gif" alt="*" border="0"><img src="./page2_files/starmod.gif" alt="*" border="0"><img src="./page2_files/starmod.gif" alt="*" border="0"><img src="./page2_files/starmod.gif" alt="*" border="0"><img src="./page2_files/starmod.gif" alt="*" border="0"><br><br>
+								<div style="overflow: auto; width: 100%;"><img src="./page2_files/rzKvb.png" alt="" class="avatar" border="0"></div><br>
+								Formerly Malec2b<br>
+								<br>
+								
+								
+								
+								<br>
+								<a href="https://forums.tigsource.com/index.php?action=profile;u=3098"><img src="./page2_files/profile_sm.gif" alt="View Profile" title="View Profile" border="0"></a>
+								<a href="http://renegadesector.com/" title="Tales of the Renegade Sector" target="_blank"><img src="./page2_files/www_sm.gif" alt="WWW" border="0"></a>
+							</div>
+						</td>
+						<td valign="top" width="85%" height="100%">
+							<table width="100%" border="0"><tbody><tr>
+								<td valign="middle"><a href="https://forums.tigsource.com/index.php?topic=54424.msg1247194#msg1247194"><img src="./page2_files/xx.gif" alt="" border="0"></a></td>
+								<td valign="middle">
+									<div style="font-weight: bold;" id="subject_1247194">
+										<a href="https://forums.tigsource.com/index.php?topic=54424.msg1247194#msg1247194">Re: Phantom Brigade - Mech, Turn-Based, Tactical RPG</a>
+									</div>
+									<div class="smalltext">« <b>Reply #28 on:</b> May 14, 2016, 12:27:09 PM »</div></td>
+								<td align="right" class="postbuttons">
+								</td>
+							</tr></tbody></table>
+							<hr width="100%" size="1" class="hrcolor">
+							<div class="post">Very cool stuff!</div>
+						</td>
+					</tr>
+					<tr>
+						<td valign="bottom" class="smalltext" width="85%">
+							<table width="100%" border="0" style="table-layout: fixed;"><tbody><tr>
+								<td colspan="2" class="smalltext" width="100%">
+								</td>
+							</tr><tr>
+								<td valign="bottom" class="smalltext" id="modified_1247194">
+								</td>
+								<td align="right" valign="bottom" class="smalltext">
+									<img src="./page2_files/ip.gif" alt="" border="0">
+									Logged
+								</td>
+							</tr></tbody></table>
+							<hr width="100%" size="1" class="hrcolor">
+							<div class="signature"><span style="font-size: 18pt; line-height: 1.3em;"><a href="https://forums.tigsource.com/index.php?topic=59470.0" target="_blank">Reavers of New Rome</a> | <a href="https://store.steampowered.com/developer/RenegadeSector" target="_blank">Steam Dev Page</a> | <a href="https://malec2b.itch.io/" target="_blank">Itch Page</a><br><a href="https://twitter.com/malec2b" target="_blank">Twitter</a></span></div>
+						</td>
+					</tr>
+				</tbody></table>
+			</td></tr>
+		</tbody></table>
+	</td></tr>
+	<tr><td style="padding: 1px 1px 0 1px;">
+		<a name="msg1248599"></a>
+		<table width="100%" cellpadding="3" cellspacing="0" border="0">
+			<tbody><tr><td class="windowbg2">
+				<table width="100%" cellpadding="5" cellspacing="0" style="table-layout: fixed;">
+					<tbody><tr>
+						<td valign="top" width="16%" rowspan="2" style="overflow: hidden;">
+							<b><a href="https://forums.tigsource.com/index.php?action=profile;u=78120" title="View the profile of craigz">craigz</a></b>
+							<div class="smalltext">
+								Level 0<br>
+								<img src="./page2_files/starsmall.gif" alt="*" border="0"><img src="./page2_files/starsmall.gif" alt="*" border="0"><br><br>
+								<div style="overflow: auto; width: 100%;"><img src="./page2_files/Xaqjdp5.jpg" alt="" class="avatar" border="0"></div><br>
+								human.<br>
+								<br>
+								
+								
+								
+								<br>
+								<a href="https://forums.tigsource.com/index.php?action=profile;u=78120"><img src="./page2_files/profile_sm.gif" alt="View Profile" title="View Profile" border="0"></a>
+								<a href="http://www.haven-made.com/" title="" target="_blank"><img src="./page2_files/www_sm.gif" alt="WWW" border="0"></a>
+							</div>
+						</td>
+						<td valign="top" width="85%" height="100%">
+							<table width="100%" border="0"><tbody><tr>
+								<td valign="middle"><a href="https://forums.tigsource.com/index.php?topic=54424.msg1248599#msg1248599"><img src="./page2_files/xx.gif" alt="" border="0"></a></td>
+								<td valign="middle">
+									<div style="font-weight: bold;" id="subject_1248599">
+										<a href="https://forums.tigsource.com/index.php?topic=54424.msg1248599#msg1248599">Re: Phantom Brigade - Mech, Turn-Based, Tactical RPG</a>
+									</div>
+									<div class="smalltext">« <b>Reply #29 on:</b> May 18, 2016, 08:58:21 PM »</div></td>
+								<td align="right" class="postbuttons">
+								</td>
+							</tr></tbody></table>
+							<hr width="100%" size="1" class="hrcolor">
+							<div class="post">This is a fantastic thread! AHHH got so excited drilling through this!! :D&nbsp; <img src="./page2_files/hand-anykey.gif" alt="Hand Any Key" border="0"> <img src="./page2_files/hand-anykey.gif" alt="Hand Any Key" border="0"> <img src="./page2_files/hand-anykey.gif" alt="Hand Any Key" border="0"></div>
+						</td>
+					</tr>
+					<tr>
+						<td valign="bottom" class="smalltext" width="85%">
+							<table width="100%" border="0" style="table-layout: fixed;"><tbody><tr>
+								<td colspan="2" class="smalltext" width="100%">
+								</td>
+							</tr><tr>
+								<td valign="bottom" class="smalltext" id="modified_1248599">
+								</td>
+								<td align="right" valign="bottom" class="smalltext">
+									<img src="./page2_files/ip.gif" alt="" border="0">
+									Logged
+								</td>
+							</tr></tbody></table>
+							<hr width="100%" size="1" class="hrcolor">
+							<div class="signature"><a href="https://twitter.com/thatscraigz" target="_blank">@thatscraigz</a>&nbsp;&nbsp; |&nbsp;&nbsp; <a href="http://www.warcubegame.com/" target="_blank">W A R C U B E</a>&nbsp; &nbsp;| <a href="https://forums.tigsource.com/index.php?topic=55960.0" target="_blank">TIG Devlog</a></div>
+						</td>
+					</tr>
+				</tbody></table>
+			</td></tr>
+		</tbody></table>
+	</td></tr>
+	<tr><td style="padding: 1px 1px 0 1px;">
+		<a name="msg1248649"></a>
+		<table width="100%" cellpadding="3" cellspacing="0" border="0">
+			<tbody><tr><td class="windowbg">
+				<table width="100%" cellpadding="5" cellspacing="0" style="table-layout: fixed;">
+					<tbody><tr>
+						<td valign="top" width="16%" rowspan="2" style="overflow: hidden;">
+							<b><a href="https://forums.tigsource.com/index.php?action=profile;u=46465" title="View the profile of Deidril">Deidril</a></b>
+							<div class="smalltext">
+								Level 0<br>
+								<img src="./page2_files/starsmall.gif" alt="*" border="0"><img src="./page2_files/starsmall.gif" alt="*" border="0"><br><br>
+								
+								
+								
+								<br>
+								<a href="https://forums.tigsource.com/index.php?action=profile;u=46465"><img src="./page2_files/profile_sm.gif" alt="View Profile" title="View Profile" border="0"></a>
+							</div>
+						</td>
+						<td valign="top" width="85%" height="100%">
+							<table width="100%" border="0"><tbody><tr>
+								<td valign="middle"><a href="https://forums.tigsource.com/index.php?topic=54424.msg1248649#msg1248649"><img src="./page2_files/xx.gif" alt="" border="0"></a></td>
+								<td valign="middle">
+									<div style="font-weight: bold;" id="subject_1248649">
+										<a href="https://forums.tigsource.com/index.php?topic=54424.msg1248649#msg1248649">Re: Phantom Brigade - Mech, Turn-Based, Tactical RPG</a>
+									</div>
+									<div class="smalltext">« <b>Reply #30 on:</b> May 19, 2016, 03:07:43 AM »</div></td>
+								<td align="right" class="postbuttons">
+								</td>
+							</tr></tbody></table>
+							<hr width="100%" size="1" class="hrcolor">
+							<div class="post">&nbsp;<img src="./page2_files/shocked.gif" alt="Shocked" border="0"><br><br>Devlog of the year.<br><br>And a promising very interresting game.<br><br>Keep this way !&nbsp; <img src="./page2_files/toast-l.gif" alt="Toast Left" border="0"></div>
+						</td>
+					</tr>
+					<tr>
+						<td valign="bottom" class="smalltext" width="85%">
+							<table width="100%" border="0" style="table-layout: fixed;"><tbody><tr>
+								<td colspan="2" class="smalltext" width="100%">
+								</td>
+							</tr><tr>
+								<td valign="bottom" class="smalltext" id="modified_1248649">
+								</td>
+								<td align="right" valign="bottom" class="smalltext">
+									<img src="./page2_files/ip.gif" alt="" border="0">
+									Logged
+								</td>
+							</tr></tbody></table>
+						</td>
+					</tr>
+				</tbody></table>
+			</td></tr>
+		</tbody></table>
+	</td></tr>
+	<tr><td style="padding: 1px 1px 0 1px;">
+		<a name="msg1248670"></a>
+		<table width="100%" cellpadding="3" cellspacing="0" border="0">
+			<tbody><tr><td class="windowbg2">
+				<table width="100%" cellpadding="5" cellspacing="0" style="table-layout: fixed;">
+					<tbody><tr>
+						<td valign="top" width="16%" rowspan="2" style="overflow: hidden;">
+							<b><a href="https://forums.tigsource.com/index.php?action=profile;u=79732" title="View the profile of bac9">bac9</a></b>
+							<div class="smalltext">
+								Level 0<br>
+								<img src="./page2_files/starsmall.gif" alt="*" border="0"><img src="./page2_files/starsmall.gif" alt="*" border="0"><br><br>
+								<div style="overflow: auto; width: 100%;"><img src="./page2_files/U3jHyz8.png" alt="" class="avatar" border="0"></div><br>
+								
+								
+								
+								<br>
+								<a href="https://forums.tigsource.com/index.php?action=profile;u=79732"><img src="./page2_files/profile_sm.gif" alt="View Profile" title="View Profile" border="0"></a>
+								<a href="https://www.tetragonworks.com/" title="" target="_blank"><img src="./page2_files/www_sm.gif" alt="WWW" border="0"></a>
+							</div>
+						</td>
+						<td valign="top" width="85%" height="100%">
+							<table width="100%" border="0"><tbody><tr>
+								<td valign="middle"><a href="https://forums.tigsource.com/index.php?topic=54424.msg1248670#msg1248670"><img src="./page2_files/xx.gif" alt="" border="0"></a></td>
+								<td valign="middle">
+									<div style="font-weight: bold;" id="subject_1248670">
+										<a href="https://forums.tigsource.com/index.php?topic=54424.msg1248670#msg1248670">Re: Phantom Brigade - Mech, Turn-Based, Tactical RPG</a>
+									</div>
+									<div class="smalltext">« <b>Reply #31 on:</b> May 19, 2016, 04:55:01 AM »</div></td>
+								<td align="right" class="postbuttons">
+								</td>
+							</tr></tbody></table>
+							<hr width="100%" size="1" class="hrcolor">
+							<div class="post">Glad to hear you're liking it! <br><br>Here is a peek at the animation work Dan R. Paulsen is doing <img src="./page2_files/smiley.gif" alt="Smiley" border="0"><br><br><img src="./page2_files/dzRJEDk.gif" alt="" border="0"></div>
+						</td>
+					</tr>
+					<tr>
+						<td valign="bottom" class="smalltext" width="85%">
+							<table width="100%" border="0" style="table-layout: fixed;"><tbody><tr>
+								<td colspan="2" class="smalltext" width="100%">
+								</td>
+							</tr><tr>
+								<td valign="bottom" class="smalltext" id="modified_1248670">
+								</td>
+								<td align="right" valign="bottom" class="smalltext">
+									<img src="./page2_files/ip.gif" alt="" border="0">
+									Logged
+								</td>
+							</tr></tbody></table>
+						</td>
+					</tr>
+				</tbody></table>
+			</td></tr>
+		</tbody></table>
+	</td></tr>
+	<tr><td style="padding: 1px 1px 0 1px;">
+		<a name="msg1270400"></a>
+		<table width="100%" cellpadding="3" cellspacing="0" border="0">
+			<tbody><tr><td class="windowbg">
+				<table width="100%" cellpadding="5" cellspacing="0" style="table-layout: fixed;">
+					<tbody><tr>
+						<td valign="top" width="16%" rowspan="2" style="overflow: hidden;">
+							<b><a href="https://forums.tigsource.com/index.php?action=profile;u=47753" title="View the profile of Graphicalgeek">Graphicalgeek</a></b>
+							<div class="smalltext">
+								Level 0<br>
+								<img src="./page2_files/starsmall.gif" alt="*" border="0"><img src="./page2_files/starsmall.gif" alt="*" border="0"><img src="./page2_files/starsmall.gif" alt="*" border="0"><br><br>
+								<div style="overflow: auto; width: 100%;"><img src="./page2_files/ExplosiveLLC_alpha.png" alt="" class="avatar" border="0"></div><br>
+								Explosive<br>
+								<br>
+								
+								
+								
+								<br>
+								<a href="https://forums.tigsource.com/index.php?action=profile;u=47753"><img src="./page2_files/profile_sm.gif" alt="View Profile" title="View Profile" border="0"></a>
+								<a href="http://www.explosive.ws/" title="Explosive" target="_blank"><img src="./page2_files/www_sm.gif" alt="WWW" border="0"></a>
+							</div>
+						</td>
+						<td valign="top" width="85%" height="100%">
+							<table width="100%" border="0"><tbody><tr>
+								<td valign="middle"><a href="https://forums.tigsource.com/index.php?topic=54424.msg1270400#msg1270400"><img src="./page2_files/xx.gif" alt="" border="0"></a></td>
+								<td valign="middle">
+									<div style="font-weight: bold;" id="subject_1270400">
+										<a href="https://forums.tigsource.com/index.php?topic=54424.msg1270400#msg1270400">Re: Phantom Brigade - Mech, Turn-Based, Tactical RPG</a>
+									</div>
+									<div class="smalltext">« <b>Reply #32 on:</b> August 06, 2016, 09:19:38 PM »</div></td>
+								<td align="right" class="postbuttons">
+								</td>
+							</tr></tbody></table>
+							<hr width="100%" size="1" class="hrcolor">
+							<div class="post">Super cool looking game and thread!&nbsp; Thanks for sharing!</div>
+						</td>
+					</tr>
+					<tr>
+						<td valign="bottom" class="smalltext" width="85%">
+							<table width="100%" border="0" style="table-layout: fixed;"><tbody><tr>
+								<td colspan="2" class="smalltext" width="100%">
+								</td>
+							</tr><tr>
+								<td valign="bottom" class="smalltext" id="modified_1270400">
+								</td>
+								<td align="right" valign="bottom" class="smalltext">
+									<img src="./page2_files/ip.gif" alt="" border="0">
+									Logged
+								</td>
+							</tr></tbody></table>
+							<hr width="100%" size="1" class="hrcolor">
+							<div class="signature">Working on Fantasy Conquest Tactics<br><a href="https://forums.tigsource.com/index.php?topic=53617.0" target="_blank">https://forums.tigsource.com/index.php?topic=53617.0</a></div>
+						</td>
+					</tr>
+				</tbody></table>
+			</td></tr>
+		</tbody></table>
+	</td></tr>
+	<tr><td style="padding: 1px 1px 0 1px;">
+		<a name="msg1270449"></a>
+		<table width="100%" cellpadding="3" cellspacing="0" border="0">
+			<tbody><tr><td class="windowbg2">
+				<table width="100%" cellpadding="5" cellspacing="0" style="table-layout: fixed;">
+					<tbody><tr>
+						<td valign="top" width="16%" rowspan="2" style="overflow: hidden;">
+							<b><a href="https://forums.tigsource.com/index.php?action=profile;u=62280" title="View the profile of kruxus">kruxus</a></b>
+							<div class="smalltext">
+								Level 0<br>
+								<img src="./page2_files/starsmall.gif" alt="*" border="0"><img src="./page2_files/starsmall.gif" alt="*" border="0"><img src="./page2_files/starsmall.gif" alt="*" border="0"><br><br>
+								
+								
+								
+								<br>
+								<a href="https://forums.tigsource.com/index.php?action=profile;u=62280"><img src="./page2_files/profile_sm.gif" alt="View Profile" title="View Profile" border="0"></a>
+							</div>
+						</td>
+						<td valign="top" width="85%" height="100%">
+							<table width="100%" border="0"><tbody><tr>
+								<td valign="middle"><a href="https://forums.tigsource.com/index.php?topic=54424.msg1270449#msg1270449"><img src="./page2_files/xx.gif" alt="" border="0"></a></td>
+								<td valign="middle">
+									<div style="font-weight: bold;" id="subject_1270449">
+										<a href="https://forums.tigsource.com/index.php?topic=54424.msg1270449#msg1270449">Re: Phantom Brigade - Mech, Turn-Based, Tactical RPG</a>
+									</div>
+									<div class="smalltext">« <b>Reply #33 on:</b> August 07, 2016, 03:41:58 AM »</div></td>
+								<td align="right" class="postbuttons">
+								</td>
+							</tr></tbody></table>
+							<hr width="100%" size="1" class="hrcolor">
+							<div class="post">Really inspiring work! I would be interested in hearing more about the rigs you used for animation.<br><br>I've tried to set up IK-rigs for similar designs without great success. Traditional IK-rigging setups doesn't really apply when you don't use ball-joints everywhere. When you instead have several 1d-hinges those would usually break using the same methods.</div>
+						</td>
+					</tr>
+					<tr>
+						<td valign="bottom" class="smalltext" width="85%">
+							<table width="100%" border="0" style="table-layout: fixed;"><tbody><tr>
+								<td colspan="2" class="smalltext" width="100%">
+								</td>
+							</tr><tr>
+								<td valign="bottom" class="smalltext" id="modified_1270449">
+								</td>
+								<td align="right" valign="bottom" class="smalltext">
+									<img src="./page2_files/ip.gif" alt="" border="0">
+									Logged
+								</td>
+							</tr></tbody></table>
+						</td>
+					</tr>
+				</tbody></table>
+			</td></tr>
+		</tbody></table>
+	</td></tr>
+	<tr><td style="padding: 1px 1px 0 1px;">
+		<a name="msg1270647"></a>
+		<table width="100%" cellpadding="3" cellspacing="0" border="0">
+			<tbody><tr><td class="windowbg">
+				<table width="100%" cellpadding="5" cellspacing="0" style="table-layout: fixed;">
+					<tbody><tr>
+						<td valign="top" width="16%" rowspan="2" style="overflow: hidden;">
+							<b><a href="https://forums.tigsource.com/index.php?action=profile;u=72832" title="View the profile of JShrum.Composer">JShrum.Composer</a></b>
+							<div class="smalltext">
+								Level 0<br>
+								<img src="./page2_files/starsmall.gif" alt="*" border="0"><img src="./page2_files/starsmall.gif" alt="*" border="0"><br><br>
+								<div style="overflow: auto; width: 100%;"><img src="http://www.jacobshrummusic.com/uploads/1/7/2/9/17298252/prof-pic-tig_2.png" alt="" class="avatar" border="0"></div><br>
+								
+								
+								
+								<br>
+								<a href="https://forums.tigsource.com/index.php?action=profile;u=72832"><img src="./page2_files/profile_sm.gif" alt="View Profile" title="View Profile" border="0"></a>
+								<a href="http://www.jacobshrummusic.com/" title="www.jacobshrummusic.com" target="_blank"><img src="./page2_files/www_sm.gif" alt="WWW" border="0"></a>
+							</div>
+						</td>
+						<td valign="top" width="85%" height="100%">
+							<table width="100%" border="0"><tbody><tr>
+								<td valign="middle"><a href="https://forums.tigsource.com/index.php?topic=54424.msg1270647#msg1270647"><img src="./page2_files/xx.gif" alt="" border="0"></a></td>
+								<td valign="middle">
+									<div style="font-weight: bold;" id="subject_1270647">
+										<a href="https://forums.tigsource.com/index.php?topic=54424.msg1270647#msg1270647">Re: Phantom Brigade - Mech, Turn-Based, Tactical RPG</a>
+									</div>
+									<div class="smalltext">« <b>Reply #34 on:</b> August 07, 2016, 06:08:12 PM »</div></td>
+								<td align="right" class="postbuttons">
+								</td>
+							</tr></tbody></table>
+							<hr width="100%" size="1" class="hrcolor">
+							<div class="post">Wow. I'm going to have to agree with just about everyone else and say this looks amazing.<br><br>It's been a long time since I played any Front Mission, but this is bringing back some good memories.</div>
+						</td>
+					</tr>
+					<tr>
+						<td valign="bottom" class="smalltext" width="85%">
+							<table width="100%" border="0" style="table-layout: fixed;"><tbody><tr>
+								<td colspan="2" class="smalltext" width="100%">
+								</td>
+							</tr><tr>
+								<td valign="bottom" class="smalltext" id="modified_1270647">
+								</td>
+								<td align="right" valign="bottom" class="smalltext">
+									<img src="./page2_files/ip.gif" alt="" border="0">
+									Logged
+								</td>
+							</tr></tbody></table>
+							<hr width="100%" size="1" class="hrcolor">
+							<div class="signature">I make music! Take a listen:<br><a href="http://www.jacobshrummusic.com/audio.html" target="_blank">Website</a> • <a href="https://soundcloud.com/jacobshrum" target="_blank">Soundcloud</a></div>
+						</td>
+					</tr>
+				</tbody></table>
+			</td></tr>
+		</tbody></table>
+	</td></tr>
+	<tr><td style="padding: 1px 1px 0 1px;">
+		<a name="msg1270685"></a>
+		<table width="100%" cellpadding="3" cellspacing="0" border="0">
+			<tbody><tr><td class="windowbg2">
+				<table width="100%" cellpadding="5" cellspacing="0" style="table-layout: fixed;">
+					<tbody><tr>
+						<td valign="top" width="16%" rowspan="2" style="overflow: hidden;">
+							<b><a href="https://forums.tigsource.com/index.php?action=profile;u=19585" title="View the profile of McMutton">McMutton</a></b>
+							<div class="smalltext">
+								Level 10<br>
+								<img src="./page2_files/starmod.gif" alt="*" border="0"><img src="./page2_files/starmod.gif" alt="*" border="0"><img src="./page2_files/starmod.gif" alt="*" border="0"><img src="./page2_files/starmod.gif" alt="*" border="0"><img src="./page2_files/starmod.gif" alt="*" border="0"><br><br>
+								<div style="overflow: auto; width: 100%;"><img src="./page2_files/MvnWXdQ.png" alt="" class="avatar" border="0"></div><br>
+								McMutton<br>
+								<br>
+								
+								
+								
+								<br>
+								<a href="https://forums.tigsource.com/index.php?action=profile;u=19585"><img src="./page2_files/profile_sm.gif" alt="View Profile" title="View Profile" border="0"></a>
+							</div>
+						</td>
+						<td valign="top" width="85%" height="100%">
+							<table width="100%" border="0"><tbody><tr>
+								<td valign="middle"><a href="https://forums.tigsource.com/index.php?topic=54424.msg1270685#msg1270685"><img src="./page2_files/xx.gif" alt="" border="0"></a></td>
+								<td valign="middle">
+									<div style="font-weight: bold;" id="subject_1270685">
+										<a href="https://forums.tigsource.com/index.php?topic=54424.msg1270685#msg1270685">Re: Phantom Brigade - Mech, Turn-Based, Tactical RPG</a>
+									</div>
+									<div class="smalltext">« <b>Reply #35 on:</b> August 07, 2016, 11:54:23 PM »</div></td>
+								<td align="right" class="postbuttons">
+								</td>
+							</tr></tbody></table>
+							<hr width="100%" size="1" class="hrcolor">
+							<div class="post">Holy crap; this is some technical voodoo shit, here! I'm incredibly envious of your modular prowess.</div>
+						</td>
+					</tr>
+					<tr>
+						<td valign="bottom" class="smalltext" width="85%">
+							<table width="100%" border="0" style="table-layout: fixed;"><tbody><tr>
+								<td colspan="2" class="smalltext" width="100%">
+								</td>
+							</tr><tr>
+								<td valign="bottom" class="smalltext" id="modified_1270685">
+								</td>
+								<td align="right" valign="bottom" class="smalltext">
+									<img src="./page2_files/ip.gif" alt="" border="0">
+									Logged
+								</td>
+							</tr></tbody></table>
+						</td>
+					</tr>
+				</tbody></table>
+			</td></tr>
+		</tbody></table>
+	</td></tr>
+	<tr><td style="padding: 1px 1px 0 1px;">
+		<a name="msg1270802"></a>
+		<table width="100%" cellpadding="3" cellspacing="0" border="0">
+			<tbody><tr><td class="windowbg">
+				<table width="100%" cellpadding="5" cellspacing="0" style="table-layout: fixed;">
+					<tbody><tr>
+						<td valign="top" width="16%" rowspan="2" style="overflow: hidden;">
+							<b><a href="https://forums.tigsource.com/index.php?action=profile;u=66308" title="View the profile of bacon">bacon</a></b>
+							<div class="smalltext">
+								Level 1<br>
+								<img src="./page2_files/star.gif" alt="*" border="0"><br><br>
+								
+								
+								
+								<br>
+								<a href="https://forums.tigsource.com/index.php?action=profile;u=66308"><img src="./page2_files/profile_sm.gif" alt="View Profile" title="View Profile" border="0"></a>
+							</div>
+						</td>
+						<td valign="top" width="85%" height="100%">
+							<table width="100%" border="0"><tbody><tr>
+								<td valign="middle"><a href="https://forums.tigsource.com/index.php?topic=54424.msg1270802#msg1270802"><img src="./page2_files/xx.gif" alt="" border="0"></a></td>
+								<td valign="middle">
+									<div style="font-weight: bold;" id="subject_1270802">
+										<a href="https://forums.tigsource.com/index.php?topic=54424.msg1270802#msg1270802">Re: Phantom Brigade - Mech, Turn-Based, Tactical RPG</a>
+									</div>
+									<div class="smalltext">« <b>Reply #36 on:</b> August 08, 2016, 08:55:28 AM »</div></td>
+								<td align="right" class="postbuttons">
+								</td>
+							</tr></tbody></table>
+							<hr width="100%" size="1" class="hrcolor">
+							<div class="post">These technical pipeline posts are amazing. I've got a question about the scene one though — how do you avoid the "tileset" look, even in light of easily combinable component voxel-like pieces.&nbsp; From a player's perspective, the issue with the Skyrim tileset approach wasn't that the tiles themselves were hard to place on the developers end, but that, when using all the pieces, everything had a sense of "sameness" to it, and the repetition got tiring. Even if you can build whatever out of your approach, it seems right now like you would still be running into the same issues. Do you have any workflows or pipelines that mix up the fundamental geometry/material combinations to make for more novel structures? </div>
+						</td>
+					</tr>
+					<tr>
+						<td valign="bottom" class="smalltext" width="85%">
+							<table width="100%" border="0" style="table-layout: fixed;"><tbody><tr>
+								<td colspan="2" class="smalltext" width="100%">
+								</td>
+							</tr><tr>
+								<td valign="bottom" class="smalltext" id="modified_1270802">
+								</td>
+								<td align="right" valign="bottom" class="smalltext">
+									<img src="./page2_files/ip.gif" alt="" border="0">
+									Logged
+								</td>
+							</tr></tbody></table>
+							<hr width="100%" size="1" class="hrcolor">
+							<div class="signature"><div align="center">CANTATA</div><div align="center"><img src="http://aws.sv-cdn.com/site_assets/devpics/181fb011cb2c4/sig.png" alt="" border="0"></div><div align="center"><a href="http://www.cantata-game.com/" target="_blank">SITE</a> - <a href="https://store.steampowered.com/app/690370/Cantata/" target="_blank">STEAM</a> - <a href="https://goo.gl/gZtCug" target="_blank">THREAD</a></div></div>
+						</td>
+					</tr>
+				</tbody></table>
+			</td></tr>
+		</tbody></table>
+	</td></tr>
+	<tr><td style="padding: 1px 1px 0 1px;">
+		<a name="msg1270831"></a>
+		<table width="100%" cellpadding="3" cellspacing="0" border="0">
+			<tbody><tr><td class="windowbg2">
+				<table width="100%" cellpadding="5" cellspacing="0" style="table-layout: fixed;">
+					<tbody><tr>
+						<td valign="top" width="16%" rowspan="2" style="overflow: hidden;">
+							<b><a href="https://forums.tigsource.com/index.php?action=profile;u=74195" title="View the profile of jordanchin">jordanchin</a></b>
+							<div class="smalltext">
+								Level 0<br>
+								<img src="./page2_files/starsmall.gif" alt="*" border="0"><img src="./page2_files/starsmall.gif" alt="*" border="0"><img src="./page2_files/starsmall.gif" alt="*" border="0"><br><br>
+								
+								
+								
+								<br>
+								<a href="https://forums.tigsource.com/index.php?action=profile;u=74195"><img src="./page2_files/profile_sm.gif" alt="View Profile" title="View Profile" border="0"></a>
+								<a href="http://jordanchinmusic.com/" title="Official Website" target="_blank"><img src="./page2_files/www_sm.gif" alt="WWW" border="0"></a>
+							</div>
+						</td>
+						<td valign="top" width="85%" height="100%">
+							<table width="100%" border="0"><tbody><tr>
+								<td valign="middle"><a href="https://forums.tigsource.com/index.php?topic=54424.msg1270831#msg1270831"><img src="./page2_files/xx.gif" alt="" border="0"></a></td>
+								<td valign="middle">
+									<div style="font-weight: bold;" id="subject_1270831">
+										<a href="https://forums.tigsource.com/index.php?topic=54424.msg1270831#msg1270831">Re: Phantom Brigade - Mech, Turn-Based, Tactical RPG</a>
+									</div>
+									<div class="smalltext">« <b>Reply #37 on:</b> August 08, 2016, 11:33:19 AM »</div></td>
+								<td align="right" class="postbuttons">
+								</td>
+							</tr></tbody></table>
+							<hr width="100%" size="1" class="hrcolor">
+							<div class="post">What an awesome devlog! Loving the look and feel so far. The world needs more mecha right now. </div>
+						</td>
+					</tr>
+					<tr>
+						<td valign="bottom" class="smalltext" width="85%">
+							<table width="100%" border="0" style="table-layout: fixed;"><tbody><tr>
+								<td colspan="2" class="smalltext" width="100%">
+								</td>
+							</tr><tr>
+								<td valign="bottom" class="smalltext" id="modified_1270831">
+								</td>
+								<td align="right" valign="bottom" class="smalltext">
+									<img src="./page2_files/ip.gif" alt="" border="0">
+									Logged
+								</td>
+							</tr></tbody></table>
+							<hr width="100%" size="1" class="hrcolor">
+							<div class="signature">Composer &amp; Sound Designer<br><a href="http://www.jordanchinmusic.com/" target="_blank">www.jordanchinmusic.com</a></div>
+						</td>
+					</tr>
+				</tbody></table>
+			</td></tr>
+		</tbody></table>
+	</td></tr>
+	<tr><td style="padding: 1px 1px 0 1px;">
+		<a name="msg1300573"></a>
+		<table width="100%" cellpadding="3" cellspacing="0" border="0">
+			<tbody><tr><td class="windowbg">
+				<table width="100%" cellpadding="5" cellspacing="0" style="table-layout: fixed;">
+					<tbody><tr>
+						<td valign="top" width="16%" rowspan="2" style="overflow: hidden;">
+							<b><a href="https://forums.tigsource.com/index.php?action=profile;u=45154" title="View the profile of sbeast">sbeast</a></b>
+							<div class="smalltext">
+								Level 1<br>
+								<img src="./page2_files/star.gif" alt="*" border="0"><br><br>
+								<div style="overflow: auto; width: 100%;"><img src="./page2_files/2p0HeTH.jpg" alt="" class="avatar" border="0"></div><br>
+								
+								
+								
+								<br>
+								<a href="https://forums.tigsource.com/index.php?action=profile;u=45154"><img src="./page2_files/profile_sm.gif" alt="View Profile" title="View Profile" border="0"></a>
+								<a href="http://www.sbeastmusic.com/" title="Website" target="_blank"><img src="./page2_files/www_sm.gif" alt="WWW" border="0"></a>
+							</div>
+						</td>
+						<td valign="top" width="85%" height="100%">
+							<table width="100%" border="0"><tbody><tr>
+								<td valign="middle"><a href="https://forums.tigsource.com/index.php?topic=54424.msg1300573#msg1300573"><img src="./page2_files/xx.gif" alt="" border="0"></a></td>
+								<td valign="middle">
+									<div style="font-weight: bold;" id="subject_1300573">
+										<a href="https://forums.tigsource.com/index.php?topic=54424.msg1300573#msg1300573">Re: Phantom Brigade - Mech, Turn-Based, Tactical RPG</a>
+									</div>
+									<div class="smalltext">« <b>Reply #38 on:</b> November 29, 2016, 05:45:28 PM »</div></td>
+								<td align="right" class="postbuttons">
+								</td>
+							</tr></tbody></table>
+							<hr width="100%" size="1" class="hrcolor">
+							<div class="post">I keep checking back every now and again to see the progress you've been making.<br>Although there's not been an update in a while, I hope it's still being made.</div>
+						</td>
+					</tr>
+					<tr>
+						<td valign="bottom" class="smalltext" width="85%">
+							<table width="100%" border="0" style="table-layout: fixed;"><tbody><tr>
+								<td colspan="2" class="smalltext" width="100%">
+								</td>
+							</tr><tr>
+								<td valign="bottom" class="smalltext" id="modified_1300573">
+								</td>
+								<td align="right" valign="bottom" class="smalltext">
+									<img src="./page2_files/ip.gif" alt="" border="0">
+									Logged
+								</td>
+							</tr></tbody></table>
+							<hr width="100%" size="1" class="hrcolor">
+							<div class="signature">Sbeast - Composer / Cover Artist / Guitarist<br><a href="http://luxbellator.com/portfolio" target="_blank">http://luxbellator.com/portfolio</a></div>
+						</td>
+					</tr>
+				</tbody></table>
+			</td></tr>
+		</tbody></table>
+	</td></tr>
+	<tr><td style="padding: 1px 1px 0 1px;">
+		<a name="msg1300605"></a>
+		<table width="100%" cellpadding="3" cellspacing="0" border="0">
+			<tbody><tr><td class="windowbg2">
+				<table width="100%" cellpadding="5" cellspacing="0" style="table-layout: fixed;">
+					<tbody><tr>
+						<td valign="top" width="16%" rowspan="2" style="overflow: hidden;">
+							<b><a href="https://forums.tigsource.com/index.php?action=profile;u=83131" title="View the profile of The Armorman">The Armorman</a></b>
+							<div class="smalltext">
+								Level 2<br>
+								<img src="./page2_files/star.gif" alt="*" border="0"><img src="./page2_files/star.gif" alt="*" border="0"><br><br>
+								<div style="overflow: auto; width: 100%;"><img src="./page2_files/FXldC3Z.png" alt="" class="avatar" border="0"></div><br>
+								
+								
+								
+								<br>
+								<a href="https://forums.tigsource.com/index.php?action=profile;u=83131"><img src="./page2_files/profile_sm.gif" alt="View Profile" title="View Profile" border="0"></a>
+							</div>
+						</td>
+						<td valign="top" width="85%" height="100%">
+							<table width="100%" border="0"><tbody><tr>
+								<td valign="middle"><a href="https://forums.tigsource.com/index.php?topic=54424.msg1300605#msg1300605"><img src="./page2_files/xx.gif" alt="" border="0"></a></td>
+								<td valign="middle">
+									<div style="font-weight: bold;" id="subject_1300605">
+										<a href="https://forums.tigsource.com/index.php?topic=54424.msg1300605#msg1300605">Re: Phantom Brigade - Mech, Turn-Based, Tactical RPG</a>
+									</div>
+									<div class="smalltext">« <b>Reply #39 on:</b> November 29, 2016, 08:52:45 PM »</div></td>
+								<td align="right" class="postbuttons">
+								</td>
+							</tr></tbody></table>
+							<hr width="100%" size="1" class="hrcolor">
+							<div class="post">I will break kayfabe to tell you that I am legitimately excited about this videogame that genuinely appeals to my interests </div>
+						</td>
+					</tr>
+					<tr>
+						<td valign="bottom" class="smalltext" width="85%">
+							<table width="100%" border="0" style="table-layout: fixed;"><tbody><tr>
+								<td colspan="2" class="smalltext" width="100%">
+								</td>
+							</tr><tr>
+								<td valign="bottom" class="smalltext" id="modified_1300605">
+								</td>
+								<td align="right" valign="bottom" class="smalltext">
+									<img src="./page2_files/ip.gif" alt="" border="0">
+									Logged
+								</td>
+							</tr></tbody></table>
+							<hr width="100%" size="1" class="hrcolor">
+							<div class="signature">BELOW FOR GOGNIOS<br><a href="https://forums.tigsource.com/index.php?topic=58589.0" target="_blank"><img src="./page2_files/bJuhW.jpg" alt="" border="0"></a><br>ABOVE, FOR GOGNIOS</div>
+						</td>
+					</tr>
+				</tbody></table>
+			</td></tr>
+		</tbody></table>
+	</td></tr>
+	<tr><td style="padding: 0 0 1px 0;"></td></tr>
+</tbody></table>
+<a name="lastPost"></a>
+<table width="100%" cellpadding="0" cellspacing="0" border="0" class="tborder" style="margin-top:5px;">
+	<tbody><tr class="catbg">
+		<td class="middletext">Pages: <a class="navPages" href="https://forums.tigsource.com/index.php?topic=54424.0">1</a> [<b>2</b>] <a class="navPages" href="https://forums.tigsource.com/index.php?topic=54424.40">3</a> </td>
+		<td align="right" class="postbuttons">
+			<table cellpadding="0" cellspacing="0">
+				<tbody><tr>
+					<td><a href="https://forums.tigsource.com/index.php?action=printpage;topic=54424.0" target="_blank"><img src="./page2_files/print.gif" alt="Print" border="0"></a></td>
+				</tr>
+			</tbody></table>
+		</td>
+	</tr>
+</tbody></table>
+<script language="JavaScript" type="text/javascript" src="./page2_files/xml_topic.js"></script>
+<script language="JavaScript" type="text/javascript"><!-- // --><![CDATA[
+	quickReplyCollapsed = true;
+
+	smf_topic = 54424;
+	smf_start = 20;
+	smf_show_modify = 1;
+
+	// On quick modify, this is what the body will look like.
+	var smf_template_body_edit = '<div id="error_box" style="padding: 4px; color: red;"></div><textarea class="editor" name="message" rows="12" style="width: 94%; margin-bottom: 10px;">%body%</textarea><br /><input type="hidden" name="sc" value="a9a627e6267fbbf75b288f30c62fc7a8" /><input type="hidden" name="topic" value="54424" /><input type="hidden" name="msg" value="%msg_id%" /><div style="text-align: center;"><input type="submit" name="post" value="Save" onclick="return modify_save(\'a9a627e6267fbbf75b288f30c62fc7a8\');" accesskey="s" />&nbsp;&nbsp;<input type="submit" name="cancel" value="Cancel" onclick="return modify_cancel();" /></div>';
+
+	// And this is the replacement for the subject.
+	var smf_template_subject_edit = '<input type="text" name="subject" value="%subject%" size="60" style="width: 99%;"  maxlength="80" />';
+
+	// Restore the message to this after editing.
+	var smf_template_body_normal = '%body%';
+	var smf_template_subject_normal = '<a href="https://forums.tigsource.com/index.php?topic=54424.msg%msg_id%#msg%msg_id%">%subject%</a>';
+	var smf_template_top_subject = "Topic: %subject% &nbsp;(Read 54683 times)"
+
+	if (window.XMLHttpRequest)
+		showModifyButtons();
+// ]]></script>
+<table border="0" width="100%" cellpadding="0" cellspacing="0" style="margin-bottom: 1ex;">
+		<tbody><tr>
+				<td valign="top" align="right" class="nav"> <a href="https://forums.tigsource.com/index.php?topic=54424.0;prev_next=prev#new">« previous</a> <a href="https://forums.tigsource.com/index.php?topic=54424.0;prev_next=next#new">next »</a></td>
+		</tr>
+</tbody></table>
+	<table cellpadding="0" cellspacing="0" border="0">
+		<tbody><tr>
+			<td class="postbuttons"></td>
+		</tr>
+	</tbody></table>
+</form>
+<div class="tborder"><div class="titlebg2" style="padding: 4px;" align="right">
+	<form action="https://forums.tigsource.com/index.php" method="get" accept-charset="UTF-8" style="padding:0; margin: 0;">
+		<span class="smalltext">Jump to:</span>
+		<select name="jumpto" id="jumpto" onchange="if (this.selectedIndex &gt; 0 &amp;&amp; this.options[this.selectedIndex].value) window.location.href = smf_scripturl + this.options[this.selectedIndex].value.substr(smf_scripturl.indexOf('?') == -1 || this.options[this.selectedIndex].value.substr(0, 1) != '?' ? 0 : 1);">
+			<option value="">Please select a destination:</option>
+			<option value="" disabled="disabled">-----------------------------</option>
+			<option value="#4">Community</option>
+			<option value="" disabled="disabled">-----------------------------</option>
+			<option value="?board=17.0"> =&gt; Townhall</option>
+			<option value="?board=53.0"> ===&gt; Forum Issues</option>
+			<option value="?board=56.0"> =====&gt; Archived subforums (read only)</option>
+			<option value="?board=30.0"> =======&gt; Archived Projects</option>
+			<option value="?board=28.0"> =========&gt; Balding's Quest</option>
+			<option value="?board=39.0"> =========&gt; TIGCast</option>
+			<option value="?board=29.0"> =========&gt; Indie Brawl</option>
+			<option value="?board=5.0"> =======&gt; Creative</option>
+			<option value="?board=44.0"> =========&gt; Writing</option>
+			<option value="?board=16.0"> =======&gt; Tutorials</option>
+			<option value="?board=27.0" selected="selected"> =&gt; DevLogs</option>
+			<option value="?board=15.0"> =&gt; Jams &amp; Events</option>
+			<option value="?board=9.0"> ===&gt; Competitions</option>
+			<option value="?board=58.0"> =====&gt; Wholesome</option>
+			<option value="?board=52.0"> =====&gt; Sports</option>
+			<option value="?board=46.0"> =====&gt; Versus</option>
+			<option value="?board=42.0"> =====&gt; A Game by Its Cover</option>
+			<option value="?board=34.0"> =====&gt; Old Competitions</option>
+			<option value="?board=32.0"> =======&gt; GAMMA</option>
+			<option value="?board=19.0"> =======&gt; B-Games</option>
+			<option value="?board=31.0"> =======&gt; Text the Halls</option>
+			<option value="?board=20.0"> =======&gt; VGNG</option>
+			<option value="?board=21.0"> =======&gt; Procedural Generation</option>
+			<option value="?board=22.0"> =======&gt; Bootleg Demakes</option>
+			<option value="?board=23.0"> =======&gt; Commonplace Book</option>
+			<option value="?board=33.0"> =======&gt; Cockpit Competition</option>
+			<option value="?board=36.0"> =======&gt; Adult/Educational Compo</option>
+			<option value="?board=37.0"> =======&gt; Assemblee: Part 1</option>
+			<option value="?board=38.0"> =======&gt; Assemblee: Part 2</option>
+			<option value="" disabled="disabled">-----------------------------</option>
+			<option value="#2">Developer</option>
+			<option value="" disabled="disabled">-----------------------------</option>
+			<option value="?board=6.0"> =&gt; Playtesting</option>
+			<option value="?board=24.0"> =&gt; Art</option>
+			<option value="?board=45.0"> ===&gt; Workshop</option>
+			<option value="?board=26.0"> =&gt; Audio</option>
+			<option value="?board=25.0"> =&gt; Design</option>
+			<option value="?board=4.0"> =&gt; Technical</option>
+			<option value="?board=3.0"> =&gt; Business</option>
+			<option value="" disabled="disabled">-----------------------------</option>
+			<option value="#8">Jobs</option>
+			<option value="" disabled="disabled">-----------------------------</option>
+			<option value="?board=40.0"> =&gt; Offering Paid Work</option>
+			<option value="?board=43.0"> =&gt; Portfolios</option>
+			<option value="?board=8.0"> =&gt; Collaborations</option>
+			<option value="" disabled="disabled">-----------------------------</option>
+			<option value="#1">Player</option>
+			<option value="" disabled="disabled">-----------------------------</option>
+			<option value="?board=1.0"> =&gt; General</option>
+			<option value="?board=2.0"> =&gt; Games</option>
+			<option value="?board=57.0"> =&gt; Table Talk</option>
+			<option value="" disabled="disabled">-----------------------------</option>
+			<option value="#3">Hidden</option>
+			<option value="" disabled="disabled">-----------------------------</option>
+			<option value="?board=49.0"> =====&gt; Game Club</option>
+			<option value="?board=41.0"> =====&gt; Unpaid Work</option>
+		</select>&nbsp;
+		<input type="button" value="go" onclick="if (this.form.jumpto.options[this.form.jumpto.selectedIndex].value) window.location.href = 'https://forums.tigsource.com/index.php' + this.form.jumpto.options[this.form.jumpto.selectedIndex].value;">
+	</form>
+</div></div><br>
+			
+		</div>
+	</div>
+	</div>
+</div>
+<div id="wrapper">
+	<div id="footer-l">
+		<div id="footer-r">
+			<div id="footer">
+
+		<span class="smalltext" style="display: inline; visibility: visible; font-family: Verdana, Arial, sans-serif;"><a href="http://www.simplemachines.org/" title="Simple Machines Forum" target="_blank">Powered by SMF 1.1.23</a> |
+<a href="http://www.simplemachines.org/about/copyright.php" title="Free Forum Software" target="_blank">SMF © 2015, Simple Machines</a>
+		</span>
+			</div>
+		</div>
+	</div>
+	<div id="footer2">
+		Theme orange-lt created by <a href="http://padexx.de/">panic</a>
+	</div>
+			<!-- Start Quantcast tag -->
+		<script type="text/javascript">
+		_qoptions={
+		qacct:"p-8bTdbYIATHgAs"
+		};
+		</script>
+		<script type="text/javascript" src="./page2_files/quant.js"></script>
+		<noscript>
+		<img src="//pixel.quantserve.com/pixel/p-8bTdbYIATHgAs.gif" style="display: none;" border="0" height="1" width="1" alt="Quantcast"/>
+		</noscript>
+		<!-- End Quantcast tag -->
+		<script type="text/javascript">
+		var gaJsHost = (("https:" == document.location.protocol) ? "https://ssl." : "http://www.");
+		document.write(unescape("%3Cscript src=\"" + gaJsHost + "google-analytics.com/ga.js\" type=\"text/javascript\"%3E%3C/script%3E"));
+		</script><script src="./page2_files/ga.js" type="text/javascript"></script>
+		<script type="text/javascript">
+		try {
+		var pageTracker = _gat._getTracker("UA-101694-10");
+		pageTracker._trackPageview();
+		} catch(err) {}</script>
+</div>
+	<div id="ajax_in_progress" style="display: none;">Loading...</div>
+<script type="module" src="./page2_files/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon="{&quot;version&quot;:&quot;2024.11.0&quot;,&quot;token&quot;:&quot;16e5fda67a9a4f10b75ea5bd66789e7a&quot;,&quot;r&quot;:1,&quot;spa&quot;:2}" crossorigin="anonymous"></script>
+<div id="elevenreader-extension-container"><template shadowrootmode="open"><style class="darkreader darkreader--invert" media="screen">c-wiz div > svg > circle, .jfk-bubble.gtx-bubble, .captcheck_answer_label > input + img, span#closed_text > img[src^="https://www.gstatic.com/images/branding/googlelogo"], span[data-href^="https://www.hcaptcha.com/"] > #icon, img.Wirisformula, a[data-testid="headerMediumLogo"]>svg, .d2l-navigation-link-image-container, .d2l-iframe-loading-container, div.mc-ip-hide[style*="background: rgb(255, 255, 255) !important"], [style*="color: rgb(0, 0, 1) !important;"] {
+    filter: invert(100%) hue-rotate(180deg) contrast(90%) !important;
+}</style><style>
+    html[dir=ltr],[data-sonner-toaster][dir=ltr]{--toast-icon-margin-start:-3px;--toast-icon-margin-end:4px;--toast-svg-margin-start:-1px;--toast-svg-margin-end:0px;--toast-button-margin-start:auto;--toast-button-margin-end:0;--toast-close-button-start:0;--toast-close-button-end:unset;--toast-close-button-transform:translate(-35%, -35%)}html[dir=rtl],[data-sonner-toaster][dir=rtl]{--toast-icon-margin-start:4px;--toast-icon-margin-end:-3px;--toast-svg-margin-start:0px;--toast-svg-margin-end:-1px;--toast-button-margin-start:0;--toast-button-margin-end:auto;--toast-close-button-start:unset;--toast-close-button-end:0;--toast-close-button-transform:translate(35%, -35%)}[data-sonner-toaster]{width:var(--width);--gray1:#fcfcfc;--gray2:#f8f8f8;--gray3:#f3f3f3;--gray4:#ededed;--gray5:#e8e8e8;--gray6:#e2e2e2;--gray7:#dbdbdb;--gray8:#c7c7c7;--gray9:#8f8f8f;--gray10:#858585;--gray11:#6f6f6f;--gray12:#171717;--border-radius:8px;box-sizing:border-box;z-index:999999999;outline:none;margin:0;padding:0;font-family:ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,Helvetica Neue,Arial,Noto Sans,sans-serif,Apple Color Emoji,Segoe UI Emoji,Segoe UI Symbol,Noto Color Emoji;list-style:none;transition:transform .4s;position:fixed}@media (hover:none) and (pointer:coarse){[data-sonner-toaster][data-lifted=true]{transform:none}}[data-sonner-toaster][data-x-position=right]{right:var(--offset-right)}[data-sonner-toaster][data-x-position=left]{left:var(--offset-left)}[data-sonner-toaster][data-x-position=center]{left:50%;transform:translate(-50%)}[data-sonner-toaster][data-y-position=top]{top:var(--offset-top)}[data-sonner-toaster][data-y-position=bottom]{bottom:var(--offset-bottom)}[data-sonner-toast]{--y:translateY(100%);--lift-amount:calc(var(--lift) * var(--gap));z-index:var(--z-index);opacity:0;transform:var(--y);touch-action:none;box-sizing:border-box;overflow-wrap:anywhere;outline:none;transition:transform .4s,opacity .4s,height .4s,box-shadow .2s;position:absolute}[data-sonner-toast][data-styled=true]{background:var(--normal-bg);border:1px solid var(--normal-border);color:var(--normal-text);border-radius:var(--border-radius);width:var(--width);align-items:center;gap:6px;padding:16px;font-size:13px;display:flex;box-shadow:0 4px 12px #0000001a}[data-sonner-toast]:focus-visible{box-shadow:0 4px 12px #0000001a,0 0 0 2px #0003}[data-sonner-toast][data-y-position=top]{--y:translateY(-100%);--lift:1;--lift-amount:calc(1 * var(--gap));top:0}[data-sonner-toast][data-y-position=bottom]{--y:translateY(100%);--lift:-1;--lift-amount:calc(var(--lift) * var(--gap));bottom:0}[data-sonner-toast][data-styled=true] [data-description]{color:#3f3f3f;font-weight:400;line-height:1.4}[data-rich-colors=true][data-sonner-toast][data-styled=true] [data-description]{color:inherit}[data-sonner-toaster][data-sonner-theme=dark] [data-description]{color:#e8e8e8}[data-sonner-toast][data-styled=true] [data-title]{color:inherit;font-weight:500;line-height:1.5}[data-sonner-toast][data-styled=true] [data-icon]{width:16px;height:16px;margin-left:var(--toast-icon-margin-start);margin-right:var(--toast-icon-margin-end);flex-shrink:0;justify-content:flex-start;align-items:center;display:flex;position:relative}[data-sonner-toast][data-promise=true] [data-icon]>svg{opacity:0;transform-origin:50%;animation:.3s forwards sonner-fade-in;transform:scale(.8)}[data-sonner-toast][data-styled=true] [data-icon]>*{flex-shrink:0}[data-sonner-toast][data-styled=true] [data-icon] svg{margin-left:var(--toast-svg-margin-start);margin-right:var(--toast-svg-margin-end)}[data-sonner-toast][data-styled=true] [data-content]{flex-direction:column;flex:1;gap:2px;min-width:0;display:flex}[data-sonner-toast][data-styled=true] [data-button]{height:24px;color:var(--normal-bg);background:var(--normal-text);margin-left:var(--toast-button-margin-start);margin-right:var(--toast-button-margin-end);cursor:pointer;border:none;border-radius:4px;outline:none;flex-shrink:0;align-items:center;padding-left:8px;padding-right:8px;font-size:12px;font-weight:500;transition:opacity .4s,box-shadow .2s;display:flex}[data-sonner-toast][data-styled=true] [data-button]:focus-visible{box-shadow:0 0 0 2px #0006}[data-sonner-toast][data-styled=true] [data-button]:first-of-type{margin-left:var(--toast-button-margin-start);margin-right:var(--toast-button-margin-end)}[data-sonner-toast][data-styled=true] [data-cancel]{color:var(--normal-text);background:#00000014}[data-sonner-toaster][data-sonner-theme=dark] [data-sonner-toast][data-styled=true] [data-cancel]{background:#ffffff4d}[data-sonner-toast][data-styled=true] [data-close-button]{left:var(--toast-close-button-start);right:var(--toast-close-button-end);width:20px;height:20px;color:var(--normal-text);background:var(--normal-bg);border:1px solid var(--normal-border);transform:var(--toast-close-button-transform);cursor:pointer;z-index:1;border-radius:50%;justify-content:center;align-items:center;padding:0;transition:opacity .1s,background .2s,border-color .2s;display:flex;position:absolute;top:0}[data-sonner-toast][data-styled=true] [data-close-button]:focus-visible{box-shadow:0 4px 12px #0000001a,0 0 0 2px #0003}[data-sonner-toast][data-styled=true] [data-disabled=true]{cursor:not-allowed}[data-sonner-toast][data-styled=true]:hover [data-close-button]:hover{background:var(--gray2);border-color:var(--gray5)}[data-sonner-toast][data-swiping=true]:before{content:"";z-index:-1;height:100%;position:absolute;left:-100%;right:-100%}[data-sonner-toast][data-y-position=top][data-swiping=true]:before{bottom:50%;transform:scaleY(3)translateY(50%)}[data-sonner-toast][data-y-position=bottom][data-swiping=true]:before{top:50%;transform:scaleY(3)translateY(-50%)}[data-sonner-toast][data-swiping=false][data-removed=true]:before{content:"";position:absolute;inset:0;transform:scaleY(2)}[data-sonner-toast][data-expanded=true]:after{content:"";height:calc(var(--gap) + 1px);width:100%;position:absolute;bottom:100%;left:0}[data-sonner-toast][data-mounted=true]{--y:translateY(0);opacity:1}[data-sonner-toast][data-expanded=false][data-front=false]{--scale:var(--toasts-before) * .05 + 1;--y:translateY(calc(var(--lift-amount) * var(--toasts-before))) scale(calc(-1 * var(--scale)));height:var(--front-toast-height)}[data-sonner-toast]>*{transition:opacity .4s}[data-sonner-toast][data-x-position=right]{right:0}[data-sonner-toast][data-x-position=left]{left:0}[data-sonner-toast][data-expanded=false][data-front=false][data-styled=true]>*{opacity:0}[data-sonner-toast][data-visible=false]{opacity:0;pointer-events:none}[data-sonner-toast][data-mounted=true][data-expanded=true]{--y:translateY(calc(var(--lift) * var(--offset)));height:var(--initial-height)}[data-sonner-toast][data-removed=true][data-front=true][data-swipe-out=false]{--y:translateY(calc(var(--lift) * -100%));opacity:0}[data-sonner-toast][data-removed=true][data-front=false][data-swipe-out=false][data-expanded=true]{--y:translateY(calc(var(--lift) * var(--offset) + var(--lift) * -100%));opacity:0}[data-sonner-toast][data-removed=true][data-front=false][data-swipe-out=false][data-expanded=false]{--y:translateY(40%);opacity:0;transition:transform .5s,opacity .2s}[data-sonner-toast][data-removed=true][data-front=false]:before{height:calc(var(--initial-height) + 20%)}[data-sonner-toast][data-swiping=true]{transform:var(--y) translateY(var(--swipe-amount-y,0px)) translateX(var(--swipe-amount-x,0px));transition:none}[data-sonner-toast][data-swiped=true]{-webkit-user-select:none;user-select:none}[data-sonner-toast][data-swipe-out=true][data-y-position=bottom],[data-sonner-toast][data-swipe-out=true][data-y-position=top]{animation-duration:.2s;animation-timing-function:ease-out;animation-fill-mode:forwards}[data-sonner-toast][data-swipe-out=true][data-swipe-direction=left]{animation-name:swipe-out-left}[data-sonner-toast][data-swipe-out=true][data-swipe-direction=right]{animation-name:swipe-out-right}[data-sonner-toast][data-swipe-out=true][data-swipe-direction=up]{animation-name:swipe-out-up}[data-sonner-toast][data-swipe-out=true][data-swipe-direction=down]{animation-name:swipe-out-down}@keyframes swipe-out-left{0%{transform:var(--y) translateX(var(--swipe-amount-x));opacity:1}to{transform:var(--y) translateX(calc(var(--swipe-amount-x) - 100%));opacity:0}}@keyframes swipe-out-right{0%{transform:var(--y) translateX(var(--swipe-amount-x));opacity:1}to{transform:var(--y) translateX(calc(var(--swipe-amount-x) + 100%));opacity:0}}@keyframes swipe-out-up{0%{transform:var(--y) translateY(var(--swipe-amount-y));opacity:1}to{transform:var(--y) translateY(calc(var(--swipe-amount-y) - 100%));opacity:0}}@keyframes swipe-out-down{0%{transform:var(--y) translateY(var(--swipe-amount-y));opacity:1}to{transform:var(--y) translateY(calc(var(--swipe-amount-y) + 100%));opacity:0}}@media (width<=600px){[data-sonner-toaster]{right:var(--mobile-offset-right);left:var(--mobile-offset-left);width:100%;position:fixed}[data-sonner-toaster][dir=rtl]{left:calc(var(--mobile-offset-left) * -1)}[data-sonner-toaster] [data-sonner-toast]{width:calc(100% - var(--mobile-offset-left) * 2);left:0;right:0}[data-sonner-toaster][data-x-position=left]{left:var(--mobile-offset-left)}[data-sonner-toaster][data-y-position=bottom]{bottom:var(--mobile-offset-bottom)}[data-sonner-toaster][data-y-position=top]{top:var(--mobile-offset-top)}[data-sonner-toaster][data-x-position=center]{left:var(--mobile-offset-left);right:var(--mobile-offset-right);transform:none}}[data-sonner-toaster][data-sonner-theme=light]{--normal-bg:#fff;--normal-border:var(--gray4);--normal-text:var(--gray12);--success-bg:#ecfdf3;--success-border:#bffcd9;--success-text:#008a2e;--info-bg:#f0f8ff;--info-border:#dde7fd;--info-text:#0973dc;--warning-bg:#fffcf0;--warning-border:#fbeeb1;--warning-text:#dc7609;--error-bg:#fff0f0;--error-border:#ffe0e1;--error-text:#e60000}[data-sonner-toaster][data-sonner-theme=light] [data-sonner-toast][data-invert=true]{--normal-bg:#000;--normal-border:#333;--normal-text:var(--gray1)}[data-sonner-toaster][data-sonner-theme=dark] [data-sonner-toast][data-invert=true]{--normal-bg:#fff;--normal-border:var(--gray3);--normal-text:var(--gray12)}[data-sonner-toaster][data-sonner-theme=dark]{--normal-bg:#000;--normal-bg-hover:#1f1f1f;--normal-border:#333;--normal-border-hover:#404040;--normal-text:var(--gray1);--success-bg:#001f0f;--success-border:#003d1c;--success-text:#59f3a6;--info-bg:#000d1f;--info-border:#19233e;--info-text:#5896f3;--warning-bg:#1d1f00;--warning-border:#2e2e00;--warning-text:#f3cf58;--error-bg:#2d0607;--error-border:#4d0408;--error-text:#ff9ea1}[data-sonner-toaster][data-sonner-theme=dark] [data-sonner-toast] [data-close-button]{background:var(--normal-bg);border-color:var(--normal-border);color:var(--normal-text)}[data-sonner-toaster][data-sonner-theme=dark] [data-sonner-toast] [data-close-button]:hover{background:var(--normal-bg-hover);border-color:var(--normal-border-hover)}[data-rich-colors=true][data-sonner-toast][data-type=success],[data-rich-colors=true][data-sonner-toast][data-type=success] [data-close-button]{background:var(--success-bg);border-color:var(--success-border);color:var(--success-text)}[data-rich-colors=true][data-sonner-toast][data-type=info],[data-rich-colors=true][data-sonner-toast][data-type=info] [data-close-button]{background:var(--info-bg);border-color:var(--info-border);color:var(--info-text)}[data-rich-colors=true][data-sonner-toast][data-type=warning],[data-rich-colors=true][data-sonner-toast][data-type=warning] [data-close-button]{background:var(--warning-bg);border-color:var(--warning-border);color:var(--warning-text)}[data-rich-colors=true][data-sonner-toast][data-type=error],[data-rich-colors=true][data-sonner-toast][data-type=error] [data-close-button]{background:var(--error-bg);border-color:var(--error-border);color:var(--error-text)}.sonner-loading-wrapper{--size:16px;height:var(--size);width:var(--size);z-index:10;position:absolute;inset:0}.sonner-loading-wrapper[data-visible=false]{transform-origin:50%;animation:.2s forwards sonner-fade-out}.sonner-spinner{height:var(--size);width:var(--size);position:relative;top:50%;left:50%}.sonner-loading-bar{background:var(--gray11);border-radius:6px;width:24%;height:8%;animation:1.2s linear infinite sonner-spin;position:absolute;top:-3.9%;left:-10%}.sonner-loading-bar:first-child{animation-delay:-1.2s;transform:rotate(.0001deg)translate(146%)}.sonner-loading-bar:nth-child(2){animation-delay:-1.1s;transform:rotate(30deg)translate(146%)}.sonner-loading-bar:nth-child(3){animation-delay:-1s;transform:rotate(60deg)translate(146%)}.sonner-loading-bar:nth-child(4){animation-delay:-.9s;transform:rotate(90deg)translate(146%)}.sonner-loading-bar:nth-child(5){animation-delay:-.8s;transform:rotate(120deg)translate(146%)}.sonner-loading-bar:nth-child(6){animation-delay:-.7s;transform:rotate(150deg)translate(146%)}.sonner-loading-bar:nth-child(7){animation-delay:-.6s;transform:rotate(180deg)translate(146%)}.sonner-loading-bar:nth-child(8){animation-delay:-.5s;transform:rotate(210deg)translate(146%)}.sonner-loading-bar:nth-child(9){animation-delay:-.4s;transform:rotate(240deg)translate(146%)}.sonner-loading-bar:nth-child(10){animation-delay:-.3s;transform:rotate(270deg)translate(146%)}.sonner-loading-bar:nth-child(11){animation-delay:-.2s;transform:rotate(300deg)translate(146%)}.sonner-loading-bar:nth-child(12){animation-delay:-.1s;transform:rotate(330deg)translate(146%)}@keyframes sonner-fade-in{0%{opacity:0;transform:scale(.8)}to{opacity:1;transform:scale(1)}}@keyframes sonner-fade-out{0%{opacity:1;transform:scale(1)}to{opacity:0;transform:scale(.8)}}@keyframes sonner-spin{0%{opacity:1}to{opacity:.15}}@media (prefers-reduced-motion){[data-sonner-toast],[data-sonner-toast]>*,.sonner-loading-bar{transition:none!important;animation:none!important}}.sonner-loader{transform-origin:50%;transition:opacity .2s,transform .2s;position:absolute;top:50%;left:50%;transform:translate(-50%,-50%)}.sonner-loader[data-visible=false]{opacity:0;transform:scale(.8)translate(-50%,-50%)}
+    .sonner-loading-wrapper{--size:22px!important}[data-sonner-toaster]{z-index:2147483647!important;-webkit-user-select:none!important;user-select:none!important;--width:450px!important;--toast-icon-margin-start:0!important;--toast-icon-margin-end:0!important}[data-sonner-toast]{border-radius:28px!important;gap:10px!important;height:56px!important;padding:10px!important;font-family:ElevenReader-Inter,-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,sans-serif!important;overflow:hidden!important}[data-icon],[data-icon]>*{width:36px!important;height:36px!important}[data-title]{font-size:14px!important}[data-description]{color:#646464!important;text-overflow:ellipsis!important;white-space:nowrap!important;font-size:12px!important;overflow:hidden!important}[data-content]{width:100%!important;overflow:hidden!important}[data-button]{border-radius:18px!important;height:36px!important;padding:8px 12px!important;font-size:14px!important;transition:opacity .2s ease-in-out,background-color .2s ease-in-out!important}[data-button]:hover{opacity:.7!important}[data-close-button]{opacity:0!important;border:#fff!important;width:36px!important;height:36px!important;transition:opacity .2s ease-in-out,background-color .2s ease-in-out!important;top:22px!important;left:22.5px!important}[data-close-button]>svg{width:22px!important;height:22px!important}[data-sonner-toast]:hover [data-close-button],[data-close-button]:focus{opacity:1!important}
+  </style><div><section aria-label="Notifications alt+T" tabindex="-1" aria-live="polite" aria-relevant="additions text" aria-atomic="false" data-react-aria-top-layer="true"></section></div></template></div></body><div id="aiFabShadowRoot" data-fab-type="react" style="opacity: 1;"><template shadowrootmode="open"><style class="darkreader darkreader--invert" media="screen">c-wiz div > svg > circle, .jfk-bubble.gtx-bubble, .captcheck_answer_label > input + img, span#closed_text > img[src^="https://www.gstatic.com/images/branding/googlelogo"], span[data-href^="https://www.hcaptcha.com/"] > #icon, img.Wirisformula, a[data-testid="headerMediumLogo"]>svg, .d2l-navigation-link-image-container, .d2l-iframe-loading-container, div.mc-ip-hide[style*="background: rgb(255, 255, 255) !important"], [style*="color: rgb(0, 0, 1) !important;"] {
+    filter: invert(100%) hue-rotate(180deg) contrast(90%) !important;
+}</style><div id="fab-react-root"><div class="fab-root" data-theme="dark"><div class="acrobat-button-container acrobat-button-container-transparent" style="top: 791.891px; bottom: auto;"><div class="acrobat-button " role="button" aria-label="Get summaries and key insights using AI Assistant"><button class="close-btn  "><svg class="close-icon" width="14" height="14" viewBox="0 0 14 14" fill="none" xmlns="http://www.w3.org/2000/svg"><mask id="mask0_8552_7892" maskUnits="userSpaceOnUse" x="0" y="0" width="14" height="14" style="mask-type: alpha;"><path d="M7.82482 7.00034L10.6374 4.18778C10.7893 4.03592 10.7893 3.78969 10.6374 3.63783L10.3625 3.36292C10.2106 3.21106 9.96446 3.21106 9.81255 3.36292L6.99995 6.17548L4.18734 3.36292C4.03543 3.21106 3.78933 3.21106 3.63743 3.36292L3.36247 3.63783C3.21056 3.78969 3.21056 4.03592 3.36247 4.18778L6.17507 7.00034L3.36247 9.81295C3.21056 9.96481 3.21056 10.2111 3.36247 10.3629L3.63743 10.6378C3.78933 10.7897 4.03543 10.7897 4.18734 10.6378L6.99995 7.82526L9.81255 10.6378C9.96446 10.7897 10.2106 10.7897 10.3625 10.6378L10.6374 10.3629C10.7893 10.2111 10.7893 9.96481 10.6374 9.81295L7.82482 7.00034Z" fill="#222222"></path></mask><g mask="url(#mask0_8552_7892)"><rect width="14" height="14"></rect></g></svg><svg class="burger-icon" width="21" height="17" viewBox="0 0 21 17" fill="none" xmlns="http://www.w3.org/2000/svg"><mask id="mask0_12188_28876" maskUnits="userSpaceOnUse" x="3" y="3" width="15" height="14" style="mask-type: alpha;"><path d="M15.1285 12.8008H6.37852C6.08867 12.8008 5.85352 13.0359 5.85352 13.3258C5.85352 13.6156 6.08867 13.8508 6.37852 13.8508H15.1285C15.4184 13.8508 15.6535 13.6156 15.6535 13.3258C15.6535 13.0359 15.4184 12.8008 15.1285 12.8008Z" fill="#292929"></path><path d="M6.37852 6.85078H15.1285C15.4184 6.85078 15.6535 6.61562 15.6535 6.32578C15.6535 6.03594 15.4184 5.80078 15.1285 5.80078H6.37852C6.08867 5.80078 5.85352 6.03594 5.85352 6.32578C5.85352 6.61562 6.08867 6.85078 6.37852 6.85078Z" fill="#292929"></path><path d="M15.1285 9.30078H6.37852C6.08867 9.30078 5.85352 9.53594 5.85352 9.82578C5.85352 10.1156 6.08867 10.3508 6.37852 10.3508H15.1285C15.4184 10.3508 15.6535 10.1156 15.6535 9.82578C15.6535 9.53594 15.4184 9.30078 15.1285 9.30078Z" fill="#292929"></path></mask><g mask="url(#mask0_12188_28876)"><rect x="3.75391" y="3" width="14" height="14" fill="#464646"></rect></g></svg></button><div class="icon-container" role="button" tabindex="0" aria-label="Open AI Assistant"><svg id="ImportedIcons" xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 22 22" class="fab-svg-icon"><path d="m6.21661,16.39534c-1.35034,2.23499-2.67933,3.64758-3.45616,3.64758-.12795.00539-.25276-.04056-.34667-.12762-.14818-.12483-.21629-.32065-.17758-.5105.14764-.80079,1.68628-1.95576,3.98041-3.00946Zm6.49075-3.19656c-.57993.12528-1.1792.27056-1.78689.43544-.4366.11893-.87951.24862-1.32255.38729.23541-.4949.4515-.98554.6398-1.452.24831-.6159.48156-1.232.69564-1.83456.18831.30354.38304.59839.58195.88207.39375.56092.81787,1.09736,1.19205,1.58176Zm-2.99822-10.63684c.08814-.18001.26644-.29855.46653-.31016.51149,0,.62276.63358.62276,1.1638-.06787,1.25011-.29293,2.48669-.66988,3.68055-.85816-2.33642-.73831-3.97319-.41942-4.53419h.00001Zm9.60883,12.20974c-.13359.4402-.56725.71808-1.023.6555-.15594-.00061-.3112-.02054-.46224-.05933-1.07834-.28263-2.07953-.80363-2.92976-1.5246.71719-.11267,1.44198-.17001,2.16797-.17149.48402-.00813.96771.03017,1.44442.11438.43447.09244.92449.33873.80261.98554Zm1.45515-1.0537c-1.01837-.83309-2.33117-1.21735-3.63802-1.06487-.98482.00983-1.96732.09739-2.93836.26187-.62354-.62512-1.19003-1.30467-1.69272-2.03054-.38314-.54455-.73672-1.10931-1.05923-1.69182.54287-1.57384.85986-3.2167.94151-4.87953,0-1.49369-.57564-3.09087-2.19132-3.09087-.56296.01952-1.07528.33036-1.35261.82066-.68906,1.2165-.41298,3.72002.68705,6.26756-.38306,1.17041-.80046,2.31007-1.31196,3.57265-.43687,1.08123-.93191,2.13803-1.48293,3.16579-1.64775.68213-5.15115,2.33642-5.48494,4.16456-.10306.53569.0783,1.08658.47942,1.45629.39145.35044.90217.53779,1.42737.5236,2.10998,0,4.21366-3.003,5.63044-5.58789.80461-.2816,1.62641-.53671,2.44391-.759.8967-.24407,1.76345-.44427,2.58082-.594,1.39014,1.39224,3.25004,2.21523,5.21531,2.30773,1.36751,0,1.87887-.60942,2.06516-1.122.20733-.5893.08589-1.24438-.3189-1.72019Z" fill="var(--iconRed, #d31510)" fill-rule="evenodd"></path></svg></div></div><div class="draggable-handle "><svg width="14" height="15" viewBox="0 0 14 15" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M4.60039 13.0699C5.26313 13.0699 5.80039 12.5327 5.80039 11.8699C5.80039 11.2072 5.26313 10.6699 4.60039 10.6699C3.93765 10.6699 3.40039 11.2072 3.40039 11.8699C3.40039 12.5327 3.93765 13.0699 4.60039 13.0699Z" fill="#292929"></path><path d="M4.60039 8.27109C5.26313 8.27109 5.80039 7.73384 5.80039 7.07109C5.80039 6.40835 5.26313 5.87109 4.60039 5.87109C3.93765 5.87109 3.40039 6.40835 3.40039 7.07109C3.40039 7.73384 3.93765 8.27109 4.60039 8.27109Z" fill="#292929"></path><path d="M4.60039 3.47031C5.26313 3.47031 5.80039 2.93305 5.80039 2.27031C5.80039 1.60757 5.26313 1.07031 4.60039 1.07031C3.93765 1.07031 3.40039 1.60757 3.40039 2.27031C3.40039 2.93305 3.93765 3.47031 4.60039 3.47031Z" fill="#292929"></path><path d="M9.4002 13.0699C10.0629 13.0699 10.6002 12.5327 10.6002 11.8699C10.6002 11.2072 10.0629 10.6699 9.4002 10.6699C8.73745 10.6699 8.2002 11.2072 8.2002 11.8699C8.2002 12.5327 8.73745 13.0699 9.4002 13.0699Z" fill="#292929"></path><path d="M9.4002 8.27109C10.0629 8.27109 10.6002 7.73384 10.6002 7.07109C10.6002 6.40835 10.0629 5.87109 9.4002 5.87109C8.73745 5.87109 8.2002 6.40835 8.2002 7.07109C8.2002 7.73384 8.73745 8.27109 9.4002 8.27109Z" fill="#292929"></path><path d="M9.4002 3.47031C10.0629 3.47031 10.6002 2.93305 10.6002 2.27031C10.6002 1.60757 10.0629 1.07031 9.4002 1.07031C8.73745 1.07031 8.2002 1.60757 8.2002 2.27031C8.2002 2.93305 8.73745 3.47031 9.4002 3.47031Z" fill="#292929"></path></svg></div></div></div></div><style>
+    .acrobat-button-container {
+        position: fixed;
+        right: 0;
+        bottom: 36px;
+        z-index: 2147483646;
+        visibility: visible !important;
+        pointer-events: all;
+        opacity: 1;
+        display: flex;
+        align-items: center;
+        transition: opacity 0.3s ease-in-out;
+    }
+
+    @media print {
+        .acrobat-button-container {
+            display: none !important;
+        }
+    }
+
+    .acrobat-button {
+        position: relative;
+        background: white;
+        display: flex;
+        align-items: center;
+        pointer-events: all;
+        touch-action: none;
+        box-shadow: 0px 2px 8px 0px #00000029;
+        height: 34px;
+        width: 34px;
+        border: 1px solid transparent;
+        background-clip: padding-box, border-box;
+        background-origin: border-box;
+        background-image: linear-gradient(white, white),
+                        linear-gradient(95.85deg, #D73220 0%, #D92361 33%, #7155FA 100%);
+        border-radius: 18px;
+        justify-content: right;
+        margin-right: var(--fab-margin-right, 28px);
+        overflow: hidden;
+    }
+
+    .acrobat-button-container-transparent {
+        opacity: 0.4 !important;
+        transition: opacity 0.3s ease-in-out;
+    }
+
+    .acrobat-button-container-transparent:hover,
+    .acrobat-button-container-transparent:focus,
+    .acrobat-button-container-transparent:active {
+        opacity: 1;
+    }
+
+    .acrobat-button > svg {
+        flex-shrink: 0;
+        margin: 4px 5px 5px 5px;
+        width: 22px;
+        height: 22px;
+        pointer-events: none;
+        fill: #b40000;
+    }
+    .acrobat-button:has(.close-btn.open),
+    .expand-acrobat-button {
+        width: 64px;
+    }
+
+    .disabled {
+        background: #B1B1B1;
+    }
+
+    .close-btn {
+        position: relative;
+        display: none;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .close-btn svg {
+        fill: #464646;
+    }
+
+    .close-btn.showCloseButton {
+        opacity: 1;
+        display: flex;
+        justify-content: center;
+        width: 24px;
+        height: 24px;
+        padding: 2px;
+    }
+
+    .fab-view-settings-dialog {
+        display: none;
+        position: absolute;
+        bottom: 40px;
+        z-index: 1;
+    }
+
+    .close-btn:hover {
+        background: #E6E6E6;
+        border-radius: 50%; /* Keep original circular hover */
+        cursor: pointer;
+    }
+
+    .fab-view-settings-dialog.showDialog {
+        display: block;
+    }
+    .close-btn .burger-icon {
+        display: inline;
+        margin-bottom: 2px;
+    }
+    .close-btn .close-icon {
+        display: none;
+    }
+    .close-btn.open .burger-icon {
+        display: none;
+    }
+    .close-btn.open .close-icon {
+        display: inline;
+    }
+    /* Icon container styles - replaces iframe */
+    .icon-container {
+        width: 33px;
+        height: 34px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: grab;
+        pointer-events: all;
+        flex-shrink: 0;
+        background: transparent;
+        border: none;
+    }
+
+    .icon-container:active {
+        cursor: grabbing;
+    }
+
+    .fab-svg-icon {
+        width: 22px;
+        height: 22px;
+        padding: 5px 5px 5px 6px;
+        pointer-events: none;
+        fill: #b40000;
+    }
+
+    .draggable-handle {
+        display: none;
+        position: absolute;
+        right: var(--drag-handle-right, 12px);
+        cursor: grab;
+    }
+    .draggable-handle-visible {
+        display: flex;
+    }
+
+    /* Font face declarations - for proper font loading in Shadow DOM */
+    @font-face {
+        font-family: 'adobe-clean';
+        font-weight: 400;
+        src: url('chrome-extension://efaidnbmnnnibpcajpcglclefindmkaj/browser/css/fonts/AdobeClean-Regular.otf') format('opentype');
+    }
+    @font-face {
+        font-family: 'adobe-clean';
+        font-weight: 700;
+        src: url('chrome-extension://efaidnbmnnnibpcajpcglclefindmkaj/browser/css/fonts/AdobeClean-Bold.otf') format('opentype');
+    }
+    @font-face {
+        font-family: 'AdobeClean-Regular';
+        src: url('chrome-extension://efaidnbmnnnibpcajpcglclefindmkaj/browser/css/fonts/AdobeClean-Regular.otf') format('opentype');
+    }
+    @font-face {
+        font-family: 'AdobeClean-Bold';
+        src: url('chrome-extension://efaidnbmnnnibpcajpcglclefindmkaj/browser/css/fonts/AdobeClean-Bold.otf') format('opentype');
+    }
+    body {
+        font-family: 'AdobeClean-Regular', adobe-clean, "Adobe Clean", sans-serif;
+    }
+
+    .dialog-container {
+        width: 166px;
+        background-color: #ffffff;
+        border-radius: 4px;
+        border: 1px solid #B1B1B1;
+        box-shadow: 0px 1px 4px 0px #00000026;
+        z-index: 1000;
+        padding: 4px;
+        position: relative;
+        margin: 4px 0px;
+    }
+
+    .menu {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+        list-style-type: none;
+        margin: 0;
+        padding: 0;
+    }
+
+    .menu .menu_item {
+        cursor: pointer;
+        font-family: 'AdobeClean-Regular', adobe-clean, "Adobe Clean", sans-serif;
+        align-content: center;
+        font-size: 14px;
+        font-weight: 400;
+        line-height: 18.2px;
+        text-align: left;
+        color: #222222;
+        padding: 0px 12px;
+        height: 32px;
+        width: 140px;
+    }
+
+    .menu .menu_item:hover {
+        background-color: #eaeaea;
+    }
+
+    .preferences {
+        font-size: 12px;
+        font-weight: 400;
+        line-height: 18.2px;
+        text-align: left;
+        color: #464646;
+    }
+
+    .divider {
+        border-top: 1px solid #E6E6E6;
+    }
+
+    /* React-specific wrappers - minimal */
+    .fab-root {
+        font-family: 'adobe-clean', Adobe Clean, sans-serif;
+        /* FAB is UI chrome, not page content — exclude from host page select-all/copy */
+        -webkit-user-select: none;
+        user-select: none;
+    }
+
+    button.close-btn {
+        background: transparent;
+        border: none;
+        cursor: pointer;
+        padding: 0;
+        z-index: 10; /* Ensure clickable above all other elements */
+        pointer-events: auto;
+    }
+
+    /* FAB Action Pills - From Figma Design */
+    .fab-pills-container {
+        position: absolute;
+        bottom: 42px; /* FAB height (34px) + gap (8px) = 42px */
+        right: var(--fab-margin-right, 28px);
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        align-items: flex-end;
+        width: 142px;
+        z-index: 1;
+    }
+
+    .fab-pills-container.pills-below {
+        bottom: auto;
+        top: 42px; /* Same gap when positioned below */
+    }
+
+    /* Nudge variant (challenger) — all pills take dynamic width instead of fixed 142px */
+    .fab-pills-container.nudge-variant .fab-pill-button {
+        width: auto;
+    }
+
+    .fab-pills-container.nudge-variant .fab-pill-label {
+        white-space: nowrap;
+    }
+
+    /* Extend hover area using ::after pseudo-element - doesn't affect visual layout */
+    .fab-pills-container::after {
+        content: '';
+        position: absolute;
+        top: 100%; /* Start right after the pills content */
+        left: 0;
+        right: 0;
+        height: 8px;
+        background: transparent;
+        pointer-events: auto;
+    }
+
+    .fab-pills-container.pills-below::after {
+        top: auto;
+        bottom: 100%; /* Start right before the pills when positioned below */
+    }
+
+    /* FTE Header - First Time Experience (56px with close button) */
+    .fab-fte-header {
+        position: relative;
+        width: 142px;
+        min-height: 56px;
+        background: #FFFFFF;
+        border-radius: 12px;
+        box-shadow: 0px 4px 12px 0px rgba(0, 0, 0, 0.08), 0px 2px 6px 0px rgba(0, 0, 0, 0.04), 0px 0px 2px 0px rgba(0, 0, 0, 0.12);
+        overflow: hidden;
+        display: flex;
+        align-items: center;
+    }
+
+    .fab-fte-background {
+        position: absolute;
+        inset: 0;
+        background: url('chrome-extension://efaidnbmnnnibpcajpcglclefindmkaj/browser/images/fab-header-background-light.svg') no-repeat center;
+        background-size: cover;
+        pointer-events: none;
+        z-index: 0;
+    }
+
+    .fab-fte-close {
+        position: absolute;
+        top: 0;
+        right: 0;
+        width: 24px;
+        height: 24px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: transparent;
+        border: none;
+        cursor: pointer;
+        z-index: 2;
+        color: #222222;
+        padding: 0;
+    }
+
+    .fab-fte-close:hover {
+        background: rgba(0, 0, 0, 0.05);
+        border-radius: 12px;
+    }
+
+    .fab-fte-close svg {
+        width: 8px;
+        height: 8px;
+    }
+
+    .fab-fte-text {
+        position: relative;
+        width: 102px;
+        font-family: 'AdobeClean-Bold', adobe-clean, sans-serif;
+        font-weight: 400; /* Use Bold font file directly, not synthetic bold */
+        font-size: 12px;
+        line-height: 16px;
+        color: #222222; /* Figma spec color */
+        z-index: 1;
+        white-space: normal;
+        word-wrap: break-word;
+        margin-left: 16px;
+        margin-right: auto;
+        box-sizing: border-box;
+        -webkit-font-smoothing: subpixel-antialiased; /* Better font rendering */
+        -moz-osx-font-smoothing: auto;
+    }
+
+    /* Hover Header - Normal state (24px without close button) */
+    .fab-hover-header {
+        position: relative;
+        width: 142px;
+        min-height: 24px;
+        background: #FFFFFF; /* White background to show the colorful SVG and text */
+        border-radius: 12px;
+        box-shadow: 0px 4px 12px 0px rgba(0, 0, 0, 0.08), 0px 2px 6px 0px rgba(0, 0, 0, 0.04), 0px 0px 2px 0px rgba(0, 0, 0, 0.12);
+        overflow: hidden;
+        cursor: pointer;
+    }
+
+    .fab-hover-background {
+        position: absolute;
+        inset: 0;
+        background: url('chrome-extension://efaidnbmnnnibpcajpcglclefindmkaj/browser/images/fab-header-background-light.svg') no-repeat center;
+        background-size: cover;
+        pointer-events: none;
+        z-index: 0;
+    }
+
+    .fab-hover-text {
+        position: relative;
+        width: 100%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-family: 'AdobeClean-Bold', adobe-clean, sans-serif;
+        font-weight: 400; /* Use Bold font file directly, not synthetic bold */
+        font-size: 12px;
+        line-height: 15px;
+        color: #222222; /* Figma spec color */
+        z-index: 1;
+        white-space: normal;
+        padding: 4px 9px;
+        box-sizing: border-box;
+        -webkit-font-smoothing: subpixel-antialiased; /* Better font rendering */
+        -moz-osx-font-smoothing: auto;
+    }
+
+    /* Individual Pill Buttons */
+    .fab-pill-button {
+        display: flex;
+        flex-direction: row;
+        align-items: center;
+        gap: 0;
+        width: 142px;
+        min-height: 24px; /* Min height, allows growth with content */
+        background: #FFFFFF;
+        border: none;
+        border-radius: 12px;
+        box-shadow: 0px 4px 12px 0px rgba(0, 0, 0, 0.08), 0px 2px 6px 0px rgba(0, 0, 0, 0.04), 0px 0px 2px 0px rgba(0, 0, 0, 0.12);
+        cursor: pointer;
+        padding: 0;
+        transition: background 0.2s ease;
+        overflow: visible;
+    }
+
+   .fab-pill-contextual-ring-wrapper {
+        position: relative;
+        display: inline-block;
+        padding: 1px;
+        border-radius: 13px;
+        overflow: hidden;
+    }
+
+    .fab-pill-contextual-ring-wrapper::before {
+        content: '';
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        width: 300px;
+        height: 300px;
+        z-index: -1;
+        background: conic-gradient(from 180deg at 50% 50%,
+            #7155FA 0deg,
+            #7155FA 54deg,
+            #D92361 108deg,
+            #D73220 180deg,
+            #FFFFFF 180deg,
+            #FFFFFF 360deg);
+        animation: fab-contextual-pill-ring-rotate 3s linear infinite;
+    }
+
+    @keyframes fab-contextual-pill-ring-rotate {
+        0% { transform: translate(-50%, -50%) rotate(0deg); }
+        100% { transform: translate(-50%, -50%) rotate(360deg); }
+    }
+
+    .fab-pill-button:hover {
+        background: #D5D5D5;
+    }
+
+    .fab-pill-button:hover .fab-pill-label,
+    .fab-pill-button:hover .fab-pill-icon {
+        color: #000000; /* Hover state color from Figma Alias/content/neutral/hover */
+    }
+
+    .fab-pill-button:active {
+        background: #F4F4F4;
+    }
+
+    .fab-pill-icon {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 4px 7px 4px 10px; /* Exact Figma specs: top right bottom left */
+        flex-shrink: 0;
+        box-sizing: border-box;
+    }
+
+    .fab-pill-icon img {
+        width: 16px;
+        height: 16px;
+        display: block;
+        flex-shrink: 0;
+        /* SVG icons with currentColor fill will inherit color from parent */
+        filter: brightness(0) saturate(100%) invert(13%) sepia(0%) saturate(0%) hue-rotate(196deg) brightness(97%) contrast(97%); /* #222222 */
+    }
+
+    .fab-pill-button:hover .fab-pill-icon img {
+        filter: brightness(0) saturate(100%); /* #000000 on hover */
+    }
+
+    .fab-pill-label {
+        display: flex;
+        align-items: center;
+        font-family: 'AdobeClean-Bold', adobe-clean, sans-serif;
+        font-weight: 400; /* Use Bold font file directly, not synthetic bold */
+        font-size: 12px;
+        line-height: 15px; /* 1.252 * 12px = 15.024px */
+        color: #222222; /* Default text color from Figma Alias/content/neutral/default */
+        padding: 4px 9px 5px 0; /* Reduced right padding to prevent wrapping */
+        text-align: left;
+        white-space: normal; /* Allow text wrapping for multi-line content */
+        box-sizing: border-box;
+        flex: 1;
+        overflow: visible;
+        -webkit-font-smoothing: subpixel-antialiased; /* Better font rendering */
+        -moz-osx-font-smoothing: auto;
+    }
+
+    /* Dark theme — driven by detectPageTheme() in page-theme-utils.js (gated by isSidePanelDarkModeEnabled) */
+    .fab-root[data-theme="dark"] .acrobat-button {
+        background: #1d1d1d;
+        /* The shorthand above resets clip/origin, which the gradient border layer depends on */
+        background-clip: padding-box, border-box;
+        background-origin: border-box;
+        background-image: linear-gradient(#1d1d1d, #1d1d1d),
+                        linear-gradient(95.85deg, #D73220 0%, #D92361 33%, #7155FA 100%);
+    }
+    .fab-root[data-theme="dark"] .burger-icon rect,
+    .fab-root[data-theme="dark"] .close-icon rect,
+    .fab-root[data-theme="dark"] .draggable-handle path {
+        fill: #d1d1d1;
+    }
+    .fab-root[data-theme="dark"] .close-btn:hover {
+        background: #3a3a3a;
+    }
+    .fab-root[data-theme="dark"] .disabled {
+        background: #555555;
+    }
+
+    .fab-root[data-theme="dark"] .dialog-container {
+        background-color: #323232;
+        border-color: #4a4a4a;
+    }
+    .fab-root[data-theme="dark"] .menu .menu_item {
+        color: #ebebeb;
+    }
+    .fab-root[data-theme="dark"] .menu .menu_item:hover {
+        background-color: #3a3a3a;
+    }
+    .fab-root[data-theme="dark"] .preferences {
+        color: #adadad;
+    }
+    .fab-root[data-theme="dark"] .divider {
+        border-top-color: #4a4a4a;
+    }
+
+    .fab-root[data-theme="dark"] .fab-pill-button {
+        background: #1d1d1d;
+    }
+    /* Contextual pill ring: the non-gradient half is white in light mode; use a subtle grey outline in dark */
+    .fab-root[data-theme="dark"] .fab-pill-contextual-ring-wrapper::before {
+        background: conic-gradient(from 180deg at 50% 50%,
+            #7155FA 0deg,
+            #7155FA 54deg,
+            #D92361 108deg,
+            #D73220 180deg,
+            #2c2c2c 180deg,
+            #2c2c2c 360deg);
+    }
+    .fab-root[data-theme="dark"] .fab-pill-button:hover {
+        background: #2c2c2c;
+    }
+    .fab-root[data-theme="dark"] .fab-pill-button:active {
+        background: #111111;
+    }
+    .fab-root[data-theme="dark"] .fab-pill-label {
+        color: #ebebeb;
+    }
+    .fab-root[data-theme="dark"] .fab-pill-button:hover .fab-pill-label,
+    .fab-root[data-theme="dark"] .fab-pill-button:hover .fab-pill-icon {
+        color: #ffffff;
+    }
+    .fab-root[data-theme="dark"] .fab-pill-icon img {
+        filter: brightness(0) saturate(100%) invert(92%);
+    }
+    .fab-root[data-theme="dark"] .fab-pill-button:hover .fab-pill-icon img {
+        filter: brightness(0) saturate(100%) invert(100%);
+    }
+
+    .fab-root[data-theme="dark"] .fab-fte-header,
+    .fab-root[data-theme="dark"] .fab-hover-header {
+        background: #1d1d1d;
+    }
+    .fab-root[data-theme="dark"] .fab-fte-background,
+    .fab-root[data-theme="dark"] .fab-hover-background {
+        background-image: url('chrome-extension://efaidnbmnnnibpcajpcglclefindmkaj/browser/images/fab-header-background-dark.svg');
+    }
+    .fab-root[data-theme="dark"] .fab-fte-text,
+    .fab-root[data-theme="dark"] .fab-hover-text,
+    .fab-root[data-theme="dark"] .fab-fte-close {
+        color: #ebebeb;
+    }
+</style></template></div></html>

@@ -1,0 +1,231 @@
+{
+  "shotId": "biomes/env-terminator",
+  "pkg": "biomes",
+  "scene": "biomes/vanilla/terrain.html",
+  "url": "biomes/vanilla/terrain.html?view=terminator",
+  "kind": "environment",
+  "subject": "Planetary day/night terminator showing atmospheric scatter gradient and night city lights",
+  "sourceFiles": [
+    "packages/biomes/src/world.ts",
+    "packages/biomes/src/terrain.ts",
+    "packages/biomes/src/terrain-material.ts",
+    "packages/biomes/src/planet-maps.ts",
+    "example/biomes/vanilla/terrain.ts"
+  ],
+  "roundId": "round-001",
+  "timestamp": "2026-12-07T05:25:28.750Z",
+  "reviewTimestamp": "2026-12-07T05-25-28-753Z",
+  "photo": "review-2026-12-07T05-25-28-753Z-photo.jpg",
+  "averageScoreOutOf50": 25.1,
+  "reviewsByModel": {
+    "gemini-4-neon": {
+      "model": "gemini-4-neon",
+      "timestamp": "2026-12-07T05:25:28.750Z",
+      "scoreOutOf50": 25.1,
+      "maxScore": 50,
+      "percent": 50.2,
+      "questions": [
+        {
+          "id": "lighting_contrast_shadow",
+          "factor": "Lighting & Shadow Contrast",
+          "maxScore": 5,
+          "score": 2.6,
+          "rationale": "The terminator cleanly separates day and night hemispheres, yet for a shot dedicated to the terminator it fails to show crisp grazing terrain ridge shadows or multi-layered twilight cloud shadowing. Sunlight collapses over a narrow band into crushed black on the night hemisphere, while clouds turn an unvaried salmon-peach across the transition."
+        },
+        {
+          "id": "grounding_contact_shadows",
+          "factor": "Grounding & Contact AO",
+          "maxScore": 5,
+          "score": 2.5,
+          "rationale": "The cloud deck at 2400 m (2% of R) visibly floats off the horizon limb, and terrain-material.ts kills cloud shadows near the terminator via smoothstep(0, 0.25, ndotl), eliminating dramatic low-angle cloud-to-ground shadow stretches where they matter most. The inner atmospheric limb seam at 3-4 o'clock also interrupts smooth horizon grounding."
+        },
+        {
+          "id": "material_pbr_response",
+          "factor": "PBR Material Differentiation",
+          "maxScore": 5,
+          "score": 2.5,
+          "rationale": "Ocean glint at 12:30 o'clock still displays smooth plastic curvature distorted by submerged seabed normals in chunk.ts, while exposed landmasses near the twilight edge lack specular/roughness variation or crisp grazing micro-relief. Night-side surfaces lack subtle specular ocean/ice differentiation under moonlight."
+        },
+        {
+          "id": "micro_detail_texture_scale",
+          "factor": "Micro-Detail & Texture Scale",
+          "maxScore": 5,
+          "score": 2.3,
+          "rationale": "At grazing terminator sun angles, missing elevation normal perturbation (surfaceMaskMap.b is unused in terrain-material.ts) leaves mountain ranges smooth instead of carving sharp sunlit ridges and dark valleys. Cloud edges appear blurry and smeared across the twilight band, and night city lights read as scattered sub-pixel orange dots without finer urban filament continuity."
+        },
+        {
+          "id": "geometry_silhouette_proportions",
+          "factor": "Geometry & Silhouette Fidelity",
+          "maxScore": 5,
+          "score": 2.8,
+          "rationale": "Sphere tessellation and planetary curvature are clean, but jumpView('terminator') keeps the exact same 270 km full-disc camera distance as orbit, failing to bring the curved terminator limb closer so atmospheric height, cloud verticality, and mountain relief can read clearly. The 4400 m atmosphere shell and 2400 m cloud deck look oversized relative to R=120 km."
+        },
+        {
+          "id": "anti_tiling_artifact_freedom",
+          "factor": "Anti-Tiling & Artifact Freedom",
+          "maxScore": 5,
+          "score": 2.7,
+          "rationale": "No UV tiling or Z-fighting, but the shot inherits the 3-4 o'clock dark/pinkish inner limb crease between skyDome and aerialVeil, sharp outer atmosphere shell edge, seabed-warped ocean glint, and streaky procedural FBM smearing across the cloud layer."
+        },
+        {
+          "id": "atmosphere_sky_depth",
+          "factor": "Atmosphere & Aerial Depth",
+          "maxScore": 5,
+          "score": 2.4,
+          "rationale": "This is the shot's primary subject and it underperforms: aerialVeil multiplies sunsetAmber by dayLit = smoothstep(-0.08, 0.28, ndotl), suppressing orange-red refraction into the twilight zone and leaving a muddy peach-to-black gradient with no deep cobalt ozone transition or night-side airglow limb. Uniform bright stars beside the sunlit disc further reduce depth realism."
+        },
+        {
+          "id": "color_albedo_tonemapping",
+          "factor": "Natural Albedos & Tonemapping",
+          "maxScore": 5,
+          "score": 2.6,
+          "rationale": "City night lights (#ffbd72) and AgX rolloff work well at the warm cores, but the twilight cloud band tints flatly to vec3(1.0, 0.52, 0.26), sunlit land washes out into pale cyan-gray under additive aerialVeil haze, and the night side crushes rapidly to pure #000000 black with only a faint blue coastal artifact at 6 o'clock."
+        },
+        {
+          "id": "scene_density_composition",
+          "factor": "Scene Detail Density & Transitions",
+          "maxScore": 5,
+          "score": 2.3,
+          "rationale": "Major compositional weakness: example/biomes/vanilla/terrain.ts sets orbit at (16,-14) sun (-45,-5) and terminator at (14,-4) sun (-50,-8) both at 270 km, making env-terminator look almost identical to env-orbit rather than an oblique crescent/twilight showcase. Cloud veil hides most land topography, and night lights remain small isolated clusters without warm cloud-bounce scatter."
+        },
+        {
+          "id": "photographic_plausibility",
+          "factor": "Overall Photographic Plausibility",
+          "maxScore": 5,
+          "score": 2.4,
+          "rationale": "Reads as synthetic procedural CG and essentially a duplicate angle of env-orbit. Without true atmospheric twilight scattering wrap, altitude-layered cloud-top sunset shadows, grazing mountain-ridge relief, and distinct orbital terminator framing, it falls short of authentic ISS/NASA twilight photography."
+        }
+      ],
+      "specificQuestions": [
+        {
+          "question": "Does the shot framing and solar geometry clearly differentiate the terminator showcase and reveal rich twilight atmospheric scattering across the day/night boundary?",
+          "score": 2,
+          "answer": "No. jumpView('terminator') in example/biomes/vanilla/terrain.ts only shifts sun azimuth by -5 deg, elevation by -3 deg, and camera target by 10 deg lon relative to orbit, yielding a near-identical view. Meanwhile aerialVeil (atmosphere.ts) gates sunsetAmber on dayLit = smoothstep(-0.08, 0.28, ndotl), cutting off warm scattering into the twilight zone."
+        },
+        {
+          "question": "Do clouds and mountain ridges along the terminator show physically plausible 3D self-shadowing, high-altitude sunset glow, and grazing relief?",
+          "score": 2.1,
+          "answer": "No. Terminator clouds receive a uniform peach tint (clouds.ts) independent of cloud-top height tex.g, missing tall golden cumulus towers casting shadows over darker lower decks. Ground elevation normals are not driven from surfaceMaskMap.b in terrain-material.ts, so low-angle sun fails to sculpt mountain ridges."
+        },
+        {
+          "question": "Are night-side city lights naturally integrated with terrain corridors, cloud occlusion, and atmospheric airglow rather than isolated dots in a black void?",
+          "score": 2.5,
+          "answer": "Partially. City light placement and warm amber-to-white cores look plausible, but sit inside crushed #000000 night shadow with no faint airglow limb or moonlight ocean separation, and overlying clouds darken cities twice (clouds.ts opacity + terrain-material.ts cloudOcc) without any warm city-light bounce glow in thin clouds."
+        }
+      ],
+      "summary": "Underwhelming terminator showcase (25.1/50) that duplicates the orbit shot's framing within a few degrees while missing physical Rayleigh-to-ozone twilight scatter wrap, height-layered cloud sunset shadows, grazing orbital terrain normal relief, and night-side airglow/city-cloud bounce.",
+      "defectsObserved": [
+        "View framing and solar angle in jumpView('terminator') barely differ from jumpView('orbit') (270 km distance, -5 deg azimuth, -3 deg elevation delta), failing to compose an oblique/crescent twilight showcase.",
+        "Atmospheric twilight transition turns muddy peach and abruptly crushes to pitch black because aerialVeil suppresses scatter when ndotl < 0 and lacks ozone twilight blue or night airglow.",
+        "Clouds along the terminator tint uniformly orange-tan with no altitude-dependent sunset glow or long shadows cast from cumulus anvils onto lower stratus decks or ground.",
+        "Mountain ranges near the terminator show no grazing normal-mapped shadow relief because surfaceMaskMap.b is unused in terrain-material.ts.",
+        "Night-side clouds heavily occlude city lights without receiving any warm subsurface urban light bounce, leaving isolated amber specks in a black void."
+      ]
+    }
+  },
+  "suggestions": [
+    {
+      "id": "sugg-biomes-b97915131f",
+      "shotId": "biomes/env-terminator",
+      "title": "Reframe jumpView('terminator') as an oblique crescent twilight orbital pass",
+      "category": "other",
+      "targetFiles": [
+        "example/biomes/vanilla/terrain.ts"
+      ],
+      "description": "Currently terminator and orbit share the same 270 km full-disc framing with only a 5 deg sun offset, making both shots visually redundant.",
+      "codebaseChange": "In example/biomes/vanilla/terrain.ts (jumpView), adjust case 'terminator' to a closer oblique orbital pass (e.g., distance ~165_000-185_000 m, sunState.azimuth around -95 deg, sunState.elevation around -10 deg) aimed across the curved twilight arc so the atmospheric scatter limb, grazing terrain relief, and night city coastlines clearly differentiate the shot.",
+      "expectedBenefit": 8,
+      "effort": 1,
+      "proposedByModels": [
+        "gemini-4-neon"
+      ],
+      "firstSeenRound": "round-001",
+      "lastSeenRound": "round-001",
+      "lastUpdated": "2026-12-07T05:25:28.750Z",
+      "seenCount": 1,
+      "status": "open",
+      "rank": 190,
+      "fileGroup": null,
+      "implementedInCommit": null,
+      "mergedIntoId": null
+    },
+    {
+      "id": "sugg-biomes-383ae59c55",
+      "shotId": "biomes/env-terminator",
+      "title": "Extend Rayleigh/Ozone twilight scattering into astronomical twilight and add night airglow limb",
+      "category": "shader",
+      "targetFiles": [
+        "packages/weathering/src/atmosphere.ts"
+      ],
+      "description": "Surface and limb scattering dies too abruptly at ndotl = 0, preventing authentic blue-to-amber-to-crimson terminator gradients and leaving the night limb devoid of airglow.",
+      "codebaseChange": "In packages/weathering/src/atmosphere.ts: in createAerialMaterial, compute continuous solar atmospheric transmittance along the grazing path down to ndotl = -0.18 so crimson/amber sunset hues wrap naturally into deep cobalt ozone twilight; in createSkyMaterial, increase integration steps to 20-24, unify the R_core/rSolid seam, and add a subtle 557 nm green-cyan upper-atmosphere airglow shell around h = 0.72 * H on the night limb.",
+      "expectedBenefit": 9,
+      "effort": 3,
+      "proposedByModels": [
+        "gemini-4-neon"
+      ],
+      "firstSeenRound": "round-001",
+      "lastSeenRound": "round-001",
+      "lastUpdated": "2026-12-07T05:25:28.750Z",
+      "seenCount": 1,
+      "status": "open",
+      "rank": 102,
+      "fileGroup": null,
+      "implementedInCommit": null,
+      "mergedIntoId": null
+    },
+    {
+      "id": "sugg-biomes-a57fa940d2",
+      "shotId": "biomes/env-terminator",
+      "title": "Add cloud-height-aware sunset lighting and long grazing self-shadows along the terminator",
+      "category": "shader",
+      "targetFiles": [
+        "packages/biomes/src/terrain-material.ts",
+        "packages/weathering/src/clouds.ts"
+      ],
+      "description": "Twilight clouds look uniformly tinted peach because shadow marching uses a fixed tangent offset and ndotl ignores cloud-top height tex.g.",
+      "codebaseChange": "In packages/weathering/src/clouds.ts (createMaterial), offset effective solar elevation by cloud height (ndotl + tex.g * sqrt(2 * altitude / planetRadius)), step 3-4 directional self-shadow taps along tangentSun scaled by 1 / max(ndotl, 0.08) so tall cumulus ridges cast long twilight shadows across lower decks, and shade shadowed undersides deep ozone-indigo instead of flat brown. Sync surface shadows in packages/biomes/src/terrain-material.ts using exact sphere-ray intersection without the ndotl < 0.25 cutoff.",
+      "expectedBenefit": 9,
+      "effort": 3,
+      "proposedByModels": [
+        "gemini-4-neon"
+      ],
+      "firstSeenRound": "round-001",
+      "lastSeenRound": "round-001",
+      "lastUpdated": "2026-12-07T05:25:28.750Z",
+      "seenCount": 1,
+      "status": "open",
+      "rank": 103,
+      "fileGroup": null,
+      "implementedInCommit": null,
+      "mergedIntoId": null
+    },
+    {
+      "id": "sugg-biomes-4a14329492",
+      "shotId": "biomes/env-terminator",
+      "title": "Sculpt terminator mountain relief with elevation normals and illuminate clouds softly from city lights",
+      "category": "material",
+      "targetFiles": [
+        "packages/biomes/src/terrain-material.ts",
+        "packages/city/src/planet-population.ts",
+        "packages/weathering/src/clouds.ts"
+      ],
+      "description": "Low-angle terminator light fails to carve mountain chains because elevation maps aren't converted to normals, while night clouds darken cities without scattering warm urban glow.",
+      "codebaseChange": "In packages/biomes/src/terrain-material.ts, derive orbital normal perturbation from surfaceMaskMap.b gradients weighted by planetBlend * (1 - maskTex.r) and add subtle cool moonlight/earthshine ambient across night oceans and snow instead of crushing to #000000. Sample a low-mip blurred nightLightsMap inside WeatherClouds (packages/weathering/src/clouds.ts) on the night side to scatter warm amber glow through thin clouds above metropolises, and strengthen coastal corridor continuity in renderPlanetNightLights (packages/city/src/planet-population.ts).",
+      "expectedBenefit": 8,
+      "effort": 3,
+      "proposedByModels": [
+        "gemini-4-neon"
+      ],
+      "firstSeenRound": "round-001",
+      "lastSeenRound": "round-001",
+      "lastUpdated": "2026-12-07T05:25:28.750Z",
+      "seenCount": 1,
+      "status": "open",
+      "rank": 193,
+      "fileGroup": null,
+      "implementedInCommit": null,
+      "mergedIntoId": null
+    }
+  ]
+}

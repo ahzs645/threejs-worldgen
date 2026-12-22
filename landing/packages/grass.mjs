@@ -17,13 +17,13 @@ export default {
   hero: {
     img: 'hero.jpg',
     alt: 'A dense meadow on rolling hills',
-    embed: { src: '?embed', title: 'Live grass demo', ns: 'threejs-grass' }
+    embed: { src: 'grass/vanilla/index.html?embed', title: 'Live grass demo', ns: 'threejs-grass' }
   },
   thumb: 'hero.jpg',
   demos: [
-    { label: 'three.js demo', href: 'index.html' },
-    { label: 'React Three Fiber demo', href: 'r3f.html' },
-    { label: 'Corn demo', href: 'corn.html' }
+    { label: 'three.js demo', href: 'grass/vanilla/index.html' },
+    { label: 'React Three Fiber demo', href: 'grass/react/r3f.html' },
+    { label: 'Corn demo', href: 'grass/vanilla/corn.html' }
   ],
   stats: [
     ['~700k', 'blades on screen'],

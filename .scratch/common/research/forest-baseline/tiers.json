@@ -1,0 +1,4 @@
+[
+ {"id":"tiers-hf","page":"heightfield/vanilla/heightfield.html","query":"impostors","views":[{"name":"ground","settleMs":5000,"measureMs":3000}],
+  "tierCost":{"cycles":3,"states":["none","t0","t1","t2","t1@700","t2@1500"],"settleMs":2000,"measureMs":3000}}
+]
