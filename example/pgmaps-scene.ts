@@ -66,7 +66,7 @@ import { applyForestLight, readForestLight } from './pgmaps-forest-light'
 // so a package point (x, y, z) is drawn at (x, z, −y). An optional `water` block lists water bodies:
 // `[{ rings: [[[x, y], …], …holes], elevationMeters: number | null }]` (null = the lowest ground on the shore).
 import * as THREE from 'three/webgpu'
-import { pass } from 'three/tsl'
+import { pass, vec4 } from 'three/tsl'
 import { bloom } from 'three/addons/tsl/display/BloomNode.js'
 import { host } from './pgmaps-host'
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js'
@@ -198,7 +198,9 @@ const atmosphere = await createAtmosphere(renderer, scene, camera)
 
 const pipeline = new THREE.RenderPipeline(renderer)
 const color = pass(scene, camera).getTextureNode('output')
-pipeline.outputNode = color.add(bloom(color, 0.08, 0.3, 4)) // subtle: the HDR threshold keeps it to the sun and glints
+// Subtle bloom: the HDR threshold keeps it to the sun and glints. Opaque: leaves and impostors write their coverage as
+// alpha, and through a canvas with alpha the page's own background would show in every crown.
+pipeline.outputNode = vec4(color.add(bloom(color, 0.08, 0.3, 4)).rgb, 1)
 
 /** The scene drawn now (one package's ground, stand, far forest and water). */
 let current: Built | null = null
