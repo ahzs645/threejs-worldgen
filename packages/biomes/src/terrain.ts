@@ -7,9 +7,14 @@ import {
   Vector2,
   Vector3,
   type Camera,
+  type Color,
   type MeshStandardNodeMaterial,
-  type Object3D
+  type Object3D,
+  type Renderer,
+  type Texture
 } from 'three/webgpu'
+import { subscribeScene } from 'threejs-heightfield'
+import { CanopyCover, DEFAULT_CANOPY, type CanopyOptions } from './canopy.ts'
 import { buildChunk, chunkId, chunkIndex, type ChunkData, type ChunkKey, type ChunkSettings } from './chunk.ts'
 import { selectChunks, type ChunkBounds, type LodHistory, type LodSettings } from './lod.ts'
 import {
@@ -19,14 +24,16 @@ import {
   type TerrainUniforms
 } from './terrain-material.ts'
 import type { Vec3 } from './noise.ts'
-import { FAR_DETAIL_PERIOD } from './detail.ts'
+import { detailOffset, farDetailOffset } from './detail.ts'
 import type { World, WorldRegion } from './world.ts'
+import { CHUNK_JOB, type ChunkJob, type ChunkJobResult, type SharedWorld } from './worker-jobs.ts'
+import { isJobCancelled, WorldWorkers } from './world-workers.ts'
 
 /** Every terrain setting (plain data). Change at runtime with {@link WorldTerrain.set}. */
 export interface TerrainOptions extends LodSettings, ChunkSettings {
   /** Milliseconds per frame spent building chunks on the main thread (when there are no workers). */
   buildBudget: number
-  /** Chunk jobs in flight per worker. */
+  /** Chunk jobs in flight per worker of the terrain's own pool (`createWorker`), fixed at creation; a shared `pool` keeps its own. */
   jobsPerWorker: number
   /** Frames an unused chunk stays cached before it is freed. */
   keepAlive: number
@@ -41,10 +48,15 @@ export interface TerrainOptions extends LodSettings, ChunkSettings {
   origin: Vec3
   /** Surface look (see `TerrainMaterialOptions`). */
   material: TerrainMaterialOptions
+  /** Distant forest drawn as canopy shading where tree instances end (see `CanopyOptions`). */
+  canopy: CanopyOptions
 }
 
 /** Recursive partial input for {@link WorldTerrain.set}. */
-export type TerrainInput = Partial<Omit<TerrainOptions, 'material'>> & { material?: Partial<TerrainMaterialOptions> }
+export type TerrainInput = Partial<Omit<TerrainOptions, 'material' | 'canopy'>> & {
+  material?: Partial<TerrainMaterialOptions>
+  canopy?: Partial<CanopyOptions>
+}
 
 /** Default terrain settings: 33² vertex chunks, 4 km roots, metre-scale detail at the camera. */
 export const DEFAULT_TERRAIN: TerrainOptions = {
@@ -61,7 +73,8 @@ export const DEFAULT_TERRAIN: TerrainOptions = {
   castShadow: false,
   receiveShadow: true,
   origin: [0, 0, 0],
-  material: { ...DEFAULT_TERRAIN_MATERIAL }
+  material: { ...DEFAULT_TERRAIN_MATERIAL },
+  canopy: { ...DEFAULT_CANOPY }
 }
 
 /** Options for {@link WorldTerrain.create}. */
@@ -73,12 +86,19 @@ export interface TerrainCreateOptions extends TerrainInput {
   /** Optional scene: the terrain adds itself and updates before each render. */
   scene?: Object3D
   /**
-   * Creates a build worker (e.g. `() => new TerrainWorker()` with Vite's `?worker` import of
-   * `threejs-biomes/worker`). Without it, chunks build on the main thread within `buildBudget`.
+   * The page's shared worker pool: chunks build there, nearest first, and jobs for chunks the camera left are dropped
+   * before they run. Without it (or `createWorker`), chunks build on the main thread within `buildBudget`.
+   */
+  pool?: WorldWorkers
+  /**
+   * Like `pool`, on a pool of the terrain's own (e.g. `() => new TerrainWorker()` with Vite's `?worker` import of
+   * `threejs-biomes/worker`), closed with the terrain. Prefer one shared `pool` per page.
    */
   createWorker?: () => Worker
-  /** How many workers to start when `createWorker` is given. Default: cores − 1, at most 4. */
+  /** How many workers the terrain's own pool starts when `createWorker` is given. Default: cores − 1, at most 4. */
   workers?: number
+  /** Optional progress callback invoked during initial main-thread terrain warmup. */
+  onProgress?: (fraction: number, detail: string) => void
 }
 
 /** Live counters, refreshed by {@link WorldTerrain.update}. */
@@ -89,7 +109,7 @@ export interface TerrainStats {
   cached: number
   /** Chunks waiting to be built. */
   queued: number
-  /** Chunk builds running in workers. */
+  /** Chunk builds handed to the worker pool (waiting there or running). */
   building: number
   /** Triangles drawn this frame. */
   triangles: number
@@ -104,9 +124,9 @@ interface Entry {
   stale: boolean
   building: boolean
   lastSeen: number
+  /** Its pool job, made on first submission (a `clear()` drops the entry, so the key's generation stays valid). */
+  job?: { key: string; request: ChunkJob }
 }
-
-const DETAIL_PERIOD = 4096
 
 /**
  * Streaming level-of-detail terrain for a {@link World}: a grid of quadtrees on flat worlds, a cube-sphere
@@ -141,26 +161,58 @@ export class WorldTerrain {
 
   private entries = new Map<string, Entry>()
   private frame = 0
+  private lastUpdateMs = -Infinity
   private lodHistory: LodHistory = { split: new Set() }
-  private workers: Worker[] = []
-  private jobs = new Map<number, Entry>()
-  private nextJob = 1
-  private workerLoad: number[] = []
+  private pool: WorldWorkers | null = null
+  private ownsPool = false
+  private pending = new Set<Entry>()
+  // The pool sees this terrain's world under `shareKey`; `gen` keeps jobs from before a `clear()` apart.
+  private readonly shareKey = `biomes.world#${++terrains}`
+  private gen = 0
+  private warned = false
   private unsubscribe: () => void
   private unhook = () => {}
   private camPos = new Vector3()
   private input: TerrainInput
   private setDebug: (debug: TerrainMaterialOptions['debug']) => void
+  private readonly blankMap: Texture
+  private readonly blankCanopy: Texture
+  private canopy: CanopyCover | null = null
 
   /** Creates the terrain, starts workers and builds the first view so the first frame has ground. */
   static async create(options: TerrainCreateOptions): Promise<WorldTerrain> {
     const t = new WorldTerrain(options)
-    t.update(options.createWorker ? 0 : 250)
+    if (options.pool || options.createWorker) {
+      t.update(0)
+      options.onProgress?.(1, 'Terrain workers ready…')
+      return t
+    }
+    let spent = 0
+    let step = 0
+    while (spent < 250 && step < 30) {
+      const t0 = performance.now()
+      t.update(Math.min(12, Math.max(4, 250 - spent)))
+      const dt = performance.now() - t0
+      spent += Math.max(1, dt)
+      step++
+      options.onProgress?.(Math.min(1, spent / 250), 'Streaming terrain meshes…')
+      if (t.stats.queued === 0 && dt < 10) break
+      if (typeof setTimeout === 'function') await new Promise<void>((resolve) => setTimeout(resolve, 0))
+    }
     return t
   }
 
   /** Prefer {@link WorldTerrain.create}. */
-  constructor({ world, camera, scene, createWorker, workers, ...input }: TerrainCreateOptions) {
+  constructor({
+    world,
+    camera,
+    scene,
+    pool,
+    createWorker,
+    workers,
+    onProgress: _onProgress,
+    ...input
+  }: TerrainCreateOptions) {
     this.world = world
     this.camera = camera
     this.input = input
@@ -169,38 +221,43 @@ export class WorldTerrain {
     this.material = material
     this.uniforms = uniforms
     this.setDebug = setDebug
+    this.blankMap = uniforms.albedoMap.value
+    this.blankCanopy = uniforms.canopyCover.value
     this.object.name = 'WorldTerrain'
-    if (createWorker) {
-      const count = workers ?? Math.max(1, Math.min(4, (globalThis.navigator?.hardwareConcurrency ?? 4) - 1))
-      for (let i = 0; i < count; i++) {
-        const w = createWorker()
-        w.onmessage = (e) => this.onWorkerMessage(e.data)
-        this.workers.push(w)
-        this.workerLoad.push(0)
-      }
+    if (pool || createWorker) {
+      this.pool =
+        pool ??
+        new WorldWorkers({
+          createWorker: createWorker!,
+          count: workers ?? Math.max(1, Math.min(4, (globalThis.navigator?.hardwareConcurrency ?? 4) - 1)),
+          jobsPerWorker: this.options.jobsPerWorker
+        })
+      this.ownsPool = !pool
       this.sendWorld()
     }
     this.syncGround()
+    this.apply() // the look uniforms and the canopy clipmap
     this.unsubscribe = world.onChange((_, region) => {
       this.syncGround()
       this.invalidate(region)
     })
     if (scene) {
       scene.add(this.object)
-      const previous = scene.onBeforeRender
-      scene.onBeforeRender = (...args) => {
-        previous.apply(scene, args)
-        this.update()
-      }
-      this.unhook = () => {
-        scene.onBeforeRender = previous
-      }
+      this.unhook = subscribeScene(scene, (renderer) => {
+        if (performance.now() - this.lastUpdateMs < 4) return
+        this.update(undefined, renderer as unknown as Renderer)
+      })
     }
   }
 
   /** Merges settings (nested `material` merges too). Geometry settings rebuild chunks; look settings apply instantly. */
   set(input: TerrainInput): this {
-    this.input = { ...this.input, ...input, material: { ...this.input.material, ...input.material } }
+    this.input = {
+      ...this.input,
+      ...input,
+      material: { ...this.input.material, ...input.material },
+      canopy: { ...this.input.canopy, ...input.canopy }
+    }
     return this.apply()
   }
 
@@ -211,6 +268,7 @@ export class WorldTerrain {
   }
 
   private apply(): this {
+    this.lastUpdateMs = -Infinity
     const before = this.options
     this.options = resolve(this.input)
     const o = this.options
@@ -222,10 +280,22 @@ export class WorldTerrain {
     this.uniforms.bump.value = m.bump
     this.uniforms.brightness.value = m.brightness
     this.uniforms.saturation.value = m.saturation
+    this.uniforms.voxel.value = m.voxel
+    this.uniforms.voxelSize.value = m.voxelSize
     if (this.material.wireframe !== m.wireframe) {
       this.material.wireframe = m.wireframe
       this.material.needsUpdate = true
     }
+    const c = o.canopy
+    this.uniforms.canopyStart.value = c.start
+    this.uniforms.canopyEnd.value = Math.max(c.end, c.start + 1)
+    this.uniforms.canopyRelief.value = c.relief
+    this.uniforms.canopyHeight.value = c.height
+    this.uniforms.canopyFloor.value = c.floor
+    this.uniforms.canopyOn.value = c.enabled ? 1 : 0
+    this.uniforms.canopyMapStart.value = c.mapStart
+    this.uniforms.canopyMapEnd.value = c.mapEnd
+    if (c.enabled !== !!this.canopy) this.setCanopy(c.enabled)
     if (before.resolution !== o.resolution || before.rootSize !== o.rootSize || before.skirt !== o.skirt) this.clear()
     if (before.origin.join() !== o.origin.join()) this.placeMeshes()
     for (const e of this.entries.values())
@@ -240,24 +310,95 @@ export class WorldTerrain {
 
   /** Moves the floating origin (planet-centred position that maps to render-space zero). */
   setOrigin(origin: Vec3): this {
+    const cur = this.options.origin
+    if (cur[0] === origin[0] && cur[1] === origin[1] && cur[2] === origin[2]) return this
     return this.set({ origin: [origin[0], origin[1], origin[2]] })
   }
 
   /**
-   * Picks chunks for the camera, schedules builds and swaps meshes. Call once per frame (done for you
-   * when a `scene` was passed). `budgetMs` overrides `buildBudget` for main-thread builds.
+   * Attaches baked equirectangular planet maps (day albedo, surface specular/roughness mask,
+   * city night lights, and cloud cover shadows) to the orbital terrain shader.
    */
-  update(budgetMs = this.options.buildBudget): void {
+  setPlanetMaps(maps: {
+    albedoMap?: Texture | null
+    surfaceMaskMap?: Texture | null
+    nightLightsMap?: Texture | null
+    cloudMap?: Texture | null
+    nightLightsIntensity?: number
+    nightLightsColor?: Color | string
+    cloudShadowStrength?: number
+    cloudAltitude?: number
+    cloudOffset?: number
+  }): this {
+    const u = this.uniforms
+    const widthOf = (tex: Texture | null | undefined, fallback: number) =>
+      (tex?.image as { width?: number } | undefined)?.width ?? fallback
+    if (maps.albedoMap !== undefined) {
+      u.albedoMap.value = maps.albedoMap ?? this.blankMap
+      if (maps.albedoMap) u.planetMapWidth.value = widthOf(maps.albedoMap, 1024)
+    }
+    if (maps.surfaceMaskMap !== undefined) {
+      u.surfaceMaskMap.value = maps.surfaceMaskMap ?? this.blankMap
+    }
+    u.usePlanetMaps.value = u.albedoMap.value !== this.blankMap && u.surfaceMaskMap.value !== this.blankMap ? 1 : 0
+
+    if (maps.nightLightsMap !== undefined) {
+      u.nightLightsMap.value = maps.nightLightsMap ?? this.blankMap
+      u.useNightLights.value = maps.nightLightsMap ? 1 : 0
+      if (maps.nightLightsMap) u.nightLightsWidth.value = widthOf(maps.nightLightsMap, 2048)
+    }
+    if (maps.cloudMap !== undefined) {
+      u.cloudMap.value = maps.cloudMap ?? this.blankMap
+      u.useClouds.value = maps.cloudMap ? 1 : 0
+      if (maps.cloudMap) u.cloudMapWidth.value = widthOf(maps.cloudMap, 1024)
+    }
+    if (maps.nightLightsIntensity !== undefined) u.nightLightsIntensity.value = maps.nightLightsIntensity
+    if (maps.nightLightsColor !== undefined) {
+      if (typeof maps.nightLightsColor === 'string') u.nightLightsColor.value.set(maps.nightLightsColor)
+      else u.nightLightsColor.value.copy(maps.nightLightsColor)
+    }
+    if (maps.cloudShadowStrength !== undefined) u.cloudShadowStrength.value = maps.cloudShadowStrength
+    if (maps.cloudAltitude !== undefined) u.cloudAltitude.value = maps.cloudAltitude
+    if (maps.cloudOffset !== undefined) u.cloudOffset.value = maps.cloudOffset
+    return this
+  }
+
+  /** Updates the planetary sphere frame and sunlight vector used by orbital maps, shadows, and night lights. */
+  setPlanetFrame(center: Vec3, radius: number, sunDirection?: Vec3, sunColor?: Color | string): this {
+    const u = this.uniforms
+    u.planetCenter.value.set(center[0], center[1], center[2])
+    u.planetRadius.value = radius
+    if (sunDirection) u.sunDirection.value.set(sunDirection[0], sunDirection[1], sunDirection[2]).normalize()
+    if (sunColor !== undefined) {
+      if (typeof sunColor === 'string') u.sunColor.value.set(sunColor)
+      else u.sunColor.value.copy(sunColor)
+    }
+    return this
+  }
+
+  /**
+   * Picks chunks for the camera, schedules builds and swaps meshes. Call once per frame (done for you
+   * when a `scene` was passed). `budgetMs` overrides `buildBudget` for main-thread builds. With a `renderer`, also
+   * writes the distant canopy's newly built cover tiles to the GPU (the scene hook passes it).
+   */
+  update(budgetMs = this.options.buildBudget, renderer?: Renderer): void {
+    this.lastUpdateMs = performance.now()
     this.frame++
     const o = this.options
     this.camera.getWorldPosition(this.camPos)
     const cam: Vec3 = [this.camPos.x + o.origin[0], this.camPos.y + o.origin[1], this.camPos.z + o.origin[2]]
+    if (this.canopy) this.followCanopy(this.canopy, cam, renderer)
     const maxElevation = this.maxElevation()
     const bounds = (k: ChunkKey): ChunkBounds | undefined => {
-      const d = this.entries.get(chunkId(k))?.data
-      return d ? { center: d.center, radius: d.radius, maxElevation: d.maxElevation } : undefined
+      const e = this.entries.get(chunkId(k))
+      const d = e?.data
+      if (!d) return undefined
+      // The LOD walk still relies on this chunk (e.g. a split ancestor of drawn chunks): keep it cached, or
+      // evicting it makes the next frames fall back to coarse parents while it rebuilds.
+      e.lastSeen = this.frame
+      return { center: d.center, radius: d.radius, maxElevation: d.maxElevation }
     }
-    const { show, need } = selectChunks(this.world, cam, o, bounds, maxElevation, this.lodHistory)
+    const { show, need, priority } = selectChunks(this.world, cam, o, bounds, maxElevation, this.lodHistory)
 
     // Stale chunks keep drawing until their rebuild lands; queue them behind missing ones.
     const queue = need.map((k) => this.entry(k))
@@ -283,11 +424,18 @@ export class WorldTerrain {
 
     // Build.
     const todo = queue.filter((e) => !e.building)
-    if (this.workers.length) {
-      for (const e of todo) {
-        const w = this.leastLoaded()
-        if (w < 0) break
-        this.dispatch(e, w)
+    if (this.pool?.size) {
+      // Chunks the camera left (not needed, drawn or used by the LOD walk this frame): drop their jobs before they
+      // run. Running ones finish and stay cached.
+      for (const e of this.pending) if (e.lastSeen !== this.frame) this.pool.cancel(e.job!.key)
+      // Missing chunks by urgency, then stale rebuilds; a job already waiting only takes its new priority. At most
+      // twice what the pool runs at once wait per terrain: enough to refill workers between frames, the rest stays
+      // queued here so a frame never re-prioritises hundreds of jobs.
+      const after = (priority[priority.length - 1] ?? 0) + 1
+      const depth = 2 * this.pool.size * this.pool.jobsPerWorker
+      for (let i = 0; i < queue.length; i++) {
+        if (!queue[i].building && this.pending.size >= depth) continue
+        this.submit(queue[i], i < priority.length ? priority[i] : after + i)
       }
     } else {
       const start = performance.now()
@@ -306,23 +454,88 @@ export class WorldTerrain {
     s.visible = show.length
     s.cached = this.entries.size
     s.queued = todo.length
-    s.building = this.jobs.size
+    s.building = this.pending.size
     s.triangles = triangles
     s.deepest = deepest
   }
 
-  /** Frees all GPU resources, stops workers and detaches from the scene and world. */
+  /**
+   * Metres from the camera to the nearest drawn chunk that reaches below `elevation` (its bounding sphere; 0 inside
+   * one), or Infinity when every drawn chunk stays above it: a lower bound on how far away anything lower, such as
+   * the sea, can show through the terrain. 0 while nothing is drawn. As of the last {@link WorldTerrain.update}.
+   */
+  distanceBelow(elevation: number): number {
+    if (!this.object.visible || this.stats.visible === 0) return 0
+    const o = this.options.origin
+    const x = this.camPos.x + o[0],
+      y = this.camPos.y + o[1],
+      z = this.camPos.z + o[2]
+    let best = Infinity
+    for (const e of this.entries.values()) {
+      const d = e.data
+      if (!d || !e.mesh?.visible || d.minElevation >= elevation) continue
+      best = Math.min(best, Math.hypot(d.center[0] - x, d.center[1] - y, d.center[2] - z) - d.radius)
+    }
+    return Math.max(0, best)
+  }
+
+  /** Frees all GPU resources, drops its worker jobs (and its own pool) and detaches from the scene and world. */
   dispose(): void {
     this.unhook()
     this.unsubscribe()
-    for (const w of this.workers) w.terminate()
-    this.workers = []
+    this.setCanopy(false)
     this.clear()
+    this.pool?.share(this.shareKey, undefined)
+    if (this.ownsPool) this.pool?.dispose()
+    this.pool = null
     this.material.dispose()
     this.object.removeFromParent()
   }
 
   // --- internals ------------------------------------------------------------------------------------
+
+  // The canopy's cover clipmap needs the worker pool: its lattice tiles take ~0.15 s each to build.
+  private setCanopy(on: boolean) {
+    const u = this.uniforms
+    this.canopy?.dispose()
+    this.canopy = null
+    u.canopyCover.value = this.blankCanopy
+    u.canopyFar.value = 0
+    if (!on || !this.pool?.size) return
+    const c = this.options.canopy
+    const canopy = new CanopyCover(this.world, this.pool, c.levels, c.size)
+    this.canopy = canopy
+    u.canopyCover.value = canopy.texture
+    u.canopySize.value = canopy.size
+    const f = this.world.frame
+    u.canopyEast.value.set(...f.east)
+    u.canopyNorth.value.set(...f.north)
+    u.canopyUp.value.set(...f.up)
+    u.canopyRadius.value = this.world.options.surface === 'sphere' ? this.world.options.radius : 0
+    u.canopyFar.value = canopy.reach() * canopy.spacing(2)
+  }
+
+  // Camera in the cover field's local frame (as the shader maps fragments), the clipmap windows around it, and the
+  // tiles that have arrived written within the upload budget.
+  private followCanopy(canopy: CanopyCover, cam: Vec3, renderer?: Renderer) {
+    const u = this.uniforms
+    const f = this.world.frame
+    const o = this.options.origin
+    const [x, z] = f.localOf(cam)
+    canopy.follow(x, z)
+    const reach = canopy.reach()
+    ;[u.canopyLevel0, u.canopyLevel1, u.canopyLevel2].forEach((l, k) => {
+      const inv = 1 / canopy.spacing(k)
+      l.value.set(inv, x * inv, z * inv, reach)
+    })
+    u.canopyFrame.value.set(f.origin[0] - o[0], f.origin[1] - o[1], f.origin[2] - o[2])
+    if (renderer) canopy.upload(renderer, this.options.canopy.uploadKB * 1024)
+  }
+
+  /** Bytes of canopy cover written to the GPU by the last update (0 without a canopy). */
+  get canopyUpload(): number {
+    return this.canopy?.uploaded ?? 0
+  }
 
   // The shader's ground overrides follow the world's ground settings.
   private syncGround() {
@@ -335,6 +548,11 @@ export class WorldTerrain {
     u.snowColor.value.set(g.colors.snow)
     u.sandColor.value.set(g.colors.sand)
     u.mudColor.value.set(g.colors.mud)
+    if (this.world.options.surface === 'sphere') {
+      const o = this.options.origin
+      u.planetCenter.value.set(-o[0], -o[1], -o[2])
+      u.planetRadius.value = this.world.options.radius
+    }
   }
 
   private entry(k: ChunkKey): Entry {
@@ -357,45 +575,44 @@ export class WorldTerrain {
     )
   }
 
-  private leastLoaded(): number {
-    let best = -1,
-      load = this.options.jobsPerWorker
-    this.workerLoad.forEach((l, i) => {
-      if (l < load) {
-        load = l
-        best = i
+  private submit(e: Entry, priority: number) {
+    const o = this.options
+    e.job ??= {
+      key: `${this.shareKey}/${this.gen}/${chunkId(e.key)}`,
+      request: {
+        world: this.shareKey,
+        key: e.key,
+        settings: { resolution: o.resolution, rootSize: o.rootSize, skirt: o.skirt }
       }
-    })
-    return best
-  }
-
-  private dispatch(e: Entry, worker: number) {
-    const id = this.nextJob++
+    }
+    // A job already waiting only takes its new priority (same promise).
+    const job = this.pool!.run(CHUNK_JOB, e.job.request, { key: e.job.key, priority })
+    if (e.building) return
     e.building = true
     e.stale = false
-    this.jobs.set(id, e)
-    this.workerLoad[worker]++
-    const o = this.options
-    this.workers[worker].postMessage({
-      type: 'build',
-      id,
-      worker,
-      key: e.key,
-      settings: { resolution: o.resolution, rootSize: o.rootSize, skirt: o.skirt }
-    })
+    this.pending.add(e)
+    job.then(
+      (result) => this.onBuilt(e, result),
+      (err) => this.onFailed(e, err)
+    )
   }
 
-  private onWorkerMessage(msg: { type: string; id: number; worker: number; data: ChunkData }) {
-    if (msg.type !== 'built') return
-    this.workerLoad[msg.worker] = Math.max(0, this.workerLoad[msg.worker] - 1)
-    const e = this.jobs.get(msg.id)
-    this.jobs.delete(msg.id)
-    if (!e) return
+  private onBuilt(e: Entry, result: ChunkJobResult) {
+    this.pending.delete(e)
     e.building = false
-    const data = msg.data
-    data.index = chunkIndex(this.options.resolution, data.index as unknown as boolean)
+    const data: ChunkData = { ...result, index: chunkIndex(this.options.resolution, result.index) }
     if (data.version !== this.world.version && this.staleSince(e, data.version)) e.stale = true
     if (this.entries.get(chunkId(e.key)) === e) this.finish(e, data, false)
+  }
+
+  private onFailed(e: Entry, err: unknown) {
+    this.pending.delete(e)
+    e.building = false
+    // A rebuild that never landed: the cached data is still out of date.
+    if (e.data) e.stale = true
+    if (isJobCancelled(err) || this.warned) return
+    this.warned = true
+    console.warn('threejs-biomes: a terrain chunk failed to build in a worker; retrying.', err)
   }
 
   // Region changes only stale what they touch; full changes stale everything (tracked via versions).
@@ -411,12 +628,15 @@ export class WorldTerrain {
     e.building = false
     if (clearStale) e.stale = false
     const geometry = new BufferGeometry()
+    // Eight vertex buffers: WebGPU's default maxVertexBuffers. Pack into an existing one before adding a ninth.
     geometry.setAttribute('position', new BufferAttribute(data.positions, 3))
     geometry.setAttribute('morphPosition', new BufferAttribute(data.morph, 3))
     geometry.setAttribute('normal', new BufferAttribute(data.normals, 3))
     geometry.setAttribute('color', new BufferAttribute(data.colors, 3))
     geometry.setAttribute('climate', new BufferAttribute(data.climate, 4))
     geometry.setAttribute('biomeColor', new BufferAttribute(data.biomeColors, 3))
+    geometry.setAttribute('forestFloor', new BufferAttribute(data.floor, 4))
+    geometry.setAttribute('canopy', new BufferAttribute(data.canopy, 4, true))
     geometry.setIndex(new BufferAttribute(data.index, 1))
     geometry.boundingSphere = new Sphere(new Vector3(), data.radius)
     const old = e.mesh
@@ -426,16 +646,17 @@ export class WorldTerrain {
     mesh.receiveShadow = this.options.receiveShadow
     mesh.matrixAutoUpdate = true
     mesh.userData.level = e.key.level
+    mesh.userData.center = data.center
     mesh.userData.detailOffset = new Vector3(
-      mod(data.center[0], DETAIL_PERIOD),
-      mod(data.center[1], DETAIL_PERIOD),
-      mod(data.center[2], DETAIL_PERIOD)
+      detailOffset(data.center[0]),
+      detailOffset(data.center[1]),
+      detailOffset(data.center[2])
     )
     // Far detail uses the same trick over a much longer period so kilometre-scale noise has no seam.
     mesh.userData.farOffset = new Vector3(
-      mod(data.center[0], FAR_DETAIL_PERIOD),
-      mod(data.center[1], FAR_DETAIL_PERIOD),
-      mod(data.center[2], FAR_DETAIL_PERIOD)
+      farDetailOffset(data.center[0]),
+      farDetailOffset(data.center[1]),
+      farDetailOffset(data.center[2])
     )
     mesh.userData.morphRange = new Vector2(
       ...morphBand(this.options.lodFactor, this.options.lodMargin ?? 0.1, data.size)
@@ -457,6 +678,11 @@ export class WorldTerrain {
 
   private placeMeshes() {
     for (const e of this.entries.values()) if (e.mesh && e.data) this.place(e.mesh, e.data)
+    if (this.world.options.surface === 'sphere') {
+      const o = this.options.origin
+      this.uniforms.planetCenter.value.set(-o[0], -o[1], -o[2])
+      this.uniforms.planetRadius.value = this.world.options.radius
+    }
   }
 
   private drop(id: string, e: Entry) {
@@ -468,14 +694,15 @@ export class WorldTerrain {
   }
 
   private clear() {
+    for (const e of this.pending) this.pool?.cancel(e.job!.key)
+    this.pending.clear()
+    this.gen++
     for (const [id, e] of this.entries) this.drop(id, e)
-    this.jobs.clear()
-    this.workerLoad.fill(0)
   }
 
   private sendWorld() {
-    const msg = { type: 'world', options: this.world.options, version: this.world.version }
-    for (const w of this.workers) w.postMessage(msg)
+    const world: SharedWorld = { options: this.world.options, version: this.world.version }
+    this.pool?.share(this.shareKey, world)
   }
 
   private invalidate(region?: WorldRegion) {
@@ -498,9 +725,7 @@ export class WorldTerrain {
   }
 }
 
-function mod(x: number, p: number): number {
-  return ((x % p) + p) % p
-}
+let terrains = 0
 
 /**
  * Geomorph band `[near, far]` for a chunk, metres, per vertex. Fully fine by the moment this chunk splits
@@ -520,7 +745,8 @@ function resolve(input: TerrainInput): TerrainOptions {
   const o = {
     ...DEFAULT_TERRAIN,
     ...input,
-    material: { ...DEFAULT_TERRAIN.material, ...input.material }
+    material: { ...DEFAULT_TERRAIN.material, ...input.material },
+    canopy: { ...DEFAULT_TERRAIN.canopy, ...input.canopy }
   } as TerrainOptions
   for (const k of Object.keys(o) as (keyof TerrainOptions)[]) if (o[k] === undefined) (o as any)[k] = DEFAULT_TERRAIN[k]
   return o

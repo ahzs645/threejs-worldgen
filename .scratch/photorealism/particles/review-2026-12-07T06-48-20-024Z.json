@@ -1,0 +1,412 @@
+{
+  "shotId": "particles/fg-mpm-water-waterfall",
+  "pkg": "particles",
+  "scene": "particles/vanilla/mpm-water.html",
+  "url": "particles/vanilla/mpm-water.html?view=fall&pause=2.8",
+  "kind": "foreground",
+  "subject": "MPM fluid waterfall plunging over earth ledge with screen-space refraction, foam, rocks, and twigs",
+  "sourceFiles": [
+    "packages/particles/src/system.ts",
+    "packages/particles/src/fluid-surface.ts",
+    "packages/particles/src/mpm-snow.ts",
+    "packages/particles/src/mpm-water.ts",
+    "packages/particles/src/mpm-lava.ts",
+    "example/particles/shared/mpm-scene.ts",
+    "example/particles/shared/mpm-snow-scene.ts",
+    "example/particles/shared/mpm-water-scene.ts",
+    "example/particles/shared/mpm-lava-scene.ts",
+    "example/particles/vanilla/particles.ts"
+  ],
+  "roundId": "round-002",
+  "timestamp": "2026-12-07T06:56:46.939Z",
+  "reviewTimestamp": "2026-12-07T06-48-20-024Z",
+  "photo": "review-2026-12-07T06-48-20-024Z-photo.jpg",
+  "averageScoreOutOf50": 13,
+  "averageSpecificOutOf10": 1.3,
+  "averageTotalOutOf60": 14.3,
+  "reviewsByModel": {
+    "claude-opus-5-5": {
+      "model": "claude-opus-5-5",
+      "timestamp": "2026-12-07T06:56:46.939Z",
+      "scoreOutOf50": 14,
+      "specificScoreOutOf10": 1,
+      "totalScoreOutOf60": 15,
+      "maxScore": 50,
+      "maxSpecificScore": 10,
+      "maxTotalScore": 60,
+      "percent": 28,
+      "totalPercent": 25,
+      "questions": [
+        {
+          "id": "lighting_contrast_shadow",
+          "factor": "Lighting & Shadow Contrast",
+          "maxScore": 5,
+          "score": 1.5,
+          "rationale": "Flat overcast light; rocks show no cast shadows; ledge face is just darker texture."
+        },
+        {
+          "id": "grounding_contact_shadows",
+          "factor": "Grounding & Contact AO",
+          "maxScore": 5,
+          "score": 0.5,
+          "rationale": "Boulders and twigs float in mid-air above the gorge and channel, clearly not resting on terrain. Severe detachment."
+        },
+        {
+          "id": "material_pbr_response",
+          "factor": "PBR Material Differentiation",
+          "maxScore": 5,
+          "score": 1,
+          "rationale": "Rocks render as glossy blue-chrome with faceted mirror reflections, not wet stone; no water surface visible at all."
+        },
+        {
+          "id": "micro_detail_texture_scale",
+          "factor": "Micro-Detail & Texture Scale",
+          "maxScore": 5,
+          "score": 2.5,
+          "rationale": "CC0 forest-floor texture gives good ground grain; rock bump is noisy and mirror-like at the wrong frequency."
+        },
+        {
+          "id": "geometry_silhouette_proportions",
+          "factor": "Geometry & Silhouette Fidelity",
+          "maxScore": 5,
+          "score": 1.5,
+          "rationale": "Rocks are lumpy icosphere blobs; the 'waterfall' ledge is a smooth extruded channel; twigs are thin black sticks."
+        },
+        {
+          "id": "anti_tiling_artifact_freedom",
+          "factor": "Anti-Tiling & Artifact Freedom",
+          "maxScore": 5,
+          "score": 1.5,
+          "rationale": "Pale smeared bands (stretched/mip-biased steep-face texture or flat water caustic) across slopes; hovering props read as artifacts."
+        },
+        {
+          "id": "atmosphere_sky_depth",
+          "factor": "Atmosphere & Aerial Depth",
+          "maxScore": 5,
+          "score": 1,
+          "rationale": "Camera looks down at the ground; no sky or depth cue; everything at same contrast."
+        },
+        {
+          "id": "color_albedo_tonemapping",
+          "factor": "Natural Albedos & Tonemapping",
+          "maxScore": 5,
+          "score": 2,
+          "rationale": "Ground browns are natural; rocks' cyan specular is unnatural; overall flat grey tonality."
+        },
+        {
+          "id": "scene_density_composition",
+          "factor": "Scene Detail Density & Transitions",
+          "maxScore": 5,
+          "score": 2,
+          "rationale": "Twigs and rocks are present but no water, foam or spray — the subject of the shot is missing."
+        },
+        {
+          "id": "photographic_plausibility",
+          "factor": "Overall Photographic Plausibility",
+          "maxScore": 5,
+          "score": 0.5,
+          "rationale": "Subject (waterfall) absent, floating chrome rocks — reads as a broken scene."
+        }
+      ],
+      "specificQuestions": [
+        {
+          "question": "Is the MPM waterfall sheet and plunge foam visible and refractive?",
+          "maxScore": 5,
+          "score": 0,
+          "answer": "No water visible in the frame at pause=2.8; the channel is dry dark soil. Either the fluid surface failed to render or the view captures before/away from the flow."
+        },
+        {
+          "question": "Do bank rocks rest on the terrain with wet-stone response?",
+          "maxScore": 5,
+          "score": 0.5,
+          "answer": "Rocks float well above the gorge (placement y not resolved against the 'fall' view terrain), and wet roughness 0.14 makes them read as chrome."
+        },
+        {
+          "question": "Does the ledge break up with rock strata/overhang?",
+          "maxScore": 5,
+          "score": 1,
+          "answer": "Ledge is a smooth sinusoidal extrusion with no strata, roots or overhang lip."
+        }
+      ],
+      "summary": "Broken shot: the waterfall fluid is not visible, bank rocks and twigs float in mid-air, and the rock shader reads as faceted chrome. Ground texture is the only photographic element.",
+      "defectsObserved": [
+        "No water / fluid surface visible in waterfall view",
+        "Boulders and twigs floating above terrain",
+        "Chrome-like rock material from low wet roughness + bump",
+        "Smeared pale bands on slopes"
+      ]
+    },
+    "gemini-4-neon": {
+      "model": "gemini-4-neon",
+      "timestamp": "2026-12-07T07:01:18.310Z",
+      "scoreOutOf50": 12,
+      "specificScoreOutOf10": 1.6,
+      "totalScoreOutOf60": 13.6,
+      "maxScore": 50,
+      "maxSpecificScore": 10,
+      "maxTotalScore": 60,
+      "percent": 24,
+      "totalPercent": 22.7,
+      "questions": [
+        {
+          "id": "lighting_contrast_shadow",
+          "factor": "Lighting & Shadow Contrast",
+          "maxScore": 5,
+          "score": 1.2,
+          "rationale": "Flat, low-contrast overcast grey illumination with no discernible ledge overhang shadow, boulder cast shadows, or specular highlight sculpting; only a faint washed-out mist streak brightens the lower gully."
+        },
+        {
+          "id": "grounding_contact_shadows",
+          "factor": "Grounding & Contact AO",
+          "maxScore": 5,
+          "score": 1,
+          "rationale": "Boulders placed along the steep earth cliff face jut out and read as pasted floating cutouts with zero contact AO or soil collar embedment; dark twigs sit stiffly atop the floor with no contact shadows."
+        },
+        {
+          "id": "material_pbr_response",
+          "factor": "PBR Material Differentiation",
+          "maxScore": 5,
+          "score": 0.8,
+          "rationale": "Severely broken PBR response: every rock and boulder displays chaotic glossy black-and-sky-blue metallic camo blotches caused by an unnormalized screen-space bump perturbation bug, while the waterfall fluid surface itself is completely absent."
+        },
+        {
+          "id": "micro_detail_texture_scale",
+          "factor": "Micro-Detail & Texture Scale",
+          "maxScore": 5,
+          "score": 1.8,
+          "rationale": "The CC0 forest-floor texture shows plausible twigs and grass litter on the flatter lower shelf, but the steep vertical cliff wall smears into smooth grey-brown clay and every rock shows coarse blotchy Worley noise rather than fine stone grain."
+        },
+        {
+          "id": "geometry_silhouette_proportions",
+          "factor": "Geometry & Silhouette Fidelity",
+          "maxScore": 5,
+          "score": 1.5,
+          "rationale": "Low-poly displaced icosahedron boulders have visibly faceted polygonal silhouettes, twigs are stiff untextured rods, the earth ledge is an overly smooth analytical ramp, and the hero waterfall fluid volume is completely missing."
+        },
+        {
+          "id": "anti_tiling_artifact_freedom",
+          "factor": "Anti-Tiling & Artifact Freedom",
+          "maxScore": 5,
+          "score": 0.7,
+          "rationale": "Catastrophic rendering defects: the entire MPM waterfall fluid surface fails to render (`coverage = 0`) because `FluidSurface.sceneZAt` ignores `reversedDepthBuffer`, leaving only a ghostly beige mist smear, while `bumpNormal` severely corrupts all rock normals."
+        },
+        {
+          "id": "atmosphere_sky_depth",
+          "factor": "Atmosphere & Aerial Depth",
+          "maxScore": 5,
+          "score": 1.5,
+          "rationale": "Tight downward camera shows no sky or depth cues, and the muted uniform grey wash conveys neither humid waterfall spray nor foreground-to-background separation."
+        },
+        {
+          "id": "color_albedo_tonemapping",
+          "factor": "Natural Albedos & Tonemapping",
+          "maxScore": 5,
+          "score": 1.8,
+          "rationale": "Forest-floor earth hues are muted and plausible, but chaotic black-and-cyan specular camo on all boulders and the muddy beige mist streak destroy tonal cohesion."
+        },
+        {
+          "id": "scene_density_composition",
+          "factor": "Scene Detail Density & Transitions",
+          "maxScore": 5,
+          "score": 1.2,
+          "rationale": "With the hero plunging waterfall stream, whitewater streaks, and plunge pool water completely missing, the frame reads as a broken empty dirt bank dotted with glitched floating stones and sparse sticks."
+        },
+        {
+          "id": "photographic_plausibility",
+          "factor": "Overall Photographic Plausibility",
+          "maxScore": 5,
+          "score": 0.5,
+          "rationale": "Unmistakably broken CG render: the namesake MPM waterfall is invisible due to reversed-depth culling and every rock displays severe normal-mapping artifacts."
+        }
+      ],
+      "specificQuestions": [
+        {
+          "question": "Is the plunging MPM fluid waterfall sheet visible with cohesive screen-space refraction, aerated whitewater streaks, and a splashy plunge pool?",
+          "maxScore": 5,
+          "score": 0.2,
+          "answer": "No—the bulk MPM water surface is completely invisible (only a tiny pale sliver at the notch and a blurry beige mist smear in the gully), because `FluidSurface.sceneZAt` fails to decode `reversedDepthBuffer` depth, causing every water pixel to fail the scene-depth occlusion test."
+        },
+        {
+          "question": "Do the wet boulders flanking the cliff lip and plunge pool exhibit physically plausible wet stone roughness, moss, and grounded rock-to-soil contact?",
+          "maxScore": 5,
+          "score": 0.6,
+          "answer": "No—an unnormalized `bumpNormal(..., 0.14)` height scale scrambles rock normals into glossy black-and-sky camo blotches, and boulders placed along the vertical `lip(x)` face appear perched/floating with zero contact AO."
+        },
+        {
+          "question": "Does the 0.6 m earth waterfall ledge look like eroded natural riverbank strata rather than a smooth heightfield ramp?",
+          "maxScore": 5,
+          "score": 1.6,
+          "answer": "No—the vertical cliff face reads as a smooth analytical grey-brown clay wall with blurred triplanar texture, lacking eroded rock ledges, undercut overhang shadows, wet seepage streaks, or mossy roots."
+        }
+      ],
+      "summary": "This shot is critically broken: the hero MPM waterfall fluid surface is completely culled/invisible due to a `reversedDepthBuffer` mismatch in `FluidSurface.sceneZAt`, leaving only a faint beige mist smear, and every boulder/pebble suffers severe normal-map corruption from an unnormalized `bumpNormal` scale (`0.14`) that turns wet rocks into glossy black-and-sky camo blobs perched awkwardly on a smooth grey clay ledge.",
+      "defectsObserved": [
+        "Hero MPM waterfall fluid sheet, stream, and plunge pool are completely missing/invisible due to reversedDepthBuffer not being handled in FluidSurface.sceneZAt.",
+        "Every rock and boulder renders as a glossy black/grey/blue camouflaged artifact due to unnormalized Mikkelsen bumpNormal height scale (0.14 on 5–15 cm rocks).",
+        "Boulders placed along the steep vertical lip(x) face appear pasted/floating with zero contact AO or soil embedding.",
+        "Smooth smeared grey-brown cliff wall with no eroded strata, undercut shadow, or wet cliff-face darkening.",
+        "Sparse, stiff toothpick-like 3D twigs with no bark detail or grounding shadows."
+      ]
+    }
+  },
+  "suggestions": [
+    {
+      "id": "sugg-particles-8ee4661cf5",
+      "shotId": "particles/fg-mpm-water-waterfall",
+      "title": "Snap bank props to terrain height in the active view and assert grounding",
+      "category": "physics",
+      "targetFiles": [
+        "example/particles/shared/mpm-water-scene.ts"
+      ],
+      "description": "bankProps placements (pushRock with lip(x)+dz) are not resolved against the actual ground heightfield, so rocks/twigs hover over the gorge.",
+      "codebaseChange": "In bankProps, compute y from the same ground height function used to build the terrain mesh (sample at x,z) minus Placement.sink, and orient by groundNormal(x,z); drop any placement whose x,z falls over the plunge gap (inPool/inStream) instead of leaving it at lip height. Add a test that every prop instance y lies within ±sink of ground(x,z).",
+      "expectedBenefit": 9,
+      "effort": 2,
+      "proposedByModels": [
+        "claude-opus-5-5"
+      ],
+      "firstSeenRound": "round-002",
+      "lastSeenRound": "round-002",
+      "lastUpdated": "2026-12-07T06:56:46.939Z",
+      "seenCount": 1,
+      "status": "open",
+      "rank": 14,
+      "fileGroup": "group-07-particles-e02e65",
+      "mergedIntoId": null,
+      "implementedInCommit": null,
+      "implementedInRound": null
+    },
+    {
+      "id": "sugg-particles-f11e11ed4b",
+      "shotId": "particles/fg-mpm-water-waterfall",
+      "title": "Fix rock wet-shading: raise wet roughness floor and lower bump frequency",
+      "category": "material",
+      "targetFiles": [
+        "example/particles/shared/mpm-water-scene.ts"
+      ],
+      "description": "rockMat roughness drops to 0.14 when wet and bumpNormal(n2/cell, 0.14) at 22x/9.5x frequency produces a faceted mirror look.",
+      "codebaseChange": "Change roughnessNode wet branch to mix(0.32, 0.55, moss); reduce bumpNormal strength to 0.06 and replace n2 (p*22) with p*8 fractal noise; ensure environment reflection is tinted by stone albedo (darken wet albedo to 0.6 not 0.46) so specular doesn't read cyan.",
+      "expectedBenefit": 7,
+      "effort": 1,
+      "proposedByModels": [
+        "claude-opus-5-5"
+      ],
+      "firstSeenRound": "round-002",
+      "lastSeenRound": "round-002",
+      "lastUpdated": "2026-12-07T06:56:46.939Z",
+      "seenCount": 1,
+      "status": "open",
+      "rank": 161,
+      "fileGroup": null,
+      "mergedIntoId": null,
+      "implementedInCommit": null,
+      "implementedInRound": null
+    },
+    {
+      "id": "sugg-particles-366780e6bd",
+      "shotId": "particles/fg-mpm-water-waterfall",
+      "title": "Guarantee the waterfall fluid surface renders in view=fall captures",
+      "category": "other",
+      "targetFiles": [
+        "example/particles/shared/mpm-water-scene.ts",
+        "packages/particles/src/fluid-surface.ts"
+      ],
+      "description": "At pause=2.8 the shot shows no water: either MPM unsupported fallback path doesn't render the sheet or the flow has not reached the ledge.",
+      "codebaseChange": "Prefill the waterfall feed so the sheet is established before t=0 (run N warm-up steps in the shot hook), and when mpm.supported is false render a fallback animated sheet mesh with fluid-surface refraction so the subject is never missing; log a capture warning if fluid particle count in frustum is 0.",
+      "expectedBenefit": 9,
+      "effort": 3,
+      "proposedByModels": [
+        "claude-opus-5-5"
+      ],
+      "firstSeenRound": "round-002",
+      "lastSeenRound": "round-002",
+      "lastUpdated": "2026-12-07T06:56:46.939Z",
+      "seenCount": 1,
+      "status": "open",
+      "rank": 16,
+      "fileGroup": null,
+      "mergedIntoId": null,
+      "implementedInCommit": null,
+      "implementedInRound": null
+    },
+    {
+      "id": "sugg-particles-c5536cd10b",
+      "shotId": "particles/fg-mpm-water-waterfall",
+      "title": "Handle reversedDepthBuffer in FluidSurface.sceneZAt so MPM water composites properly",
+      "category": "shader",
+      "targetFiles": [
+        "packages/particles/src/fluid-surface.ts"
+      ],
+      "description": "In WebGPU (`mpm-water.ts` sets `reversedDepthBuffer: hasWebGPU`), `FluidSurface.compositeMaterial`'s `sceneZAt` passes reversed hardware depth directly into `perspectiveDepthToViewZ`, producing `sceneZ ≈ cameraNear (0.03 m)` everywhere and culling 100% of the water surface (`coverage = 0`) while breaking refraction and mist occlusion.",
+      "codebaseChange": "In `packages/particles/src/fluid-surface.ts` (`compositeMaterial`, lines 815-822), update `sceneZAt` to mirror `particleMesh`'s reversed-depth handling: when `builder.renderer?.reversedDepthBuffer` is true, convert reversed depth using `perspectiveDepthToViewZ(float(1).sub(d), cameraNear, cameraFar)` (or Three's `reversedPerspectiveDepthToViewZ` / `orthographicDepthToViewZ(float(1).sub(d), ...)` for ortho, guarding `d <= 1e-6` as `cameraFar`), and verify float `DepthTexture` sampling under WebGPU reversed depth.",
+      "expectedBenefit": 10,
+      "effort": 1,
+      "proposedByModels": [
+        "gemini-4-neon"
+      ],
+      "firstSeenRound": "round-002",
+      "lastSeenRound": "round-002",
+      "lastUpdated": "2026-12-07T07:01:18.310Z",
+      "seenCount": 1,
+      "status": "open",
+      "rank": 4,
+      "fileGroup": "group-02-particles-d8e334",
+      "mergedIntoId": null,
+      "implementedInCommit": null,
+      "implementedInRound": null
+    },
+    {
+      "id": "sugg-particles-2b444bbeac",
+      "shotId": "particles/fg-mpm-water-waterfall",
+      "title": "Fix unnormalized bumpNormal scale on bank rocks and embed lip boulders properly",
+      "category": "material",
+      "targetFiles": [
+        "example/particles/shared/mpm-water-scene.ts"
+      ],
+      "description": "Passing dimensionless `[0..1]` noise with `strength = 0.14` into Mikkelsen's `bumpNormal` produces 14 cm height perturbations on 5–15 cm rocks, inverting normals into glossy black-and-sky camo patches; boulders along `lip(x)` also jut out of the vertical cliff wall.",
+      "codebaseChange": "In `example/particles/shared/mpm-water-scene.ts`, fix `bumpNormal` (lines 664-675) to normalize the gradient against metric world-space height (e.g., use metric bump amplitude `0.0025–0.004` m or scale `dh` by `sqrt(abs(det))` clamped to prevent normal inversion) and clamp minimum wet rock roughness to `0.24–0.32` in `rockMat` (line 775); increase icosahedron detail to `3` with sharper angular rock planes, increase `sink` to `r * 0.45`, and push lip-flanking boulders back onto the upper shoulder (`dz <= -0.09`) or lower plunge-pool toe with darkened ground contact AO.",
+      "expectedBenefit": 9,
+      "effort": 2,
+      "proposedByModels": [
+        "gemini-4-neon"
+      ],
+      "firstSeenRound": "round-002",
+      "lastSeenRound": "round-002",
+      "lastUpdated": "2026-12-07T07:01:18.310Z",
+      "seenCount": 1,
+      "status": "open",
+      "rank": 15,
+      "fileGroup": "group-07-particles-e02e65",
+      "mergedIntoId": null,
+      "implementedInCommit": null,
+      "implementedInRound": null
+    },
+    {
+      "id": "sugg-particles-2c5a510b2e",
+      "shotId": "particles/fg-mpm-water-waterfall",
+      "title": "Enrich waterfall cliff-face strata, wet seepage darkening, and directional shadow contrast",
+      "category": "scene-detail",
+      "targetFiles": [
+        "example/particles/shared/mpm-water-scene.ts",
+        "example/particles/vanilla/mpm-water.ts"
+      ],
+      "description": "The steep earth bank looks like a smooth blurred grey clay ramp with flat lighting and stiff floating twigs.",
+      "codebaseChange": "In `example/particles/shared/mpm-water-scene.ts`, add horizontal soil/rock stratification noise and strong triplanar normal relief (metric-scaled) on `steep` faces in `groundMaterial`, darken and gloss the cliff face behind the waterfall splash zone, seat twigs flush (`sink: 0.006` instead of `-0.004`) with curved/forked geometry, and lower sun elevation in `mpm-water.ts` (~32–38° with higher sun-to-ambient contrast) so the ledge and framing boulders cast real shadows across the gully.",
+      "expectedBenefit": 7,
+      "effort": 3,
+      "proposedByModels": [
+        "gemini-4-neon"
+      ],
+      "firstSeenRound": "round-002",
+      "lastSeenRound": "round-002",
+      "lastUpdated": "2026-12-07T07:01:18.310Z",
+      "seenCount": 1,
+      "status": "open",
+      "rank": 162,
+      "fileGroup": null,
+      "mergedIntoId": null,
+      "implementedInCommit": null,
+      "implementedInRound": null
+    }
+  ]
+}

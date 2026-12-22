@@ -1,0 +1,235 @@
+{
+  "shotId": "grass/fg-meadow-closeup",
+  "pkg": "grass",
+  "scene": "grass/vanilla/index.html",
+  "url": "grass/vanilla/index.html",
+  "kind": "foreground",
+  "subject": "Ground-level macro view of grass blade translucency, humus thatch soil, and path shoulder",
+  "sourceFiles": [
+    "packages/grass/src/grass.ts",
+    "packages/grass/src/corn.ts",
+    "packages/grass/src/materials.ts",
+    "example/grass/vanilla/vanilla.ts",
+    "example/grass/vanilla/corn.ts",
+    "example/shared/shared.ts"
+  ],
+  "roundId": "round-001",
+  "timestamp": "2026-12-07T05:25:28.750Z",
+  "reviewTimestamp": "2026-12-07T05-25-28-754Z",
+  "photo": "review-2026-12-07T05-25-28-754Z-photo.jpg",
+  "averageScoreOutOf50": 22.3,
+  "reviewsByModel": {
+    "gemini-4-neon": {
+      "model": "gemini-4-neon",
+      "timestamp": "2026-12-07T05:25:28.750Z",
+      "scoreOutOf50": 22.3,
+      "maxScore": 50,
+      "percent": 44.6,
+      "questions": [
+        {
+          "id": "lighting_contrast_shadow",
+          "factor": "Lighting & Shadow Contrast",
+          "maxScore": 5,
+          "score": 2.5,
+          "rationale": "Directional sun lighting separates sunlit curved blades from shaded undersides, but at 0.65 m ground-level macro distance there are virtually no blade-on-blade or blade-on-soil cast shadows (shadow map texels are ~10.7 cm across). Meanwhile, aoNode = 0.26 plunges the open soil between blades into overly dark shadow, and backlit translucency barely triggers at this sun-to-camera angle."
+        },
+        {
+          "id": "grounding_contact_shadows",
+          "factor": "Grounding & Contact AO",
+          "maxScore": 5,
+          "score": 2,
+          "rationale": "Because vanilla.ts lifts the terrain patch by +0.08 m while Grass places blades at raw height(wx, wz), the bottom 8 cm of every foreground blade is buried below the mesh, making thick green blades look poked cleanly into flat dark mud with zero basal sheaths, root crowns, or matted thatch bridging them to the ground. The left sphere on the path lacks a crisp contact shadow or AO skirt."
+        },
+        {
+          "id": "material_pbr_response",
+          "factor": "PBR Material Differentiation",
+          "maxScore": 5,
+          "score": 2.5,
+          "rationale": "Close-up blades exhibit believable waxy longitudinal vein roughness modulation and controlled specular sheen across bent arches. However, the ground soil under coverage = 1 reads as smooth matte chocolate clay with minimal grit speculars or dry-litter differentiation, the white sphere looks like smooth uniform plastic, and grass blades look overly opaque due to narrow backlit translucency."
+        },
+        {
+          "id": "micro_detail_texture_scale",
+          "factor": "Micro-Detail & Texture Scale",
+          "maxScore": 5,
+          "score": 2,
+          "rationale": "At macro close-up scale, kentuckyBluegrass bladeWidth (0.038 m) is nearly 4 cm wide—reading like giant rubber straps or leek leaves rather than fine meadow grass. Beneath them, the humus soil looks blurry and smooth because meadowHeight in createGroundMaterial omits nMicro (9.0/m) and fine thatch fibers while aoNode (0.26) crushes micro-relief contrast; the dirt path gravel also appears soft rather than crisply granular."
+        },
+        {
+          "id": "geometry_silhouette_proportions",
+          "factor": "Geometry & Silhouette Fidelity",
+          "maxScore": 5,
+          "score": 2.3,
+          "rationale": "The overarching wind sweep and tapered blade tips frame the path and distant trees nicely. Up close, however, several bent foreground blades show visible 5-segment polygonal kinks, uniform wide ribbon proportions, zero secondary basal shoots or seed heads, and wide empty gaps between stalks instead of a dense multi-layered turf canopy."
+        },
+        {
+          "id": "anti_tiling_artifact_freedom",
+          "factor": "Anti-Tiling & Artifact Freedom",
+          "maxScore": 5,
+          "score": 1.7,
+          "rationale": "The upper sky suffers from the same glaring rectangular 3D-voxel cloud artifacts with hard straight borders and dithered stippling. In the foreground, close curved blades display thin aliased hairline seams along the folded V-trough midrib and non-MSAA silhouette edges, alongside faint horizontal powerline dots near the left horizon."
+        },
+        {
+          "id": "atmosphere_sky_depth",
+          "factor": "Atmosphere & Aerial Depth",
+          "maxScore": 5,
+          "score": 2.4,
+          "rationale": "Clean sky-to-horizon scattering gradient and aerial haze over the midground oaks establish pleasant low-angle depth, but the boxy voxel clouds occupy a large band of the upper frame and immediately break atmospheric realism."
+        },
+        {
+          "id": "color_albedo_tonemapping",
+          "factor": "Natural Albedos & Tonemapping",
+          "maxScore": 5,
+          "score": 2.8,
+          "rationale": "Grass greens and sunlit yellow-tan straw blades sit comfortably within ACES filmic range without neon saturation or clipped highlights. However, the ground soil is far too dark relative to the sunlit grass, and the binary ~12% dryBlade switch produces uniform mustard strips rather than natural tip-down browning and chlorophyll mottling."
+        },
+        {
+          "id": "scene_density_composition",
+          "factor": "Scene Detail Density & Transitions",
+          "maxScore": 5,
+          "score": 2,
+          "rationale": "Low-angle framing looking across the blades toward the dirt path and trees is compositionally inviting, but macro inspection exposes severe sparsity: wide patches of empty brown mud between individual stalks, no matted dead-grass thatch, no clover/moss/wildflowers, and no pebbles or organic debris along the path shoulder."
+        },
+        {
+          "id": "photographic_plausibility",
+          "factor": "Overall Photographic Plausibility",
+          "maxScore": 5,
+          "score": 2.1,
+          "rationale": "Reads clearly as a synthetic realtime WebGL scene at macro range due to oversized 3.8 cm strap-like blades emerging out of smooth dark-chocolate mud, visible 5-segment bend creases, a plastic white ball on a soft path, and blocky cuboid clouds overhead."
+        }
+      ],
+      "specificQuestions": [
+        {
+          "question": "How convincing are the close-up grass blade dimensions, bending curvature, and cross-section shading at 0.65 m camera height?",
+          "score": 2.1,
+          "answer": "Blade proportions are too coarse for meadow grass (bladeWidth 0.038 m reads like 4 cm green straps), 5-segment bends show visible straight-line kinks on arched foreground blades, and the folded midrib trough shows thin hairline aliasing artifacts along sharp creases."
+        },
+        {
+          "question": "Does the humus thatch soil and path shoulder sustain photographic micro-detail in macro view?",
+          "score": 1.9,
+          "answer": "No: the +0.08 m terrain patch lift buries blade bases, meadowHeight omits nMicro and anisotropic thatch fibers, and aoNode 0.26 crushes warmSoil into smooth dark mud, while the path shoulder lacks protruding gravel chips, ruts, or encroaching weed/clover tufts."
+        },
+        {
+          "question": "How physically plausible is the grass blade translucency and dry straw variation in this shot?",
+          "score": 2.4,
+          "answer": "Backlit translucency in material.ts peaks sharply along -sunDir and contributes little subsurface glow at this side/front-lit angle, leaving blades slightly waxy-opaque, while dryBlade creates a sudden binary ~12% mustard straw swap rather than organic tip-down senescence."
+        }
+      ],
+      "summary": "The low-angle macro framing highlights strong wind sweep and clean ACES color harmony, but exposes major close-range weaknesses: 3.8 cm wide blades spaced over smooth dark-chocolate mud (with bases buried 8 cm by terrain lift), 5-segment bend kinks and midrib hairline aliasing, weak cross-lit subsurface translucency, ungrounded plastic spheres on a soft path shoulder, and blocky voxel clouds overhead.",
+      "defectsObserved": [
+        "Foreground grass blades are 0.038 m wide (oversized ribbon strips) and spaced sparsely over bare smooth dark-brown mud with buried bases (+0.08 m patch lift).",
+        "Arched foreground blades show segmented polygonal bend kinks (segments: 5) and thin diagonal hairline aliasing artifacts along the folded midrib/edges.",
+        "Humus soil under grass lacks visible matted thatch fibers, root crowns, or sub-decimeter bump relief because meadowHeight omits nMicro and aoNode (0.26) crushes contrast.",
+        "Dry straw blades switch uniformly via binary dryMask rather than natural tip-down browning, and cross-lit blades show muted chlorophyll translucency.",
+        "Upper sky shows severe rectangular 3D-voxel cloud blocks, and the white sphere on the dirt path lacks contact AO and crisp shoulder pebble/rut micro-detail."
+      ]
+    }
+  },
+  "suggestions": [
+    {
+      "id": "sugg-grass-cdfec57ab0",
+      "shotId": "grass/fg-meadow-closeup",
+      "title": "Refine macro blade width, segment smoothness, and multi-tiller ground-cover density",
+      "category": "geometry",
+      "targetFiles": [
+        "packages/grass/src/grass-geometry.ts",
+        "packages/grass/src/grass-settings.ts",
+        "packages/grass/src/material.ts",
+        "packages/grass/src/presets.ts"
+      ],
+      "description": "At 0.65 m ground-level view, 0.038 m wide blades with 5 segments read as coarse kinked green straps separated by wide gaps of bare mud, with subtle aliasing lines along the sharp midrib fold.",
+      "codebaseChange": "In packages/grass/src/presets.ts (kentuckyBluegrass), narrow bladeWidth from 0.038 to 0.012-0.015 m and increase density (or render 2-3 staggered tillers per clump instance with heightVariation 0.65 and short understory shoots). In packages/grass/src/grass-settings.ts, bump LOD 0 segments from 5 to 8 for smooth foreground arches. In packages/grass/src/material.ts, soften midrib fold depth (-0.18 -> -0.10) and smooth bladeNormal curvature to remove midrib hairline aliasing.",
+      "expectedBenefit": 9,
+      "effort": 3,
+      "proposedByModels": [
+        "gemini-4-neon"
+      ],
+      "firstSeenRound": "round-001",
+      "lastSeenRound": "round-001",
+      "lastUpdated": "2026-12-07T05:25:28.750Z",
+      "seenCount": 1,
+      "status": "open",
+      "rank": 75,
+      "fileGroup": null,
+      "implementedInCommit": null,
+      "mergedIntoId": null
+    },
+    {
+      "id": "sugg-grass-3154d26ed1",
+      "shotId": "grass/fg-meadow-closeup",
+      "title": "Add anisotropic matted thatch micro-relief and unbury blade bases on patch terrain",
+      "category": "material",
+      "targetFiles": [
+        "example/grass/vanilla/vanilla.ts",
+        "example/shared/shared.ts"
+      ],
+      "description": "Between blades, the ground reads as smooth dark chocolate clay because blade bases are buried 8 cm under the lifted patch mesh, meadowHeight omits nMicro, and aoNode 0.26 crushes soil texture.",
+      "codebaseChange": "In example/shared/shared.ts (createGroundMaterial), add multi-angle stretched straw/thatch fiber noise (p.mul(14) and p.mul(28) gated by resolved(0.05)) plus nMicro and soil crumb Worley noise into both warmSoil albedo and meadowHeight for perturbNormal, and raise aoNode floor from 0.26 to 0.48-0.65 modulated by soil crevices. In example/grass/vanilla/vanilla.ts, lower createGlobePatchGeometry lift from 0.08 to 0.005-0.01 (and match Grass terrain height) so blade root collars visibly emerge from the thatch.",
+      "expectedBenefit": 8,
+      "effort": 2,
+      "proposedByModels": [
+        "gemini-4-neon"
+      ],
+      "firstSeenRound": "round-001",
+      "lastSeenRound": "round-001",
+      "lastUpdated": "2026-12-07T05:25:28.750Z",
+      "seenCount": 1,
+      "status": "open",
+      "rank": 165,
+      "fileGroup": null,
+      "implementedInCommit": null,
+      "mergedIntoId": null
+    },
+    {
+      "id": "sugg-grass-a32de78398",
+      "shotId": "grass/fg-meadow-closeup",
+      "title": "Upgrade blade subsurface wrap-scatter and progressive tip-down senescence shading",
+      "category": "shader",
+      "targetFiles": [
+        "packages/grass/src/material.ts"
+      ],
+      "description": "Cross-lit foreground blades look slightly waxy-opaque with sudden binary straw-colored blades rather than warm chlorophyll translucency and organic weathered tips.",
+      "codebaseChange": "In packages/grass/src/material.ts, broaden translucency's forward/wrap scatter curve using midrib thickness attenuation (1 - midribGlow * 0.35) and root-to-tip gradient so sunlight softly illuminates thin blade margins even outside narrow -sunDir alignment (modulating by blade height/shadow rather than flat emissive). Replace binary dryBlade with progressive tip senescence (smoothstep on tipT + seed variation) and subtle mottled olive/ochre variation along t.",
+      "expectedBenefit": 7,
+      "effort": 3,
+      "proposedByModels": [
+        "gemini-4-neon"
+      ],
+      "firstSeenRound": "round-001",
+      "lastSeenRound": "round-001",
+      "lastUpdated": "2026-12-07T05:25:28.750Z",
+      "seenCount": 1,
+      "status": "open",
+      "rank": 231,
+      "fileGroup": null,
+      "implementedInCommit": null,
+      "mergedIntoId": null
+    },
+    {
+      "id": "sugg-grass-fcb8796e61",
+      "shotId": "grass/fg-meadow-closeup",
+      "title": "Fix volumetric cloud voxelization and enrich path shoulder pebbles and contact AO",
+      "category": "shader",
+      "targetFiles": [
+        "example/shared/shared.ts",
+        "packages/sky/src/clouds.ts"
+      ],
+      "description": "Blocky cuboid clouds dominate the upper sky, while the path shoulder and ball contact zone look overly smooth and synthetic.",
+      "codebaseChange": "In packages/sky/src/clouds.ts, resolve WebGL2 3D texture filtering on createCloudNoiseTexture and add domain-warped FBM / softer density transition in cloudColorNode (lowDeck) so 64^3 volume cells do not produce rectangular cubes. In example/shared/shared.ts (createGroundMaterial), extend exposed gravel chips (pebblesFine/pebblesCoarse) and wheel-rut normal relief into the shoulder transition zone (coverage 0.02..0.45) and add high-resolution soil grit normal perturbation.",
+      "expectedBenefit": 8,
+      "effort": 3,
+      "proposedByModels": [
+        "gemini-4-neon"
+      ],
+      "firstSeenRound": "round-001",
+      "lastSeenRound": "round-001",
+      "lastUpdated": "2026-12-07T07:20:46.930Z",
+      "seenCount": 1,
+      "status": "done",
+      "rank": 192,
+      "fileGroup": null,
+      "implementedInCommit": null,
+      "mergedIntoId": null,
+      "implementedInRound": "round-002"
+    }
+  ]
+}

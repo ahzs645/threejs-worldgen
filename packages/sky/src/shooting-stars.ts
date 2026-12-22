@@ -29,7 +29,7 @@ import {
   varying,
   vec4
 } from 'three/tsl'
-import { farDomePosition } from './atmosphere.ts'
+import { FarDomeMaterial } from './atmosphere.ts'
 import { defaultSkyState, type SkyState } from './observer.ts'
 import { DEG, clamp, hash3, hexToLinear, mulberry32, seedOf, type Vec3 } from './util.ts'
 
@@ -249,12 +249,11 @@ export class ShootingStars {
     const dir = normalize(mix(tail, head, s))
     const side = normalize(cross(dir, head.sub(tail)))
     const halfWidth = params.y.mul(DEG).mul(s.mul(0.75).add(0.25))
-    const material = new NodeMaterial()
+    const material = new FarDomeMaterial(dir.add(side.mul(positionLocal.y.mul(2)).mul(halfWidth)))
     material.transparent = true
     material.blending = AdditiveBlending
     material.depthWrite = false
     material.fog = false
-    material.vertexNode = farDomePosition(dir.add(side.mul(positionLocal.y.mul(2)).mul(halfWidth)))
     const vIntensity = varying(params.x)
     const across = float(1).sub(positionLocal.y.abs().mul(2))
     const glow = pow(max(s, 0), 2.2)

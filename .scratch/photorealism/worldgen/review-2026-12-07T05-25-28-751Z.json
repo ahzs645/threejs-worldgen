@@ -1,0 +1,235 @@
+{
+  "shotId": "worldgen/env-world-forest",
+  "pkg": "worldgen",
+  "scene": "world.html",
+  "url": "world.html",
+  "kind": "environment",
+  "subject": "Combined world woodland vista showing biome trees, meadow undergrowth, birds, sky, and weather",
+  "sourceFiles": [
+    "packages/worldgen/src/index.ts",
+    "packages/worldgen/src/blender.ts",
+    "example/worldgen/vanilla/world.ts",
+    "example/worldgen/vanilla/gallery.ts",
+    "example/shared/demo-world.ts"
+  ],
+  "roundId": "round-001",
+  "timestamp": "2026-12-07T05:25:28.750Z",
+  "reviewTimestamp": "2026-12-07T05-25-28-751Z",
+  "photo": "review-2026-12-07T05-25-28-751Z-photo.jpg",
+  "averageScoreOutOf50": 21.3,
+  "reviewsByModel": {
+    "gemini-4-neon": {
+      "model": "gemini-4-neon",
+      "timestamp": "2026-12-07T05:25:28.750Z",
+      "scoreOutOf50": 21.3,
+      "maxScore": 50,
+      "percent": 42.6,
+      "questions": [
+        {
+          "id": "lighting_contrast_shadow",
+          "factor": "Lighting & Shadow Contrast",
+          "maxScore": 5,
+          "score": 2.3,
+          "rationale": "Directional sunlight establishes shadow direction across the midground oaks, yet upper-right sunlit oak foliage blows out into chalky white-grey patches while cast shadows on bare mud appear uniformly hard-edged and overly dark, and bright rain streaks appear concurrently with strong sunlight."
+        },
+        {
+          "id": "grounding_contact_shadows",
+          "factor": "Grounding & Contact AO",
+          "maxScore": 5,
+          "score": 2.2,
+          "rationale": "Tree trunks intersect the ground plane without visible floating gaps, but trunk bases lack root-collar contact AO, fallen leaves, or disturbed turf, and sparse ferns scattered onto bare brown mud beyond the grass cutoff look pasted onto a smooth surface without contact shadows."
+        },
+        {
+          "id": "material_pbr_response",
+          "factor": "PBR Material Differentiation",
+          "maxScore": 5,
+          "score": 2.1,
+          "rationale": "Foreground grass blades show credible shading variation, but sunlit oak leaves desaturate to chalky matte-white instead of rich waxy chlorophyll green with warm backlit translucency, oak bark shows harsh high-contrast dark stipple noise, and bare soil beyond the grass reads like flat matte clay."
+        },
+        {
+          "id": "micro_detail_texture_scale",
+          "factor": "Micro-Detail & Texture Scale",
+          "maxScore": 5,
+          "score": 1.8,
+          "rationale": "Near-camera grass has good blade scale, but the underlying terrain lacks fine soil grit, leaf litter, twigs, or pebbles; past the grass radius the ground degrades into smooth untextured brown mud, and the left background ridge has zero rock or micro-surface relief."
+        },
+        {
+          "id": "geometry_silhouette_proportions",
+          "factor": "Geometry & Silhouette Fidelity",
+          "maxScore": 5,
+          "score": 2.4,
+          "rationale": "Space-colonized oak trunks and primary scaffold limbs show believable branching proportions, yet setting variants: 1 in createSurfaceRuntime makes neighboring oaks look cloned, leaf cards cluster in boxy planar clumps with aliased dark twigs, and the far left hill is an overly smooth low-frequency mound."
+        },
+        {
+          "id": "anti_tiling_artifact_freedom",
+          "factor": "Anti-Tiling & Artifact Freedom",
+          "maxScore": 5,
+          "score": 2,
+          "rationale": "Two distracting artifacts stand out: a stark spatial boundary where Grass (maxDistance: 85 on WebGL) terminates against bare brown mud while ferns continue beyond it, and faint diagonal 1px white Precipitation rain streaks slicing across dry sunlit foliage like screen scratches."
+        },
+        {
+          "id": "atmosphere_sky_depth",
+          "factor": "Atmosphere & Aerial Depth",
+          "maxScore": 5,
+          "score": 2.4,
+          "rationale": "Linear fog provides basic separation between the midground trees and the grey-blue background hill, but the sky reads flat with only a single isolated blurry white cloud puff in the center gap and no distant ridgeline forest silhouettes or layered aerial mist."
+        },
+        {
+          "id": "color_albedo_tonemapping",
+          "factor": "Natural Albedos & Tonemapping",
+          "maxScore": 5,
+          "score": 2.2,
+          "rationale": "Shaded grass and interior canopy greens avoid neon saturation, but sunlit oak canopies wash out to pale grey-white under AgXToneMapping combined with sunIntensity: 3.6 and front-lit SSS emissive glow, while exposed soil stays a flat muddy brown."
+        },
+        {
+          "id": "scene_density_composition",
+          "factor": "Scene Detail Density & Transitions",
+          "maxScore": 5,
+          "score": 1.9,
+          "rationale": "Composition is sparse beyond the foreground grass strip and ~10 evenly spaced oaks: beech is missing from VEGETATION_SPECIES despite being in biomes.ts deciduousForest, shrubs, boulders, fallen logs, and leaf litter are absent, and birds register only as ~2px specks in the upper-right sky."
+        },
+        {
+          "id": "photographic_plausibility",
+          "factor": "Overall Photographic Plausibility",
+          "maxScore": 5,
+          "score": 2,
+          "rationale": "Reads unmistakably as a procedural WebGL demo rather than a real woodland photograph due to the abrupt grass cutoff exposing bare smooth brown mud, bleached sunlit oak crowns, clonal single-variant trees, stray 1px white rain lines, and featureless distant ridge."
+        }
+      ],
+      "specificQuestions": [
+        {
+          "question": "How smoothly does the near-camera grass meadow transition into the midground forest floor?",
+          "score": 1.5,
+          "answer": "Poorly: Grass stops abruptly at 85 m (WebGL maxDistance in example/worldgen/vanilla/world.ts) along a visible horizon band, exposing flat featureless brown dirt while scattered fern instances persist beyond the grass boundary."
+        },
+        {
+          "question": "Do sunlit oak canopies retain realistic chlorophyll color and subsurface translucency without highlight chalkiness?",
+          "score": 1.8,
+          "answer": "No: upper-right sunlit oak foliage washes out to chalky white-grey because createLeafMaterial adds front-weighted wrap SSS emissive scaled by sunIntensity 3.6 on upward-biased macro normals, desaturating greens under AgXToneMapping."
+        },
+        {
+          "question": "Are precipitation streaks and bird flocks integrated believably with scene lighting and camera distance?",
+          "score": 1.5,
+          "answer": "No: Precipitation renders thin 1px white diagonal lines over a sunlit scene, and Fauna birds appear only as tiny 2px dots in the upper-right sky."
+        }
+      ],
+      "summary": "Score 21.3/50. The woodland vista establishes basic directional lighting, space-colonized oak skeletons, and pleasant near-field grass blades, but photorealism breaks down sharply across four areas: (1) sunlit upper oak canopies bleach to chalky white-grey under AgX due to unattenuated wrap SSS and sky specular on macro normals, (2) WebGL grass cuts off abruptly at 85 m onto totally smooth, untextured brown terrain while ferns float over bare mud, (3) faint 1px diagonal rain streaks cut across bright sunlit foliage, and (4) single-variant oaks (`variants: 1`), missing forest undergrowth/rocks/leaf-litter, and a featureless clay background ridge make the scene feel visibly synthetic.",
+      "defectsObserved": [
+        "Upper-right sunlit oak canopy clusters wash out into bleached chalky grey-white patches",
+        "Abrupt grass cutoff at ~85 m exposes smooth untextured brown terrain while scattered ferns continue on bare dirt",
+        "Faint 1px diagonal white rain streak lines cut across dry sunlit foliage",
+        "Single tree variant (`variants: 1`) causes repeating oak crown/trunk silhouettes across the midground",
+        "High-contrast dark stippled bark noise on foreground oak trunks with no root-collar contact AO or fallen leaf litter",
+        "Distant left mountain ridge is completely smooth and bare without treeline silhouettes, rock strata, or multi-layered clouds",
+        "Aerial birds appear only as ~2px specks in the upper-right sky"
+      ]
+    }
+  },
+  "suggestions": [
+    {
+      "id": "sugg-worldgen-14d50cc9d0",
+      "shotId": "worldgen/env-world-forest",
+      "title": "Eliminate chalky sunlit leaf washout in createLeafMaterial",
+      "category": "shader",
+      "targetFiles": [
+        "packages/trees/src/leaves.ts",
+        "packages/trees/src/materials.ts"
+      ],
+      "description": "Sunlit upper oak canopy leaves bleach to pale grey-white under AgXToneMapping because createLeafMaterial adds strong wrap SSS emissive scaled by raw u.sunColor (3.6 intensity) on front-lit faces alongside smooth upward-biased macro normals and glossy cuticle specular.",
+      "codebaseChange": "In packages/trees/src/materials.ts createLeafMaterial, compress u.sunColor with sunLin / (1 + sunLin) before multiplying sssTint, gate m.emissiveNode primarily on backlit view alignment (back) rather than front-facing wrap (reduce wrap coefficient from 0.22 to 0.05 and attenuate by 1 - max(dot(normalWorldGeometry, u.sunDirection), 0)), raise leafRough floor from 0.38 to 0.56, and reduce specularIntensity to 0.35. In packages/trees/src/leaves.ts, cap ao at 0.94 and lower wMacro weight so individual leaf cards keep rich micro-occlusion.",
+      "expectedBenefit": 8,
+      "effort": 2,
+      "proposedByModels": [
+        "gemini-4-neon"
+      ],
+      "firstSeenRound": "round-001",
+      "lastSeenRound": "round-001",
+      "lastUpdated": "2026-12-07T05:25:28.750Z",
+      "seenCount": 1,
+      "status": "open",
+      "rank": 158,
+      "fileGroup": null,
+      "implementedInCommit": null,
+      "mergedIntoId": null
+    },
+    {
+      "id": "sugg-worldgen-d4c6890edb",
+      "shotId": "worldgen/env-world-forest",
+      "title": "Add woodland undergrowth, leaf-litter albedo/bump, and smooth grass-to-terrain blending",
+      "category": "material",
+      "targetFiles": [
+        "packages/biomes/src/terrain-material.ts",
+        "packages/grass/src/material.ts"
+      ],
+      "description": "Beyond the 85 m grass cutoff, the forest floor turns into flat featureless brown clay with no leaf litter, moss, gravel, or tonal continuity matching the foreground grass blades.",
+      "codebaseChange": "In packages/biomes/src/terrain-material.ts createTerrainMaterial, add high-frequency multi-octave soil/leaf-litter fBm and small pebble/root micro-bump to non-rock ground (currently grain only weakly affects soil at 0.15 weight and bump scale is 0.05) plus biome-matched mossy green-olive ground tint past 50 m so bare terrain blends seamlessly into distant grass color; increase soil roughness variation (0.78–0.98) and cavity darkening. In packages/grass/src/material.ts and example/worldgen/vanilla/world.ts, extend WebGL grass maxDistance from 85 to 140 m with a softer last-30% height/density taper and sync fern density in biomeDensity to taper smoothly with grass distance.",
+      "expectedBenefit": 9,
+      "effort": 3,
+      "proposedByModels": [
+        "gemini-4-neon"
+      ],
+      "firstSeenRound": "round-001",
+      "lastSeenRound": "round-001",
+      "lastUpdated": "2026-12-07T07:20:46.964Z",
+      "seenCount": 1,
+      "status": "done",
+      "rank": 85,
+      "fileGroup": null,
+      "implementedInCommit": null,
+      "mergedIntoId": null,
+      "implementedInRound": "round-002"
+    },
+    {
+      "id": "sugg-worldgen-055af10202",
+      "shotId": "worldgen/env-world-forest",
+      "title": "Increase tree/understory biodiversity and multi-variant geometry in world.ts",
+      "category": "scene-detail",
+      "targetFiles": [
+        "example/worldgen/vanilla/world.ts",
+        "packages/biomes/src/biomes.ts"
+      ],
+      "description": "Using variants: 1 clones the exact same oak silhouette across the valley, and deciduousForest lacks beech, understory shrubs, saplings, and ground boulders despite biomes.ts referencing beech and boulder.",
+      "codebaseChange": "In example/worldgen/vanilla/world.ts createSurfaceRuntime, set createVegetationLayers variants to 3 (or 2 on WebGL with per-species overrides), add 'beech' and 'dwarfShrub' / 'deadSnag' to VEGETATION_SPECIES, increase 'boulder' and 'rock' density and scale variance under forest canopies, and remove hardcoded single-preset 'kentuckyBluegrass' in favor of biome-appropriate grass color/height modulation. In packages/biomes/src/biomes.ts deciduousForest scatter, add shrub/sapling entries so the mid-layer between ground ferns and tall oak crowns feels organically filled.",
+      "expectedBenefit": 8,
+      "effort": 2,
+      "proposedByModels": [
+        "gemini-4-neon"
+      ],
+      "firstSeenRound": "round-001",
+      "lastSeenRound": "round-001",
+      "lastUpdated": "2026-12-07T05:25:28.750Z",
+      "seenCount": 1,
+      "status": "open",
+      "rank": 159,
+      "fileGroup": null,
+      "implementedInCommit": null,
+      "mergedIntoId": null
+    },
+    {
+      "id": "sugg-worldgen-faf90299b0",
+      "shotId": "worldgen/env-world-forest",
+      "title": "Soften rain streak rendering and suppress stray sunlit drizzle artifacts",
+      "category": "shader",
+      "targetFiles": [
+        "example/worldgen/vanilla/world.ts",
+        "packages/weathering/src/precipitation.ts"
+      ],
+      "description": "Thin 1px un-antialiased white lines from Precipitation appear over brightly sunlit trees during 'breezy' weather, reading like stray wire/line artifacts.",
+      "codebaseChange": "In packages/weathering/src/precipitation.ts rainMaterial, soften streak cross-section falloff using pow(across, 1.8) and attenuate u.rainOpacity when direct sunlight is unobstructed (scale opacity down at low precipitation < 1.5 mm/h or high solar exposure, and widen rainWidth slightly from 0.012 to 0.018 with lower opacity 0.18 so streaks blend smoothly instead of aliasing to 1px white hairlines). In example/worldgen/vanilla/world.ts WEATHER_CONFIGS.breezy, lower storms.chance or coverage so 'breezy' stays dry unless 'rain'/'storm' is active.",
+      "expectedBenefit": 6,
+      "effort": 2,
+      "proposedByModels": [
+        "gemini-4-neon"
+      ],
+      "firstSeenRound": "round-001",
+      "lastSeenRound": "round-001",
+      "lastUpdated": "2026-12-07T05:25:28.750Z",
+      "seenCount": 1,
+      "status": "open",
+      "rank": 274,
+      "fileGroup": null,
+      "implementedInCommit": null,
+      "mergedIntoId": null
+    }
+  ]
+}

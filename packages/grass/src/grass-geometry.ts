@@ -122,7 +122,7 @@ export class TileGeometryStore {
     mesh.matrixAutoUpdate = false
     mesh.visible = false
     this.ctx.object.add(mesh)
-    return { mesh, size, minY: 0, maxY: 0 }
+    return { mesh, size, minY: Infinity, maxY: -Infinity } // empty until write(): heightGap samples the ground
   }
 
   /**
@@ -151,24 +151,29 @@ export class TileGeometryStore {
       geometry.setAttribute('aOffset', new InstancedBufferAttribute(new Float32Array(capacity * 4), 4))
       geometry.setAttribute('aParams', new InstancedBufferAttribute(new Float32Array(capacity * 4), 4))
       geometry.setAttribute('aPatch', new InstancedBufferAttribute(new Float32Array(capacity * 3), 3))
+      geometry.setAttribute('aColor', new InstancedBufferAttribute(new Float32Array(capacity * 3), 3))
       target.mesh.geometry = geometry
       this.retirement.retire(() => disposeInstanced(old))
     }
     const aOffset = geometry.getAttribute('aOffset') as InstancedBufferAttribute
     const aParams = geometry.getAttribute('aParams') as InstancedBufferAttribute
     const aPatch = geometry.getAttribute('aPatch') as InstancedBufferAttribute
+    const aColor = geometry.getAttribute('aColor') as InstancedBufferAttribute
     const offsets = aOffset.array as Float32Array
     const params = aParams.array as Float32Array
     const patches = aPatch.array as Float32Array
+    const colors = aColor.array as Float32Array
     let w = 0
     let minY = Infinity
     let maxY = -Infinity
     take.forEach((k, c) => {
       if (!k) return
-      const cell = cells[c]!
+      const cell = cells[c]
+      if (!cell) return
       offsets.set(cell.offsets.subarray(0, k * 4), w * 4)
       params.set(cell.params.subarray(0, k * 4), w * 4)
       patches.set(cell.patches.subarray(0, k * 3), w * 3)
+      colors.set(cell.colors.subarray(0, k * 3), w * 3)
       for (let i = 0; i < k; i++) {
         const y = cell.offsets[i * 4 + 1]
         if (y < minY) minY = y
@@ -177,7 +182,7 @@ export class TileGeometryStore {
       w += k
     })
 
-    for (const attr of [aOffset, aParams, aPatch]) {
+    for (const attr of [aOffset, aParams, aPatch, aColor]) {
       attr.clearUpdateRanges()
       attr.addUpdateRange(0, written * attr.itemSize)
       attr.needsUpdate = true
@@ -201,7 +206,8 @@ export class TileGeometryStore {
     mesh.visible = mesh.geometry.instanceCount > 0
     if (!mesh.visible) return
     // Instanced geometry can't compute its own bounds; frustum culling needs a manual sphere.
-    const reach = s.bladeHeight * (1 + s.heightVariation) * 2 + s.clumpSize // map can double height; tufts spill over edges
+    const maxH = Math.min(s.bladeHeight * (1 + s.heightVariation) * 2, s.maxBladeHeight)
+    const reach = maxH + s.clumpSize // map can double height; tufts spill over edges
     mesh.geometry.boundingSphere = new Sphere(
       new Vector3(size / 2, (target.minY + target.maxY) / 2, size / 2),
       Math.hypot(size / Math.SQRT2, (target.maxY - target.minY) / 2) + reach

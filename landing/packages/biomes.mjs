@@ -20,8 +20,8 @@ export default {
   thumb: 'biomes/thumb.jpg',
   thumbAlt: 'A braided river winding across a broad valley below a snow-streaked mountain',
   demos: [
-    { label: 'Planet demo', href: 'terrain.html' },
-    { label: 'Flat world demo', href: 'terrain.html?surface=plane' }
+    { label: 'Planet demo', href: 'biomes/vanilla/terrain.html' },
+    { label: 'Flat world demo', href: 'biomes/vanilla/terrain.html?surface=plane' }
   ],
   stats: [
     ['20', 'blended biomes'],
@@ -153,6 +153,25 @@ function Scene() {
         sub: 'Save it, share it, send it to a worker.',
         body: 'Every option is JSON. <code>world.set()</code> rebuilds the terrain progressively, and <code>height</code>, <code>biomeAt</code> and <code>sampleAt</code> answer gameplay questions. Data-only <code>modifiers</code> flatten circles and paths, which is how towns level their roads and lots.',
         media: { img: 'biomes/hero.jpg', alt: 'A generated valley with rivers' }
+      },
+      {
+        title: 'Forests that follow the land',
+        sub: 'Woodlots on the hills, strips along the creeks.',
+        planned: true,
+        wide: true,
+        body: 'Each biome gets a canopy-cover target, from 85% in deciduous forest to 15% in grassland and 5% in steppe. A seeded cover field places that much forest wherever the terrain favours it. Natural edges fade over 10–30 m. Edges against fields, roads and power lines run straight.',
+        chips: [
+          'Wetter ground: more forest',
+          'Shaded slopes: more forest',
+          'Creeks and rivers: 20–80 m tree strips',
+          'Steep slopes in open land: stay wooded',
+          'Cliffs over 45°: bare rock',
+          'Last 150 m below the treeline: krummholz',
+          'Exposed ridges: thinner trees',
+          'Stands of 0.5–200 ha, with clearings',
+          'Roads and power lines: straight cleared corridors',
+          'Farmland around towns, forest beyond'
+        ]
       },
       {
         title: 'Real erosion',

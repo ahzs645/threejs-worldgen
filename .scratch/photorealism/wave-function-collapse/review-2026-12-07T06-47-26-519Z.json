@@ -1,0 +1,438 @@
+{
+  "shotId": "wave-function-collapse/fg-volume-courtyard",
+  "pkg": "wave-function-collapse",
+  "scene": "wave-function-collapse/vanilla/volume-editor.html",
+  "url": "wave-function-collapse/vanilla/volume-editor.html?preset=courtyard",
+  "kind": "foreground",
+  "subject": "Dual-grid Volume WFC courtyard block with multi-block entrances, detail WFC facades, and roof membrane",
+  "sourceFiles": [
+    "packages/wave-function-collapse/src/core/socket-coherence.ts",
+    "packages/wave-function-collapse/src/three/instancing.ts",
+    "packages/wave-function-collapse/src/three/assets.ts",
+    "packages/wave-function-collapse/src/volume/rendering.ts",
+    "packages/wave-function-collapse/src/grammar/model.ts",
+    "example/wave-function-collapse/vanilla/wfc.ts",
+    "example/wave-function-collapse/vanilla/volume-editor.ts",
+    "example/wave-function-collapse/vanilla/grammar.ts"
+  ],
+  "roundId": "round-002",
+  "timestamp": "2026-12-07T06:56:46.939Z",
+  "reviewTimestamp": "2026-12-07T06-47-26-519Z",
+  "photo": "review-2026-12-07T06-47-26-519Z-photo.jpg",
+  "averageScoreOutOf50": 25.1,
+  "averageSpecificOutOf10": 3.9,
+  "averageTotalOutOf60": 29,
+  "reviewsByModel": {
+    "claude-opus-5-5": {
+      "model": "claude-opus-5-5",
+      "timestamp": "2026-12-07T06:56:46.939Z",
+      "scoreOutOf50": 25,
+      "specificScoreOutOf10": 4,
+      "totalScoreOutOf60": 29,
+      "maxScore": 50,
+      "maxSpecificScore": 10,
+      "maxTotalScore": 60,
+      "percent": 50,
+      "totalPercent": 48.3,
+      "questions": [
+        {
+          "id": "lighting_contrast_shadow",
+          "factor": "Lighting & Shadow Contrast",
+          "maxScore": 5,
+          "score": 2.5,
+          "rationale": "Overcast-style flat key; building casts almost no readable shadow onto the plaza, facades are evenly lit grey on all sides with no sun/shade split. Credible but low-contrast CG."
+        },
+        {
+          "id": "grounding_contact_shadows",
+          "factor": "Grounding & Contact AO",
+          "maxScore": 5,
+          "score": 2.5,
+          "rationale": "Building base meets paving with a faint dark line only; porticos and stoops have no contact AO pooling. Trees on hillside lack root darkening."
+        },
+        {
+          "id": "material_pbr_response",
+          "factor": "PBR Material Differentiation",
+          "maxScore": 5,
+          "score": 2,
+          "rationale": "Facade concrete, trim and roof membrane all share similar matte grey response; glass reads as dark flat panels without sky reflection; portico roofs are flat mint plastic."
+        },
+        {
+          "id": "micro_detail_texture_scale",
+          "factor": "Micro-Detail & Texture Scale",
+          "maxScore": 5,
+          "score": 2,
+          "rationale": "Facade has faint panel grid but no stone/brick grain at this distance; plaza paving is a large clean tile grid with no joint relief or wear."
+        },
+        {
+          "id": "geometry_silhouette_proportions",
+          "factor": "Geometry & Silhouette Fidelity",
+          "maxScore": 5,
+          "score": 3,
+          "rationale": "Good massing: mansard dormers, water towers, fire escapes, bays, cornice lines, skylights. Porticos are oversized relative to storefronts; roof parapet is a plain box."
+        },
+        {
+          "id": "anti_tiling_artifact_freedom",
+          "factor": "Anti-Tiling & Artifact Freedom",
+          "maxScore": 5,
+          "score": 2,
+          "rationale": "Plaza paving is a perfectly regular rectangle grid with uniform colour; window bays repeat identically; street edge is a hard rectangle cut into grass. Hillside shows a sharp dark diagonal band (terrain/shadow seam)."
+        },
+        {
+          "id": "atmosphere_sky_depth",
+          "factor": "Atmosphere & Aerial Depth",
+          "maxScore": 5,
+          "score": 3,
+          "rationale": "Distant hills and pylons fade nicely into haze; good mid-to-far separation, though foreground has no aerial gradient."
+        },
+        {
+          "id": "color_albedo_tonemapping",
+          "factor": "Natural Albedos & Tonemapping",
+          "maxScore": 5,
+          "score": 2.5,
+          "rationale": "Greys are believable but monotone; grass is olive and desaturated, mint portico roofs and teal dormer caps look toy-like."
+        },
+        {
+          "id": "scene_density_composition",
+          "factor": "Scene Detail Density & Transitions",
+          "maxScore": 5,
+          "score": 3.5,
+          "rationale": "Rich roof clutter (HVAC, planters, skylights, water towers), awnings and fire escapes. Plaza itself is sterile: no benches, bollards, street furniture, stains or vegetation edges."
+        },
+        {
+          "id": "photographic_plausibility",
+          "factor": "Overall Photographic Plausibility",
+          "maxScore": 5,
+          "score": 2,
+          "rationale": "Reads as a well-composed procedural architecture demo; uniform cladding and grid paving keep it clearly synthetic."
+        }
+      ],
+      "specificQuestions": [
+        {
+          "question": "Does the facade cladding show believable masonry/stone scale and per-panel variation?",
+          "maxScore": 5,
+          "score": 1.5,
+          "answer": "No. A faint uniform grid with near-identical tone across all four elevations; no per-block albedo jitter, weathering streaks below sills, or soot at cornices."
+        },
+        {
+          "question": "Do the plaza paving and curb read as real hardscape?",
+          "maxScore": 5,
+          "score": 1.5,
+          "answer": "Large clean beige rectangles with uniform dark joints, zero colour variation, no curb drop/gutter shading, no stains or lichen; obvious texture grid."
+        },
+        {
+          "question": "Is roof clutter physically grounded and scaled?",
+          "maxScore": 5,
+          "score": 3,
+          "answer": "Water towers, dormers and HVAC are well scaled; skylights lack frames/flashing and roof membrane has no ponding stains or seams."
+        }
+      ],
+      "summary": "Strong WFC massing and secondary roof clutter, but flat overcast lighting, uniform facade material and a perfectly regular plaza tile grid make it a clean procedural demo rather than a photograph.",
+      "defectsObserved": [
+        "Regular untextured plaza tile grid",
+        "Uniform facade albedo on all elevations, no weathering",
+        "Weak/no building cast shadow onto plaza",
+        "Dark diagonal seam band on hillside behind building",
+        "Mint-green flat portico roofs read as plastic"
+      ]
+    },
+    "gemini-4-neon": {
+      "model": "gemini-4-neon",
+      "timestamp": "2026-12-07T07:01:18.310Z",
+      "scoreOutOf50": 25.2,
+      "specificScoreOutOf10": 3.8,
+      "totalScoreOutOf60": 29,
+      "maxScore": 50,
+      "maxSpecificScore": 10,
+      "maxTotalScore": 60,
+      "percent": 50.4,
+      "totalPercent": 48.3,
+      "questions": [
+        {
+          "id": "lighting_contrast_shadow",
+          "factor": "Lighting & Shadow Contrast",
+          "maxScore": 5,
+          "score": 2,
+          "rationale": "Direct-to-ambient lighting contrast is flat across the courtyard building; despite the 34° sun elevation, the 5-storey mass casts almost no crisp shadow onto the bright surrounding plaza pavers, balconies and portico roofs show faint occlusion, and a glaring jagged black diagonal shadow/terrain artifact slashes across the upper-left hillside."
+        },
+        {
+          "id": "grounding_contact_shadows",
+          "factor": "Grounding & Contact AO",
+          "maxScore": 5,
+          "score": 2.5,
+          "rationale": "Building walls, storefronts, and portico plinth steps sit flush on the plaza without floating gaps, but there is almost no contact ambient-occlusion darkening along the facade-to-paver base seam, and the 62×62 m flat plaza plane terminates as a harsh rectangular cutout against the sloped hillside with no perimeter curb or retaining skirt."
+        },
+        {
+          "id": "material_pbr_response",
+          "factor": "PBR Material Differentiation",
+          "maxScore": 5,
+          "score": 2.2,
+          "rationale": "Concrete walls, limestone trim, portico columns, and roof membrane read uniformly chalky/matte with weak specular differentiation; window panes read as flat dark grey-blue rectangles lacking crisp Fresnel sky reflection and interior depth, while steel fire escapes and water-tower trestles show minimal metallic highlight contrast."
+        },
+        {
+          "id": "micro_detail_texture_scale",
+          "factor": "Micro-Detail & Texture Scale",
+          "maxScore": 5,
+          "score": 2.5,
+          "rationale": "Rooftop equipment and facade trim read well at aerial scale, but the plaza pavers (tileScale 1.35) appear grossly oversized like giant bathroom tiles with wide soft mortar grooves, and concrete facade micro-grain is barely legible."
+        },
+        {
+          "id": "geometry_silhouette_proportions",
+          "factor": "Geometry & Silhouette Fidelity",
+          "maxScore": 5,
+          "score": 3.6,
+          "rationale": "Strongest aspect of the shot: believable stepped courtyard massing enriched with corner mansard cupolas, braced trestle water towers, skylights, HVAC units, wrought-iron fire escape, cantilevered balconies, bay windows, and classical columned porticos."
+        },
+        {
+          "id": "anti_tiling_artifact_freedom",
+          "factor": "Anti-Tiling & Artifact Freedom",
+          "maxScore": 5,
+          "score": 2,
+          "rationale": "Obvious pale modular WFC cell seams trace horizontal and vertical grid boundaries across the walls, the giant uniform paver grid tiles repetitively across the entire apron, and a severe pixelated dark-black diagonal band corrupts the left terrain slope."
+        },
+        {
+          "id": "atmosphere_sky_depth",
+          "factor": "Atmosphere & Aerial Depth",
+          "maxScore": 5,
+          "score": 2.5,
+          "rationale": "Aerial haze softens the distant hills and conifers, providing basic depth separation, though distant sparse conifers read slightly spindly against a washed-out grey-tan horizon band."
+        },
+        {
+          "id": "color_albedo_tonemapping",
+          "factor": "Natural Albedos & Tonemapping",
+          "maxScore": 5,
+          "score": 2.7,
+          "rationale": "Restrained, non-cartoonish palette with believable muted accents on shutters, awnings, and copper cupolas, but the building walls read overly monotonous cool grey against bright cream pavers and muddy olive hills."
+        },
+        {
+          "id": "scene_density_composition",
+          "factor": "Scene Detail Density & Transitions",
+          "maxScore": 5,
+          "score": 2.8,
+          "rationale": "Good architectural and rooftop clutter density (water towers, skylights, planters, vents, awnings, balconies), yet the vast surrounding paver apron and asphalt road band are completely sterile with zero streetlamps, planters, benches, bollards, or vehicles."
+        },
+        {
+          "id": "photographic_plausibility",
+          "factor": "Overall Photographic Plausibility",
+          "maxScore": 5,
+          "score": 2.4,
+          "rationale": "Reads as a clean procedural architectural city-builder asset rather than a photograph due to missing building cast shadows on the plaza, oversized checkerboard pavers, flat grey masonry lighting, and the pixelated dark terrain strip on the left."
+        }
+      ],
+      "specificQuestions": [
+        {
+          "question": "Does the 5-storey courtyard massing cast physically grounded sunlight shadows onto the surrounding stone plaza, street band, and interior courtyard?",
+          "maxScore": 5,
+          "score": 1.5,
+          "answer": "No—the plaza apron around all visible sides of the building is uniformly bright with virtually no projected building shadow, and the upper-left hillside exhibits a severe jagged black diagonal shadow/frustum artifact."
+        },
+        {
+          "question": "How convincing is the transition from the architectural plaza slab and street band into the surrounding natural biome terrain?",
+          "maxScore": 5,
+          "score": 1.8,
+          "answer": "Abrupt and synthetic—the 62×62 m plane cuts straight across the grass hills with sharp rectangular corners, oversized uniform 1.35 m grid tiles, and no perimeter curbs, retaining walls, or planted verge."
+        },
+        {
+          "question": "Do the dual-grid facade modules blend into continuous masonry walls with distinct roof-membrane and glass PBR response?",
+          "maxScore": 5,
+          "score": 2.4,
+          "answer": "Partially—silhouette details are cohesive, but pale cell-boundary seams remain visible across wall faces, masonry lacks warm-vs-cool weathering variation, and glazing lacks sky Fresnel reflections."
+        }
+      ],
+      "summary": "The courtyard Volume WFC block showcases strong architectural massing and rich GLB silhouette detail (cupolas, water towers, fire escape, balconies, awnings, porticos), but photographic realism is held back by nearly absent building cast shadows on the plaza, a glaring pixelated black diagonal shadow artifact on the left hillside, oversized checkerboard plaza pavers cutting abruptly into bare terrain, and flat cool-grey facade shading with visible cell seams.",
+      "defectsObserved": [
+        "Jagged pixelated dark-black diagonal shadow/terrain artifact slashing across the left hillside behind the trees.",
+        "Building casts virtually no crisp shadow onto the surrounding bright plaza pavers or street despite 34° sun elevation.",
+        "Oversized uniform 1.35 m checkerboard pavers in createPlazaGroundMaterial terminating in a sharp bare rectangular cutout on the terrain.",
+        "Visible pale horizontal/vertical modular cell seams across uniformly cool-grey facade walls.",
+        "Sterile empty plaza apron and road band with no streetlamps, perimeter curbs, planters, or urban props."
+      ]
+    }
+  },
+  "suggestions": [
+    {
+      "id": "sugg-wavefunctioncollapse-0d6bdf2a86",
+      "shotId": "wave-function-collapse/fg-volume-courtyard",
+      "title": "Add per-instance albedo jitter and vertical weathering streaks to facade concrete",
+      "category": "shader",
+      "targetFiles": [
+        "packages/wave-function-collapse/src/volume/rendering.ts",
+        "packages/wave-function-collapse/src/volume/synthetic-meshes.ts"
+      ],
+      "description": "All elevations share one flat grey (#b5b2aa matConcrete); real facades vary per block and stain below sills/cornices.",
+      "codebaseChange": "In applyInstanceAttributesToMaterial (rendering.ts) multiply colorNode by (1 + 0.08*hash(instanceIndex) ) and a world-space mx_fractal_noise_float(positionWorld*0.35) mottling; add a drip mask = smoothstep over (fract(positionWorld.y / storeyHeight)) * mx_noise_float(vec3(positionWorld.x*3, positionWorld.y*0.4, positionWorld.z*3)) darkening albedo 15% and raising roughness, scaled by existing aWear.",
+      "expectedBenefit": 7,
+      "effort": 2,
+      "proposedByModels": [
+        "claude-opus-5-5"
+      ],
+      "firstSeenRound": "round-002",
+      "lastSeenRound": "round-002",
+      "lastUpdated": "2026-12-07T06:56:46.939Z",
+      "seenCount": 1,
+      "status": "open",
+      "rank": 246,
+      "fileGroup": null,
+      "mergedIntoId": null,
+      "implementedInCommit": null,
+      "implementedInRound": null
+    },
+    {
+      "id": "sugg-wavefunctioncollapse-c6194d08e8",
+      "shotId": "wave-function-collapse/fg-volume-courtyard",
+      "title": "Break up plaza paving grid with per-tile hash tint, joint AO and wear",
+      "category": "material",
+      "targetFiles": [
+        "example/wave-function-collapse/vanilla/volume-editor.ts"
+      ],
+      "description": "createPlazaGroundMaterial produces a perfect uniform grid that dominates the frame.",
+      "codebaseChange": "In createPlazaGroundMaterial compute tileId = floor(uv/tileScale) and apply hash(tileId) to albedo (±10%) and roughness (±0.08), add a running-bond offset on alternate rows, darken joints with a soft smoothstep AO and add low-frequency noise stains plus a darker 0.6 m gutter strip along streetZ edges.",
+      "expectedBenefit": 6,
+      "effort": 2,
+      "proposedByModels": [
+        "claude-opus-5-5"
+      ],
+      "firstSeenRound": "round-002",
+      "lastSeenRound": "round-002",
+      "lastUpdated": "2026-12-07T06:56:46.939Z",
+      "seenCount": 1,
+      "status": "open",
+      "rank": 285,
+      "fileGroup": null,
+      "mergedIntoId": null,
+      "implementedInCommit": null,
+      "implementedInRound": null
+    },
+    {
+      "id": "sugg-wavefunctioncollapse-3447a0e312",
+      "shotId": "wave-function-collapse/fg-volume-courtyard",
+      "title": "Lower and warm the sun with tighter shadow frustum over the block",
+      "category": "lighting",
+      "targetFiles": [
+        "example/wave-function-collapse/vanilla/volume-editor.ts"
+      ],
+      "description": "Facades are evenly lit and the building casts no readable shadow, killing form read.",
+      "codebaseChange": "Set time of day to ~16:30 local with sun azimuth raking the long facade, fit sun.shadow.camera bounds to the volume AABB (+5 m), mapSize 4096, and reduce environmentIntensity ~30% so direct:ambient ratio reaches ~4:1.",
+      "expectedBenefit": 6,
+      "effort": 1,
+      "proposedByModels": [
+        "claude-opus-5-5"
+      ],
+      "firstSeenRound": "round-002",
+      "lastSeenRound": "round-002",
+      "lastUpdated": "2026-12-07T06:56:46.939Z",
+      "seenCount": 1,
+      "status": "open",
+      "rank": 284,
+      "fileGroup": null,
+      "mergedIntoId": null,
+      "implementedInCommit": null,
+      "implementedInRound": null
+    },
+    {
+      "id": "sugg-wavefunctioncollapse-f8f649d002",
+      "shotId": "wave-function-collapse/fg-volume-courtyard",
+      "title": "Add street furniture and edge vegetation scatter to the plaza",
+      "category": "scene-detail",
+      "targetFiles": [
+        "example/wave-function-collapse/vanilla/volume-editor.ts"
+      ],
+      "description": "Plaza is empty; no benches, bollards, planters, lamp posts or grass creeping at paving edges.",
+      "codebaseChange": "Poisson-scatter instanced bollards/lamp posts along streetZ curb, benches near porticos, and a grass-tuft ring at the plaza perimeter using existing grass package instancing.",
+      "expectedBenefit": 4,
+      "effort": 3,
+      "proposedByModels": [
+        "claude-opus-5-5"
+      ],
+      "firstSeenRound": "round-002",
+      "lastSeenRound": "round-002",
+      "lastUpdated": "2026-12-07T06:56:46.939Z",
+      "seenCount": 1,
+      "status": "open",
+      "rank": 308,
+      "fileGroup": null,
+      "mergedIntoId": null,
+      "implementedInCommit": null,
+      "implementedInRound": null
+    },
+    {
+      "id": "sugg-wavefunctioncollapse-91fcda9f62",
+      "shotId": "wave-function-collapse/fg-volume-courtyard",
+      "title": "Fix building shadow casting, hillside shadow artifact, and direct-to-ambient contrast",
+      "category": "lighting",
+      "targetFiles": [
+        "example/wave-function-collapse/vanilla/volume-editor.ts",
+        "packages/wave-function-collapse/src/volume/rendering.ts"
+      ],
+      "description": "The 5-storey building casts almost no visible shadow onto the plaza while a harsh pixelated black diagonal shadow artifact appears on the left hillside, leaving the entire block flatly lit.",
+      "codebaseChange": "In `packages/wave-function-collapse/src/volume/rendering.ts` (`VolumeInstancedView.mountChunkMerged` / `mountChunkInstanced`), ensure every generated building mesh has `castShadow = true` and `receiveShadow = true` (including merged/instanced meshes) and verify shadow-side material normal bias; in `example/wave-function-collapse/vanilla/volume-editor.ts`, increase `sky.shadowRange` from `42` to `58` with tighter `shadowDistance: 95`, lower `environmentIntensity` (~0.36) relative to `sunIntensity` (~3.6) for crisp sunlit/shadowed facade contrast, and disable `terrain.castShadow` or apply proper normalBias on the distant hillside so the diagonal pixelated shadow band disappears.",
+      "expectedBenefit": 9,
+      "effort": 2,
+      "proposedByModels": [
+        "gemini-4-neon"
+      ],
+      "firstSeenRound": "round-002",
+      "lastSeenRound": "round-002",
+      "lastUpdated": "2026-12-07T07:01:18.310Z",
+      "seenCount": 1,
+      "status": "open",
+      "rank": 101,
+      "fileGroup": null,
+      "mergedIntoId": null,
+      "implementedInCommit": null,
+      "implementedInRound": null
+    },
+    {
+      "id": "sugg-wavefunctioncollapse-017d23f227",
+      "shotId": "wave-function-collapse/fg-volume-courtyard",
+      "title": "Refine plaza paver scale, contact AO skirt, and perimeter curb transition",
+      "category": "material",
+      "targetFiles": [
+        "example/shared/shared.ts",
+        "example/wave-function-collapse/vanilla/volume-editor.ts"
+      ],
+      "description": "The `tileScale: 1.35` plaza reads like giant bathroom tiles with wide dark grid lines and abruptly cuts into the grass terrain with no building-base contact AO or border trim.",
+      "codebaseChange": "In `example/shared/shared.ts` (`createPlazaGroundMaterial`), reduce default/passed `tileScale` to `0.55–0.65`, narrow `jointMask` width (`0.008` instead of `0.014`), vary slab aspect ratio (e.g. 2:1 ashlar flagstones with multi-octave patina and subtle crack/grime noise), and add world-space distance-to-edge/building contact darkening; in `example/wave-function-collapse/vanilla/volume-editor.ts`, frame the 62×62 m plaza perimeter with granite curbs, low hedge/planter beds, and streetlamp/bollard props so the plaza integrates cleanly into the hillside.",
+      "expectedBenefit": 8,
+      "effort": 2,
+      "proposedByModels": [
+        "gemini-4-neon"
+      ],
+      "firstSeenRound": "round-002",
+      "lastSeenRound": "round-002",
+      "lastUpdated": "2026-12-07T07:01:18.310Z",
+      "seenCount": 1,
+      "status": "open",
+      "rank": 192,
+      "fileGroup": null,
+      "mergedIntoId": null,
+      "implementedInCommit": null,
+      "implementedInRound": null
+    },
+    {
+      "id": "sugg-wavefunctioncollapse-22316dd318",
+      "shotId": "wave-function-collapse/fg-volume-courtyard",
+      "title": "Add world-space masonry weathering, height-based base grime, and Fresnel glass reflection",
+      "category": "shader",
+      "targetFiles": [
+        "packages/wave-function-collapse/src/volume/rendering.ts"
+      ],
+      "description": "Facade walls read uniformly cool grey with visible WFC module seams and flat matte window panes that lack reflective sky sheen.",
+      "codebaseChange": "In `packages/wave-function-collapse/src/volume/rendering.ts` (`applyInstanceAttributesToMaterial`), augment `wearDarken` with continuous world-space vertical height grime (darkening and roughening near `positionWorld.y` ground splash zone and below parapet ledges) plus low-frequency warm/cool mineral hue shift to mask modular cell seams; for `isGlass` materials, enforce low roughness (`0.06–0.12`), boost `envMapIntensity` (~1.8–2.2), and add subtle view-dependent Fresnel sky tinting with per-window subtle interior brightness variation.",
+      "expectedBenefit": 7,
+      "effort": 3,
+      "proposedByModels": [
+        "gemini-4-neon"
+      ],
+      "firstSeenRound": "round-002",
+      "lastSeenRound": "round-002",
+      "lastUpdated": "2026-12-07T07:01:18.310Z",
+      "seenCount": 1,
+      "status": "open",
+      "rank": 247,
+      "fileGroup": null,
+      "mergedIntoId": null,
+      "implementedInCommit": null,
+      "implementedInRound": null
+    }
+  ]
+}

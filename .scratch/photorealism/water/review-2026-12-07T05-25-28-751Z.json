@@ -1,0 +1,234 @@
+{
+  "shotId": "water/env-coast-storm",
+  "pkg": "water",
+  "scene": "water/vanilla/water.html",
+  "url": "water/vanilla/water.html?preset=storm",
+  "kind": "environment",
+  "subject": "Stormy ocean state with steep whitecap breaking waves, surf spray, and dark storm cloud deck",
+  "sourceFiles": [
+    "packages/water/src/ocean.ts",
+    "packages/water/src/rivers.ts",
+    "packages/water/src/lakes.ts",
+    "packages/water/src/prepass.ts",
+    "example/water/vanilla/water.ts"
+  ],
+  "roundId": "round-001",
+  "timestamp": "2026-12-07T05:25:28.750Z",
+  "reviewTimestamp": "2026-12-07T05-25-28-751Z",
+  "photo": "review-2026-12-07T05-25-28-751Z-photo.jpg",
+  "averageScoreOutOf50": 2.2,
+  "reviewsByModel": {
+    "gemini-4-neon": {
+      "model": "gemini-4-neon",
+      "timestamp": "2026-12-07T05:25:28.750Z",
+      "scoreOutOf50": 2.2,
+      "maxScore": 50,
+      "percent": 4.4,
+      "questions": [
+        {
+          "id": "lighting_contrast_shadow",
+          "factor": "Lighting & Shadow Contrast",
+          "maxScore": 5,
+          "score": 0.1,
+          "rationale": "The lower 94% of the image is crushed to virtually pure black (RGB [0..1, 0..1, 0..1], zero pixels >2 below y=100), completely erasing all surface illumination, wave highlights, and contrast against the dim 6% grey sky strip."
+        },
+        {
+          "id": "grounding_contact_shadows",
+          "factor": "Grounding & Contact AO",
+          "maxScore": 5,
+          "score": 0,
+          "rationale": "Nothing is visible below the horizon line; no breaking surf, coastal cliffs, rocks, or moored vessel grounding appears anywhere in the frame."
+        },
+        {
+          "id": "material_pbr_response",
+          "factor": "PBR Material Differentiation",
+          "maxScore": 5,
+          "score": 0,
+          "rationale": "Zero water speculars, roughness variation, aerated foam, or wet shoreline reflection are visible; the entire lower 94% is a dead black void."
+        },
+        {
+          "id": "micro_detail_texture_scale",
+          "factor": "Micro-Detail & Texture Scale",
+          "maxScore": 5,
+          "score": 0,
+          "rationale": "Completely devoid of micro-detail or readable texture below the horizon (uniform RGB 0..1 across >90% of pixels)."
+        },
+        {
+          "id": "geometry_silhouette_proportions",
+          "factor": "Geometry & Silhouette Fidelity",
+          "maxScore": 5,
+          "score": 0.2,
+          "rationale": "Only a single smooth curved silhouette boundary separating pitch black from a thin grey sky sliver is perceptible; zero steep breaking wave silhouettes, troughs, crests, or coastline geometry exist."
+        },
+        {
+          "id": "anti_tiling_artifact_freedom",
+          "factor": "Anti-Tiling & Artifact Freedom",
+          "maxScore": 5,
+          "score": 1,
+          "rationale": "No repeating tiling is visible only because the lower frame is crushed to black, while the ocean and boat are completely occluded beneath inland terrain and faint horizon edge speckles remain visible."
+        },
+        {
+          "id": "atmosphere_sky_depth",
+          "factor": "Atmosphere & Aerial Depth",
+          "maxScore": 5,
+          "score": 0.6,
+          "rationale": "Only a 6% top strip of slate-grey overcast sky with barely perceptible horizontal cloud streaks appears because of the steep 0.45 rad downward pitch; there is zero storm mist, rain/spray haze, or aerial depth gradient because scene.fog.density is 0 and the surface is black."
+        },
+        {
+          "id": "color_albedo_tonemapping",
+          "factor": "Natural Albedos & Tonemapping",
+          "maxScore": 5,
+          "score": 0.1,
+          "rationale": "Catastrophic exposure and shadow crush: applyPreset('storm') in example/water/vanilla/water.ts drops sun.intensity to 0.55 and toneMappingExposure to 0.82 while keeping cloudShadowStrength at 0.78 under dense overcast clouds, driving surface RGB to [0, 1, 1]."
+        },
+        {
+          "id": "scene_density_composition",
+          "factor": "Scene Detail Density & Transitions",
+          "maxScore": 5,
+          "score": 0.1,
+          "rationale": "Effectively a black lower rectangle topped by a 6% grey band; completely fails to render breaking storm waves, whitecaps, surf spray, or an expressive storm cloud deck."
+        },
+        {
+          "id": "photographic_plausibility",
+          "factor": "Overall Photographic Plausibility",
+          "maxScore": 5,
+          "score": 0.1,
+          "rationale": "Broken black render (RGB 0..1 across 94% of the canvas) with zero readability as a stormy ocean scene."
+        }
+      ],
+      "specificQuestions": [
+        {
+          "question": "Do steep breaking storm waves and wind-sheared whitecap trails read clearly across the ocean surface?",
+          "score": 0,
+          "answer": "No ocean surface or whitecap foam is visible at all; the camera is stuck inland at (-10, -150) looking down onto dark jungle terrain whose irradiance is crushed to RGB (0, 1, 1) by storm lighting settings."
+        },
+        {
+          "question": "Does the storm preset maintain readable dark moody contrast without crushing shadows to pure black?",
+          "score": 0,
+          "answer": "No; sun.intensity (0.55) multiplied by cloud shadow (1 - 0.78 = 0.22), inverted world-+Y HemisphereLight, null scene.environment, and dark jungle albedo crush the entire lower 94% to literal RGB [0..1]."
+        },
+        {
+          "question": "Are the dark storm cloud deck and surface storm mist/spray integrated with the horizon?",
+          "score": 0.4,
+          "answer": "Barely; only the lowest 6% edge of the overcast sky is visible due to the steep downward pitch (0.45 rad), and scene.fog.density = 0 removes any storm mist or spray haze."
+        }
+      ],
+      "summary": "Broken pitch-black render (2.2/50): In addition to findCoast() placing the camera inland at (-10, -150) away from the sea and pitched down 25.8 deg, applyPreset('storm') in example/water/vanilla/water.ts drops sun.intensity to 0.55 and toneMappingExposure to 0.82 while retaining terrain cloudShadowStrength = 0.78 under heavy cloud cover (0.38) with null scene.environment and world-+Y HemisphereLight, crushing the entire lower 94% of the frame to RGB [0, 1, 1] black.",
+      "defectsObserved": [
+        "94% of the frame (below y=60) is pitch black (RGB [0..1, 0..1, 0..1], zero pixels >2 below y=100).",
+        "Storm ocean waves, whitecaps, surf spray, coastal cliffs, and sailboat are completely absent due to inland findCoast() placement (-10, -150, 34.51 m elevation) and total lighting collapse.",
+        "Overcast sun.intensity (0.55) combined with 0.78 cloudShadowStrength, inverted world-+Y HemisphereLight, null scene.environment, and 0.82 exposure eliminates all diffuse and ambient illumination.",
+        "Camera pitch (0.45 rad downward) crops 94% of the storm cloud deck out of view, leaving only a thin 6% slate-grey top strip with zero atmospheric storm fog (scene.fog.density = 0)."
+      ]
+    }
+  },
+  "suggestions": [
+    {
+      "id": "sugg-water-c03f66f7eb",
+      "shotId": "water/env-coast-storm",
+      "title": "Re-aim coastal camera over open storm surf with wider sky/cloud framing",
+      "category": "scene-detail",
+      "targetFiles": [
+        "example/water/vanilla/water.ts"
+      ],
+      "description": "findCoast() puts the camera 1.5 km inland at (-10, -150) and SurfaceControls pitches down 0.45 rad, hiding the ocean and cropping the WeatherClouds storm deck to a 6% strip.",
+      "codebaseChange": "In example/water/vanilla/water.ts, fix findCoast() to pick a verified ocean-adjacent shoreline (terrain crossing seaLevel within 120 m) and position SurfaceControls at lower pitch (elevation ~0.14–0.19 rad) looking out over breaking coastal waves and headland rocks so the dramatic storm cloud canopy occupies ~30–35% of the frame.",
+      "expectedBenefit": 10,
+      "effort": 2,
+      "proposedByModels": [
+        "gemini-4-neon"
+      ],
+      "firstSeenRound": "round-001",
+      "lastSeenRound": "round-001",
+      "lastUpdated": "2026-12-07T07:20:46.954Z",
+      "seenCount": 1,
+      "status": "done",
+      "rank": 2,
+      "fileGroup": "group-02-biomes-bcafa0",
+      "implementedInCommit": null,
+      "mergedIntoId": null,
+      "implementedInRound": "round-002"
+    },
+    {
+      "id": "sugg-water-4ff9d04425",
+      "shotId": "water/env-coast-storm",
+      "title": "Fix storm illumination collapse from stacked cloudShadowStrength, low sun, and inverted HemisphereLight",
+      "category": "lighting",
+      "targetFiles": [
+        "example/water/vanilla/water.ts",
+        "packages/biomes/src/terrain-material.ts"
+      ],
+      "description": "applyPreset('storm') stacks sun.intensity = 0.55, exposure = 0.82, cloudShadowStrength = 0.78 on overcast cloudMap, null scene.environment, and world-+Y HemisphereLight, collapsing ground luminance to RGB [0, 1, 1].",
+      "codebaseChange": "In example/water/vanilla/water.ts, adjust storm preset lighting to keep ambient skylight fill aligned to local frame up (plus a slate sky PMREM environment for scene.environment and ocean), raise storm sun.intensity (e.g. 1.2–1.5) or reduce terrain.uniforms.cloudShadowStrength (~0.35) under overcast skies, and restore toneMappingExposure to ~0.95. In packages/biomes/src/terrain-material.ts, add a minimum ambient floor to shadowLight so overcast cloud shadows do not black out lit terrain.",
+      "expectedBenefit": 10,
+      "effort": 2,
+      "proposedByModels": [
+        "gemini-4-neon"
+      ],
+      "firstSeenRound": "round-001",
+      "lastSeenRound": "round-001",
+      "lastUpdated": "2026-12-07T07:20:46.954Z",
+      "seenCount": 1,
+      "status": "done",
+      "rank": 5,
+      "fileGroup": "group-02-biomes-bcafa0",
+      "implementedInCommit": null,
+      "mergedIntoId": null,
+      "implementedInRound": "round-002"
+    },
+    {
+      "id": "sugg-water-e1e2625fb1",
+      "shotId": "water/env-coast-storm",
+      "title": "Enable storm horizon mist/fog and overcast luminance coupling in water shading",
+      "category": "shader",
+      "targetFiles": [
+        "example/water/vanilla/water.ts",
+        "packages/water/src/material.ts"
+      ],
+      "description": "In planet mode water.ts forces scene.fog.density = 0 whenever WeatherAtmosphere is enabled even though aerialVeil vanishes near sea level, depriving storm scenes of gale haze and distance separation; water whitecap/sky shading also scales only by geometric sunUp rather than overcast lighting.",
+      "codebaseChange": "In example/water/vanilla/water.ts, apply stormFogBoost to scene.fog.density near sea level with a slate-grey storm mist color (#4e5a68) so distant wave crests fade smoothly into squall fog. In packages/water/src/material.ts, weight foamColor and diffuse scatter by ambient/overcast sky luminance alongside sunUp and blend a grazing sea-spray mist term into high-fold storm crests.",
+      "expectedBenefit": 8,
+      "effort": 3,
+      "proposedByModels": [
+        "gemini-4-neon"
+      ],
+      "firstSeenRound": "round-001",
+      "lastSeenRound": "round-001",
+      "lastUpdated": "2026-12-07T07:20:46.954Z",
+      "seenCount": 1,
+      "status": "done",
+      "rank": 5,
+      "fileGroup": "group-02-biomes-bcafa0",
+      "implementedInCommit": null,
+      "mergedIntoId": "sugg-water-4ff9d04425",
+      "implementedInRound": "round-002"
+    },
+    {
+      "id": "sugg-water-1dd4ec00c5",
+      "shotId": "water/env-coast-storm",
+      "title": "Add aerated subsurface trough tinting and wind-blown surf spray volume for storm waves",
+      "category": "material",
+      "targetFiles": [
+        "example/water/vanilla/water.ts",
+        "packages/water/src/material.ts",
+        "packages/water/src/ocean.ts"
+      ],
+      "description": "Storm waves rely solely on smooth Gerstner surface displacement and 2D whitecap masks; real storm seas show foamy aerated subsurface green-slate transitions below breaking crests and wind-torn spindrift spray above steep whitecaps.",
+      "codebaseChange": "In packages/water/src/material.ts, advect whitecapOlder trails further along u.detailDirection and brighten subsurface sss/scatterColor into an aerated sea-foam turquoise-slate around high-fold breaking crests. In example/water/vanilla/water.ts and packages/water/src/ocean.ts, add wind-driven spray puffs or billboarding mist streaks over shallow breaking zones when whitecaps > 0.5.",
+      "expectedBenefit": 7,
+      "effort": 3,
+      "proposedByModels": [
+        "gemini-4-neon"
+      ],
+      "firstSeenRound": "round-001",
+      "lastSeenRound": "round-001",
+      "lastUpdated": "2026-12-07T05:25:28.750Z",
+      "seenCount": 1,
+      "status": "open",
+      "rank": 59,
+      "fileGroup": null,
+      "implementedInCommit": null,
+      "mergedIntoId": null
+    }
+  ]
+}

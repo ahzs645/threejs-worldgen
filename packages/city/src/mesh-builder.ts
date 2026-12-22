@@ -109,7 +109,7 @@ export class MeshBuilder {
    */
   quad(p: readonly (readonly [number, number, number])[], uvs: readonly number[]): this {
     const [a, b, c, d] = p
-    this.flatNormal(a, b, d)
+    this.flatNormal(a, b, c, d)
     const i0 = this.vertex(a[0], a[1], a[2], uvs[0], uvs[1])
     const i1 = this.vertex(b[0], b[1], b[2], uvs[2], uvs[3])
     const i2 = this.vertex(c[0], c[1], c[2], uvs[4], uvs[5])
@@ -128,18 +128,47 @@ export class MeshBuilder {
     )
   }
 
-  private flatNormal(a: readonly number[], b: readonly number[], c: readonly number[]) {
-    const e1x = b[0] - a[0],
-      e1y = b[1] - a[1],
-      e1z = b[2] - a[2]
-    const e2x = c[0] - a[0],
-      e2y = c[1] - a[1],
-      e2z = c[2] - a[2]
-    const nx = e1y * e2z - e1z * e2y,
-      ny = e1z * e2x - e1x * e2z,
+  private flatNormal(a: readonly number[], b: readonly number[], c: readonly number[], d?: readonly number[]) {
+    let nx = 0,
+      ny = 0,
+      nz = 0
+    if (d) {
+      // Diagonal cross (c - a) × (d - b) equals Newell's sum for a quad and handles any coinciding pair of corners.
+      const e1x = c[0] - a[0],
+        e1y = c[1] - a[1],
+        e1z = c[2] - a[2]
+      const e2x = d[0] - b[0],
+        e2y = d[1] - b[1],
+        e2z = d[2] - b[2]
+      nx = e1y * e2z - e1z * e2y
+      ny = e1z * e2x - e1x * e2z
       nz = e1x * e2y - e1y * e2x
-    const l = Math.hypot(nx, ny, nz) || 1
-    this.set('normal', nx / l, ny / l, nz / l)
+    }
+    if (!d || Math.hypot(nx, ny, nz) < 1e-12) {
+      const e1x = b[0] - a[0],
+        e1y = b[1] - a[1],
+        e1z = b[2] - a[2]
+      const e2x = c[0] - a[0],
+        e2y = c[1] - a[1],
+        e2z = c[2] - a[2]
+      nx = e1y * e2z - e1z * e2y
+      ny = e1z * e2x - e1x * e2z
+      nz = e1x * e2y - e1y * e2x
+      if (d && Math.hypot(nx, ny, nz) < 1e-12) {
+        const f1x = c[0] - a[0],
+          f1y = c[1] - a[1],
+          f1z = c[2] - a[2]
+        const f2x = d[0] - a[0],
+          f2y = d[1] - a[1],
+          f2z = d[2] - a[2]
+        nx = f1y * f2z - f1z * f2y
+        ny = f1z * f2x - f1x * f2z
+        nz = f1x * f2y - f1y * f2x
+      }
+    }
+    const l = Math.hypot(nx, ny, nz)
+    if (l > 1e-12) this.set('normal', nx / l, ny / l, nz / l)
+    else this.set('normal', 0, 1, 0)
   }
 
   /** Trims the arrays to size (16-bit indices when the vertex count allows). */

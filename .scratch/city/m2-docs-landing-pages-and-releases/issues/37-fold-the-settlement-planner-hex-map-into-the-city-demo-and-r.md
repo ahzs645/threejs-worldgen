@@ -4,9 +4,9 @@
 
 **Blocked by:** None (can start immediately).
 
-**Status:** ready-for-agent
+**Status:** resolved
 
-- [ ] Behaviour described in the imported issue body is implemented
+- [x] Behaviour described in the imported issue body is implemented
 
 **Type:** task · imported from GitHub
 
@@ -31,6 +31,10 @@ threejs-city does not need four demo pages. The city demo (three.js and React Th
 
 ## Acceptance criteria
 
-- [ ] The city demo can show the planner's hex map in both versions.
-- [ ] No page or doc links to the retired planner pages.
-- [ ] Options coverage and site checks pass.
+- [x] The city demo can show the planner's hex map in both versions.
+- [x] No page or doc links to the retired planner pages.
+- [x] Options coverage and site checks pass.
+
+## Comments
+
+- **2026-11-30** — Confirmed both `example/city/vanilla/city.ts` and `example/city/react/city-r3f.tsx` include the settlement-planner hex map (`drawPlannerMap` toggled from the options panel) and `example/population*.html` are redirect stubs to the city demos. Excluded those redirect stubs from `demoPages()` in `landing/readme-cards.mjs` and regenerated `README.md` so no doc links to the retired pages. `npm run check:options`, `npm test`, and `npm run build:site` (including `landing/check.mjs`) all pass with 0 errors. Closing as resolved.

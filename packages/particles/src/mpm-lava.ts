@@ -3,6 +3,8 @@ import {
   ClampToEdgeWrapping,
   Color,
   FloatType,
+  Fog,
+  FogExp2,
   HalfFloatType,
   InstancedBufferGeometry,
   LinearFilter,
@@ -22,6 +24,7 @@ import {
   Vector3,
   type Camera,
   type ComputeNode,
+  type Data3DTexture,
   type PerspectiveCamera,
   type Renderer,
   type Texture
@@ -38,26 +41,30 @@ import {
   cameraFar,
   cameraNear,
   cameraPosition,
-  cameraViewMatrix,
   cameraWorldMatrix,
   clamp,
   cross,
+  dFdx,
+  dFdy,
   determinant,
   dot,
   exp,
   float,
   floor,
   fwidth,
+  hash,
   instanceIndex,
   instancedArray,
   int,
   ivec3,
   length,
   log,
+  logarithmicDepthToViewZ,
   mat3,
   max,
   min,
   mix,
+  mx_noise_float,
   normalize,
   perspectiveDepthToViewZ,
   pmremTexture,
@@ -74,14 +81,17 @@ import {
   texture3D,
   textureStore,
   transpose,
+  uint,
   uniform,
   varying,
   vec2,
   vec3,
   vec4,
+  viewZToLogarithmicDepth,
+  viewZToOrthographicDepth,
   viewZToPerspectiveDepth,
-  viewportDepthTexture,
-  hash
+  viewZToReversedOrthographicDepth,
+  viewZToReversedPerspectiveDepth
 } from 'three/tsl'
 import { blackbodyNode } from './blackbody.ts'
 import { det3, lame, mpmIdentity, mul3, registerMPMMaterial, transpose3, type Mat3 } from './mpm-materials.ts'
@@ -95,9 +105,10 @@ import {
   type MPMParticleData,
   type MPMReference
 } from './mpm-reference.ts'
+import { noiseVolume, sampleNoise } from './noise.ts'
 import { merge, type DeepPartial } from './options.ts'
 import { applySchema, type Schema } from './sanitize.ts'
-import { ParticleLighting } from './system.ts'
+import { ParticleLighting, sceneDepthAt } from './system.ts'
 import type { MPMSolver } from './mpm.ts'
 
 // Lava for the MPM core (#74): a temperature-dependent material (Arrhenius viscosity, an elastoplastic crust below the
@@ -271,7 +282,7 @@ export const LAVA_PRESETS: Record<
         smoothing: 2.5,
         crust: '#585653',
         roughness: 0.35,
-        ropes: 0.8,
+        ropes: 0.5,
         ropeLength: 0.07,
         cracks: 1,
         crackSize: 0.3,
@@ -497,6 +508,8 @@ const exposureOf = (fill: number) => Math.min(1, Math.max(0, (FILL_INSIDE - fill
 const contactOf = (above: number, dx: number) => Math.min(1, Math.max(0, 1.5 - above / (dx / MPM_PPC_AXIS)))
 /** Scale of the fixed-point m·T channel: T in kilokelvin keeps a full node below ~4 units. */
 const HEAT_UNIT = 1000
+/** Scale of the fixed-point m·Δu and m·s channels (metres): keeps ±32 km inside signed 32-bit fixed point. */
+const DELTA_UNIT = 16
 
 /** Per-particle results of a thermal step besides the temperature. */
 export interface LavaThermalState {
@@ -644,6 +657,14 @@ export class MPMLava {
     /** Clast tilt. */ clasts: uniform(0),
     /** Environment light scale (the scene's `environmentIntensity`). */ environmentIntensity: uniform(1),
     /** Solver origin, world. */ origin: uniform(new Vector3()),
+    /** Reference origin fixed at construction, keeping advected material coordinates in small local floats. */
+    refOrigin: uniform(new Vector3()),
+    /** Aerial distance haze colour (linear; synced from `scene.fog` or {@link MPMLava.setFog}). */
+    fogColor: uniform(new Color(0.55, 0.65, 0.78)),
+    /** Exponential squared fog density (`FogExp2`, 0 when off). */
+    fogDensity: uniform(0),
+    /** Linear fog `[near, far]` (`Fog`, `far <= near` when off). */
+    fogRange: uniform(new Vector2(-1, -1)),
     /** Camera right, world. */ right: uniform(new Vector3(1, 0, 0)),
     /** Camera up, world. */ up: uniform(new Vector3(0, 1, 0)),
     /** Projection [0][0] and [1][1]. */ projection: uniform(new Vector2(1, 1)),
@@ -659,12 +680,16 @@ export class MPMLava {
 
   private readonly acc: any
   private readonly nodeHeat: any
+  private readonly nodeRest: any
+  private readonly materialCoords: any
+  private readonly noise: Data3DTexture
   private readonly scatterNode: ComputeNode
   private readonly nodeNode: ComputeNode
   private readonly gatherNode: ComputeNode
   private readonly gateNode: ComputeNode
   private lastTime: number
   private gated = false
+  private manualFog = false
   private readonly splat: Mesh
   private readonly splatScene = new Scene()
   private readonly depthRT: RenderTarget
@@ -693,10 +718,15 @@ export class MPMLava {
       throw new Error(
         `threejs-particles: MPMLava needs the '${this.options.material}' material compiled into the solver`
       )
+    this.uniforms.origin.value.fromArray(solver.options.origin)
+    this.uniforms.refOrigin.value.fromArray(solver.options.origin)
     const [nx, ny, nz] = solver.resolution
     const cells = nx * ny * nz
-    this.acc = storage(new StorageBufferAttribute(new Int32Array(cells * 4), 1), 'int', cells * 4).toAtomic()
+    this.acc = storage(new StorageBufferAttribute(new Int32Array(cells * 9), 1), 'int', cells * 9).toAtomic()
     this.nodeHeat = instancedArray(cells, 'vec4')
+    this.nodeRest = instancedArray(cells, 'vec4')
+    this.materialCoords = instancedArray(solver.capacity, 'vec4')
+    this.noise = noiseVolume()
     this.field = Object.assign(new Storage3DTexture(nx, ny, nz), {
       type: HalfFloatType,
       format: RGBAFormat,
@@ -740,6 +770,9 @@ export class MPMLava {
     this.object.frustumCulled = false
     this.object.renderOrder = 1000
     this.object.name = 'MPM lava'
+    this.object.onBeforeRender = (_renderer, scene) => {
+      if (!this.manualFog && scene) this.applyFog((scene as Scene).fog ?? null)
+    }
     this.applyOptions()
   }
 
@@ -786,6 +819,11 @@ export class MPMLava {
 
   /** The solver's passes for `dt` and then the thermal step, for one `renderer.compute(...)`. */
   prepare(dt: number): ComputeNode[] {
+    this.uniforms.origin.value.fromArray(this.solver.options.origin)
+    if (!this.solver.supported) {
+      this.object.visible = false
+      return this.solver.prepare(dt)
+    }
     this.closeGate()
     const gate = this.uniforms.gateCount.value > 0 ? [this.gateNode] : []
     this.gated = gate.length > 0 // uniforms are read when the passes run: clear the range on the next emit or prepare
@@ -803,6 +841,33 @@ export class MPMLava {
     this.gated = false
   }
 
+  /**
+   * Sets aerial distance haze explicitly (`Fog` or `FogExp2`); pass `null` to resume following the scene's `fog`
+   * automatically before each draw.
+   */
+  setFog(fog: Fog | FogExp2 | null): this {
+    this.manualFog = fog !== null
+    this.applyFog(fog)
+    return this
+  }
+
+  private applyFog(fog: Scene['fog']): void {
+    const u = this.uniforms
+    if (!fog) {
+      u.fogDensity.value = 0
+      u.fogRange.value.set(-1, -1)
+      return
+    }
+    u.fogColor.value.copy(fog.color)
+    if (fog instanceof FogExp2 || (fog as { isFogExp2?: boolean }).isFogExp2) {
+      u.fogDensity.value = (fog as FogExp2).density
+      u.fogRange.value.set(-1, -1)
+    } else if (fog instanceof Fog || (fog as { isFog?: boolean }).isFog) {
+      u.fogDensity.value = 0
+      u.fogRange.value.set((fog as Fog).near, (fog as Fog).far)
+    }
+  }
+
   /** Replaces the environment that lights the surface (`null`: the sky colour of `lighting`). Rebuilds the surface pass. */
   setEnvironment(envMap: Texture | null): this {
     if (envMap === this.env) return this
@@ -814,6 +879,10 @@ export class MPMLava {
 
   /** Draws the offscreen surface passes for `camera` (each frame, before rendering the scene that holds `object`). */
   render(renderer: Renderer, camera: Camera): this {
+    if (!this.solver.supported) {
+      this.object.visible = false
+      return this
+    }
     const o = this.options.render,
       u = this.uniforms
     renderer.getDrawingBufferSize(this.size)
@@ -937,7 +1006,7 @@ export class MPMLava {
         .mul(nx * ny)
         .add(ib.y.add(j).mul(nx))
         .add(ib.x.add(i))
-    return { active, node, w }
+    return { active, node, w, fx }
   }
 
   private isLava(i: any): any {
@@ -967,27 +1036,49 @@ export class MPMLava {
   private buildScatter(): ComputeNode {
     const b = this.solver.buffers,
       acc = this.acc,
-      p = this.params
+      p = this.params,
+      u = this.uniforms
     const fixed = (v: any) => int(floor(v.mul(MPM_FIXED).add(0.5)))
     return Fn(() => {
       const i = instanceIndex
       If(this.isLava(i), () => {
-        const k = this.kernel(b.position.element(i).xyz)
+        const P = b.position.element(i).xyz.toVar()
+        const k = this.kernel(P)
         If(k.active, () => {
-          const T = b.props.element(i).x.toVar()
+          const Q = b.props.element(i).toVar()
+          const T = Q.x.toVar()
           const mass = p.density.div(MPM_DENSITY_UNIT * MPM_PPC_AXIS ** 3)
-          // Surface particles (age > 0: open to the air last step) carry the glow.
-          const surface = select(b.state.element(i).w.greaterThan(0), float(1), float(0))
+          const S = b.state.element(i).toVar()
+          // Surface particles (age > 0: open to the air last step) carry the glow and dominate crust coordinates.
+          const surface = select(S.w.greaterThan(0), float(1), float(0))
           const glow = this.glowTemperature(i).toVar()
+          const hasMat = select(Q.w.greaterThan(0), float(1), float(0)).toVar()
+          const surfWeight = select(S.w.greaterThan(0), float(1), float(0.05))
+          const Pref = P.add(u.origin).sub(u.refOrigin).toVar()
+          const mc = this.materialCoords.element(i).toVar()
+          const delta = mc.xyz.sub(Pref).div(DELTA_UNIT).toVar()
+          const vel = b.velocity.element(i).xyz.toVar()
+          const speed = length(vel)
+          const dir = select(speed.greaterThan(0.02), vel.div(max(speed, 0.02)), vec3(1, 0, 0)).toVar()
           for (let z = 0; z < 3; z++)
             for (let y = 0; y < 3; y++)
               for (let x = 0; x < 3; x++) {
                 const wm = k.w[x].x.mul(k.w[y].y).mul(k.w[z].z).mul(mass).toVar()
-                const n = k.node(x, y, z).mul(4).toVar()
+                const n = k.node(x, y, z).mul(9).toVar()
                 atomicAdd(acc.element(n), fixed(wm))
                 atomicAdd(acc.element(n.add(1)), fixed(wm.mul(T).div(HEAT_UNIT)))
                 atomicAdd(acc.element(n.add(2)), fixed(wm.mul(surface)))
                 atomicAdd(acc.element(n.add(3)), fixed(wm.mul(surface).mul(glow).div(HEAT_UNIT)))
+                If(hasMat.greaterThan(0), () => {
+                  const wmm = wm.mul(surfWeight).toVar()
+                  const dpos = vec3(x, y, z).sub(k.fx).mul(this.solver.uniforms.dx)
+                  const sNode = mc.w.add(dot(dpos, dir)).div(DELTA_UNIT)
+                  atomicAdd(acc.element(n.add(4)), fixed(wmm))
+                  atomicAdd(acc.element(n.add(5)), fixed(wmm.mul(delta.x)))
+                  atomicAdd(acc.element(n.add(6)), fixed(wmm.mul(delta.y)))
+                  atomicAdd(acc.element(n.add(7)), fixed(wmm.mul(delta.z)))
+                  atomicAdd(acc.element(n.add(8)), fixed(wmm.mul(sNode)))
+                })
               }
         })
       })
@@ -1003,21 +1094,32 @@ export class MPMLava {
       const x: any = n.mod(nx),
         y: any = n.div(nx).mod(ny),
         z: any = n.div(nx * ny)
-      const load = (c: number): any => float(atomicLoad(acc.element(n.mul(4).add(c))) as any)
-      const m: any = int(atomicLoad(acc.element(n.mul(4))) as any).toVar()
+      const load = (c: number): any => float(atomicLoad(acc.element(n.mul(9).add(c))) as any)
+      const m: any = int(atomicLoad(acc.element(n.mul(9))) as any).toVar()
       const mT = load(1),
         ms = load(2),
         msT = load(3)
-      for (let c = 0; c < 4; c++) atomicStore(acc.element(n.mul(4).add(c)), int(0))
+      const mo: any = int(atomicLoad(acc.element(n.mul(9).add(4))) as any).toVar()
+      const modx = load(5),
+        mody = load(6),
+        modz = load(7),
+        mos = load(8)
+      for (let c = 0; c < 9; c++) atomicStore(acc.element(n.mul(9).add(c)), int(0))
       const has = m.greaterThan(0)
+      const full = p.density.div(MPM_DENSITY_UNIT).toVar()
+      const hasOld = mo.greaterThan(64)
+      const fillOld = select(hasOld, float(mo).div(MPM_FIXED).div(full), float(0)).toVar()
+      const moF = max(float(mo), 1)
+      const delta = select(hasOld, vec3(modx, mody, modz).div(moF).mul(DELTA_UNIT), vec3(0)).toVar()
+      const sAvg = select(hasOld, mos.div(moF).mul(DELTA_UNIT), float(0)).toVar()
       const heat = vec4(
         select(has, float(m).div(MPM_FIXED), float(0)),
         select(has, mT.div(float(m)).mul(HEAT_UNIT), float(0)),
-        0,
-        0
+        sAvg,
+        fillOld
       ).toVar()
       this.nodeHeat.element(n).assign(heat)
-      const full = p.density.div(MPM_DENSITY_UNIT)
+      this.nodeRest.element(n).assign(vec4(delta.mul(fillOld), sAvg.mul(fillOld)))
       textureStore(
         this.field,
         ivec3(x, y, z),
@@ -1072,6 +1174,32 @@ export class MPMLava {
             .mul(exposure)
             .toVar()
           const Q = b.props.element(i).toVar()
+          const qW = Q.w.toVar()
+          If(qW.lessThanEqual(0), () => {
+            const wOld = float(0).toVar(),
+              wd = vec3(0).toVar(),
+              ws = float(0).toVar()
+            for (let z = 0; z < 3; z++)
+              for (let y = 0; y < 3; y++)
+                for (let x = 0; x < 3; x++) {
+                  const idx = k.node(x, y, z)
+                  const wt = k.w[x].x.mul(k.w[y].y).mul(k.w[z].z)
+                  const fo = this.nodeHeat.element(idx).w
+                  const r = this.nodeRest.element(idx).toVar()
+                  wOld.addAssign(wt.mul(fo))
+                  wd.addAssign(wt.mul(r.xyz))
+                  ws.addAssign(wt.mul(r.w))
+                }
+            const Pref = P.xyz.add(u.origin).sub(u.refOrigin).toVar()
+            const vel = b.velocity.element(i).xyz.toVar()
+            const speed = length(vel)
+            const dir = select(speed.greaterThan(0.02), vel.div(max(speed, 0.02)), vec3(1, 0, 0))
+            const hasNbr = wOld.greaterThan(1e-5)
+            const deltaAvg = select(hasNbr, wd.div(max(wOld, 1e-5)), vec3(0))
+            const sAvg = select(hasNbr, ws.div(max(wOld, 1e-5)), dot(Pref, dir))
+            this.materialCoords.element(i).assign(vec4(Pref.add(deltaAvg), sAvg))
+            qW.assign(1)
+          })
           const T0 = Q.x
           const Ta = p.airTemperature
           const air = p.emissivity
@@ -1088,7 +1216,7 @@ export class MPMLava {
           If(m.greaterThan(0), () => {
             T.addAssign(mT.div(m).sub(T).mul(relax))
           })
-          b.props.element(i).assign(vec4(T, Q.y, Q.z, Q.w))
+          b.props.element(i).assign(vec4(T, Q.y, Q.z, qW))
           // Surface age (state.w, for the skin glow): grows while the particle is at the surface, 0 once it is inside.
           const S = b.state.element(i).toVar()
           b.state.element(i).assign(vec4(S.x, S.y, S.z, select(exposure.greaterThan(0), S.w.add(u.dt), float(0))))
@@ -1163,7 +1291,19 @@ export class MPMLava {
       })
       return vec4(positionView.z.add(nz.mul(u.radius)).negate(), 0, 0, 1)
     })()
-    m.depthNode = viewZToPerspectiveDepth(positionView.z.add(nz.mul(u.radius)), cameraNear, cameraFar)
+    m.depthNode = Fn((builder: any) => {
+      const vz = positionView.z.add(nz.mul(u.radius))
+      if (builder.camera?.isOrthographicCamera) {
+        return builder.renderer?.reversedDepthBuffer
+          ? viewZToReversedOrthographicDepth(vz, cameraNear, cameraFar)
+          : viewZToOrthographicDepth(vz, cameraNear, cameraFar)
+      }
+      const safeVz = min(vz, cameraNear.negate())
+      if (builder.renderer?.logarithmicDepthBuffer) return viewZToLogarithmicDepth(safeVz, cameraNear, cameraFar)
+      return builder.renderer?.reversedDepthBuffer
+        ? viewZToReversedPerspectiveDepth(safeVz, cameraNear, cameraFar)
+        : viewZToPerspectiveDepth(safeVz, cameraNear, cameraFar)
+    })()
     return m
   }
 
@@ -1241,31 +1381,43 @@ export class MPMLava {
       .add(at(0, 1).mul(f.x.oneMinus()).add(at(1, 1).mul(f.x)).mul(f.y))
   }
 
-  // Crack cells (Voronoi in local x–z, cell units): x the distance to the nearest cell edge, y a random 0…1 per cell.
-  private cells(p: any): any {
+  // 3D crack cells (Voronoi in advected material coordinates, cell units): x distance to the nearest cell edge, y random 0…1 per cell.
+  private cells3D(p: any): any {
     const i: any = floor(p).toVar(),
       f: any = p.sub(i).toVar()
     const d1 = float(8).toVar(),
       d2 = float(8).toVar(),
       id = float(0).toVar()
-    const rnd = (cell: any, k: number) => hash(cell.x.add(512).mul(1031).add(cell.y.add(512)).mul(4).add(k))
-    for (let j = -1; j <= 1; j++)
-      for (let k = -1; k <= 1; k++) {
-        const cell: any = i.add(vec2(j, k)).toVar()
-        const r: any = vec2(j, k)
-          .add(vec2(rnd(cell, 0), rnd(cell, 1)))
-          .sub(f)
-        const dd = dot(r, r).toVar()
-        d2.assign(select(dd.lessThan(d1), d1, min(d2, dd)))
-        id.assign(select(dd.lessThan(d1), rnd(cell, 2), id))
-        d1.assign(min(d1, dd))
-      }
+    const h3 = (c: any, k: number) =>
+      hash(
+        uint(int(c.x))
+          .mul(73856093)
+          .bitXor(uint(int(c.y)).mul(19349663))
+          .bitXor(uint(int(c.z)).mul(83492791))
+          .add(uint(k * 265443576))
+      )
+    Loop(27, ({ i: n }: { i: any }) => {
+      const jx = n.mod(3).sub(1),
+        jy = n.div(3).mod(3).sub(1),
+        jz = n.div(9).sub(1)
+      const off = vec3(float(jx), float(jy), float(jz))
+      const cell: any = i.add(off).toVar()
+      const r: any = off.add(vec3(h3(cell, 0), h3(cell, 1), h3(cell, 2))).sub(f)
+      const dd = dot(r, r).toVar()
+      If(dd.lessThan(d1), () => {
+        d2.assign(d1)
+        d1.assign(dd)
+        id.assign(h3(cell, 3))
+      }).ElseIf(dd.lessThan(d2), () => {
+        d2.assign(dd)
+      })
+    })
     return vec2(sqrt(d2).sub(sqrt(d1)).mul(0.5), id)
   }
 
-  // The lava surface over the scene: normals from the smoothed depth (with ropes, clasts), basalt lit by the sun (GGX)
-  // and the sky or environment, contact darkening at the ground, the field's glow and the glowing crack network; around
-  // it, a contact shadow on the ground.
+  // The lava surface over the scene: normals from the smoothed depth (with flow-advected ropes, 3D Voronoi clasts and
+  // vesicular basalt micro-relief), basalt lit by the sun (GGX) and sky/environment plus a cool glassy clearcoat,
+  // contact darkening at the ground, the field's glow, glowing cracks, aerial distance haze, and contact shadows.
   private compositeMaterial(): MeshBasicNodeMaterial {
     const u: any = this.uniforms,
       L: any = this.lighting.uniforms,
@@ -1281,12 +1433,23 @@ export class MPMLava {
         float(1).sub(c.y.mul(2)).mul(d).div(u.projection.y),
         d.negate()
       )
+    const fogAt = (dist: any): any => {
+      const expFactor = float(1).sub(exp(u.fogDensity.mul(u.fogDensity).mul(dist).mul(dist).negate()))
+      const linFactor = smoothstep(u.fogRange.x, max(u.fogRange.y, u.fogRange.x.add(1e-4)), dist)
+      const hasLin = u.fogRange.y.greaterThan(u.fogRange.x)
+      return select(u.fogDensity.greaterThan(0), expFactor, select(hasLin, linFactor, float(0)))
+    }
     const env = this.env
     const color = Fn(() => {
       const c = screenUV
       const out = vec4(0).toVar()
       const d = depthTex.sample(c).x.toVar()
-      const sceneZ = perspectiveDepthToViewZ(viewportDepthTexture().x, cameraNear, cameraFar).negate().toVar()
+      const sceneZ = Fn((builder: any) => {
+        const dSample = sceneDepthAt()
+        return builder.renderer?.logarithmicDepthBuffer
+          ? logarithmicDepthToViewZ(dSample, cameraNear, cameraFar).negate()
+          : perspectiveDepthToViewZ(dSample, cameraNear, cameraFar).negate()
+      })().toVar()
       const tx = u.texel.x,
         ty = u.texel.y
       If(d.lessThanEqual(0), () => {
@@ -1313,7 +1476,16 @@ export class MPMLava {
         If(occl.lessThanEqual(0.002), () => {
           Discard()
         })
-        out.assign(vec4(0, 0, 0, smoothstep(0, 1.6, occl).mul(0.45)))
+        out.assign(
+          vec4(
+            0,
+            0,
+            0,
+            smoothstep(0, 1.6, occl)
+              .mul(0.45)
+              .mul(float(1).sub(fogAt(sceneZ)))
+          )
+        )
       }).Else(() => {
         // Behind the opaque scene (raw spheres, or the smoothed surface where the closing grew it over the ground): hidden.
         If(
@@ -1357,54 +1529,125 @@ export class MPMLava {
         const f: any = this.fieldAt(local).toVar()
         const Te: any = select(f.w.greaterThan(0.02), f.z.div(max(f.w, 0.02)), f.y).toVar()
         const crusted = smoothstep(1300, 1120, Te).toVar() // the skin has gone dark (cooled)
-        // Tangent frame and detail fade: a pattern finer than ~2 px fades out (fwidth), so nothing aliases.
-        const tX: any = normalize(vec3(1, 0, 0).sub(N.mul(N.x))).toVar(),
-          tZ: any = normalize(cross(tX, N)).toVar()
-        // Ropy folds across the surface flow (the solver grid's velocity, else downhill once it has stopped), on dark skin.
+        // Advected 3D material coordinates (mc) and 1D flow arc-length (sFlow): plates and ropes move cohesively with the flow.
+        const rest: any = this.restAt(local).toVar()
+        const mc: any = rest.xyz.toVar(),
+          sFlow: any = rest.w.toVar()
+        // Orthonormal tangent frame with singularity-free axis switch when |N.x| > 0.9.
+        const refAxis = select(abs(N.x).greaterThan(0.9), vec3(0, 0, 1), vec3(1, 0, 0))
+        const tZ: any = normalize(cross(refAxis, N)).toVar(),
+          tX: any = normalize(cross(N, tZ)).toVar()
+        // Ropy folds across the surface flow (the solver grid's velocity, else downhill along the surface), on dark skin.
         const v: any = this.gridVelocity(local).toVar()
-        const down: any = vec3(N.x, 0, N.z).mul(0.004)
-        const vt: any = v
-          .add(down)
-          .sub(N.mul(dot(v.add(down), N)))
-          .toVar()
+        const slopeDown = vec3(0, -1, 0).sub(N.mul(N.y.negate()))
+        const rawVt = v.add(slopeDown.mul(0.01)).add(tX.mul(1e-5))
+        const vt: any = rawVt.sub(N.mul(dot(rawVt, N))).toVar()
         const dir: any = vt.div(max(length(vt), 1e-6)).toVar()
-        const phase: any = dot(local, dir)
+        const ropeWarp = mx_noise_float(mc.mul(1.8)).mul(1.8)
+        const phase: any = sFlow
           .mul(Math.PI * 2)
           .div(u.ropeLength)
+          .add(ropeWarp)
           .toVar()
-        const ropeFade = clamp(float(1.5).sub(fwidth(phase).div(Math.PI)), 0, 1)
-        const wrinkle: any = phase.mul(2.7).add(dot(local, tZ).mul(11)).toVar()
-        const wrinkleFade = clamp(float(1.5).sub(fwidth(wrinkle).div(Math.PI)), 0, 1)
-        const tilt = phase.sin().mul(ropeFade).add(wrinkle.sin().mul(0.35).mul(wrinkleFade)).mul(u.ropes).mul(crusted)
+        // Ropes are folds across the flow: draw them only where the arc-length s really grows along it. Its surface
+        // gradient ∇s (from screen derivatives through the surface Jacobian) must point downstream and stay near unit
+        // length (folds compress a little where the flow slows); where particles of unrelated arc-lengths meet (the vent,
+        // merging lobes) s swirls or jumps and the folds would be bullseyes and streaks. Also fade them well below the
+        // pixel Nyquist limit (from ~0.2 cycles per pixel).
+        const dWx: any = dFdx(W),
+          dWy: any = dFdy(W)
+        const r1 = cross(dWy, N),
+          r2 = cross(N, dWx)
+        const det = dot(dWx, r1)
+        const gradS = r1
+          .mul(dFdx(sFlow))
+          .add(r2.mul(dFdy(sFlow)))
+          .div(select(abs(det).greaterThan(1e-14), det, float(1e-14)))
+          .toVar()
+        const gradLen = length(gradS)
+        const along = abs(dot(gradS, dir)).div(max(gradLen, 1e-6))
+        const ropeFade = smoothstep(0.4, 0.2, fwidth(phase).div(Math.PI * 2))
+          .mul(smoothstep(2.5, 1.5, gradLen))
+          .mul(smoothstep(0.6, 0.85, along))
+        const wrinkle: any = phase
+          .mul(2.4)
+          .add(mx_noise_float(mc.mul(6.5)).mul(3.0))
+          .toVar()
+        const wrinkleFade = smoothstep(0.4, 0.2, fwidth(wrinkle).div(Math.PI * 2)).mul(ropeFade)
+        // Towards grazing view folds foreshorten into streaks and hide their far faces: fade them (no back-facing
+        // normals mirroring the sky in stripes).
+        const edgeOn = smoothstep(0.15, 0.6, clamp(dot(N, Vw), 0, 1))
+        const tilt = phase
+          .sin()
+          .mul(ropeFade)
+          .add(wrinkle.sin().mul(0.35).mul(wrinkleFade))
+          .mul(u.ropes)
+          .mul(crusted)
+          .mul(edgeOn)
         N.assign(normalize(N.sub(dir.mul(tilt))))
-        // Crack cells: cooling joints in the crust (pāhoehoe plates, ʻaʻā clasts), each clast tilted (rubble).
-        const q: any = vec2(local.x, local.z).div(u.crackSize).toVar()
-        const cell: any = this.cells(q).toVar()
-        const cellFade = clamp(float(2).sub(fwidth(q.x).mul(8)), 0, 1).toVar()
-        const ta = cell.y.mul(Math.PI * 2)
-        N.assign(
-          normalize(
-            N.add(
-              tX
-                .mul(ta.cos())
-                .add(tZ.mul(ta.sin()))
-                .mul(hash(cell.y.mul(7919)).mul(u.clasts).mul(0.9).mul(cellFade))
-            )
-          )
+        // 3D crack cells in advected coordinates: cooling joints wrap steep toes without stretching, each clast tilted in 3D.
+        const q: any = mc.div(u.crackSize).toVar()
+        const cell: any = this.cells3D(q).toVar()
+        const dq = max(fwidth(q.x), max(fwidth(q.y), fwidth(q.z)))
+        const cellFade = clamp(float(2).sub(dq.mul(8)), 0, 1).toVar()
+        const tiltDir = vec3(
+          hash(cell.y.mul(7919)).sub(0.5),
+          hash(cell.y.mul(104729)).sub(0.5),
+          hash(cell.y.mul(15485863)).sub(0.5)
         )
+        const tiltTangent = tiltDir.sub(N.mul(dot(tiltDir, N)))
+        N.assign(normalize(N.add(tiltTangent.mul(hash(cell.y.mul(32452843)).mul(u.clasts).mul(1.2).mul(cellFade)))))
         const edge = cell.x.mul(u.crackSize) // metres to the nearest crack
         const fe = max(fwidth(edge), 1e-5)
         const crack = float(1)
           .sub(smoothstep(u.crackWidth.sub(fe), u.crackWidth.add(fe), edge))
           .mul(cellFade)
           .toVar()
+        // Basalt micro-relief in advected 3D coordinates, as a height (metres): hummocks (5–40 cm, slope ~0.12), glassy
+        // grain (1–10 cm, ~0.18) and vesicles (gas pits 3–25 mm, ~4.6 mm deep, rim slope ~0.3), each faded out as it
+        // shrinks below a pixel (no shimmer at a distance); rougher ʻaʻā clinker more, and only on crust.
+        const Ncoat: any = N.toVar()
+        const pixel = max(length(dFdx(W)), length(dFdy(W))).toVar() // metres per pixel here
+        const wHummock = smoothstep(0.08, 0.03, pixel),
+          wGrain = smoothstep(0.025, 0.01, pixel).toVar(),
+          wPits = smoothstep(0.006, 0.0025, pixel).toVar()
+        const microFade = crusted.mul(mix(float(0.8), float(1.4), smoothstep(0.3, 0.9, u.roughness))).toVar()
+        const pitShade = float(0).toVar()
+        If(microFade.mul(wHummock).greaterThan(0.01), () => {
+          const pits = (pos: any): any => smoothstep(0.58, 0.7, sampleNoise(this.noise, pos.mul(4)).z)
+          const relief = (pos: any): any =>
+            sampleNoise(this.noise, pos.mul(0.32))
+              .y.mul(wHummock.mul(0.08))
+              .add(sampleNoise(this.noise, pos.mul(1.15)).x.mul(wGrain.mul(0.034)))
+              .sub(pits(pos).mul(wPits.mul(0.0046)))
+          const eps = 0.0015
+          const k0 = vec3(1, -1, -1),
+            k1 = vec3(-1, -1, 1),
+            k2 = vec3(-1, 1, -1),
+            k3 = vec3(1, 1, 1)
+          const grad = k0
+            .mul(relief(mc.add(k0.mul(eps))))
+            .add(k1.mul(relief(mc.add(k1.mul(eps)))))
+            .add(k2.mul(relief(mc.add(k2.mul(eps)))))
+            .add(k3.mul(relief(mc.add(k3.mul(eps)))))
+            .div(eps * 4)
+          const Nmicro = normalize(N.sub(grad.sub(N.mul(dot(grad, N))).mul(microFade)))
+          Ncoat.assign(normalize(mix(N, Nmicro, 0.35)))
+          N.assign(Nmicro)
+          pitShade.assign(pits(mc).mul(wPits).mul(crusted))
+        })
         // Contact with the ground: the lava's own underside and toe base are shaded (no sky, little sun).
         const above = W.y.sub(u.origin.y).sub(this.groundHeight(vec2(local.x, local.z)))
         const contact = smoothstep(0, u.radius.mul(1.5), above).mul(0.5).add(0.5)
-        // Basalt: Lambert + GGX sun, sky or environment ambient and reflection (the glassy sheen of pāhoehoe skin).
+        // Basalt: Lambert + GGX sun, sky or environment ambient and reflection, plus bluish volcanic glass clearcoat on pāhoehoe.
         const NdV = clamp(dot(N, Vw), 0, 1)
-        const F = float(0.04).add(float(0.96).mul(pow(float(1).sub(NdV), 5)))
         const rough: any = mix(u.roughness, float(0.3), smoothstep(1150, 1350, Te)).toVar()
+        // Schlick with a roughness cap (rough rock never turns mirror-bright at grazing angles).
+        const F = float(0.04).add(
+          max(float(1).sub(rough), 0.04)
+            .sub(0.04)
+            .mul(pow(float(1).sub(NdV), 5))
+        )
         const Ls = L.sunDirection
         const H = normalize(Ls.add(Vw))
         const a2 = rough.mul(rough).mul(rough).mul(rough)
@@ -1419,9 +1662,55 @@ export class MPMLava {
         const sheen: any = env
           ? pmremTexture(env, reflect(Vw.negate(), N), rough).rgb.mul(u.environmentIntensity)
           : L.ambient
-        const albedo = u.crust.mul(float(1).sub(crack.mul(crusted).mul(0.6)))
+        const rockVar = sampleNoise(this.noise, mc.mul(0.45)).x.mul(0.28).add(0.86)
+        const albedo = u.crust
+          .mul(rockVar)
+          .mul(float(1).sub(crack.mul(crusted).mul(0.6)))
+          .mul(float(1).sub(pitShade.mul(0.4))) // vesicle interiors: shadowed
         const diffuse = albedo.mul(L.sunColor.mul(NdL).add(ambient)).div(Math.PI)
-        const lit = diffuse.mul(float(1).sub(F)).add(spec).add(sheen.mul(F)).mul(contact)
+        // Localized radiant bounce from neighboring hot magma channels onto cooled crust ridges and clasts.
+        const probeStep = float(this.solver.options.cellSize * 1.65)
+        const bounce = float(0).toVar()
+        for (const [ox, oy, oz] of [
+          [1, 0.35, 0],
+          [-1, 0.35, 0],
+          [0, 0.35, 1],
+          [0, 0.35, -1],
+          [0, 1.0, 0]
+        ]) {
+          const dir = normalize(vec3(ox, oy, oz))
+          const nf = this.fieldAt(local.add(vec3(ox, oy, oz).mul(probeStep)))
+          const nTg = select(nf.w.greaterThan(0.02), nf.z.div(max(nf.w, 0.02)), float(0))
+          const nEmit = smoothstep(1040, 1380, nTg).mul(clamp(nf.w, 0, 1))
+          bounce.addAssign(nEmit.mul(max(dot(N, dir).mul(0.7).add(0.3), 0)))
+        }
+        const radiantBounce = albedo.mul(vec3(1.0, 0.32, 0.05)).mul(bounce.mul(0.18).mul(u.intensity))
+        const baseLit = diffuse.mul(float(1).sub(F)).add(spec).add(sheen.mul(F)).add(radiantBounce)
+        // Bluish glassy clearcoat (tachylite obsidian skin on smooth pāhoehoe; fades out on rough ʻaʻā clinker).
+        const coatWeight = crusted
+          .mul(float(1).sub(smoothstep(0.42, 0.88, u.roughness)))
+          .mul(float(1).sub(u.clasts.mul(0.85)))
+          .mul(float(1).sub(crack.mul(0.7)))
+        const NdVc = clamp(dot(Ncoat, Vw), 0, 1)
+        const coatRough = float(0.3) // a glassy sheen, blurred: not a chrome mirror of the sky across every fold
+        const Fc = float(0.045)
+          .add(float(0.655).mul(pow(float(1).sub(NdVc), 5))) // Schlick capped at 1 − roughness
+          .mul(coatWeight)
+        const a2c = coatRough.pow(4)
+        const NdHc = clamp(dot(Ncoat, H), 0, 1),
+          NdLc = clamp(dot(Ncoat, Ls), 0, 1)
+        const Dc = a2c.div(NdHc.mul(NdHc).mul(a2c.sub(1)).add(1).pow(2).mul(Math.PI))
+        const Gc = float(0.5).div(max(NdVc.add(NdLc).mul(coatRough.mul(0.5).add(0.5)), 0.1))
+        const coatSpec = L.sunColor.mul(min(Dc.mul(Fc).mul(Gc).mul(NdLc), 3))
+        const coatEnv: any = env
+          ? pmremTexture(env, reflect(Vw.negate(), Ncoat), coatRough).rgb.mul(u.environmentIntensity)
+          : L.ambient
+        const coatTint = vec3(0.78, 0.9, 1.08)
+        const clearcoat = coatSpec.add(coatEnv.mul(Fc).mul(coatTint))
+        const lit = baseLit
+          .mul(float(1).sub(Fc)) // what the coat reflects does not reach the rock
+          .add(clearcoat)
+          .mul(contact)
         // Glow: the skin, and the cracks at the melt temperature beneath (the field's mean; dark once that has cooled).
         const Tc = max(Te, f.y.mul(0.97))
         // Molten surface: a skin film of plates, each a little cooler than the seams between them (older plates cooler).
@@ -1449,7 +1738,8 @@ export class MPMLava {
           cover = cover.add(
             select(depthTex.sample(c.add(vec2(tx.mul(ox), ty.mul(oy)))).x.greaterThan(0), float(0.25), float(0))
           )
-        out.assign(vec4(lit.add(glow), cover.mul(0.5).add(0.5)))
+        const shaded = mix(lit.add(glow), u.fogColor, fogAt(d))
+        out.assign(vec4(shaded, cover.mul(0.5).add(0.5)))
         void p
       })
       return out
@@ -1457,6 +1747,36 @@ export class MPMLava {
     m.colorNode = color
     m.opacityNode = color.w
     return m
+  }
+
+  // Advected 3D material coordinate and 1D flow arc-length at `local`: trilinear premultiplied by `fillOld`
+  // over the 8 grid nodes, falling back cleanly to `Pref` before existing particles populate `nodeRest`.
+  private restAt(local: any): any {
+    const s = this.solver,
+      u = this.uniforms
+    const [nx, ny, nz] = s.resolution
+    const g: any = clamp(local.mul(s.uniforms.invDx), vec3(0), vec3(nx - 2, ny - 2, nz - 2)).toVar()
+    const i0: any = (ivec3 as any)(floor(g)).toVar()
+    const f: any = g.sub(floor(g)).toVar()
+    const sumR = vec4(0).toVar(),
+      sumW = float(0).toVar()
+    for (let k = 0; k < 2; k++)
+      for (let j = 0; j < 2; j++)
+        for (let i = 0; i < 2; i++) {
+          const w = (i ? f.x : f.x.oneMinus()).mul(j ? f.y : f.y.oneMinus()).mul(k ? f.z : f.z.oneMinus())
+          const idx = i0.z
+            .add(k)
+            .mul(nx * ny)
+            .add(i0.y.add(j).mul(nx))
+            .add(i0.x.add(i))
+          sumR.addAssign(this.nodeRest.element(idx).mul(w))
+          sumW.addAssign(this.nodeHeat.element(idx).w.mul(w))
+        }
+    const has = sumW.greaterThan(1e-5)
+    const Pref = local.add(u.origin).sub(u.refOrigin).toVar()
+    const delta = select(has, sumR.xyz.div(max(sumW, 1e-5)), vec3(0))
+    const sFlow = select(has, sumR.w.div(max(sumW, 1e-5)), Pref.x)
+    return vec4(Pref.add(delta), sFlow)
   }
 
   // The solver grid's velocity at a local position (trilinear over the 8 nodes around it; the grid after the last substep).

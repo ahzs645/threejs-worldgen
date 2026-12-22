@@ -1,0 +1,238 @@
+{
+  "shotId": "particles/fg-mpm-snow-avalanche",
+  "pkg": "particles",
+  "scene": "particles/vanilla/mpm-snow.html",
+  "url": "particles/vanilla/mpm-snow.html?scene=avalanche",
+  "kind": "foreground",
+  "subject": "Snowpack slab avalanche fracturing down an alpine gully with airborne spindrift powder plume",
+  "sourceFiles": [
+    "packages/particles/src/system.ts",
+    "packages/particles/src/fluid-surface.ts",
+    "packages/particles/src/mpm-snow.ts",
+    "packages/particles/src/mpm-water.ts",
+    "packages/particles/src/mpm-lava.ts",
+    "example/particles/shared/mpm-scene.ts",
+    "example/particles/shared/mpm-snow-scene.ts",
+    "example/particles/shared/mpm-water-scene.ts",
+    "example/particles/shared/mpm-lava-scene.ts",
+    "example/particles/vanilla/particles.ts"
+  ],
+  "roundId": "round-001",
+  "timestamp": "2026-12-07T05:25:28.750Z",
+  "reviewTimestamp": "2026-12-07T05-25-28-755Z",
+  "photo": "review-2026-12-07T05-25-28-755Z-photo.jpg",
+  "averageScoreOutOf50": 10,
+  "reviewsByModel": {
+    "gemini-4-neon": {
+      "model": "gemini-4-neon",
+      "timestamp": "2026-12-07T05:25:28.750Z",
+      "scoreOutOf50": 10,
+      "maxScore": 50,
+      "percent": 20,
+      "questions": [
+        {
+          "id": "lighting_contrast_shadow",
+          "factor": "Lighting & Shadow Contrast",
+          "maxScore": 5,
+          "score": 1.5,
+          "rationale": "The 17-degree sun creates broad light-to-shadow curvature across the gully trough (brighter on the sun-facing left bank, dimmer in the trough center), but there are no crisp cast shadows from crown fracture walls, avalanche debris blocks, or ridge outcrops, and the right gully slope is uniformly dark and flatly lit."
+        },
+        {
+          "id": "grounding_contact_shadows",
+          "factor": "Grounding & Contact AO",
+          "maxScore": 5,
+          "score": 0.5,
+          "rationale": "Broken terrain grounding: the overhanging `nearRing` snowbank sits 0.55 m above `bedMesh` around `domainRect` with no skirt or snow slab bridging them, opening a gaping horizontal slit that exposes sky and distant trees directly underneath the hillside."
+        },
+        {
+          "id": "material_pbr_response",
+          "factor": "PBR Material Differentiation",
+          "maxScore": 5,
+          "score": 1.5,
+          "rationale": "The exposed `bedMesh` (`bed: 'old snow'`) reads like smooth grey-taupe rubber or clay (`packedColor: '#d3dbe5'`, `relief` attenuated to 30% on packed snow), lacking hard icy sheen or directional slide scour. The flanking rock/turf walls look like uniform matte sandpaper without mineral specular contrast."
+        },
+        {
+          "id": "micro_detail_texture_scale",
+          "factor": "Micro-Detail & Texture Scale",
+          "maxScore": 5,
+          "score": 1,
+          "rationale": "On the near left slope, the `256x256` `bakeAlpinePack` rock/turf texture appears stretched into soft, dark-spotted cellular noise, while the opposite right slope is a uniform fine-grain brown speckle field devoid of cliff strata, talus scree, or rock fracture scale. The grey gully bed shows no granular debris or scour lines."
+        },
+        {
+          "id": "geometry_silhouette_proportions",
+          "factor": "Geometry & Silhouette Fidelity",
+          "maxScore": 5,
+          "score": 0.5,
+          "rationale": "Severe geometric breakdown: the fractured avalanche snow slab, jagged crown wall, Voronoi debris clods, and airborne spindrift plume are completely absent. The smooth analytical trough (`0.6*(z/4.8)^2`) is cut by a straight-edged rectangular tear into the sky, and the right ridge has an overly smooth mathematical silhouette."
+        },
+        {
+          "id": "anti_tiling_artifact_freedom",
+          "factor": "Anti-Tiling & Artifact Freedom",
+          "maxScore": 5,
+          "score": 0.5,
+          "rationale": "Two major artifacts severely degrade the image: (1) an open angular hole at the uphill (`x = -12`) and right (`z = -4.8`) edges of `domainRect` showing blue sky and trees right through the terrain; and (2) 4–5 sharp horizontal triangular sawtooth spikes along the left snowline caused by flat geometric `normalWorldGeometry.y` oscillating across `smoothstep(0.68, 0.78, G.y)` on the 38-degree slope."
+        },
+        {
+          "id": "atmosphere_sky_depth",
+          "factor": "Atmosphere & Aerial Depth",
+          "maxScore": 5,
+          "score": 1.5,
+          "rationale": "Only a narrow corner of blue sky appears at the top-right (alongside the unintended sky cutout through the terrain), providing little atmospheric depth or alpine scale, and the expected airborne `SPINDRIFT` powder cloud scattering sunlight is completely missing."
+        },
+        {
+          "id": "color_albedo_tonemapping",
+          "factor": "Natural Albedos & Tonemapping",
+          "maxScore": 5,
+          "score": 2,
+          "rationale": "Tones are controlled without clipping or neon hues, yet look drab and muddy: shaded `bedMesh` snow reads as dim neutral grey rather than crisp cold blue-white alpine snow, and the right gully wall is a flat monotonous olive-brown."
+        },
+        {
+          "id": "scene_density_composition",
+          "factor": "Scene Detail Density & Transitions",
+          "maxScore": 5,
+          "score": 0.5,
+          "rationale": "Critically under-populated: lacks the releasing snow slab, crown scarp, tumbled snow blocks, turbulent spindrift powder plume, and natural alpine gully details (rock ribs, talus boulders, snow patches, wind-bent scrub) needed to sell a real avalanche."
+        },
+        {
+          "id": "photographic_plausibility",
+          "factor": "Overall Photographic Plausibility",
+          "maxScore": 5,
+          "score": 0.5,
+          "rationale": "Seeing sky and distant trees straight through an open rectangular gap in the mountainside alongside sawtooth shader spikes immediately breaks suspension of disbelief."
+        }
+      ],
+      "specificQuestions": [
+        {
+          "question": "Does the avalanche display a jagged crown fracture wall, tumbled Voronoi snow debris blocks down the gully, and a billowing airborne spindrift powder plume?",
+          "score": 0,
+          "answer": "No. None of the sliding slab, fractured crown scarp, Voronoi debris lumps, or `SPINDRIFT` airborne powder cloud are visible; the frame shows only the bare, smooth curved grey `bedMesh` inside the domain."
+        },
+        {
+          "question": "Is the MPM gully domain seamlessly stitched into the surrounding 38-degree slope (`nearRing` and `farRange`) without holes or snowline triangle spikes?",
+          "score": 0,
+          "answer": "Failed. An open `0.55 m` gap between overhanging `nearRing` and `bedMesh` along `x = -12` and `z = -4.8` exposes sky and trees through the hillside, while the left bank exhibits coarse horizontal sawtooth triangle spikes along the snow-to-rock transition."
+        },
+        {
+          "question": "Do the surrounding gully flanks and scoured avalanche bed show convincing alpine granite strata, scree breakup, and directional slide striations?",
+          "score": 1,
+          "answer": "Weak. The upper-right flank looks like uniform brown sandpaper noise on a smooth parabolic ridge, the lower-left foreground shows blurry dark-spotted cellular noise, and the curved grey `bedMesh` lacks scoured shear grooves or snow clod texture."
+        }
+      ],
+      "summary": "Critically broken terrain and missing hero simulation (`10.0/50`): the avalanche snow slab, fractured Voronoi debris blocks, and airborne `SPINDRIFT` plume are entirely absent over the bare grey `bedMesh`, leaving an open 0.55 m rectangular tear at `x = -12, z = -4.8` where blue sky and distant trees show straight through the mountain, accompanied by prominent triangular sawtooth snowline artifacts on the left 38-degree bank.",
+      "defectsObserved": [
+        "Open geometric gap/tear between `nearRing` (+0.55 m) and `bedMesh` (+0.00 m) along the uphill (`x = -12`) and right (`z = -4.8`) borders of `domainRect` reveals blue sky and distant trees directly through the mountain slope.",
+        "Avalanche snowpack slab, jagged crown wall, Voronoi debris blocks (`debris: 0.9`), and `SPINDRIFT` airborne powder plume are completely missing from the shot.",
+        "4–5 sharp horizontal triangular sawtooth spikes appear along the left snow-to-rock transition due to flat per-triangle `normalWorldGeometry.y` oscillating near the 38-degree slope cutoff (`cos(38°) = 0.788` vs `smoothstep(0.68, 0.78, G.y)`).",
+        "Upper-right gully slope renders as a smooth mathematical parabola coated in uniform high-frequency brown noise without rock ledges, strata, or talus detail; lower-left foreground shows stretched dark-blotched cellular noise.",
+        "Exposed `bedMesh` (`bed: 'old snow'`) reads as smooth matte grey clay with negligible micro-relief or directional avalanche scour striations."
+      ]
+    }
+  },
+  "suggestions": [
+    {
+      "id": "sugg-particles-6bb31abb79",
+      "shotId": "particles/fg-mpm-snow-avalanche",
+      "title": "Eliminate the domainRect sky tear with a watertight continuous bed/skirt mesh and fallback snow surface",
+      "category": "geometry",
+      "targetFiles": [
+        "example/particles/shared/mpm-snow-scene.ts",
+        "packages/particles/src/mpm-snow.ts"
+      ],
+      "description": "Cutting an unskirted `domainRect` hole in `nearRing` at `+0.55 m` above `bedMesh` while `MPMSnowSurface` is missing or sunk at `x = -12, z = -4.8` opens a direct sightline to the sky through the mountain.",
+      "codebaseChange": "In `example/particles/shared/mpm-snow-scene.ts` (`snowStage`), stop leaving an unbridged vertical step between `nearRing` (`ground + edgeDepth * cover^2`) and `bedMesh` (`ground`): extend `bedMesh` slightly past `domainRect` and add a vertical/chamfered skirt wall connecting `nearRing`'s inner hole edge down to `spec.ground`, or taper `nearRing`'s inner `2 * DX` ring down to `spec.ground` so no camera ray can ever pass underneath `nearRing` into the sky. In `packages/particles/src/mpm-snow.ts` (`MPMSnowSurface`), remove the `-2 * minDepth` downward `sink` below `ground` and ensure `surface.object` renders a valid fallback snow cover from `spec.depth` / `edgeDepth` whenever particle splats are empty.",
+      "expectedBenefit": 10,
+      "effort": 3,
+      "proposedByModels": [
+        "gemini-4-neon"
+      ],
+      "firstSeenRound": "round-001",
+      "lastSeenRound": "round-001",
+      "lastUpdated": "2026-12-07T07:20:46.938Z",
+      "seenCount": 1,
+      "status": "done",
+      "rank": 2,
+      "fileGroup": "group-02-particles-a02648",
+      "implementedInCommit": null,
+      "mergedIntoId": null,
+      "implementedInRound": "round-002"
+    },
+    {
+      "id": "sugg-particles-3b59a20c20",
+      "shotId": "particles/fg-mpm-snow-avalanche",
+      "title": "Fix sawtooth snowline spikes on the 38-degree gully using smooth vertex normals and noise-modulated slope thresholds",
+      "category": "shader",
+      "targetFiles": [
+        "example/particles/shared/mpm-snow-scene.ts"
+      ],
+      "description": "`snowy = attribute('cover', 'float').mul(smoothstep(0.68, 0.78, G.y))` in `snowStage` evaluates flat per-triangle `normalWorldGeometry.y` right at the 38-degree gully angle (`cos(38°) = 0.788`), snapping adjacent mesh triangles between white snow and brown rock.",
+      "codebaseChange": "In `example/particles/shared/mpm-snow-scene.ts` (`snowStage`, lines 608–691), replace `normalWorldGeometry` in the `snowy` retention factor with smooth interpolated vertex normals (`normalWorld`), lower the slope shedding range to `smoothstep(0.50, 0.68, smoothN.y)` so 38-degree gully snow stays solidly retained, add FBM noise perturbation (`mx_noise_float(P.mul(0.9))` + `mx_noise_float(P.mul(3.0))`) to the threshold for organic patchy rims, and push `farRange` downward offset in `farGroundTapered` from `-0.03` to `-0.15` so `3 m` `farRange` triangles never intersect `nearRing`.",
+      "expectedBenefit": 9,
+      "effort": 2,
+      "proposedByModels": [
+        "gemini-4-neon"
+      ],
+      "firstSeenRound": "round-001",
+      "lastSeenRound": "round-001",
+      "lastUpdated": "2026-12-07T05:25:28.750Z",
+      "seenCount": 1,
+      "status": "open",
+      "rank": 7,
+      "fileGroup": "group-03-particles-32cecf",
+      "implementedInCommit": null,
+      "mergedIntoId": null
+    },
+    {
+      "id": "sugg-particles-0a31d2ef79",
+      "shotId": "particles/fg-mpm-snow-avalanche",
+      "title": "Advance avalanche slab release, sharpen Voronoi debris blocks, and boost active spindrift powder plume",
+      "category": "physics",
+      "targetFiles": [
+        "example/particles/shared/mpm-snow-scene.ts",
+        "example/particles/vanilla/mpm-snow.ts",
+        "packages/particles/src/mpm-snow.ts",
+        "scripts/photorealism/catalog.mjs"
+      ],
+      "description": "The avalanche capture triggers `window.release?.()` only ~450 ms before screenshot readback and `refreshSpindrift` only polls every 150 ms for particles exceeding `minSpeed = 1.6 m/s`, resulting in zero visible sliding slab, debris clods, or billowing powder plume.",
+      "codebaseChange": "In `example/particles/vanilla/mpm-snow.ts` and `scripts/photorealism/catalog.mjs`, add a deterministic pre-step/release capture sequence in `setup.evalJs` (releasing the slab, stepping `mpm` + `surface` + `spindrift` for ~1.8 s of simulated avalanche surge, and immediately awaiting `refreshSpindrift(mpm, spindrift)`). In `packages/particles/src/mpm-snow.ts`, amplify Voronoi debris block relief (`debris: 1.2`, sharper `smoothstep(0.02, 0.1, spread)`), lower `snowSpindriftSources` `minSpeed` from `1.6` to `0.9 m/s`, and in `example/particles/shared/mpm-snow-scene.ts` raise `SPINDRIFT.rate` (`0.55`), `opacity` (`0.68`), and `silverLining` (`0.95`) for a dramatic sunlit turbulent powder plume.",
+      "expectedBenefit": 9,
+      "effort": 3,
+      "proposedByModels": [
+        "gemini-4-neon"
+      ],
+      "firstSeenRound": "round-001",
+      "lastSeenRound": "round-001",
+      "lastUpdated": "2026-12-07T05:25:28.750Z",
+      "seenCount": 1,
+      "status": "open",
+      "rank": 8,
+      "fileGroup": "group-03-particles-32cecf",
+      "implementedInCommit": null,
+      "mergedIntoId": null
+    },
+    {
+      "id": "sugg-particles-9ebb2dd47d",
+      "shotId": "particles/fg-mpm-snow-avalanche",
+      "title": "Add rocky ridge relief, granite strata, talus boulders, and directional scour grooves on the avalanche bed",
+      "category": "material",
+      "targetFiles": [
+        "example/particles/shared/mpm-snow-scene.ts"
+      ],
+      "description": "The smooth parabolic gully walls read as uniform brown sandpaper noise and the scoured `bedMesh` (`bed: 'old snow'`) looks like flat grey clay without avalanche scour streaks or alpine rock detail.",
+      "codebaseChange": "In `example/particles/shared/mpm-snow-scene.ts`, perturb `SCENES.avalanche.ground` and `gullyEdge` with ridged multifractal rocky ribs (`abs(valueNoise(...))`) to break up the smooth parabola, increase `bakeAlpinePack` texture resolution to `512` with sharper granite strata bands (`smoothstep` on `strata`) and higher triplanar scale near the camera, scatter instanced granite boulders along the gully flanks, and layer downhill-aligned scour grooves (`mx_noise_float(vec3(P.x.mul(0.5), P.y, P.z.mul(9.0)))`) plus blue-ice shear roughness (`0.35–0.75`) onto the `bed === 'old snow'` material.",
+      "expectedBenefit": 7,
+      "effort": 3,
+      "proposedByModels": [
+        "gemini-4-neon"
+      ],
+      "firstSeenRound": "round-001",
+      "lastSeenRound": "round-001",
+      "lastUpdated": "2026-12-07T05:25:28.750Z",
+      "seenCount": 1,
+      "status": "open",
+      "rank": 118,
+      "fileGroup": null,
+      "implementedInCommit": null,
+      "mergedIntoId": null
+    }
+  ]
+}

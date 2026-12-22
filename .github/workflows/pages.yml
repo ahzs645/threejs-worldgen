@@ -18,6 +18,9 @@ jobs:
   build:
     runs-on: ubuntu-latest
     timeout-minutes: 20 # the suite takes about a minute; a hang should fail fast, not run for hours
+    env:
+      # Git LFS objects the site ships: the GD building demo's module GLBs, their textures and the manifest (~45 MB).
+      SITE_LFS: scripts/blender/assets/glb/manifest.json,scripts/blender/assets/glb/modules/**,scripts/blender/assets/glb/textures/**
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -27,6 +30,15 @@ jobs:
       - run: npm ci
       - run: npm run typecheck
       - run: npm test
+      # The checkout holds LFS pointers only, and the tests skip real-asset checks on pointers, so pull the site's
+      # objects after them. Cached by object ids: a deploy that doesn't change them spends no LFS bandwidth.
+      - id: site-lfs
+        run: echo "key=$(git lfs ls-files -l -I "$SITE_LFS" | cut -d' ' -f1 | sort | sha256sum | cut -c1-16)" >> "$GITHUB_OUTPUT"
+      - uses: actions/cache@v4
+        with:
+          path: .git/lfs/objects
+          key: site-lfs-${{ steps.site-lfs.outputs.key }}
+      - run: git lfs pull -I "$SITE_LFS"
       - run: npm run build:site
       # Every released PGMaps scene page (pgmaps-release.yml) at /pgmaps/<version>/, beside /demo/pgmaps-scene.html,
       # the moving latest. A Release asset cannot be loaded by a browser (no CORS), so Pages serves each one.

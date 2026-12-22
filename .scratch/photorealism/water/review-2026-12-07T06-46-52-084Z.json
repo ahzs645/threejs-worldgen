@@ -1,0 +1,376 @@
+{
+  "shotId": "water/fg-sailboat-calm",
+  "pkg": "water",
+  "scene": "water/vanilla/water.html",
+  "url": "water/vanilla/water.html?preset=calm",
+  "kind": "foreground",
+  "subject": "Glassy calm sea highlighting sailboat SSR/sky reflections and coastal shallow reef transparency",
+  "sourceFiles": [
+    "packages/water/src/ocean.ts",
+    "packages/water/src/rivers.ts",
+    "packages/water/src/lakes.ts",
+    "packages/water/src/prepass.ts",
+    "example/water/vanilla/water.ts"
+  ],
+  "roundId": "round-002",
+  "timestamp": "2026-12-07T06:56:46.939Z",
+  "reviewTimestamp": "2026-12-07T06-46-52-084Z",
+  "photo": "review-2026-12-07T06-46-52-084Z-photo.jpg",
+  "averageScoreOutOf50": 21.5,
+  "averageSpecificOutOf10": 4.7,
+  "averageTotalOutOf60": 26.2,
+  "reviewsByModel": {
+    "claude-opus-5-5": {
+      "model": "claude-opus-5-5",
+      "timestamp": "2026-12-07T06:56:46.939Z",
+      "scoreOutOf50": 22.5,
+      "specificScoreOutOf10": 5,
+      "totalScoreOutOf60": 27.5,
+      "maxScore": 50,
+      "maxSpecificScore": 10,
+      "maxTotalScore": 60,
+      "percent": 45,
+      "totalPercent": 45.8,
+      "questions": [
+        {
+          "id": "lighting_contrast_shadow",
+          "factor": "Lighting & Shadow Contrast",
+          "maxScore": 5,
+          "score": 2.5,
+          "rationale": "Soft sunlit glints and believable calm-water sky reflection, but the beach is flat and dark with no relief shading; boat has no visible self-shadow."
+        },
+        {
+          "id": "grounding_contact_shadows",
+          "factor": "Grounding & Contact AO",
+          "maxScore": 5,
+          "score": 3,
+          "rationale": "Boat reflection beneath the hull anchors it well on the glassy surface; sand strip at the waterline transitions softer than other presets."
+        },
+        {
+          "id": "material_pbr_response",
+          "factor": "PBR Material Differentiation",
+          "maxScore": 5,
+          "score": 3,
+          "rationale": "Calm water reflection/Fresnel is the best in the batch; lighter sand strip vs. dark beach shows some differentiation; sail and hull remain generic plastic."
+        },
+        {
+          "id": "micro_detail_texture_scale",
+          "factor": "Micro-Detail & Texture Scale",
+          "maxScore": 5,
+          "score": 1.5,
+          "rationale": "Beach again shows aliased blocky dark noise; no shallow reef/seabed texture visible through the water."
+        },
+        {
+          "id": "geometry_silhouette_proportions",
+          "factor": "Geometry & Silhouette Fidelity",
+          "maxScore": 5,
+          "score": 2,
+          "rationale": "Boat is a primitive hull + flat sail with no rigging; shoreline is a near-straight line."
+        },
+        {
+          "id": "anti_tiling_artifact_freedom",
+          "factor": "Anti-Tiling & Artifact Freedom",
+          "maxScore": 5,
+          "score": 2,
+          "rationale": "Hard horizon seam and beach pixel crawl; water itself is clean."
+        },
+        {
+          "id": "atmosphere_sky_depth",
+          "factor": "Atmosphere & Aerial Depth",
+          "maxScore": 5,
+          "score": 2,
+          "rationale": "Empty cloudless gradient sky; some distance falloff on water but no aerial haze band."
+        },
+        {
+          "id": "color_albedo_tonemapping",
+          "factor": "Natural Albedos & Tonemapping",
+          "maxScore": 5,
+          "score": 2.5,
+          "rationale": "Cool, coherent water palette; beach too dark and slightly blue-grey for sand under sun."
+        },
+        {
+          "id": "scene_density_composition",
+          "factor": "Scene Detail Density & Transitions",
+          "maxScore": 5,
+          "score": 1.5,
+          "rationale": "No reef shapes, no seabed variation, no shoreline clutter; sterile."
+        },
+        {
+          "id": "photographic_plausibility",
+          "factor": "Overall Photographic Plausibility",
+          "maxScore": 5,
+          "score": 2.5,
+          "rationale": "Midground water and boat reflection approach a plausible photo; foreground beach and empty sky pull it back to CG."
+        }
+      ],
+      "specificQuestions": [
+        {
+          "question": "Is the shallow reef/seabed visible through calm water with depth-based absorption?",
+          "maxScore": 5,
+          "score": 1.5,
+          "answer": "Barely — a faint turquoise near the right shoreline only; no reef or bed texture visible through transparency."
+        },
+        {
+          "question": "Does the boat's SSR reflection hold up (stability, distortion by ripples)?",
+          "maxScore": 5,
+          "score": 3.5,
+          "answer": "Yes — clean vertical reflection with ripple-broken bands; the best element in the shot."
+        }
+      ],
+      "summary": "Best of the three ocean presets: calm water reflection and the boat's SSR mirror are convincing. Still let down by the aliased black beach, invisible seabed/reef, primitive boat and empty sky.",
+      "defectsObserved": [
+        "Aliased dark beach texture",
+        "No visible reef/seabed through shallow water",
+        "Primitive boat geometry, no rigging",
+        "Empty sky, hard horizon"
+      ]
+    },
+    "gemini-4-neon": {
+      "model": "gemini-4-neon",
+      "timestamp": "2026-12-07T07:01:18.310Z",
+      "scoreOutOf50": 20.5,
+      "specificScoreOutOf10": 4.3,
+      "totalScoreOutOf60": 24.8,
+      "maxScore": 50,
+      "maxSpecificScore": 10,
+      "maxTotalScore": 60,
+      "percent": 41,
+      "totalPercent": 41.3,
+      "questions": [
+        {
+          "id": "lighting_contrast_shadow",
+          "factor": "Lighting & Shadow Contrast",
+          "maxScore": 5,
+          "score": 2.5,
+          "rationale": "Sunlight on the white sail and gentle specular shimmer on the left sea read plausibly, but the flat featureless sky and crushed dark-speckled foreground terrain undercut natural coastal daylight, and the boat casts no self-shadow or hull shadow into the water."
+        },
+        {
+          "id": "grounding_contact_shadows",
+          "factor": "Grounding & Contact AO",
+          "maxScore": 5,
+          "score": 3,
+          "rationale": "The screen-space reflection of the red hull and white sail directly beneath the boat anchors it nicely to the calm water surface, though there is no waterline ripple ring/meniscus around the hull and the foreground shoreline edge is noisy and crusty."
+        },
+        {
+          "id": "material_pbr_response",
+          "factor": "PBR Material Differentiation",
+          "maxScore": 5,
+          "score": 2.5,
+          "rationale": "Glassy Fresnel sky reflections and crisp SSR mirror the boat convincingly on the calm sea, but the boat hull, cabin, and sails have uniform flat matte shading (no glossy marine gelcoat, wood trim, or translucent canvas), and the beach material is broken black-speckled static."
+        },
+        {
+          "id": "micro_detail_texture_scale",
+          "factor": "Micro-Detail & Texture Scale",
+          "maxScore": 5,
+          "score": 1.5,
+          "rationale": "Over-driven terrain bump derivatives fill the bottom 42% of the frame with severe black 1-pixel noise aliasing; neither beach sand grain nor shallow underwater reef/caustic detail nor boat deck fittings are readable."
+        },
+        {
+          "id": "geometry_silhouette_proportions",
+          "factor": "Geometry & Silhouette Fidelity",
+          "maxScore": 5,
+          "score": 1.5,
+          "rationale": "As a foreground hero shot (fg-sailboat-calm), the sailboat's unchamfered BoxGeometry hull, box cabin, cylinder mast, and flat single-triangle sails look far too crude and toy-like, while the beach is a flat featureless slope."
+        },
+        {
+          "id": "anti_tiling_artifact_freedom",
+          "factor": "Anti-Tiling & Artifact Freedom",
+          "maxScore": 5,
+          "score": 1.5,
+          "rationale": "Dense black-and-grey sub-pixel normal aliasing spans the entire foreground beach terrain, accompanied by blocky pixelated transitions along the right-hand tan shoreline."
+        },
+        {
+          "id": "atmosphere_sky_depth",
+          "factor": "Atmosphere & Aerial Depth",
+          "maxScore": 5,
+          "score": 1.5,
+          "rationale": "The upper sky is a completely blank, uniform pale grey-blue rectangle with zero clouds, zero vertical Rayleigh scattering gradient, and an abrupt flat horizon."
+        },
+        {
+          "id": "color_albedo_tonemapping",
+          "factor": "Natural Albedos & Tonemapping",
+          "maxScore": 5,
+          "score": 2.5,
+          "rationale": "Calm ocean blue, subtle teal shallow tint on the right, and warm red/white boat accents are harmonious, but the foreground land is crushed into unnatural dark charcoal-grey noise."
+        },
+        {
+          "id": "scene_density_composition",
+          "factor": "Scene Detail Density & Transitions",
+          "maxScore": 5,
+          "score": 2,
+          "rationale": "Center-right boat placement with its vertical SSR reflection is a good focal anchor, but ~42% of the image is wasted on corrupted dark foreground beach, the boat is still quite small in frame, and there are zero reef rocks, moorings, pilings, or coastal flora."
+        },
+        {
+          "id": "photographic_plausibility",
+          "factor": "Overall Photographic Plausibility",
+          "maxScore": 5,
+          "score": 2,
+          "rationale": "The calm SSR reflection of the sailboat is a nice realtime rendering highlight, yet the corrupted black-speckled foreground terrain, crude box-primitive boat, and blank uniform sky immediately break photographic suspension of disbelief."
+        }
+      ],
+      "specificQuestions": [
+        {
+          "question": "How convincing are the calm-water SSR reflections of the sailboat hull and sail?",
+          "maxScore": 5,
+          "score": 3.5,
+          "answer": "Quite good: the red hull and white sail reflect cleanly beneath the boat with gentle horizontal wave-normal breakup and no obvious screen-edge clipping, making SSR the strongest visual element in this shot."
+        },
+        {
+          "question": "Does the calm shallow water reveal clear reef/seabed transparency and underwater caustics as described?",
+          "maxScore": 5,
+          "score": 1.5,
+          "answer": "Barely. Because the camera elevation is very low (~9 deg), high grazing Fresnel reflectance hides most of the seabed, and where the shallow edge appears on the right it shows only noisy speckled sand with zero readable reef rocks or Voronoi caustics."
+        },
+        {
+          "question": "Does the hero sailboat hold up geometrically and materially at foreground inspection distance?",
+          "maxScore": 5,
+          "score": 1.5,
+          "answer": "No. It reads unmistakably as two stacked boxes (red hull + beige cabin), a plain pole mast, and two flat untextured triangles, lacking hull sheer/bow taper, boom, rigging, or glossy marine gelcoat."
+        }
+      ],
+      "summary": "Calm glassy sea showcasing clean screen-space reflection of the sailboat beneath its hull, but heavily held back by the same severe black-speckled terrain bump aliasing across 42% of the frame, a toy-like BoxGeometry sailboat for a foreground hero shot, minimal visible shallow reef transparency or caustics, and a completely blank flat sky.",
+      "defectsObserved": [
+        "Severe black 1-pixel normal-bump aliasing across the entire bottom 42% foreground beach terrain.",
+        "Foreground hero sailboat is built from crude unchamfered BoxGeometry hull/cabin blocks and flat single-triangle sails.",
+        "Low grazing camera angle (~9 deg) causes Fresnel sky reflection to obscure shallow reef transparency and underwater caustics.",
+        "Completely blank, featureless pale grey-blue sky with zero clouds or Rayleigh gradient.",
+        "Waterline shoreline edge has noisy pixelated sand transitions and zero coastal rocks, reef boulders, or shoreline detail."
+      ]
+    }
+  },
+  "suggestions": [
+    {
+      "id": "sugg-water-95ce018f88",
+      "shotId": "water/fg-sailboat-calm",
+      "title": "Add a textured shallow seabed (sand ripples, rock patches) under the coast",
+      "category": "scene-detail",
+      "targetFiles": [
+        "packages/biomes/src/seabed.ts",
+        "packages/biomes/src/terrain-material.ts"
+      ],
+      "description": "The calm preset is meant to show shallow reef transparency, but the bed beneath the water has no visible structure.",
+      "codebaseChange": "In seabed.ts add sand-ripple displacement (directional sine + noise, ~0.3-0.6 m wavelength) and scattered rock/seagrass patches in 0-4 m depth; in terrain-material.ts give underwater bed a lighter sand albedo and caustic-friendly normal so absorption in packages/water/src/material.ts reveals turquoise-to-blue gradient with visible structure.",
+      "expectedBenefit": 7,
+      "effort": 3,
+      "proposedByModels": [
+        "claude-opus-5-5"
+      ],
+      "firstSeenRound": "round-002",
+      "lastSeenRound": "round-002",
+      "lastUpdated": "2026-12-07T06:56:46.939Z",
+      "seenCount": 1,
+      "status": "open",
+      "rank": 229,
+      "fileGroup": null,
+      "mergedIntoId": null,
+      "implementedInCommit": null,
+      "implementedInRound": null
+    },
+    {
+      "id": "sugg-water-c6d3015ea2",
+      "shotId": "water/fg-sailboat-calm",
+      "title": "Upgrade the demo boat with rigging, curved hull and sail camber",
+      "category": "geometry",
+      "targetFiles": [
+        "example/water/vanilla/water.ts"
+      ],
+      "description": "The boat is a box-ish hull with a flat triangle sail; at foreground focus this reads as a toy.",
+      "codebaseChange": "Replace the hull with a lathe/loft of a keel cross-section, add boom, forestay/shrouds as thin cylinders, give the sail a cambered ParametricGeometry and lower sail roughness slightly with a cloth-like sheen; add a waterline dirt stripe on hullMat.",
+      "expectedBenefit": 4,
+      "effort": 2,
+      "proposedByModels": [
+        "claude-opus-5-5"
+      ],
+      "firstSeenRound": "round-002",
+      "lastSeenRound": "round-002",
+      "lastUpdated": "2026-12-07T06:56:46.939Z",
+      "seenCount": 1,
+      "status": "open",
+      "rank": 304,
+      "fileGroup": null,
+      "mergedIntoId": null,
+      "implementedInCommit": null,
+      "implementedInRound": null
+    },
+    {
+      "id": "sugg-water-5927ba9efe",
+      "shotId": "water/fg-sailboat-calm",
+      "title": "Build a proper tapered sailboat mesh with marine PBR materials and closer hero framing",
+      "category": "geometry",
+      "targetFiles": [
+        "example/water/vanilla/water.ts"
+      ],
+      "description": "In fg-sailboat-calm, the hero boat is built from BoxGeometry(4.6, 1.15, 1.8) + BoxGeometry cabin + flat 2-triangle sailGeo with uniform matte roughness (0.55-0.85), and sits ~82 m away behind a vast dark foreground slope.",
+      "codebaseChange": "In example/water/vanilla/water.ts (lines 554-576), replace the box hull with a shaped double-ended/transom sailboat hull (tapered bow, flared gunwale, dark waterline boot-stripe, recessed teak cockpit, rounded cabin roof with dark glass portholes, boom, spreaders, stays, and subdivided cambered mainsail + jib). Use glossy marine gelcoat PBR (roughness 0.16-0.22, clearcoat/low roughness on hull) and closer calm camera framing (coastDistanceFor('calm') ~32-42 m, coastElevationFor('calm') ~0.24-0.30 rad) looking slightly more downward so both SSR reflection and shallow reef transparency/caustics are prominently visible.",
+      "expectedBenefit": 9,
+      "effort": 3,
+      "proposedByModels": [
+        "gemini-4-neon"
+      ],
+      "firstSeenRound": "round-002",
+      "lastSeenRound": "round-002",
+      "lastUpdated": "2026-12-07T07:01:18.310Z",
+      "seenCount": 1,
+      "status": "open",
+      "rank": 72,
+      "fileGroup": null,
+      "mergedIntoId": null,
+      "implementedInCommit": null,
+      "implementedInRound": null
+    },
+    {
+      "id": "sugg-water-97e92fcf86",
+      "shotId": "water/fg-sailboat-calm",
+      "title": "Eliminate coastal terrain bump aliasing and add shallow reef rocks & clear-water caustics visibility",
+      "category": "shader",
+      "targetFiles": [
+        "example/water/vanilla/water.ts",
+        "packages/biomes/src/terrain-material.ts",
+        "packages/water/src/material.ts"
+      ],
+      "description": "High terrain detail/bump (2.2) turns the foreground shore into black static noise, while the grazing angle and strict causticEnv footprint cutoff (smoothstep(0.7, 0.14, footprint)) prevent shallow Voronoi caustics from appearing in the calm bay.",
+      "codebaseChange": "In example/water/vanilla/water.ts, reduce terrain detail/detailScale/bump to 1.0/1.0/0.75 and scatter a few submerged & emergent coastal reef boulders near the bay edge so Beer-Lambert absorption and refraction have tangible submerged forms to reveal. In packages/water/src/material.ts, extend causticEnv footprint fade to smoothstep(1.4, 0.25, footprint) and slightly boost shallow caustic contrast (0.55) under calm/high-sun conditions.",
+      "expectedBenefit": 9,
+      "effort": 2,
+      "proposedByModels": [
+        "gemini-4-neon"
+      ],
+      "firstSeenRound": "round-002",
+      "lastSeenRound": "round-002",
+      "lastUpdated": "2026-12-07T07:01:18.310Z",
+      "seenCount": 1,
+      "status": "open",
+      "rank": 71,
+      "fileGroup": null,
+      "mergedIntoId": null,
+      "implementedInCommit": null,
+      "implementedInRound": null
+    },
+    {
+      "id": "sugg-water-cc355faf5b",
+      "shotId": "water/fg-sailboat-calm",
+      "title": "Add sunlit sky gradient and soft fair-weather clouds reflected in the glassy sea",
+      "category": "lighting",
+      "targetFiles": [
+        "example/water/vanilla/water.ts"
+      ],
+      "description": "A glassy calm sea looks dramatically more photographic when reflecting soft bright cumulus clouds and a rich blue-to-warm-horizon sky gradient rather than a flat uniform grey-blue slab.",
+      "codebaseChange": "In example/water/vanilla/water.ts (applyPreset 'calm' and createPlanetSkyEnvironment), set clouds coverage to +0.10..0.18 with bright sunlit cloud tops, deepen uZenith ('#1e5ec4') vs warm pale uHorizon ('#cfe2f2') in createPlanetSkyEnvironment, and bake soft procedural cloud luminance puffs into the PMREM dome so calm ocean reflections show rich tonal variation across the water.",
+      "expectedBenefit": 8,
+      "effort": 2,
+      "proposedByModels": [
+        "gemini-4-neon"
+      ],
+      "firstSeenRound": "round-002",
+      "lastSeenRound": "round-002",
+      "lastUpdated": "2026-12-07T07:01:18.310Z",
+      "seenCount": 1,
+      "status": "open",
+      "rank": 160,
+      "fileGroup": null,
+      "mergedIntoId": null,
+      "implementedInCommit": null,
+      "implementedInRound": null
+    }
+  ]
+}

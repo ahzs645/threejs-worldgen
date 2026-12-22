@@ -1,0 +1,235 @@
+{
+  "shotId": "worldgen/fg-asset-gallery",
+  "pkg": "worldgen",
+  "scene": "worldgen/vanilla/gallery.html",
+  "url": "worldgen/vanilla/gallery.html",
+  "kind": "foreground",
+  "subject": "Interactive worldgen asset browser spawning props, vehicles, and Blender GLBs across coastal terrain",
+  "sourceFiles": [
+    "packages/worldgen/src/index.ts",
+    "packages/worldgen/src/blender.ts",
+    "example/worldgen/vanilla/world.ts",
+    "example/worldgen/vanilla/gallery.ts",
+    "example/shared/demo-world.ts"
+  ],
+  "roundId": "round-001",
+  "timestamp": "2026-12-07T05:25:28.750Z",
+  "reviewTimestamp": "2026-12-07T05-25-28-753Z",
+  "photo": "review-2026-12-07T05-25-28-753Z-photo.jpg",
+  "averageScoreOutOf50": 25,
+  "reviewsByModel": {
+    "gemini-4-neon": {
+      "model": "gemini-4-neon",
+      "timestamp": "2026-12-07T05:25:28.750Z",
+      "scoreOutOf50": 25,
+      "maxScore": 50,
+      "percent": 50,
+      "questions": [
+        {
+          "id": "lighting_contrast_shadow",
+          "factor": "Lighting & Shadow Contrast",
+          "maxScore": 5,
+          "score": 3.1,
+          "rationale": "Crisp 4096 px directional sun shadows cleanly anchor the buildings and hovercraft hulls, and Sky IBL prevents shadow sides from crushing to black. However, shaded facades read flat and uniform, shadows lack soft penumbra falloff with distance, and looking into the azimuth-225 sun heavily backlights the hillside trees into a washed-out silvery sheen."
+        },
+        {
+          "id": "grounding_contact_shadows",
+          "factor": "Grounding & Contact AO",
+          "maxScore": 5,
+          "score": 2.1,
+          "rationale": "Directional shadows provide macro grounding, yet every building (suburban-mid-century, colonial, cape-cod) and the distant RV/pickup sit on sloped terrain at center sample.elevation with zero foundation plinths, pad leveling, or contact AO—leaving hard polygon terrain clipping uphill and detached seams downhill. Hovercraft hulls also cross the beach/water interface with no skirt contact AO or water depression."
+        },
+        {
+          "id": "material_pbr_response",
+          "factor": "PBR Material Differentiation",
+          "maxScore": 5,
+          "score": 2.4,
+          "rationale": "Hovercraft show reasonable contrast between matte dark skirts, painted hulls, and dark window glass, while ocean water shows Fresnel reflection and depth absorption. However, the bare terrain across both sand and hill slope reads like uniform matte clay/plasticine, building walls and flat roofs lack surface roughness variation, and tree crowns catch excessive sky-IBL/translucency sheen."
+        },
+        {
+          "id": "micro_detail_texture_scale",
+          "factor": "Micro-Detail & Texture Scale",
+          "maxScore": 5,
+          "score": 1.9,
+          "rationale": "Blender buildings exhibit credible macro architectural trim (eaves, shutters, rooftop HVAC) and distant water shows wavelets, but ~70% of the frame is bare smooth-shaded terrain with virtually zero readable sand grains, soil grit, pebbles, or micro-normal relief at camera distance. Meanwhile, the shallow-water Voronoi caustic cells around the foreground hovercraft are wildly oversized and razor-sharp."
+        },
+        {
+          "id": "geometry_silhouette_proportions",
+          "factor": "Geometry & Silhouette Fidelity",
+          "maxScore": 5,
+          "score": 3,
+          "rationale": "Architectural proportions on the Blender suburban houses and multi-fan hovercraft silhouettes read believably at overview scale, and hillside trees display recognizable broadleaf and conifer forms. Up close, however, the hovercraft cabins and fan shrouds remain boxy/faceted, terrain contours are smooth low-frequency heightfield curves, and hillside trees at simplifiedDetail 0.35 look spindly."
+        },
+        {
+          "id": "anti_tiling_artifact_freedom",
+          "factor": "Anti-Tiling & Artifact Freedom",
+          "maxScore": 5,
+          "score": 2.2,
+          "rationale": "Ground vertex colors avoid obvious square texture tiling and there is no Z-fighting, yet two prominent procedural shader artifacts break realism: the shallow-water Worley caustic network renders as a stark white reptile-scale/wireframe web beside the yellow hovercraft, and the volumetric cloud border displays visible per-pixel IGN stipple grain; thin wake lines behind the hovercraft also read like faint scratch marks."
+        },
+        {
+          "id": "atmosphere_sky_depth",
+          "factor": "Atmosphere & Aerial Depth",
+          "maxScore": 5,
+          "score": 3,
+          "rationale": "Sky atmosphere and gentle aerial haze clearly separate the foreground shore, mid-hillside, and faint distant peaks. However, the upper-left volumetric cloud looks soft and marshmallow-like with noisy stippled margins, and the shoreline lacks sea-spray or low coastal mist."
+        },
+        {
+          "id": "color_albedo_tonemapping",
+          "factor": "Natural Albedos & Tonemapping",
+          "maxScore": 5,
+          "score": 2.9,
+          "rationale": "AgX tonemapping preserves highlight headroom without clipping and avoids cartoonish neon saturation. Still, the bare hill reads as a monotonous olive-brown gradient, and the hillside tree foliage looks oddly bleached/frosted pale cyan-grey under backlit IBL and leaf emissive translucency."
+        },
+        {
+          "id": "scene_density_composition",
+          "factor": "Scene Detail Density & Transitions",
+          "maxScore": 5,
+          "score": 2,
+          "rationale": "Passing clearRadius: 95 to createDemoWorld clears all grass, shrubs, ferns, and rocks from the entire foreground and midground showcase zone, leaving houses, an RV, and a pickup isolated on barren terrain with zero roads, driveways, yards, fences, beach boulders, or driftwood."
+        },
+        {
+          "id": "photographic_plausibility",
+          "factor": "Overall Photographic Plausibility",
+          "maxScore": 5,
+          "score": 2.4,
+          "rationale": "Clearly reads as a real-time WebGL asset browser rather than a photograph: the bare clay-like ground stage, ungrounded sloped building intersections, oversized bright Voronoi water caustics, bleached hillside trees, and stippled clouds break immersion immediately."
+        }
+      ],
+      "specificQuestions": [
+        {
+          "question": "How naturally do spawned buildings, RVs, and coastal hovercraft integrate with the sloped terrain and beach waterline?",
+          "score": 2,
+          "answer": "Poorly: placeAsset snaps each asset's origin strictly to sample.elevation with no terrain flattening pad, foundation skirt, or perimeter AO, so buildings slice diagonally into the hill on one side while hovering/cutting sharply on the other, and hovercraft lack water-displacement contact shadows."
+        },
+        {
+          "question": "Does the shallow coastal water around the hovercraft display physically plausible caustics, refraction, and wake behavior?",
+          "score": 1.8,
+          "answer": "No: evalVoronoiRidge in packages/water/src/material.ts projects a high-contrast, oversized white cellular ridge net onto the shallow sand around the yellow hovercraft that resembles a polygonal wireframe web rather than subtle refracted sunlight caustics, and hovercraft wakes appear as faint thin lines."
+        },
+        {
+          "question": "How convincing is ground surface micro-detail and foliage fidelity across the coastal clearing?",
+          "score": 2,
+          "answer": "Weak: clearRadius: 95 suppresses all grass, rocks, and undergrowth across the foreground stage, exposing smooth terrain-material shading where perturbNormal strength (u.bump * 0.05) barely registers, while distant hillside trees look washed-out silvery-white when backlit against azimuth 225."
+        }
+      ],
+      "summary": "25.0 / 50 — Solid directional 4096 px shadows, clean AgX exposure, and recognizable Blender house and hovercraft proportions, undermined by an empty clay-like foreground (clearRadius: 95 wipes out grass/rocks), ungrounded buildings intersecting sloped ground without plinths, an oversized stark white Voronoi caustic web around the shore hovercraft, bleached backlit hillside trees, and stipple-edged volumetric clouds.",
+      "defectsObserved": [
+        "Oversized, high-contrast white Voronoi/Worley caustic cell grid along the shallow shore beneath the yellow hovercraft that reads like a geometric mesh/web.",
+        "Buildings (suburban-mid-century, colonial, cape-cod) and RV/pickup sit directly on sloped terrain without foundation skirts, leveled pads, driveways, or contact AO, creating hard uphill clipping seams.",
+        "Entire foreground/midground terrain within clearRadius 95 lacks grass, shrubs, and rocks, exposing smooth untextured clay-like shading with negligible micro-bump relief.",
+        "Hillside trees beyond the clearing appear weirdly frosted/silvery-white due to backlit translucency + specular IBL reflection + alphaToCoverage mip blending.",
+        "Volumetric cloud in the upper-left sky shows low-frequency blobby lobes bordered by coarse per-pixel IGN dither stippling.",
+        "Faint straight wake lines behind the foreground hovercraft and no skirt contact AO or spray mist."
+      ]
+    }
+  },
+  "suggestions": [
+    {
+      "id": "sugg-worldgen-7e94a8d211",
+      "shotId": "worldgen/fg-asset-gallery",
+      "title": "Replace broad clearRadius grass exclusion with per-asset footprint cutouts and boost terrain micro-relief",
+      "category": "material",
+      "targetFiles": [
+        "example/worldgen/vanilla/gallery.ts",
+        "packages/biomes/src/terrain-material.ts"
+      ],
+      "description": "Because gallery.ts sets clearRadius: 95, all grass, ferns, and coastal pebbles are wiped out across the entire showcase stage, exposing featureless smooth brown-green terrain where u.bump * 0.05 normal perturbation is nearly invisible at 30–120 m.",
+      "codebaseChange": "In example/worldgen/vanilla/gallery.ts, lower clearRadius from 95 to 0 (or pass an exclude predicate to createDemoWorld that only clears a tight ~6–12 m radius around each placed entry.plan footprint plus the immediate camera clearance) so coastal grass, pebbles, and shrubs populate naturally around buildings. In packages/biomes/src/terrain-material.ts (createTerrainMaterial), add higher-contrast sand grain/pebble noise and increase perturbNormal scale from u.bump.mul(0.05) to ~0.16–0.22 for near/mid bands while modulating baseRoughness across soil/sand/grass patches.",
+      "expectedBenefit": 9,
+      "effort": 2,
+      "proposedByModels": [
+        "gemini-4-neon"
+      ],
+      "firstSeenRound": "round-001",
+      "lastSeenRound": "round-001",
+      "lastUpdated": "2026-12-07T05:25:28.750Z",
+      "seenCount": 1,
+      "status": "open",
+      "rank": 99,
+      "fileGroup": null,
+      "implementedInCommit": null,
+      "mergedIntoId": null
+    },
+    {
+      "id": "sugg-worldgen-a07164c99c",
+      "shotId": "worldgen/fg-asset-gallery",
+      "title": "Add sloped-ground foundation plinths/grading skirts and perimeter contact AO for spawned buildings",
+      "category": "geometry",
+      "targetFiles": [
+        "example/worldgen/vanilla/gallery.ts",
+        "packages/city/src/blender-assets.ts",
+        "packages/worldgen/src/assets.ts"
+      ],
+      "description": "Blender buildings placed on slopes up to 0.16 (placementRuleFor) via surfaceY() intersect the ground abruptly with exposed corners or buried walls and zero yard/pad integration.",
+      "codebaseChange": "In packages/city/src/blender-assets.ts (blenderAssetDefs / loadBlenderAssetObject) or packages/worldgen/src/assets.ts (placeAsset), compute minimum corner terrain elevation under each building footprint and either extend a concrete/stone foundation plinth skirt downward by the slope drop or apply a local terrain flatten/pad modifier around placed buildings, paired with a subtle dark contact-AO ground decal skirt underneath vehicles and structures.",
+      "expectedBenefit": 8,
+      "effort": 3,
+      "proposedByModels": [
+        "gemini-4-neon"
+      ],
+      "firstSeenRound": "round-001",
+      "lastSeenRound": "round-001",
+      "lastUpdated": "2026-12-07T05:25:28.750Z",
+      "seenCount": 1,
+      "status": "open",
+      "rank": 189,
+      "fileGroup": null,
+      "implementedInCommit": null,
+      "mergedIntoId": null
+    },
+    {
+      "id": "sugg-worldgen-2196e73b48",
+      "shotId": "worldgen/fg-asset-gallery",
+      "title": "Subdue shallow-water Voronoi caustic intensity/scale and add hovercraft skirt shadow/spray grounding",
+      "category": "shader",
+      "targetFiles": [
+        "packages/vehicles/src/models.ts",
+        "packages/water/src/material.ts"
+      ],
+      "description": "The shallow-water caustic pattern around the yellow hovercraft renders as an overly bright, large-cell white honeycomb network, while hovercraft sit over the beach/water with thin straight wake streaks and no skirt contact AO.",
+      "codebaseChange": "In packages/water/src/material.ts (createWaterMaterial), tighten baseCScale (e.g. u.detailScale.mul(0.45)), soften the caustic ridge exponent/contrast (reduce the 2.8 and 1.25 multipliers in evalVoronoiRidge/litBehind by ~65–75% and fade causticEnv smoothly with grazing angle and shallow depth < 0.12 m) so caustics read as subtle refracted light rather than crisp white cells. In packages/vehicles/src/models.ts (hovercraft), add subtle underside skirt darkening/bevel detail and broaden/soften wake plume geometry.",
+      "expectedBenefit": 8,
+      "effort": 2,
+      "proposedByModels": [
+        "gemini-4-neon"
+      ],
+      "firstSeenRound": "round-001",
+      "lastSeenRound": "round-001",
+      "lastUpdated": "2026-12-07T05:25:28.750Z",
+      "seenCount": 1,
+      "status": "open",
+      "rank": 188,
+      "fileGroup": null,
+      "implementedInCommit": null,
+      "mergedIntoId": null
+    },
+    {
+      "id": "sugg-worldgen-45e9247875",
+      "shotId": "worldgen/fg-asset-gallery",
+      "title": "Tame backlit tree foliage translucency/specular sheen and smooth cloud raymarch edges",
+      "category": "shader",
+      "targetFiles": [
+        "example/worldgen/vanilla/gallery.ts",
+        "packages/sky/src/clouds.ts",
+        "packages/trees/src/materials.ts"
+      ],
+      "description": "Hillside trees read pale frosted cyan-grey when backlit toward azimuth 225, and the sky cloud exhibits grainy IGN stipple along its soft edges.",
+      "codebaseChange": "In packages/trees/src/materials.ts (createLeafMaterial), raise minimum leaf roughness (from 0.38 to ~0.55), clamp/attenuate grazing IBL Fresnel/backlit emissiveNode with crown-interior AO (distance from crown center or cardRandom), and avoid pale sky washout at medium distance. In packages/sky/src/clouds.ts (cloudColorNode), increase low-deck raymarch steps or apply multi-octave 3D erosion detail with softer smoothstep coverage transitions and reduce stepJitter amplitude near low-optical-depth edges; in gallery.ts, adjust sky.azimuth slightly cross-lit relative to frameOverview's dirXZ so foliage keeps crisp light/shadow modeling.",
+      "expectedBenefit": 7,
+      "effort": 3,
+      "proposedByModels": [
+        "gemini-4-neon"
+      ],
+      "firstSeenRound": "round-001",
+      "lastSeenRound": "round-001",
+      "lastUpdated": "2026-12-07T05:25:28.750Z",
+      "seenCount": 1,
+      "status": "open",
+      "rank": 245,
+      "fileGroup": null,
+      "implementedInCommit": null,
+      "mergedIntoId": null
+    }
+  ]
+}

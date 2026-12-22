@@ -1,15 +1,17 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { existsSync, readFileSync } from 'node:fs'
+import { MOTION_STRIDE, SOURCE_STRIDE } from '../src/emitter.ts'
 import { det3, identity3, mul3, transpose3, type Mat3 } from '../src/mpm-materials.ts'
 import {
   MPMReference,
   mpmEmitPositions,
   mpmStableStep,
   resolveMPMOptions,
-  type MPMCollider
+  type MPMCollider,
+  type MPMParticleData
 } from '../src/mpm-reference.ts'
-import { svd3 } from '../src/mpm-svd.ts'
+import { NUMBER_OPS, svd3 } from '../src/mpm-svd.ts'
 import {
   DEFAULT_SNOW_SURFACE,
   ICE_DENSITY,
@@ -17,10 +19,15 @@ import {
   SNOW,
   SNOW_JP_RANGE,
   SNOW_PRESETS,
+  snowCavityGeneric,
   snowLame,
+  snowMaterial,
+  snowShading,
+  snowSpindriftSources,
   type SnowParams
 } from '../src/mpm-snow.ts'
 import { MPMSolver } from '../src/mpm.ts'
+import { float, normalWorld } from 'three/tsl'
 import type { Renderer } from 'three/webgpu'
 
 // Seeded uniform numbers in [-1, 1).
@@ -447,4 +454,161 @@ test('friction map: a weak patch releases the snow on it while the rest of the s
   assert.ok(lower > 0.1 && lower > 5 * Math.abs(upper), `the released part moved ${lower} m, the held part ${upper} m`)
   assert.ok(upper < 0.05, `the held part moved ${upper} m`)
   assert.equal(r.setFriction(null).frictionMap[5], 1)
+})
+
+test('heightfield curvature cavity AO: zero on flat/sloped/convex snow, strong inside footprint walls and trenches', () => {
+  const hs = 0.035
+  const minDepth = 0.03
+  // Undisturbed flat snow and planar 38° slope both yield 0 cavity.
+  assert.equal(snowCavityGeneric(NUMBER_OPS, 0.35, 0.35, 0.35, 0.35, hs, 0.35, minDepth), 0)
+  // On a planar tilted slope, opposite neighbour pairs average to h0 identically.
+  assert.equal(snowCavityGeneric(NUMBER_OPS, 1.2, 1.2, 1.2, 1.2, 0.1, 0.55, minDepth), 0)
+  // Convex rim/ridge: neighbours are lower than center -> 0 cavity.
+  assert.equal(snowCavityGeneric(NUMBER_OPS, 0.4, 0.35, 0.32, 0.3, hs, 0.35, minDepth), 0)
+  // Concave footprint wall/floor crease: surrounding snow is ~0.04..0.18 m higher.
+  const footprintCavity = snowCavityGeneric(NUMBER_OPS, 0.14, 0.18, 0.24, 0.34, hs, 0.14, minDepth)
+  assert.ok(footprintCavity > 0.7 && footprintCavity <= 1, `expected strong footprint cavity, got ${footprintCavity}`)
+  // Concave avalanche trench: 10 cm spacing, 0.55 m crown above scoured bed.
+  const trenchCavity = snowCavityGeneric(NUMBER_OPS, 0.06, 0.16, 0.28, 0.45, 0.1, 0.15, minDepth)
+  assert.ok(trenchCavity > 0.65 && trenchCavity <= 1, `expected strong trench cavity, got ${trenchCavity}`)
+  // Zero-depth submerged edges fade cavity out cleanly.
+  assert.equal(snowCavityGeneric(NUMBER_OPS, 0, 0.08, 0.12, 0.2, hs, 0.002, minDepth), 0)
+  // Material & MPMSnowSurface wire `aoNode` cleanly without throwing in Node.
+  const matDefault = snowMaterial(snowShading())
+  const matCavity = snowMaterial(snowShading(), float(0.75), normalWorld, float(0.8))
+  assert.ok(matDefault.aoNode, 'snowMaterial configures aoNode by default')
+  assert.ok(matCavity.aoNode, 'snowMaterial configures aoNode with cavity input')
+  const solver = new MPMSolver({} as Renderer, { resolution: [8, 8, 8], cellSize: 0.5 })
+  const surface = new MPMSnowSurface({} as Renderer, solver)
+  assert.ok(surface.object.material.aoNode, 'MPMSnowSurface wires curvature cavity aoNode')
+})
+
+test('spindrift sources: extracts fast-moving avalanche particles with world positions, speed weighting and momentum', () => {
+  const mkData = (
+    rows: { pos: [number, number, number]; vel: [number, number, number]; Jp?: number; mat?: number }[]
+  ): MPMParticleData => {
+    const n = rows.length
+    const data: MPMParticleData = {
+      count: n,
+      position: new Float32Array(n * 3),
+      velocity: new Float32Array(n * 3),
+      affine: new Float32Array(n * 9),
+      deformation: new Float32Array(n * 9),
+      Jp: new Float32Array(n),
+      temperature: new Float32Array(n).fill(268),
+      material: new Int32Array(n)
+    }
+    rows.forEach((r, i) => {
+      data.position.set(r.pos, i * 3)
+      data.velocity.set(r.vel, i * 3)
+      data.Jp[i] = r.Jp ?? 1
+      data.material[i] = r.mat ?? 0
+    })
+    return data
+  }
+
+  // Slow settling particles stay below minSpeed -> no spindrift emitted.
+  const resting = mkData([
+    { pos: [1, 1, 1], vel: [0.1, -0.3, 0] },
+    { pos: [2, 1, 1], vel: [0.5, 0, 0.2] }
+  ])
+  const empty = snowSpindriftSources(resting, [-12, -0.8, -4.8], { minSpeed: 1.6 })
+  assert.equal(empty.count, 0)
+  assert.equal(empty.sources.length, 0)
+  assert.equal(empty.motion.length, 0)
+
+  // Fast avalanche snow spawns weighted world-space sources + inherited motion; other materials ignored.
+  const origin: [number, number, number] = [-12, -0.8, -4.8]
+  const avalanche = mkData([
+    { pos: [1, 2, 3], vel: [0.4, 0, 0] }, // too slow
+    { pos: [4, 2.5, 3.2], vel: [3, -1, 0.5], Jp: 0.9 }, // moderate fast
+    { pos: [6, 1.5, 3.5], vel: [7.5, -2, 1], Jp: 0.6 }, // surging front
+    { pos: [7, 1.5, 3.5], vel: [9, 0, 0], mat: 1 } // wrong material
+  ])
+  const out = snowSpindriftSources(avalanche, origin, { minSpeed: 1.6, refSpeed: 8 })
+  assert.equal(out.count, 2)
+  assert.equal(out.sources.length, 2 * SOURCE_STRIDE)
+  assert.equal(out.motion.length, 2 * MOTION_STRIDE)
+  assert.ok(Math.abs(out.sources[0] - (4 + origin[0])) < 1e-5)
+  assert.ok(Math.abs(out.sources[1] - (2.5 + origin[1] + 0.12)) < 1e-5)
+  assert.ok(Math.abs(out.sources[2] - (3.2 + origin[2])) < 1e-5)
+  assert.ok(out.sources[SOURCE_STRIDE + 3] > out.sources[3], 'faster front particle carries higher emission weight')
+  assert.ok(out.motion[MOTION_STRIDE] > out.motion[0], 'faster front particle inherits higher x velocity')
+  assert.ok(out.motion[1] > 0 && out.motion[MOTION_STRIDE + 1] > 0, 'spindrift receives upward loft')
+
+  // Thinning to `max` preserves total weight via stride scaling.
+  const many = mkData(Array.from({ length: 20 }, (_, i) => ({ pos: [i * 0.2, 1, 2], vel: [6, -1, 0] })))
+  const full = snowSpindriftSources(many, [0, 0, 0], { max: 100 })
+  const thinned = snowSpindriftSources(many, [0, 0, 0], { max: 5 })
+  assert.equal(thinned.count, 5)
+  const sumW = (arr: Float32Array, n: number) =>
+    Array.from({ length: n }, (_, i) => arr[i * SOURCE_STRIDE + 3]).reduce((a, b) => a + b, 0)
+  assert.ok(Math.abs(sumW(full.sources, full.count) - sumW(thinned.sources, thinned.count)) < 1e-4)
+})
+
+test('MPMSnowSurface fallback snow cover stays above ground and carves collider tracks when WebGPU is unavailable', () => {
+  const ground = (x: number, _z: number) => 0.1 + 0.05 * x
+  const solver = new MPMSolver({} as Renderer, {
+    capacity: 2048,
+    resolution: [10, 8, 10],
+    cellSize: 0.2,
+    origin: [0, 0, 0],
+    height: ground,
+    materials: { snow: { ...SNOW_PRESETS.powder } }
+  })
+  const surface = new MPMSnowSurface({} as Renderer, solver, { edgeDepth: 0.35, minDepth: 0.03 })
+  const [cx, cz] = surface.columns
+  const hs = 0.2 / surface.options.detail
+  const pos = surface.object.geometry.getAttribute('position').array as Float32Array
+  const surf = surface.surface.value.array as Float32Array
+
+  // 1. Empty solver still renders visible non-sinking snow seeded from edgeDepth.
+  assert.equal(surface.prepare().length, 0)
+  assert.equal(surface.object.visible, true)
+  for (let k = 0; k < cz; k++) {
+    for (let i = 0; i < cx; i++) {
+      const n = k * cx + i
+      const g = ground(i * hs, k * hs)
+      assert.ok(pos[n * 3 + 1] >= g - 1e-6, `column (${i},${k}) sank below ground: ${pos[n * 3 + 1]} < ${g}`)
+      assert.ok(Math.abs(surf[n * 4 + 1] - 0.35) < 1e-4, `expected fallback depth 0.35, got ${surf[n * 4 + 1]}`)
+    }
+  }
+
+  // 2. Emitting snow particles seeds particle-backed cover without sinking below ground.
+  const pts: number[] = []
+  for (let x = 0.45; x < 1.4; x += 0.1)
+    for (let z = 0.45; z < 1.4; z += 0.1) for (let y = 0.05; y < 0.35; y += 0.1) pts.push(x, ground(x, z) + y, z)
+  solver.emit({ positions: pts, material: 'snow' })
+  surface.prepare()
+  const centerIdx = Math.round(0.9 / hs) * cx + Math.round(0.9 / hs)
+  const undisturbedDepth = surf[centerIdx * 4 + 1]
+  assert.ok(undisturbedDepth > 0.25, `expected seeded snow depth > 0.25, got ${undisturbedDepth}`)
+  assert.ok(pos[centerIdx * 3 + 1] >= ground(0.9, 0.9) - 1e-6)
+
+  // 3. Pressing a boot capsule carves a compressed depression with compacted Jp and positive cavity AO, never below ground.
+  solver.setColliders([
+    { a: [0.9, ground(0.9, 0.9) + 0.22, 0.85], b: [0.9, ground(0.9, 0.9) + 0.22, 0.95], radius: 0.12 }
+  ])
+  surface.prepare()
+  const carvedDepth = surf[centerIdx * 4 + 1]
+  const jpAttr = surface.object.geometry.getAttribute('snowJp').array as Float32Array
+  const cavAttr = surface.object.geometry.getAttribute('snowCavity').array as Float32Array
+  assert.ok(
+    carvedDepth < undisturbedDepth - 0.08,
+    `expected carved depression, got ${carvedDepth} vs ${undisturbedDepth}`
+  )
+  assert.ok(pos[centerIdx * 3 + 1] >= ground(0.9, 0.9) - 1e-6)
+  assert.ok(jpAttr[centerIdx] < 0.9, `expected compacted Jp < 0.9, got ${jpAttr[centerIdx]}`)
+  assert.ok(cavAttr[centerIdx] > 0, `expected positive cavity AO, got ${cavAttr[centerIdx]}`)
+
+  // 4. Clearing the solver restores fallback cover cleanly without sinking.
+  solver.clear()
+  solver.setColliders([])
+  surface.prepare()
+  assert.equal(surface.object.visible, true)
+  assert.ok(Math.abs(surf[centerIdx * 4 + 1] - 0.35) < 1e-4)
+  assert.ok(pos[centerIdx * 3 + 1] >= ground(0.9, 0.9) - 1e-6)
+
+  surface.dispose()
+  solver.dispose()
 })

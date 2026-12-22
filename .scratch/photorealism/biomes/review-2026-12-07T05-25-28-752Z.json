@@ -1,0 +1,260 @@
+{
+  "shotId": "biomes/env-orbit",
+  "pkg": "biomes",
+  "scene": "biomes/vanilla/terrain.html",
+  "url": "biomes/vanilla/terrain.html?view=orbit",
+  "kind": "environment",
+  "subject": "270 km orbital full-planet view with Rayleigh limb, global WeatherClouds, and ocean glint",
+  "sourceFiles": [
+    "packages/biomes/src/world.ts",
+    "packages/biomes/src/terrain.ts",
+    "packages/biomes/src/terrain-material.ts",
+    "packages/biomes/src/planet-maps.ts",
+    "example/biomes/vanilla/terrain.ts"
+  ],
+  "roundId": "round-001",
+  "timestamp": "2026-12-07T05:25:28.750Z",
+  "reviewTimestamp": "2026-12-07T05-25-28-752Z",
+  "photo": "review-2026-12-07T05-25-28-752Z-photo.jpg",
+  "averageScoreOutOf50": 26.9,
+  "reviewsByModel": {
+    "gemini-4-neon": {
+      "model": "gemini-4-neon",
+      "timestamp": "2026-12-07T05:25:28.750Z",
+      "scoreOutOf50": 26.9,
+      "maxScore": 50,
+      "percent": 53.8,
+      "questions": [
+        {
+          "id": "lighting_contrast_shadow",
+          "factor": "Lighting & Shadow Contrast",
+          "maxScore": 5,
+          "score": 2.8,
+          "rationale": "The ~95-degree solar phase creates a recognizable day/night hemisphere and bright ocean specular glint, but the terminator transitions abruptly into near-pitch-black without realistic multi-scattering twilight wrap or cloud-top sunset relief. Cloud shadows on the ocean and continents (terrain-material.ts) read faint and offset, and the world-Y-locked HemisphereLight in example/biomes/vanilla/terrain.ts biases ambient illumination toward the north pole regardless of surface normal."
+        },
+        {
+          "id": "grounding_contact_shadows",
+          "factor": "Grounding & Contact AO",
+          "maxScore": 5,
+          "score": 2.6,
+          "rationale": "At altitude 2400 m on an R=120 km globe (2% of radius), the WeatherClouds sphere visibly separates from the planet limb at 10-11 and 1-2 o'clock, looking like a detached translucent shell. Surface cloud shadows use a simplified tangent projection and fade out early via smoothstep(0, 0.25, ndotl), detaching clouds visually from the ground near the terminator, while a dark/pinkish inner crease appears along the right limb where skyDome and aerialVeil overlap."
+        },
+        {
+          "id": "material_pbr_response",
+          "factor": "PBR Material Differentiation",
+          "maxScore": 5,
+          "score": 2.6,
+          "rationale": "While planet-maps.ts writes differentiated roughness into surfaceMaskMap (ocean ~0.16, sea ice 0.46, snow 0.58, land 0.78-0.95), the ocean specular glint at 12:30 o'clock reads as a smooth plastic blob distorted by seabed elevation normals (because Ocean fades out above 20 km and chunk.ts leaves submerged vertices at seabed depth). Exposed continents at 3-5 o'clock appear overly chalky/matte under additive aerialVeil haze with weak differentiation between rock, snow, and vegetation."
+        },
+        {
+          "id": "micro_detail_texture_scale",
+          "factor": "Micro-Detail & Texture Scale",
+          "maxScore": 5,
+          "score": 2.4,
+          "rationale": "Coastline silhouettes and continental shelves show plausible macro shapes from 2048x1024 bakePlanetMaps (~368 m/px), but terrain-material.ts ignores the baked elevation channel (maskTex.b) for normal perturbation and FAR_DETAIL_OCTAVES (2400/760/240 m) attenuate near zero at orbital pxFootprint, leaving mountain ranges flat and featureless. WeatherClouds procedural wisps (dir * 42) resolve at ~18 km scale, giving clouds a soft, painterly airbrushed texture instead of crisp cellular stratocumulus."
+        },
+        {
+          "id": "geometry_silhouette_proportions",
+          "factor": "Geometry & Silhouette Fidelity",
+          "maxScore": 5,
+          "score": 3,
+          "rationale": "The cube-sphere LOD geometry yields a clean circular horizon free of polygon faceting, and planetary bathymetry/continent proportions feel coherent. However, atmospheric thickness (height: 4400 m = 3.67% of R) and cloud height (2400 m = 2% of R) are far thicker relative to radius than real planetary scales, making the limb halo read like a miniature bubble, and un-clamped seabed geometry underneath the orbital ocean distorts spherical water curvature."
+        },
+        {
+          "id": "anti_tiling_artifact_freedom",
+          "factor": "Anti-Tiling & Artifact Freedom",
+          "maxScore": 5,
+          "score": 2.8,
+          "rationale": "Explicit mip selection on equirectangular maps prevents antimeridian UV seams and quadtree skirts avoid cracks. However, distinct shader artifacts are visible: a subtle dark-pinkish inner ring crease inside the bright blue limb at 2-4 o'clock where skyDome (10-step raymarch + R_core cutoff) interfaces with aerialVeil (rSolid mask), a relatively crisp outer ring dropoff at R+H, and noticeable curl-warp smearing across mid-latitude cloud decks."
+        },
+        {
+          "id": "atmosphere_sky_depth",
+          "factor": "Atmosphere & Aerial Depth",
+          "maxScore": 5,
+          "score": 2.6,
+          "rationale": "The Rayleigh limb conveys atmospheric presence around the lit horizon, yet looks overly thick and toy-like with a harsh outer falloff and milky additive aerialVeil wash dimming contrast across the 4-5 o'clock landmass. The terminator lacks deep Rayleigh-to-Mie-to-Ozone twilight scattering, and WeatherAtmosphereStars renders crisp uniform-size stars at full brightness alongside a daylight-exposed planet, breaking photographic exposure plausibility."
+        },
+        {
+          "id": "color_albedo_tonemapping",
+          "factor": "Natural Albedos & Tonemapping",
+          "maxScore": 5,
+          "score": 2.7,
+          "rationale": "AgX tonemapping prevents neon oversaturation and night city lights hold a credible warm amber-gold hue. Nevertheless, sunlit continents read overly cool, pale cyan-gray due to broad cold snow thresholds in earthLike combined with additive blue aerial haze, terminator clouds shift to a flat muddy salmon-peach, the ocean glint clips swiftly to white without wave sparkle rolloff, and the night side crushes near pure #000000 black."
+        },
+        {
+          "id": "scene_density_composition",
+          "factor": "Scene Detail Density & Transitions",
+          "maxScore": 5,
+          "score": 2.8,
+          "rationale": "Global bathymetry, continental shelves, swirling fronts, Rayleigh limb, stars, and clustered night-side cities provide solid baseline variety. However, heavy semi-opaque cloud veil (softVeil) blankets most sunlit landmasses, obscuring deserts, rainforests, mountain belts, and river basins so the visible scene largely reduces to dark ocean, white smeared clouds, and a pale polar-looking landmass at 3-5 o'clock."
+        },
+        {
+          "id": "photographic_plausibility",
+          "factor": "Overall Photographic Plausibility",
+          "maxScore": 5,
+          "score": 2.6,
+          "rationale": "Reads solidly as a real-time WebGPU procedural planet demo rather than an authentic orbital photograph. The plastic seabed-distorted sun glint, smeared low-frequency cloud veil floating 2% above the limb, inner atmospheric limb seam, washed-out land relief, and bright stars beside a sunlit globe clearly reveal its CG pipeline."
+        }
+      ],
+      "specificQuestions": [
+        {
+          "question": "Does the ocean specular glint read as a physically rough wind-stirred sea surface on a true spherical geoid rather than a plastic sphere or distorted seabed?",
+          "score": 2,
+          "answer": "No. Above 20 km Ocean fades out (example/biomes/vanilla/terrain.ts) and WorldTerrain renders submerged chunks with seabed depths down to -1800 m and seabed vertex normals (chunk.ts), subtly warping the 12:30 o'clock glint. Combined with smooth ~0.16 roughness and no capillary wave normals or grazing Fresnel boost, it reads like a shiny plastic ball."
+        },
+        {
+          "question": "Do the global cloud systems exhibit multi-scale convective structure, realistic orbital altitude coupling, and crisp cast shadows on the ocean and continents?",
+          "score": 2.3,
+          "answer": "Only partially. Curl-advected FBM plus coarse dir*42 procedural wisps produce smeared painterly bands lacking fine cumulus cells, while altitude: 2400 (2% of R) visibly lifts the shell off the limb. Ground cloud shadows use simplified tangent displacement and fade near ndotl < 0.25, weakening cloud-to-surface grounding."
+        },
+        {
+          "question": "Do the sunlit continents, continental shelves, and atmospheric limb show crisp micro-relief and seamless Rayleigh transition into space?",
+          "score": 2.4,
+          "answer": "No. Continents at 3-5 o'clock look washed out by additive aerialVeil haze and lack orbital normal-mapped mountain relief (surfaceMaskMap.b is unused in terrain-material.ts). The 4400 m limb shows an inner dark/reddish seam near 3-4 o'clock from the 10-step skyDome/aerialVeil handoff and an overly abrupt outer ring edge."
+        }
+      ],
+      "summary": "Solid real-time procedural planet foundation (26.9/50) with credible macro globe proportions, AgX tonemapping, and H3 night-light clustering, held back from photographic orbital lookdev by seabed-distorted ocean glint, smeared clouds floating high off the limb, a two-shell atmospheric limb seam with milky surface wash, missing orbital relief normal mapping, and daylight-exposed stars.",
+      "defectsObserved": [
+        "Ocean sun glint at 12:30 o'clock looks plastic and slightly warped because WorldTerrain meshes underwater seabed slopes instead of a smooth sea-level geoid once Ocean fades above 20 km.",
+        "Atmosphere outer limb (height 4400 m = 3.67% of R) appears overly thick with an abrupt outer edge and a dark/pinkish inner crease at 2-4 o'clock where 10-step skyDome (R_core) meets additive aerialVeil (rSolid).",
+        "Clouds appear smeared and low-detail (missing convective cellular structure), blanketing most continents in softVeil while visibly floating above the planet limb at altitude 2400 m.",
+        "Sunlit landmasses at 3-5 o'clock look washed-out cyan-gray without crisp sunlit mountain ridge shadows because surfaceMaskMap.b (elevNorm) is ignored in terrain-material.ts and aerialVeil adds strong grazing blue haze.",
+        "Crisp uniform star dots appear at full brightness around a daylight-exposed planet, contradicting real orbital camera dynamic range."
+      ]
+    }
+  },
+  "suggestions": [
+    {
+      "id": "sugg-biomes-f210f6e58a",
+      "shotId": "biomes/env-orbit",
+      "title": "Render orbital oceans on a spherical geoid with wind-wave micro-normals and grazing Fresnel",
+      "category": "shader",
+      "targetFiles": [
+        "packages/biomes/src/chunk.ts",
+        "packages/biomes/src/planet-maps.ts",
+        "packages/biomes/src/terrain-material.ts"
+      ],
+      "description": "Once Ocean fades out above 20 km in example/biomes/vanilla/terrain.ts, WorldTerrain shades submerged terrain vertices at seabed elevations with seabed slopes, distorting the sun glint into a lumpy plastic specular disc.",
+      "codebaseChange": "In packages/biomes/src/terrain-material.ts, blend ocean fragment normals (weighted by planetBlend * maskTex.r) from seabed normalWorldGeometry toward spherical geoid normal normalize(positionWorld - u.planetCenter), flatten submerged orbital vertex height toward sea level in positionNode via planetBlend, and add Nyquist-clamped multi-scale ocean capillary/swell normal perturbation (mx_noise_float on bodyDir * 320 and 1100) plus Schlick grazing Fresnel reflection. Modulate wind-streak roughness in bakePlanetMaps (packages/biomes/src/planet-maps.ts) so the sun glint breaks up into shimmering sea-state streaks.",
+      "expectedBenefit": 9,
+      "effort": 3,
+      "proposedByModels": [
+        "gemini-4-neon"
+      ],
+      "firstSeenRound": "round-001",
+      "lastSeenRound": "round-001",
+      "lastUpdated": "2026-12-07T05:25:28.750Z",
+      "seenCount": 1,
+      "status": "open",
+      "rank": 130,
+      "fileGroup": null,
+      "implementedInCommit": null,
+      "mergedIntoId": null
+    },
+    {
+      "id": "sugg-biomes-bd11b6800e",
+      "shotId": "biomes/env-orbit",
+      "title": "Eliminate the atmospheric limb inner seam, calibrate scale height, and increase raymarch steps",
+      "category": "shader",
+      "targetFiles": [
+        "example/biomes/vanilla/terrain.ts",
+        "packages/weathering/src/atmosphere.ts"
+      ],
+      "description": "The 4400 m shell is ~2.3x thicker than Earth's limb ratio, shows an abrupt outer cutoff, exhibits a reddish-dark inner crease at 3-4 o'clock from the 10-step skyDome/aerialVeil handoff, and washes out continents with milky grazing haze.",
+      "codebaseChange": "In example/biomes/vanilla/terrain.ts, set WeatherAtmosphere height to ~2100-2400 m (~1.8% of R=120_000) and aerialStrength to ~0.24, and replace the world-Y HemisphereLight with sun-aligned ambient/fill. In packages/weathering/src/atmosphere.ts, raise createSkyMaterial integration steps from 10 to 20-24 with limb-focused sampling, add a smooth upper density taper smoothstep(Ra, R + H * 0.65, length(pos)) to feather the outer edge into space, unify the solid-horizon boundary so skyDome and aerialVeil do not leave a gap/crease at R_core, and replace aerialVeil's milky pow(viewGrazing, 2.2) additive wash with transmittance-attenuated Rayleigh haze.",
+      "expectedBenefit": 9,
+      "effort": 3,
+      "proposedByModels": [
+        "gemini-4-neon"
+      ],
+      "firstSeenRound": "round-001",
+      "lastSeenRound": "round-001",
+      "lastUpdated": "2026-12-07T05:25:28.750Z",
+      "seenCount": 1,
+      "status": "open",
+      "rank": 131,
+      "fileGroup": null,
+      "implementedInCommit": null,
+      "mergedIntoId": null
+    },
+    {
+      "id": "sugg-biomes-31c31f7b3f",
+      "shotId": "biomes/env-orbit",
+      "title": "Add multi-scale convective cloud detail, realistic orbital altitude, and exact sphere-ray cloud shadows",
+      "category": "material",
+      "targetFiles": [
+        "example/biomes/vanilla/terrain.ts",
+        "packages/biomes/src/terrain-material.ts",
+        "packages/weathering/src/clouds.ts"
+      ],
+      "description": "Clouds look like a blurry smeared film hovering too high off the limb (2400 m = 2% of R), obscuring landmasses while casting weak, offset ground shadows.",
+      "codebaseChange": "Lower WeatherClouds altitude to ~700-900 m in example/biomes/vanilla/terrain.ts (and pass matching cloudAltitude to terrain.setPlanetMaps) with coverage ~-0.14 so clear continents show between storm tracks. In packages/weathering/src/clouds.ts, reduce curl-warp smearing in bakeCloudMap, replace the muddy softVeil floor with crisp cellular cumulus/stratocumulus + wispy cirrus layers, and add Nyquist-clamped high-frequency 3D FBM (dir * 140 and dir * 360) in createMaterial feeding selfShadow. In packages/biomes/src/terrain-material.ts, replace the tangentSun linear step with exact ray-sphere intersection to R + u.cloudAltitude so ground cloud shadows stay sharp and aligned at all sun angles.",
+      "expectedBenefit": 9,
+      "effort": 3,
+      "proposedByModels": [
+        "gemini-4-neon"
+      ],
+      "firstSeenRound": "round-001",
+      "lastSeenRound": "round-001",
+      "lastUpdated": "2026-12-07T05:25:28.750Z",
+      "seenCount": 1,
+      "status": "open",
+      "rank": 132,
+      "fileGroup": null,
+      "implementedInCommit": null,
+      "mergedIntoId": null
+    },
+    {
+      "id": "sugg-biomes-5ccda9c53d",
+      "shotId": "biomes/env-orbit",
+      "title": "Drive orbital mountain relief normals from surfaceMaskMap elevation and enrich continental biome contrast",
+      "category": "material",
+      "targetFiles": [
+        "packages/biomes/src/planet-maps.ts",
+        "packages/biomes/src/terrain-material.ts",
+        "packages/biomes/src/world.ts"
+      ],
+      "description": "Sunlit landmasses appear flat and overly pale blue-gray because baked elevation (maskTex.b) is never used to perturb orbital normals and mid-latitude snow covers broad terrain.",
+      "codebaseChange": "In packages/biomes/src/terrain-material.ts, evaluate finite-difference gradients of surfaceMaskMap.b (elevNorm) inside normalNode weighted by planetBlend * (1 - maskTex.r) so orbital mountain belts and ridges cast crisp directional shading. In packages/biomes/src/planet-maps.ts and packages/biomes/src/world.ts (earthLike), tighten mid-latitude snow cover toward colder latitudes/alpine ridges and deepen rainforest green, ochre dune, and coastal reef/delta contrast so clear continents read richly against dark ocean.",
+      "expectedBenefit": 8,
+      "effort": 2,
+      "proposedByModels": [
+        "gemini-4-neon"
+      ],
+      "firstSeenRound": "round-001",
+      "lastSeenRound": "round-001",
+      "lastUpdated": "2026-12-07T05:25:28.750Z",
+      "seenCount": 1,
+      "status": "open",
+      "rank": 209,
+      "fileGroup": null,
+      "implementedInCommit": null,
+      "mergedIntoId": null
+    },
+    {
+      "id": "sugg-biomes-f56129955c",
+      "shotId": "biomes/env-orbit",
+      "title": "Calibrate starfield magnitude distribution and daylight exposure suppression",
+      "category": "lighting",
+      "targetFiles": [
+        "packages/weathering/src/atmosphere.ts"
+      ],
+      "description": "Uniform bright stars visible around a fully sunlit planet break photographic camera exposure realism.",
+      "codebaseChange": "In packages/weathering/src/atmosphere.ts (createStarMaterial), replace single-scale cell dots with a power-law stellar magnitude distribution plus spectral color temperatures and suppress faint stars dynamically when the camera faces a sunlit planetary disc (1 - 0.85 * smoothstep(-0.2, 0.4, dot(normalize(-ro), u.sunDirection))).",
+      "expectedBenefit": 6,
+      "effort": 2,
+      "proposedByModels": [
+        "gemini-4-neon"
+      ],
+      "firstSeenRound": "round-001",
+      "lastSeenRound": "round-001",
+      "lastUpdated": "2026-12-07T05:25:28.750Z",
+      "seenCount": 1,
+      "status": "open",
+      "rank": 287,
+      "fileGroup": null,
+      "implementedInCommit": null,
+      "mergedIntoId": null
+    }
+  ]
+}

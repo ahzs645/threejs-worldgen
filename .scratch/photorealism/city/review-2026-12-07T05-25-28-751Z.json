@@ -1,0 +1,239 @@
+{
+  "shotId": "city/env-town-aerial",
+  "pkg": "city",
+  "scene": "city/vanilla/city.html",
+  "url": "city/vanilla/city.html",
+  "kind": "environment",
+  "subject": "Procedural town settlement with road network, bridges, waterfront, trees, and traffic",
+  "sourceFiles": [
+    "packages/city/src/city.ts",
+    "packages/city/src/buildings.ts",
+    "packages/city/src/wfc-buildings.ts",
+    "packages/city/src/blender-assets.ts",
+    "packages/city/src/materials.ts",
+    "packages/city/src/roads.ts",
+    "example/city/vanilla/city.ts"
+  ],
+  "roundId": "round-001",
+  "timestamp": "2026-12-07T05:25:28.750Z",
+  "reviewTimestamp": "2026-12-07T05-25-28-751Z",
+  "photo": "review-2026-12-07T05-25-28-751Z-photo.jpg",
+  "averageScoreOutOf50": 22.5,
+  "reviewsByModel": {
+    "gemini-4-neon": {
+      "model": "gemini-4-neon",
+      "timestamp": "2026-12-07T05:25:28.750Z",
+      "scoreOutOf50": 22.5,
+      "maxScore": 50,
+      "percent": 45,
+      "questions": [
+        {
+          "id": "lighting_contrast_shadow",
+          "factor": "Lighting & Shadow Contrast",
+          "maxScore": 5,
+          "score": 2.5,
+          "rationale": "Afternoon sunlight produces directional building and tree shadows across blocks and a strong specular glint on the river bend, but the overall directional-to-ambient contrast feels slightly milky inside town blocks and the river sun reflection clips to flat white."
+        },
+        {
+          "id": "grounding_contact_shadows",
+          "factor": "Grounding & Contact AO",
+          "maxScore": 5,
+          "score": 2,
+          "rationale": "Most town buildings and the foreground river bridge connect to the terrain, but major waterfront grounding errors stand out: roads and bridge stubs on the left extend past the shoreline and terminate abruptly in open water/sandbar, and two grey industrial warehouses on the lower-left mud bank sit directly on bare dirt without paved aprons."
+        },
+        {
+          "id": "material_pbr_response",
+          "factor": "PBR Material Differentiation",
+          "maxScore": 5,
+          "score": 2,
+          "rationale": "Water reflects sky and sun glint while terrain stays matte, yet the bay and river are dominated by a massive artificial cyan-white polygonal Voronoi network reading like swimming-pool tiles rather than water, and the surrounding mud, sand, and grass biomes share a uniform chalky matte response with zero wet-sand sheen."
+        },
+        {
+          "id": "micro_detail_texture_scale",
+          "factor": "Micro-Detail & Texture Scale",
+          "maxScore": 5,
+          "score": 2,
+          "rationale": "Road markings and roof blocks convey town scale, but the surrounding landscape (especially the broad brown mud/sand plain at lower-left and green plain at right) is an overly blurry low-frequency gradient lacking soil grit, rocks, or scrub, while the water Voronoi cells are blown up to tens of metres across."
+        },
+        {
+          "id": "geometry_silhouette_proportions",
+          "factor": "Geometry & Silhouette Fidelity",
+          "maxScore": 5,
+          "score": 2.5,
+          "rationale": "The street hierarchy, curved river bridge, and background mountain ridges give a clear macro town layout. However, buildings read as tiny uniform blocks, trees read as isolated miniature sphere/stick lollipops, the foreground river bridge reads as an overly thin strip, and dead-end road stubs protrude awkwardly over the bay."
+        },
+        {
+          "id": "anti_tiling_artifact_freedom",
+          "factor": "Anti-Tiling & Artifact Freedom",
+          "maxScore": 5,
+          "score": 1.5,
+          "rationale": "Severe visual artifacts: glowing giant Voronoi cellular ridges across the bay and river, dead-end road/bridge stubs jutting into water on the left waterfront, segmented flickering black/white road edge/dash artifacts on the far-right arterial, and horizontal elevation contour banding on the steep right-edge slope."
+        },
+        {
+          "id": "atmosphere_sky_depth",
+          "factor": "Atmosphere & Aerial Depth",
+          "maxScore": 5,
+          "score": 3,
+          "rationale": "Layered distant mountain silhouettes recede convincingly through blue atmospheric haze under soft horizon clouds, giving solid aerial depth, though a heavy uniform slate-blue fog band behind the town flattens mid-ground terrain contrast."
+        },
+        {
+          "id": "color_albedo_tonemapping",
+          "factor": "Natural Albedos & Tonemapping",
+          "maxScore": 5,
+          "score": 2.5,
+          "rationale": "Overall palette stays reasonably natural without neon foliage, but the vast brown foreground plain looks drab and clayey, high-contrast white road lane markings and light-grey sidewalks pop like a plastic model road grid, the river highlight clips hard white, and the cyan Voronoi water grid looks synthetic."
+        },
+        {
+          "id": "scene_density_composition",
+          "factor": "Scene Detail Density & Transitions",
+          "maxScore": 5,
+          "score": 2.5,
+          "rationale": "Town zoning, river bend, bay, and bridge create a compelling macro composition, yet residential and industrial blocks look sparse and half-empty with bare green/brown gaps between small houses, no driveways/parking/yards/hedges, no harbor seawall or shoreline boulders, and sparse uniform tree scatter."
+        },
+        {
+          "id": "photographic_plausibility",
+          "factor": "Overall Photographic Plausibility",
+          "maxScore": 5,
+          "score": 2,
+          "rationale": "Reads clearly as a synthetic procedural 3D town simulation rather than an aerial photograph, driven primarily by the giant glowing cyan Voronoi web on the water, unfinished waterfront road stubs, airbrushed brown/green terrain, and sparse Monopoly-like blocks."
+        }
+      ],
+      "specificQuestions": [
+        {
+          "question": "Does the coastal bay and river water read convincingly from aerial altitude without synthetic cellular/Voronoi patterns?",
+          "score": 1.5,
+          "answer": "No — a blatant glowing cyan-white polygonal Voronoi network covers the bay and river because `evalVoronoiRidge` (`causticEnv`) in `packages/water/src/material.ts` scales `targetCScale = footprint * 8.5` and keeps `causticEnv` active up to `footprint = 14 m/px`. In addition, the river bend clips to pure white glare and lacks wet-sand shoreline transition."
+        },
+        {
+          "question": "Do roads, bridges, and waterfront edges terminate cleanly without dead-end stubs jutting into water?",
+          "score": 1.5,
+          "answer": "On the upper-left and mid-left waterfront, arterial/collector streets and bridge spans project past the shoreline and end abruptly over sand/water like broken piers (`growRoads` in `packages/city/src/roads.ts` allows dead-end edges and bridges ending on isolated shoreline spots), and the far-right arterial shows broken segmented edge/dash artifacts."
+        },
+        {
+          "question": "Do town blocks, yards, vegetation, and surrounding terrain have convincing aerial detail density rather than bare toy-like blocks?",
+          "score": 2,
+          "answer": "Road layouts and building silhouettes establish the town grid, but blocks are largely empty green/brown voids without yards, parking pads, or fences; industrial sheds sit directly on bare brown mud; and trees appear as sparse isolated spheres rather than natural groves and riparian belts."
+        }
+      ],
+      "summary": "Solid procedural town macro layout undermined by synthetic aerial water caustics and sparse grounding (22.5/50): the bay and river display oversized cyan Voronoi cells, roads jut awkwardly into open water as dead-end stubs, blocks look sparsely filled like miniature models over smooth airbrushed terrain, and isolated lollipop trees lack riparian or yard clustering.",
+      "defectsObserved": [
+        "Giant glowing cyan-white Voronoi cellular web covers the bay and river at aerial altitude (`evalVoronoiRidge` / `causticEnv` in packages/water/src/material.ts).",
+        "Dead-end roads and bridge spans on the upper-left and mid-left waterfront jut past the shore and terminate abruptly over sandbars/water.",
+        "Harsh clipped white sun-glint band on the river bend and zero wet-sand/foam shoreline transition along the muddy brown riverbank.",
+        "City blocks look sparse and toy-like with large empty flat green/brown terrain gaps, no yards/parking lots, and two grey industrial sheds resting directly on bare brown mud.",
+        "Surrounding brown and green terrain reads as smooth blurry airbrushed gradients with artificial horizontal strata banding on the far-right hillside.",
+        "Trees scatter as uniform isolated spheres and tiny brown sticks rather than natural groves, backyard clusters, and riparian belts; far-right arterial shows segmented white dash flicker."
+      ]
+    }
+  },
+  "suggestions": [
+    {
+      "id": "sugg-city-4ef848f1c1",
+      "shotId": "city/env-town-aerial",
+      "title": "Fade seabed Voronoi caustics and cellular foam lace cleanly at aerial footprints",
+      "category": "shader",
+      "targetFiles": [
+        "packages/water/src/material.ts"
+      ],
+      "description": "In `env-town-aerial.png`, the entire bay and river are covered in giant 20–40 m cyan-white Voronoi polygons because `targetCScale` grows proportionally to `footprint * 8.5` while `causticEnv` remains active out to `footprint = 14 m/px`.",
+      "codebaseChange": "In `createWaterMaterial()` (`packages/water/src/material.ts`), tighten `causticEnv`'s distance fade from `smoothstep(14, 2.5, footprint)` to `smoothstep(0.95, 0.2, footprint)` and cap `targetCScale` (`min(..., float(3.5))`) so seabed Voronoi caustics never inflate into giant aerial grid cells. Similarly tighten `laceVis` (`smoothstep(2.5, 0.5, footprint)`), keep `windSlick` + long-wavelength swell ripples active at aerial range for organic surface breakup, and softly compress high-intensity `glint` highlights so river sun paths do not clip flat white.",
+      "expectedBenefit": 9,
+      "effort": 2,
+      "proposedByModels": [
+        "gemini-4-neon"
+      ],
+      "firstSeenRound": "round-001",
+      "lastSeenRound": "round-001",
+      "lastUpdated": "2026-12-07T07:20:46.924Z",
+      "seenCount": 1,
+      "status": "done",
+      "rank": 94,
+      "fileGroup": null,
+      "implementedInCommit": null,
+      "mergedIntoId": null,
+      "implementedInRound": "round-002"
+    },
+    {
+      "id": "sugg-city-fede1e8554",
+      "shotId": "city/env-town-aerial",
+      "title": "Prune water-terminating road/bridge dead ends and add concrete bridge abutments",
+      "category": "geometry",
+      "targetFiles": [
+        "packages/city/src/road-mesh.ts",
+        "packages/city/src/roads.ts",
+        "packages/city/src/terrain.ts"
+      ],
+      "description": "On the left waterfront, multiple road segments and bridge spans jut out into open water or sandspits and terminate in dead-end stubs, while the foreground river bridge reads as an overly thin ribbon.",
+      "codebaseChange": "In `growRoads()` (`packages/city/src/roads.ts`), add a post-growth dead-end pruning pass removing degree-1 edges whose free endpoint (or final segment) sits inside `site.wet()` or on isolated narrow wet-bounded sandbars, and require `water()` bridges to connect into substantial dry land or rejoin the network instead of terminating as waterfront stubs. In `roadGeometry()` (`packages/city/src/road-mesh.ts`), emit flared concrete abutment wingwalls at `e.bridge` ends and cap degree-1 road ends cleanly to eliminate open stub edges.",
+      "expectedBenefit": 8,
+      "effort": 3,
+      "proposedByModels": [
+        "gemini-4-neon"
+      ],
+      "firstSeenRound": "round-001",
+      "lastSeenRound": "round-001",
+      "lastUpdated": "2026-12-07T05:25:28.750Z",
+      "seenCount": 1,
+      "status": "open",
+      "rank": 166,
+      "fileGroup": null,
+      "implementedInCommit": null,
+      "mergedIntoId": null
+    },
+    {
+      "id": "sugg-city-191c19e6ee",
+      "shotId": "city/env-town-aerial",
+      "title": "Increase town block infill, industrial paved aprons, and clustered riparian tree belts",
+      "category": "scene-detail",
+      "targetFiles": [
+        "example/city/vanilla/city.ts",
+        "packages/city/src/building-mesh.ts",
+        "packages/city/src/districts.ts",
+        "packages/city/src/placement.ts"
+      ],
+      "description": "Town blocks appear sparsely populated with wide barren gaps, two industrial buildings sit on bare mud, and street/outskirts trees appear as uniform isolated lollipop spheres.",
+      "codebaseChange": "In `DEFAULT_SIZE_CLASSES.town` (`packages/city/src/placement.ts`) and `DEFAULT_DISTRICTS.styles` (`packages/city/src/districts.ts`), reduce residential `lotArea` (from `850` to `520`) and `setback` (from `6` to `3.5`) and raise `coverage` (`0.9`+) so blocks pack convincingly; in `emitPlazaApron()` (`packages/city/src/building-mesh.ts`), extend paved concrete/asphalt yard aprons (`ROOF_PARTS.paving`) to `'industrial'` sheds (`b.style === 'shed'`). In `syncTrees()` (`example/city/vanilla/city.ts`), replace single-tree rural scatter with multi-tree grove clusters and denser riparian corridors near rivers (`smp.waterLevel` proximity) with broader scale variation (`0.5–1.35`).",
+      "expectedBenefit": 8,
+      "effort": 3,
+      "proposedByModels": [
+        "gemini-4-neon"
+      ],
+      "firstSeenRound": "round-001",
+      "lastSeenRound": "round-001",
+      "lastUpdated": "2026-12-07T05:25:28.750Z",
+      "seenCount": 1,
+      "status": "open",
+      "rank": 167,
+      "fileGroup": null,
+      "implementedInCommit": null,
+      "mergedIntoId": null
+    },
+    {
+      "id": "sugg-city-3f9e91f166",
+      "shotId": "city/env-town-aerial",
+      "title": "Add aerial terrain scrub/wet-shoreline detail and soften road marking contrast",
+      "category": "material",
+      "targetFiles": [
+        "packages/biomes/src/terrain-material.ts",
+        "packages/city/src/options.ts",
+        "packages/city/src/road-material.ts"
+      ],
+      "description": "The broad brown coastal floodplain and green outskirts look smooth and airbrushed, the right-edge hillside exhibits horizontal contour strata banding, and bright white lane stripes/sidewalks make the road grid look toy-like.",
+      "codebaseChange": "In `createTerrainMaterial()` (`packages/biomes/src/terrain-material.ts`), add a low-roughness wet capillary darkening band immediately above waterline, blend mid-scale (15–80 m) patchy scrub/humus noise across dirt/sand plains to break up smooth airbrushed gradients, and horizontally domain-warp `strataDetail` (`strata`/`triBed`) to eliminate parallel hillside contour striping. In `DEFAULT_CITY.roadLook` (`packages/city/src/options.ts`) and `createRoadMaterial()` (`packages/city/src/road-material.ts`), mute `marking` (`#d4d2c9`) and `sidewalk` (`#908d85`) contrast and blend subtle edge-wear darkening along road shoulders.",
+      "expectedBenefit": 7,
+      "effort": 3,
+      "proposedByModels": [
+        "gemini-4-neon"
+      ],
+      "firstSeenRound": "round-001",
+      "lastSeenRound": "round-001",
+      "lastUpdated": "2026-12-07T05:25:28.750Z",
+      "seenCount": 1,
+      "status": "open",
+      "rank": 232,
+      "fileGroup": null,
+      "implementedInCommit": null,
+      "mergedIntoId": null
+    }
+  ]
+}

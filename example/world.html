@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>threejs-worldgen · combined world showcase</title>
+    <style>
+      html,
+      body {
+        margin: 0;
+        height: 100%;
+        overflow: hidden;
+        background: #04070d;
+        font: 12px/1.4 ui-monospace, monospace;
+        color: #e6edf3;
+      }
+      canvas {
+        display: block;
+      }
+      #hud {
+        position: fixed;
+        left: 10px;
+        top: 10px;
+        background: #0a0f18b8;
+        border: 1px solid #ffffff1c;
+        padding: 7px 10px;
+        border-radius: 6px;
+        pointer-events: none;
+        white-space: pre;
+        z-index: 10;
+        backdrop-filter: blur(6px);
+      }
+      #controls-bar {
+        position: fixed;
+        left: 10px;
+        bottom: 10px;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 6px;
+        z-index: 10;
+      }
+      #views {
+        display: flex;
+        gap: 4px;
+        background: #0a0f18c8;
+        border: 1px solid #ffffff1c;
+        padding: 4px;
+        border-radius: 6px;
+        backdrop-filter: blur(6px);
+      }
+      #views button {
+        border: 1px solid transparent;
+        border-radius: 4px;
+        background: transparent;
+        color: #c9d4e0;
+        font: inherit;
+        padding: 4px 9px;
+        cursor: pointer;
+      }
+      #views button:hover {
+        background: #ffffff14;
+        color: #fff;
+      }
+      #views button.active {
+        background: #2f6feb44;
+        border-color: #58a6ffaa;
+        color: #fff;
+      }
+      #help {
+        background: #0a0f18b8;
+        border: 1px solid #ffffff1c;
+        padding: 6px 9px;
+        border-radius: 6px;
+        color: #b7c3cf;
+        backdrop-filter: blur(6px);
+      }
+    </style>
+  </head>
+  <body>
+    <div id="hud">initialising worldgen showcase…</div>
+    <div id="controls-bar">
+      <div id="views" role="group" aria-label="Camera showcase presets">
+        <button type="button" data-view="coastal">1 · coastal</button>
+        <button type="button" data-view="forest">2 · forest</button>
+        <button type="button" data-view="river">3 · river</button>
+        <button type="button" data-view="orbit">4 · orbit</button>
+      </div>
+      <div id="help">1–4: views · drag: orbit · wheel: zoom · W: cycle weather</div>
+    </div>
+    <script type="module" src="./worldgen/vanilla/world.ts"></script>
+  </body>
+</html>

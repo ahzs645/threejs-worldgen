@@ -86,7 +86,14 @@ const RULES: Record<PropKind, PropPlacementRule> = {
     slope: [0, 0.2],
     temperature: [0, 40],
     context: { near: 'rural-lot', maxDistance: 40 }
-  }
+  },
+  'storm-drain': { surface: 'ground', slope: [0, 0.15], context: { near: 'urban-sidewalk', maxDistance: 2 } },
+  manhole: { surface: 'ground', slope: [0, 0.15], context: { near: 'road', maxDistance: 4 } },
+  'street-name-sign': { surface: 'ground', slope: [0, 0.25], context: { near: 'junction', maxDistance: 12 } },
+  'speed-limit-sign': { surface: 'ground', slope: [0, 0.3], context: { near: 'road', maxDistance: 5 } },
+  'curbside-bin': { surface: 'ground', slope: [0, 0.15], context: { near: 'urban-sidewalk', maxDistance: 5 } },
+  'hedge-block': { surface: 'ground', slope: [0, 0.3], context: { near: 'rural-lot', maxDistance: 25 } },
+  'garden-bed': { surface: 'ground', slope: [0, 0.2], context: { near: 'rural-lot', maxDistance: 20 } }
 }
 
 /** The biomes a fence style belongs to (from {@link FENCE_STYLES}). */
@@ -126,10 +133,22 @@ export function propAssets(): PropAssetDef[] {
       package: 'threejs-props',
       category: 'prop',
       tags: [...info.tags],
-      params: { variant: { type: 'choice', default: info.variants[0], options: [...info.variants] } },
+      params: {
+        variant: { type: 'choice', default: info.variants[0], options: [...info.variants] },
+        ...(kind === 'fence' || kind === 'hedge-block' || kind === 'garden-bed'
+          ? { length: { type: 'number', default: kind === 'garden-bed' ? 2.4 : 2.5, min: 0.8, max: 6, step: 0.1 } }
+          : {})
+      },
       placement: RULES[kind],
       create: (params, seed) =>
-        one(kind, params, seed, kind === 'fence' ? { length: Number(params.length ?? 2.5) } : {})
+        one(
+          kind,
+          params,
+          seed,
+          kind === 'fence' || kind === 'hedge-block' || kind === 'garden-bed'
+            ? { length: Number(params.length ?? (kind === 'garden-bed' ? 2.4 : 2.5)) }
+            : {}
+        )
     }
   })
   for (const style of ['picket', 'rail', 'adobe', 'stone'] as const) {

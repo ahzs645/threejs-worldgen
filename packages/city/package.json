@@ -18,17 +18,23 @@
       "worldgen-source": "./src/react.tsx",
       "types": "./dist/react.d.ts",
       "import": "./dist/react.js"
+    },
+    "./worker": {
+      "worldgen-source": "./src/worker.ts",
+      "import": "./dist/worker.js"
     }
   },
   "scripts": {
-    "build": "tsup src/index.ts src/react.tsx --format esm --dts --clean --external three --external react --external @react-three/fiber",
+    "build": "tsup src/index.ts src/react.tsx src/worker.ts --format esm --dts --clean --external three --external react --external @react-three/fiber",
     "prepublishOnly": "npm run build"
   },
   "dependencies": {
     "h3-js": "^4.5.0",
     "threejs-heightfield": "^0.1.0",
     "threejs-biomes": "^0.1.0",
-    "threejs-props": "^0.1.0"
+    "threejs-props": "^0.1.0",
+    "threejs-sky": "^0.1.0",
+    "threejs-wave-function-collapse": "^0.1.0"
   },
   "peerDependencies": {
     "@react-three/fiber": ">=9",

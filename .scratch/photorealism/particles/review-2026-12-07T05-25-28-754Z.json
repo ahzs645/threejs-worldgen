@@ -1,0 +1,242 @@
+{
+  "shotId": "particles/fg-mpm-lava-night",
+  "pkg": "particles",
+  "scene": "particles/vanilla/mpm-lava.html",
+  "url": "particles/vanilla/mpm-lava.html?night",
+  "kind": "foreground",
+  "subject": "Night lava flow illuminating volcanic fissure walls via dynamic magma point lights and sparks",
+  "sourceFiles": [
+    "packages/particles/src/system.ts",
+    "packages/particles/src/fluid-surface.ts",
+    "packages/particles/src/mpm-snow.ts",
+    "packages/particles/src/mpm-water.ts",
+    "packages/particles/src/mpm-lava.ts",
+    "example/particles/shared/mpm-scene.ts",
+    "example/particles/shared/mpm-snow-scene.ts",
+    "example/particles/shared/mpm-water-scene.ts",
+    "example/particles/shared/mpm-lava-scene.ts",
+    "example/particles/vanilla/particles.ts"
+  ],
+  "roundId": "round-001",
+  "timestamp": "2026-12-07T05:25:28.750Z",
+  "reviewTimestamp": "2026-12-07T05-25-28-754Z",
+  "photo": "review-2026-12-07T05-25-28-754Z-photo.jpg",
+  "averageScoreOutOf50": 3,
+  "reviewsByModel": {
+    "gemini-4-neon": {
+      "model": "gemini-4-neon",
+      "timestamp": "2026-12-07T05:25:28.750Z",
+      "scoreOutOf50": 3,
+      "maxScore": 50,
+      "percent": 6,
+      "questions": [
+        {
+          "id": "lighting_contrast_shadow",
+          "factor": "Lighting & Shadow Contrast",
+          "maxScore": 5,
+          "score": 0,
+          "rationale": "Total lighting failure: zero magma illumination, sparks, or point-light shadow falloff appear anywhere in the frame. Peak pixel luminance across the entire 1280x720 image is only RGB [46, 47, 39], leaving the volcanic flank crushed to [0, 0, 1] black."
+        },
+        {
+          "id": "grounding_contact_shadows",
+          "factor": "Grounding & Contact AO",
+          "maxScore": 5,
+          "score": 0,
+          "rationale": "None of the foreground hero assets (the vent fissure rocks, lava flow lobes, or lava-to-ground contact darkening) are visible because near-plane clipping slices through the foreground slope, leaving detached patchy cutouts."
+        },
+        {
+          "id": "material_pbr_response",
+          "factor": "PBR Material Differentiation",
+          "maxScore": 5,
+          "score": 0.5,
+          "rationale": "No vesicular basalt roughness, glassy pahoehoe clearcoat, or incandescent blackbody response is visible. The rendered pixels show only flat unshaded [0, 0, 1] slope darkness and low-contrast olive-grey patches [32..43, 33..44, 27..37]."
+        },
+        {
+          "id": "micro_detail_texture_scale",
+          "factor": "Micro-Detail & Texture Scale",
+          "maxScore": 5,
+          "score": 0.5,
+          "rationale": "Rock grain, fracture joints, ropy folds, and clast scale are completely absent; the lower half shows only coarse, noisy grey-olive blotches on black that break into jagged stair-stepped blocks toward the bottom-right."
+        },
+        {
+          "id": "geometry_silhouette_proportions",
+          "factor": "Geometry & Silhouette Fidelity",
+          "maxScore": 5,
+          "score": 0.5,
+          "rationale": "All sculpted basalt fissure geometry and lava toe contours are clipped away by camera.near; the only silhouette visible is a nearly straight diagonal hillside edge cutting from top-left to upper-right against the sky."
+        },
+        {
+          "id": "anti_tiling_artifact_freedom",
+          "factor": "Anti-Tiling & Artifact Freedom",
+          "maxScore": 5,
+          "score": 0.5,
+          "rationale": "Severe near-clipping geometry cutout across the foreground slope (camera.near = 6.71 m vs vent distance 3.69 m), producing harsh patchy olive-grey holes/islands on pitch black with pixelated stair-stepping along the lower-right edge."
+        },
+        {
+          "id": "atmosphere_sky_depth",
+          "factor": "Atmosphere & Aerial Depth",
+          "maxScore": 5,
+          "score": 0.5,
+          "rationale": "The upper-right night sky renders as a flat, featureless olive-grey wash [46, 47, 39] with no visible stars, cloud structure, or aerial perspective, driven by thick 0.003 skyFog combined with autoExposure lifted to its 0.7 ceiling."
+        },
+        {
+          "id": "color_albedo_tonemapping",
+          "factor": "Natural Albedos & Tonemapping",
+          "maxScore": 5,
+          "score": 0.5,
+          "rationale": "Entirely lacks fiery incandescent oranges/reds and natural nocturnal contrast; the dynamic range is crushed below ~18% sRGB with dead pitch-black midtones [0, 0, 1] and a muddy olive-green cast across sky and foreground patches."
+        },
+        {
+          "id": "scene_density_composition",
+          "factor": "Scene Detail Density & Transitions",
+          "maxScore": 5,
+          "score": 0,
+          "rationale": "Hero subject and secondary detail are completely missing from the frame: no erupting lava stream, no overhanging basalt fissure, no volcanic talus, no glowing SO2 fume plume, and no airborne sparks are visible."
+        },
+        {
+          "id": "photographic_plausibility",
+          "factor": "Overall Photographic Plausibility",
+          "maxScore": 5,
+          "score": 0,
+          "rationale": "Reads as a broken near-plane-clipped WebGPU scene showing a dark geometric ridge and noisy blotches against a flat grey background rather than a photograph of a night volcanic fissure eruption."
+        }
+      ],
+      "specificQuestions": [
+        {
+          "question": "Are the incandescent lava stream, blackbody crust cracks, and vent throat visible and properly framed?",
+          "score": 0,
+          "answer": "No. In lavaScene(false) the camera sits only 3.69 m from the vent and 4.83 m from target on a 235 m volcanic flank, but updateGlobeClipPlanes() computes altitude above the R=120,000 sea-level sphere (268.4 m) and overwrites camera.near to 6.71 m, clipping away the entire vent, fissure rocks, and lava stream."
+        },
+        {
+          "question": "Do dynamic magma point lights and sparks convincingly illuminate the volcanic fissure walls and basalt slope at night?",
+          "score": 0,
+          "answer": "No. Neither the four magma PointLights, the emissive fissure throat, nor the additive sparks appear in the frame; the entire midground slope is solid [0, 0, 1] black with zero warm bounce or cast shadows."
+        },
+        {
+          "question": "Do the night sky, clouds, and backlit volcanic fume plume read with realistic nocturnal contrast and depth?",
+          "score": 0.5,
+          "answer": "No. With skyFog: true at fogDensity 0.003 and autoExposure range [0.25, 0.7] at -14 deg sun elevation, the sky flattens into uniform [46, 47, 39] olive-grey with no stars, clouds, or illuminated fume."
+        }
+      ],
+      "summary": "Critical broken-capture failure: the night lava scene renders with zero visible lava, fissure rocks, sparks, fume, or magma lighting. The root cause is in example/shared/globe.ts (updateGlobeClipPlanes) and example/shared/demo-world.ts (follow), which compute clipPlanes using camera altitude above the sea-level base sphere (~268.4 m on the volcano flank) rather than terrain clearance (1.7 m), overwriting mpm-lava.ts's requested near: 0.05 with camera.near = 6.71 m and clipping out the entire 3.69–5.5 m foreground eruption. Additionally, MPMLava.splatMaterial() writes non-reversed perspective depth even when WebGPU reversedDepthBuffer is enabled, and the night sky settings (skyFog: true at 0.003 density + autoExposure [0.25, 0.7]) wash the sky out into a flat [46, 47, 39] olive-grey band.",
+      "defectsObserved": [
+        "Complete absence of the hero lava stream, sculpted basalt vent fissure, sparks, and volcanic fume due to camera.near = 6.71 m clipping everything within 6.71 m of the camera.",
+        "Jagged olive-grey blotches [32..43, 33..44, 27..37] on pitch-black [0, 0, 0] across the lower foreground, breaking into stair-stepped blocks on the bottom-right where the near clip boundary and grazing slope interact.",
+        "Featureless, almost ruler-straight diagonal volcano flank silhouette separating a crushed pitch-black [0, 0, 1] midground band from the sky.",
+        "Flat, murky olive-grey night sky [46, 47, 39] devoid of stars, cloud relief, or dark night-blue horizon gradient."
+      ]
+    }
+  },
+  "suggestions": [
+    {
+      "id": "sugg-particles-82983c9624",
+      "shotId": "particles/fg-mpm-lava-night",
+      "title": "Fix terrain-aware near clip plane in updateGlobeClipPlanes so foreground lava is never clipped",
+      "category": "other",
+      "targetFiles": [
+        "example/particles/react/mpm-lava-r3f.tsx",
+        "example/particles/vanilla/mpm-lava.ts",
+        "example/shared/demo-world.ts",
+        "example/shared/globe.ts"
+      ],
+      "description": "In lavaScene(false), the camera stands 1.7 m above ground at ~236.6 m elevation and only 3.69 m from the vent, yet updateGlobeClipPlanes() computes altitude from the sea-level sphere (268.4 m) and sets camera.near = 6.71 m, clipping away 100% of the lava, fissure rocks, and foreground terrain.",
+      "codebaseChange": "In example/shared/globe.ts updateGlobeClipPlanes(), add an optional groundHeight/terrainClearance parameter (or pass world.height(camera.position.x, camera.position.z) from createDemoWorld.follow() in example/shared/demo-world.ts) so near uses Math.max(minNear, Math.min(near * 0.25, Math.max(0, clearance) * 0.15)) while keeping far driven by orbital sea-level altitude. Ensure near stays <= options.near (0.05 m) when camera clearance is < 2 m, and in example/particles/vanilla/mpm-lava.ts and mpm-lava-r3f.tsx verify camera.near stays 0.05.",
+      "expectedBenefit": 10,
+      "effort": 2,
+      "proposedByModels": [
+        "gemini-4-neon"
+      ],
+      "firstSeenRound": "round-001",
+      "lastSeenRound": "round-001",
+      "lastUpdated": "2026-12-07T07:20:46.937Z",
+      "seenCount": 1,
+      "status": "done",
+      "rank": 1,
+      "fileGroup": "group-01-city-10c536",
+      "implementedInCommit": null,
+      "mergedIntoId": "sugg-particles-d9823e5a01",
+      "implementedInRound": "round-002"
+    },
+    {
+      "id": "sugg-particles-681fe39682",
+      "shotId": "particles/fg-mpm-lava-night",
+      "title": "Support reversedDepthBuffer in MPMLava.splatMaterial and logarithmicDepthBuffer in compositeMaterial",
+      "category": "shader",
+      "targetFiles": [
+        "packages/particles/src/mpm-lava.ts"
+      ],
+      "description": "example/particles/vanilla/mpm-lava.ts enables reversedDepthBuffer: hasWebGPU, but MPMLava.splatMaterial() writes standard viewZToPerspectiveDepth into depthRT instead of reversed depth, causing farther lava particles to overwrite closer ones and corrupting surface normals and bilateral depth smoothing.",
+      "codebaseChange": "In packages/particles/src/mpm-lava.ts splatMaterial(), mirror MPMSolver.buildSphereMaterial() by wrapping m.depthNode in Fn((builder) => ...) that selects viewZToReversedPerspectiveDepth(safeVz, cameraNear, cameraFar) when builder.renderer?.reversedDepthBuffer is true (and viewZToLogarithmicDepth when logarithmicDepthBuffer is true). Also update compositeMaterial() sceneZ evaluation to handle logarithmicDepthBuffer via logarithmicDepthToViewZ like FluidSurface.compositeMaterial().",
+      "expectedBenefit": 8,
+      "effort": 2,
+      "proposedByModels": [
+        "gemini-4-neon"
+      ],
+      "firstSeenRound": "round-001",
+      "lastSeenRound": "round-001",
+      "lastUpdated": "2026-12-07T07:20:46.937Z",
+      "seenCount": 1,
+      "status": "done",
+      "rank": 6,
+      "fileGroup": "group-01-city-10c536",
+      "implementedInCommit": null,
+      "mergedIntoId": "sugg-particles-37de37058c",
+      "implementedInRound": "round-002"
+    },
+    {
+      "id": "sugg-particles-e5dae6c25a",
+      "shotId": "particles/fg-mpm-lava-night",
+      "title": "Replace murky night skyFog washout with clear nocturnal sky, starlight, and jagged basalt horizon silhouettes",
+      "category": "lighting",
+      "targetFiles": [
+        "example/particles/react/mpm-lava-r3f.tsx",
+        "example/particles/shared/mpm-lava-scene.ts",
+        "example/particles/vanilla/mpm-lava.ts"
+      ],
+      "description": "At sunElevation -14, skyFog: true with fogDensity: 0.003 and autoExposure [0.25, 0.7] lifts night airglow/fogColor into a flat olive-grey [46, 47, 39] band with zero stars or cloud contrast, while the smooth volcano cone reads as a straight black diagonal line.",
+      "codebaseChange": "In example/particles/vanilla/mpm-lava.ts and mpm-lava-r3f.tsx, set skyFog: false (letting createDemoWorld's sun-aware altitude fog darken to deep night blue at uSunDir.y < 0) with lower night fogDensity (~0.0005), disable autoExposure or cap night exposure cleanly so stars and nocturnal cloud rims remain crisp against a deep indigo sky, and extend createVentFissure() in example/particles/shared/mpm-lava-scene.ts with larger downhill basalt ridge/spatter boulders along the far levee to break up the straight flank horizon silhouette.",
+      "expectedBenefit": 7,
+      "effort": 2,
+      "proposedByModels": [
+        "gemini-4-neon"
+      ],
+      "firstSeenRound": "round-001",
+      "lastSeenRound": "round-001",
+      "lastUpdated": "2026-12-07T05:25:28.750Z",
+      "seenCount": 1,
+      "status": "open",
+      "rank": 40,
+      "fileGroup": null,
+      "implementedInCommit": null,
+      "mergedIntoId": null
+    },
+    {
+      "id": "sugg-particles-69d50f1abe",
+      "shotId": "particles/fg-mpm-lava-night",
+      "title": "Add shadow casting and calibrated magma bounce lighting from glowing lava onto fissure walls and crust",
+      "category": "lighting",
+      "targetFiles": [
+        "example/particles/shared/mpm-lava-scene.ts",
+        "example/particles/vanilla/mpm-lava.ts",
+        "packages/particles/src/mpm-lava.ts"
+      ],
+      "description": "The four magma PointLights (glows) have castShadow = false and very low intensity scale (LAVA_GLOW_1400 * intensity * (DX/2)^2), while MPMLava.compositeMaterial() only shades cooled crust from sun/sky IBL without local magma bounce light, leaving night crust and flanking terrain unlit.",
+      "codebaseChange": "In example/particles/vanilla/mpm-lava.ts (and mpm-lava-r3f.tsx), enable castShadow = true on the primary vent/flow PointLights (glows[0], glows[1] with 512x512 shadow maps and tuned bias) and increase light bounce intensity in lavaStats() in example/particles/shared/mpm-lava-scene.ts (adding a broader warm fill PointLight over the flow centroid with gentler decay or distance reach). In packages/particles/src/mpm-lava.ts compositeMaterial(), sample nearby hot texels in this.field to add subtle subsurface/radiant magma bounce illumination onto adjacent crusted pahoehoe ropes and clasts at night.",
+      "expectedBenefit": 8,
+      "effort": 3,
+      "proposedByModels": [
+        "gemini-4-neon"
+      ],
+      "firstSeenRound": "round-001",
+      "lastSeenRound": "round-001",
+      "lastUpdated": "2026-12-07T07:20:46.937Z",
+      "seenCount": 1,
+      "status": "done",
+      "rank": 6,
+      "fileGroup": "group-01-city-10c536",
+      "implementedInCommit": null,
+      "mergedIntoId": "sugg-particles-37de37058c",
+      "implementedInRound": "round-002"
+    }
+  ]
+}

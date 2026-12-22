@@ -14,6 +14,8 @@
 
 One behaviour change, deliberate: the vehicle route planner now uses the full published rule, so the rocket honours its declared `nearWater: 1500` that `fitsRule` ignored. Biomes 28, worldgen 7, props 9 and vehicles 29 tests pass; all four builds and the example build pass.
 
+**2026-12-06** — Finished remaining cleanup: updated `packages/vehicles/test/vehicles.test.ts` to import `isPlausible` from `threejs-biomes` instead of `../../worldgen/src/assets.ts`, updated `ParamDef` JSDoc in `packages/vehicles/src/models.ts` to reference `threejs-biomes`, added direct `isPlausible` unit tests in `packages/biomes/test/assets.test.ts`, synced all four `.scratch/*/no-milestone/INDEX.md` entries to `resolved`, and closed GitHub issue #48.
+
 **Type:** task · imported from GitHub
 
 ## Imported issue

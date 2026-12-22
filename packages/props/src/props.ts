@@ -2,7 +2,6 @@ import {
   BufferAttribute,
   BufferGeometry,
   Color,
-  DynamicDrawUsage,
   Group,
   InstancedBufferAttribute,
   InstancedMesh,
@@ -13,8 +12,16 @@ import {
   type Node,
   type Object3D
 } from 'three/webgpu'
-import { time as tslTime } from 'three/tsl'
+import { attribute, clamp, float, modelWorldMatrix, normalView, positionWorld, time as tslTime, vec4 } from 'three/tsl'
 import { hash01, seedOf } from 'threejs-biomes'
+import { merge, subscribeScene } from 'threejs-heightfield'
+import {
+  applyContactAO,
+  specularAARoughnessNode,
+  worldMicroReliefNode,
+  type ContactAOOptions,
+  type WorldMicroReliefOptions
+} from 'threejs-sky'
 import { InstanceStates, type MaterialStates, type StateLook } from 'threejs-weathering'
 import {
   buildProp,
@@ -26,7 +33,7 @@ import {
 } from './catalog.ts'
 import { catenaryPoints } from './catenary.ts'
 import { shapeData, type ShapeId } from './geometry.ts'
-import { createPropMaterial, createPropUniforms, type PropMaterialContext } from './materials.ts'
+import { bump, createPropMaterial, createPropUniforms, type N, type PropMaterialContext } from './materials.ts'
 
 /** Power line cables. Plain JSON. */
 export interface CableOptions {
@@ -75,7 +82,7 @@ export const DEFAULT_PROPS: PropsOptions = {
   lampIntensity: 6,
   trafficCycle: 24,
   lean: 0.38,
-  cables: { sag: 0.025, iceSag: 0.6, segments: 10, thickness: 0.03, color: '#1c1c1c' },
+  cables: { sag: 0.025, iceSag: 0.6, segments: 16, thickness: 0.03, color: '#1c1c1c' },
   castShadow: true,
   receiveShadow: true
 }
@@ -105,6 +112,136 @@ interface Group_ {
   local: number[]
   tint: number[]
   glow: number[]
+  base: number[]
+}
+
+const PROP_MICRO_RELIEF: Partial<Record<PropMaterialId, WorldMicroReliefOptions & { bumpDepth: number }>> = {
+  concrete: {
+    macroScale: 0.65,
+    grainScale: 11,
+    albedoContrast: 0.09,
+    roughnessContrast: 0.08,
+    fadeStart: 14,
+    fadeEnd: 95,
+    bumpDepth: 0.0055
+  },
+  stone: {
+    macroScale: 0.55,
+    grainScale: 9.5,
+    albedoContrast: 0.11,
+    roughnessContrast: 0.09,
+    fadeStart: 14,
+    fadeEnd: 100,
+    bumpDepth: 0.0075
+  },
+  wood: {
+    macroScale: 0.75,
+    grainScale: 13,
+    albedoContrast: 0.09,
+    roughnessContrast: 0.08,
+    fadeStart: 12,
+    fadeEnd: 85,
+    bumpDepth: 0.005
+  },
+  adobe: {
+    macroScale: 0.5,
+    grainScale: 9,
+    albedoContrast: 0.1,
+    roughnessContrast: 0.07,
+    fadeStart: 14,
+    fadeEnd: 95,
+    bumpDepth: 0.0065
+  },
+  soil: {
+    macroScale: 0.7,
+    grainScale: 12,
+    albedoContrast: 0.1,
+    roughnessContrast: 0.07,
+    fadeStart: 12,
+    fadeEnd: 85,
+    bumpDepth: 0.007
+  },
+  hay: {
+    macroScale: 0.65,
+    grainScale: 14,
+    albedoContrast: 0.08,
+    roughnessContrast: 0.06,
+    fadeStart: 12,
+    fadeEnd: 80,
+    bumpDepth: 0.005
+  },
+  steel: {
+    macroScale: 0.9,
+    grainScale: 16,
+    albedoContrast: 0.05,
+    roughnessContrast: 0.07,
+    fadeStart: 10,
+    fadeEnd: 70,
+    bumpDepth: 0.0014
+  },
+  paint: {
+    macroScale: 0.85,
+    grainScale: 15,
+    albedoContrast: 0.045,
+    roughnessContrast: 0.06,
+    fadeStart: 10,
+    fadeEnd: 70,
+    bumpDepth: 0.001
+  }
+}
+
+const PROP_SPECULAR_AA: Record<PropMaterialId, number> = {
+  steel: 0.48,
+  cable: 0.48,
+  paint: 0.42,
+  plastic: 0.42,
+  glass: 0.36,
+  lamp: 0.36,
+  wood: 0.38,
+  concrete: 0.38,
+  stone: 0.38,
+  adobe: 0.38,
+  hay: 0.38,
+  foliage: 0.38,
+  soil: 0.38
+}
+
+const PROP_CONTACT_AO: Partial<Record<PropMaterialId, Omit<ContactAOOptions, 'heightNode' | 'space' | 'baseY'>>> = {
+  concrete: { height: 0.48, strength: 0.44, creviceStrength: 0.26, floor: 0.4 },
+  stone: { height: 0.48, strength: 0.44, creviceStrength: 0.26, floor: 0.4 },
+  adobe: { height: 0.48, strength: 0.44, creviceStrength: 0.26, floor: 0.4 },
+  soil: { height: 0.48, strength: 0.44, creviceStrength: 0.26, floor: 0.4 },
+  hay: { height: 0.48, strength: 0.44, creviceStrength: 0.26, floor: 0.4 },
+  wood: { height: 0.42, strength: 0.4, creviceStrength: 0.24, floor: 0.42 },
+  steel: { height: 0.42, strength: 0.4, creviceStrength: 0.24, floor: 0.42 },
+  paint: { height: 0.42, strength: 0.4, creviceStrength: 0.24, floor: 0.42 },
+  plastic: { height: 0.42, strength: 0.4, creviceStrength: 0.24, floor: 0.42 },
+  foliage: { height: 0.35, strength: 0.36, creviceStrength: 0.28, floor: 0.42 }
+}
+
+/** Layers shared threejs-sky micro-relief, grazing-angle specular AA, and prop ground-contact AO onto a prop material. */
+function enhancePropMaterial(id: PropMaterialId, mat: MeshStandardNodeMaterial): MeshStandardNodeMaterial {
+  let roughnessNode: Node<'float'> = (mat.roughnessNode as Node<'float'> | null) ?? float(mat.roughness)
+  const reliefProfile = PROP_MICRO_RELIEF[id]
+  if (reliefProfile) {
+    const { bumpDepth, ...reliefOptions } = reliefProfile
+    const relief = worldMicroReliefNode(reliefOptions)
+    if (mat.colorNode) mat.colorNode = (mat.colorNode as N).mul(relief.albedoMod)
+    roughnessNode = clamp((roughnessNode as N).add(relief.roughnessMod), 0.04, 0.98) as Node<'float'>
+    const baseNormal = (mat.normalNode as N) ?? normalView
+    mat.normalNode = bump(baseNormal, (relief.bumpHeight as N).sub(0.5).mul(bumpDepth))
+  }
+  mat.roughnessNode = specularAARoughnessNode(roughnessNode, PROP_SPECULAR_AA[id])
+
+  const aoProfile = PROP_CONTACT_AO[id]
+  if (aoProfile) {
+    const propBase = attribute('aBase', 'vec3') as N
+    const propBaseWorldY = (modelWorldMatrix.mul(vec4(propBase, 1)) as N).y
+    const heightAboveGround = (positionWorld.y as N).sub(propBaseWorldY) as Node<'float'>
+    applyContactAO(mat, { ...aoProfile, heightNode: heightAboveGround })
+  }
+  mat.needsUpdate = true
+  return mat
 }
 
 interface Span {
@@ -125,22 +262,12 @@ const _w = new Vector3()
 const _c = new Color()
 const UP = new Vector3(0, 1, 0)
 
-function merge<T>(target: T, input: unknown): T {
-  if (!input || typeof input !== 'object') return target
-  for (const [k, v] of Object.entries(input as Record<string, unknown>)) {
-    if (v === undefined) continue
-    const cur = (target as Record<string, unknown>)[k]
-    ;(target as Record<string, unknown>)[k] =
-      v && typeof v === 'object' && !Array.isArray(v) && cur && typeof cur === 'object' && !Array.isArray(cur)
-        ? merge({ ...(cur as object) }, v)
-        : v
-  }
-  return target
-}
-
 /** Resolves partial settings against {@link DEFAULT_PROPS}. */
 export function resolvePropsOptions(input: PropsInput = {}): PropsOptions {
-  const o = merge(structuredClone({ ...DEFAULT_PROPS, placements: [] as PropPlacement[] }), input)
+  const o = merge(structuredClone({ ...DEFAULT_PROPS, placements: [] as PropPlacement[] }), {
+    ...input,
+    placements: undefined
+  })
   o.placements = input.placements ?? []
   return o
 }
@@ -204,14 +331,7 @@ export class Props {
     this.apply()
     if (scene) {
       scene.add(this.object)
-      const previous = scene.onBeforeRender
-      scene.onBeforeRender = (...args) => {
-        previous.apply(scene, args)
-        this.update()
-      }
-      this.unhook = () => {
-        scene.onBeforeRender = previous
-      }
+      this.unhook = subscribeScene(scene, () => this.update())
     }
   }
 
@@ -222,7 +342,7 @@ export class Props {
 
   /** Changes settings, merging into the current ones. New `placements` rebuild the meshes; everything else is instant. */
   set(input: PropsInput): this {
-    this.options = merge(this.options, input)
+    this.options = merge(this.options, { ...input, placements: undefined })
     if (input.placements) this.options.placements = input.placements
     return this.apply()
   }
@@ -249,8 +369,8 @@ export class Props {
       this.layoutKey = key
       this.layout()
     }
-    for (const mesh of this.meshes.values()) {
-      mesh.castShadow = o.castShadow
+    for (const [key, mesh] of this.meshes.entries()) {
+      mesh.castShadow = key === 'cables' ? false : o.castShadow
       mesh.receiveShadow = o.receiveShadow
     }
     _c.set(o.cables.color)
@@ -266,7 +386,7 @@ export class Props {
 
   private material(id: PropMaterialId): MeshStandardNodeMaterial {
     let m = this.materials.get(id)
-    if (!m) this.materials.set(id, (m = createPropMaterial(id, this.ctx)))
+    if (!m) this.materials.set(id, (m = enhancePropMaterial(id, createPropMaterial(id, this.ctx))))
     return m
   }
 
@@ -286,13 +406,14 @@ export class Props {
     })
     this.groups.clear()
     this.models.forEach((model, i) => {
+      const pl = list[i]
       for (const part of model.parts) {
         const key = `${part.shape}|${part.material}`
         let g = this.groups.get(key)
         if (!g)
           this.groups.set(
             key,
-            (g = { shape: part.shape, material: part.material, prop: [], local: [], tint: [], glow: [] })
+            (g = { shape: part.shape, material: part.material, prop: [], local: [], tint: [], glow: [], base: [] })
           )
         g.prop.push(i)
         _l.compose(_p.set(...part.p), _q.set(...part.q), _s.set(...part.s))
@@ -300,6 +421,7 @@ export class Props {
         _c.setRGB(part.color[0], part.color[1], part.color[2], 'srgb')
         g.tint.push(_c.r, _c.g, _c.b)
         g.glow.push(part.glow?.[0] ?? 0, part.glow?.[1] ?? 0)
+        g.base.push(pl.x, pl.y, pl.z)
       }
     })
     // Power lines: consecutive placements with the same line id, wired attach point to attach point.
@@ -329,7 +451,8 @@ export class Props {
           g.material,
           g.prop.length,
           new Float32Array(g.tint),
-          g.material === 'lamp' ? new Float32Array(g.glow) : null
+          g.material === 'lamp' ? new Float32Array(g.glow) : null,
+          new Float32Array(g.base)
         )
       )
     }
@@ -343,7 +466,8 @@ export class Props {
           'cable',
           this.spans.length * segs,
           new Float32Array(this.spans.length * segs * 3),
-          null
+          null,
+          new Float32Array(this.spans.length * segs * 3)
         )
       )
     this.propMatrices = new Float32Array(list.length * 16)
@@ -357,7 +481,8 @@ export class Props {
     material: PropMaterialId,
     count: number,
     tint: Float32Array,
-    glow: Float32Array | null
+    glow: Float32Array | null,
+    base: Float32Array
   ): InstancedMesh {
     const d = shapeData(shape)
     const g = new BufferGeometry()
@@ -368,11 +493,11 @@ export class Props {
     g.setAttribute('uv', new BufferAttribute(d.uv, 2))
     g.setAttribute('aTint', new InstancedBufferAttribute(tint, 3))
     g.setAttribute('aStates', new InstancedBufferAttribute(new Float32Array(count * 4), 4))
+    g.setAttribute('aBase', new InstancedBufferAttribute(base, 3))
     if (glow) g.setAttribute('aGlow', new InstancedBufferAttribute(glow, 2))
     const mesh = new InstancedMesh(g, this.material(material), count)
     mesh.name = `props/${name}`
-    mesh.instanceMatrix.setUsage(DynamicDrawUsage)
-    mesh.castShadow = this.options.castShadow
+    mesh.castShadow = name === 'cables' ? false : this.options.castShadow
     mesh.receiveShadow = this.options.receiveShadow
     this.object.add(mesh)
     return mesh

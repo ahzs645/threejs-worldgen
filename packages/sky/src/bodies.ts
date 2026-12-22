@@ -15,9 +15,9 @@ import {
   type OrbitalElements,
   type OrbitState
 } from './kepler.ts'
+import { merge } from 'threejs-heightfield'
 import {
   DEG,
-  merge,
   mulberry32,
   mulMat,
   mulVecT,

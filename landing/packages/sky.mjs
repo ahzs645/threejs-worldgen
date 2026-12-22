@@ -19,7 +19,7 @@ export default {
   },
   thumb: 'sky/thumb.jpg',
   thumbAlt: 'Golden cumulus clouds over rolling hills at sunset',
-  demos: [{ label: 'three.js demo', href: 'sky.html' }],
+  demos: [{ label: 'three.js demo', href: 'sky/vanilla/sky.html' }],
   stats: [
     ['5', 'atmosphere layers'],
     ['16k', 'cloud splats nearby'],

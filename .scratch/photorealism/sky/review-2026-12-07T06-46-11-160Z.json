@@ -1,0 +1,462 @@
+{
+  "shotId": "sky/env-orbit-limb",
+  "pkg": "sky",
+  "scene": "sky/vanilla/sky.html",
+  "url": "sky/vanilla/sky.html",
+  "kind": "environment",
+  "subject": "220 km orbital view looking across planetary curvature, luminous atmospheric limb, and shells",
+  "sourceFiles": [
+    "packages/sky/src/sky.ts",
+    "packages/sky/src/atmosphere.ts",
+    "packages/sky/src/clouds.ts",
+    "example/sky/vanilla/sky.ts"
+  ],
+  "roundId": "round-002",
+  "timestamp": "2026-12-07T06:56:46.939Z",
+  "reviewTimestamp": "2026-12-07T06-46-11-160Z",
+  "photo": "review-2026-12-07T06-46-11-160Z-photo.jpg",
+  "averageScoreOutOf50": 17.8,
+  "averageSpecificOutOf10": 2.5,
+  "averageTotalOutOf60": 20.3,
+  "reviewsByModel": {
+    "claude-opus-5-5": {
+      "model": "claude-opus-5-5",
+      "timestamp": "2026-12-07T06:56:46.939Z",
+      "scoreOutOf50": 18.5,
+      "specificScoreOutOf10": 2.7,
+      "totalScoreOutOf60": 21.2,
+      "maxScore": 50,
+      "maxSpecificScore": 10,
+      "maxTotalScore": 60,
+      "percent": 37,
+      "totalPercent": 35.3,
+      "questions": [
+        {
+          "id": "lighting_contrast_shadow",
+          "factor": "Lighting & Shadow Contrast",
+          "maxScore": 5,
+          "score": 2,
+          "rationale": "Planet looks almost uniformly lit with no clear terminator or sun-facing gradient; limb glow uniform all round."
+        },
+        {
+          "id": "grounding_contact_shadows",
+          "factor": "Grounding & Contact AO",
+          "maxScore": 5,
+          "score": 2,
+          "rationale": "Clouds don't cast shadows on surface; cloud blobs sit flat on the albedo with no depth."
+        },
+        {
+          "id": "material_pbr_response",
+          "factor": "PBR Material Differentiation",
+          "maxScore": 5,
+          "score": 1.5,
+          "rationale": "Ocean patches have no sun glint/specular; land and water differ only by hue."
+        },
+        {
+          "id": "micro_detail_texture_scale",
+          "factor": "Micro-Detail & Texture Scale",
+          "maxScore": 5,
+          "score": 1.5,
+          "rationale": "Albedo is blurry and blocky; clouds are uniform-sized white blobs with no wispy structure."
+        },
+        {
+          "id": "geometry_silhouette_proportions",
+          "factor": "Geometry & Silhouette Fidelity",
+          "maxScore": 5,
+          "score": 2.5,
+          "rationale": "Clean sphere and atmosphere shell, but the left limb shows jagged black/orange notches breaking the silhouette."
+        },
+        {
+          "id": "anti_tiling_artifact_freedom",
+          "factor": "Anti-Tiling & Artifact Freedom",
+          "maxScore": 5,
+          "score": 1,
+          "rationale": "Polka-dot cloud pattern is evenly distributed and repetitive; jagged dark/orange cutouts along left edge; overlapping labels at top."
+        },
+        {
+          "id": "atmosphere_sky_depth",
+          "factor": "Atmosphere & Aerial Depth",
+          "maxScore": 5,
+          "score": 3,
+          "rationale": "Blue atmospheric limb glow is the strongest element with soft falloff; star field plausible."
+        },
+        {
+          "id": "color_albedo_tonemapping",
+          "factor": "Natural Albedos & Tonemapping",
+          "maxScore": 5,
+          "score": 2,
+          "rationale": "Muddy brown/teal surface, white clouds clipped; overall dim; limb slightly too uniform/saturated."
+        },
+        {
+          "id": "scene_density_composition",
+          "factor": "Scene Detail Density & Transitions",
+          "maxScore": 5,
+          "score": 1.5,
+          "rationale": "No continents/ocean structure, no weather systems, only scattered spots."
+        },
+        {
+          "id": "photographic_plausibility",
+          "factor": "Overall Photographic Plausibility",
+          "maxScore": 5,
+          "score": 1.5,
+          "rationale": "Reads as a stylized marble/toy planet with polka-dot clouds, not an orbital photograph."
+        }
+      ],
+      "specificQuestions": [
+        {
+          "question": "Do clouds from orbit show realistic weather-system structure?",
+          "maxScore": 5,
+          "score": 1,
+          "answer": "No: thousands of similar-sized white blobs evenly scattered, no fronts, swirls or banding."
+        },
+        {
+          "question": "Is there a clear day/night terminator and limb asymmetry?",
+          "maxScore": 5,
+          "score": 1.5,
+          "answer": "No terminator visible; limb glow is a uniform ring regardless of sun direction."
+        },
+        {
+          "question": "Is the limb silhouette clean?",
+          "maxScore": 5,
+          "score": 1.5,
+          "answer": "Jagged black/orange notches on the left limb, likely cloud-shell or terrain LOD cutouts / depth clipping."
+        }
+      ],
+      "summary": "Atmospheric limb glow is decent, but polka-dot clouds, blurry albedo, no terminator or ocean glint, jagged limb artifacts and overlapping labels make it read as a toy planet.",
+      "defectsObserved": [
+        "Uniform polka-dot cloud blobs",
+        "Jagged black/orange artifacts along left limb",
+        "No day/night terminator or sun-side brightening",
+        "No ocean sun glint",
+        "Overlapping HUD labels at top"
+      ]
+    },
+    "gemini-4-neon": {
+      "model": "gemini-4-neon",
+      "timestamp": "2026-12-07T07:01:18.310Z",
+      "scoreOutOf50": 17,
+      "specificScoreOutOf10": 2.3,
+      "totalScoreOutOf60": 19.3,
+      "maxScore": 50,
+      "maxSpecificScore": 10,
+      "maxTotalScore": 60,
+      "percent": 34,
+      "totalPercent": 32.2,
+      "questions": [
+        {
+          "id": "lighting_contrast_shadow",
+          "factor": "Lighting & Shadow Contrast",
+          "maxScore": 5,
+          "score": 1.5,
+          "rationale": "The entire planet disc is flatly front-lit with no dramatic solar day/night terminator, shadowed crescent, or bright ocean sun-glint specular reflection."
+        },
+        {
+          "id": "grounding_contact_shadows",
+          "factor": "Grounding & Contact AO",
+          "maxScore": 5,
+          "score": 2.5,
+          "rationale": "Clouds sit over the sphere without gross geometry clipping, but there are no cast cloud shadows on the planet surface beneath them, making the white cloud dots feel pasted over the globe."
+        },
+        {
+          "id": "material_pbr_response",
+          "factor": "PBR Material Differentiation",
+          "maxScore": 5,
+          "score": 1.5,
+          "rationale": "Zero specular/roughness differentiation between ocean basins and matte land continents; the globe reads as a single uniform diffuse noise sphere."
+        },
+        {
+          "id": "micro_detail_texture_scale",
+          "factor": "Micro-Detail & Texture Scale",
+          "maxScore": 5,
+          "score": 1.5,
+          "rationale": "Both terrain and clouds have wildly wrong planetary scale: terrain is high-frequency noisy green-brown speckles with tiny teal puddle dots, and clouds are hundreds of uniform popcorn confetti dots instead of macro synoptic weather systems and swirling fronts."
+        },
+        {
+          "id": "geometry_silhouette_proportions",
+          "factor": "Geometry & Silhouette Fidelity",
+          "maxScore": 5,
+          "score": 2,
+          "rationale": "The planet sphere is geometrically clean, but the enabled `Kármán line` altitude shell draws a hard concentric white-grey outer bubble edge around the limb."
+        },
+        {
+          "id": "anti_tiling_artifact_freedom",
+          "factor": "Anti-Tiling & Artifact Freedom",
+          "maxScore": 5,
+          "score": 1.5,
+          "rationale": "Two debug labels (`Troposphere 4.5 km` and `— Kármán line 12 km`) overlap and collide right on the top limb, accompanied by dark blocky edge artifacts along the upper-left planetary rim."
+        },
+        {
+          "id": "atmosphere_sky_depth",
+          "factor": "Atmosphere & Aerial Depth",
+          "maxScore": 5,
+          "score": 2,
+          "rationale": "A blue Rayleigh halo rings the planet, yet the enabled `Kármán line` shell creates a sharp artificial glass-bubble cutoff against space rather than a smooth physical exponential fade into vacuum."
+        },
+        {
+          "id": "color_albedo_tonemapping",
+          "factor": "Natural Albedos & Tonemapping",
+          "maxScore": 5,
+          "score": 2,
+          "rationale": "Muddy olive-brown and bright cyan speckled land contrasts harshly with clipped pure-white popcorn cloud dots under flat front-lit exposure (`0.6`)."
+        },
+        {
+          "id": "scene_density_composition",
+          "factor": "Scene Detail Density & Transitions",
+          "maxScore": 5,
+          "score": 1.5,
+          "rationale": "Looking straight down at a centered full-planet marble fails to convey a dramatic 220 km orbital horizon limb; there are no recognizable continents, ocean basins, polar ice caps, cyclone cloud bands, or night-side city lights."
+        },
+        {
+          "id": "photographic_plausibility",
+          "factor": "Overall Photographic Plausibility",
+          "maxScore": 5,
+          "score": 1,
+          "rationale": "Unmistakably reads as a synthetic procedural noise-marble shader test with colliding debug UI text rather than an orbital photograph."
+        }
+      ],
+      "specificQuestions": [
+        {
+          "question": "Does the orbital camera frame a sweeping 220 km LEO curved planetary limb with a dramatic day/night terminator?",
+          "maxScore": 5,
+          "score": 1,
+          "answer": "No—`orbit: [0, 220_000, 100, 0]` points straight down at the center of the 120 km globe under front-lit sun, turning it into a flat centered marble with zero terminator drama."
+        },
+        {
+          "question": "Do planetary geography and cloud cover read at authentic global synoptic scales (continents, oceans, polar caps, swirling weather fronts)?",
+          "maxScore": 5,
+          "score": 1,
+          "answer": "No—`createGlobeWorld` defaults to `planetScale: false` (no `earthLike` continents/climate belts) and `DEMO_GLOBE_CLOUDS` uses `featureSize: 9000` on `R = 120 km`, creating noisy teal/brown terrazzo speckles covered in tiny white confetti dots."
+        },
+        {
+          "question": "Does the luminous atmospheric limb decay smoothly into black space without hard outer shell rings or colliding debug labels?",
+          "maxScore": 5,
+          "score": 1.5,
+          "answer": "No—enabled `shells` draw a hard white outer `Kármán line` glass-bubble boundary and overlapping `Troposphere 4.5 km` / `Kármán line 12 km` labels right over the top limb."
+        }
+      ],
+      "summary": "A straight-down front-lit view of a tiny speckled terrazzo-like noise marble covered in uniform white confetti cloud dots, ringed by a sharp glass-bubble debug shell cutoff and overlapping Troposphere/Kármán labels—far from a photorealistic 220 km orbital limb photograph.",
+      "defectsObserved": [
+        "Overlapping debug labels (`Troposphere 4.5 km` and `— Kármán line 12 km`) collide on top of the planet limb.",
+        "Enabled `Kármán line` altitude shell renders a hard circular outer glass-bubble boundary around the atmosphere.",
+        "Planet surface (`planetScale: false`) lacks recognizable continents, deep ocean basins, desert belts, and polar ice caps, reading as high-frequency muddy green/brown and teal speckles.",
+        "Volumetric clouds (`featureSize: 9000` on `R = 120 km`) read from orbit as hundreds of tiny uniform white popcorn dots with zero synoptic bands, swirls, or cast surface shadows.",
+        "Camera looks straight down at `(0, 0, 0)` with flat front-lit illumination instead of a grazing tangential horizon limb across a solar terminator."
+      ]
+    }
+  },
+  "suggestions": [
+    {
+      "id": "sugg-sky-8cde3ddcef",
+      "shotId": "sky/env-orbit-limb",
+      "title": "Drive orbital cloud coverage with multi-scale weather noise",
+      "category": "shader",
+      "targetFiles": [
+        "packages/biomes/src/planet-maps.ts",
+        "packages/sky/src/clouds.ts"
+      ],
+      "description": "Clouds are evenly-sized dots; real planets show fronts, cyclones and latitude bands.",
+      "codebaseChange": "In cloudCover / coverageThreshold for the orbit LOD, combine a large-scale (1000-3000 km equivalent at planet scale) domain-warped curl/FBM weather map with latitude banding and a fine 2-octave detail, threshold softly (coverageThreshold with wider smoothstep) so clouds form connected masses with wispy edges; sample bakeCloudNoiseVolume at lower frequency for orbital view.",
+      "expectedBenefit": 7,
+      "effort": 3,
+      "proposedByModels": [
+        "claude-opus-5-5"
+      ],
+      "firstSeenRound": "round-002",
+      "lastSeenRound": "round-002",
+      "lastUpdated": "2026-12-07T06:56:46.939Z",
+      "seenCount": 1,
+      "status": "open",
+      "rank": 204,
+      "fileGroup": null,
+      "mergedIntoId": null,
+      "implementedInCommit": null,
+      "implementedInRound": null
+    },
+    {
+      "id": "sugg-sky-b0ef78a133",
+      "shotId": "sky/env-orbit-limb",
+      "title": "Fix limb cutout artifacts (cloud shell / terrain depth)",
+      "category": "geometry",
+      "targetFiles": [
+        "packages/sky/src/atmosphere.ts",
+        "packages/sky/src/clouds.ts"
+      ],
+      "description": "The left limb shows jagged dark/orange notches where shells or terrain clip.",
+      "codebaseChange": "Check near/far planes and logarithmic depth when switching to orbit; ensure cloud dome (createCloudDome) radius and depthWrite/depthTest settings don't intersect terrain LOD at grazing angles; fade the cloud shell alpha near the limb by dot(normal, view) to avoid hard edges.",
+      "expectedBenefit": 5,
+      "effort": 3,
+      "proposedByModels": [
+        "claude-opus-5-5"
+      ],
+      "firstSeenRound": "round-002",
+      "lastSeenRound": "round-002",
+      "lastUpdated": "2026-12-07T06:56:46.939Z",
+      "seenCount": 1,
+      "status": "open",
+      "rank": 290,
+      "fileGroup": null,
+      "mergedIntoId": null,
+      "implementedInCommit": null,
+      "implementedInRound": null
+    },
+    {
+      "id": "sugg-sky-3cb3d1614f",
+      "shotId": "sky/env-orbit-limb",
+      "title": "Add terminator shading and ocean specular glint from orbit",
+      "category": "lighting",
+      "targetFiles": [
+        "packages/biomes/src/terrain-material.ts",
+        "packages/sky/src/atmosphere.ts"
+      ],
+      "description": "Planet is evenly lit; no sunlit hemisphere, terminator or glint.",
+      "codebaseChange": "Ensure orbital planet path uses N·L with atmospheric transmittance (sunTransmittance) so the night side darkens; at planetBlend≈1, compute GGX specular on waterSpecMask with roughness 0.15 for a sun glint lobe; make limb glow brighter on the sun side via the Mie phase in skyColorNode.",
+      "expectedBenefit": 6,
+      "effort": 3,
+      "proposedByModels": [
+        "claude-opus-5-5"
+      ],
+      "firstSeenRound": "round-002",
+      "lastSeenRound": "round-002",
+      "lastUpdated": "2026-12-07T06:56:46.939Z",
+      "seenCount": 1,
+      "status": "open",
+      "rank": 254,
+      "fileGroup": null,
+      "mergedIntoId": null,
+      "implementedInCommit": null,
+      "implementedInRound": null
+    },
+    {
+      "id": "sugg-sky-05c90d650f",
+      "shotId": "sky/env-orbit-limb",
+      "title": "Hide or de-overlap shell labels in orbit review shot",
+      "category": "other",
+      "targetFiles": [
+        "example/sky/vanilla/sky.ts"
+      ],
+      "description": "Troposphere and Kármán labels overlap at the top of the limb.",
+      "codebaseChange": "Hide labels during photo capture, or offset labels along a leader line when screen-space distance < label height.",
+      "expectedBenefit": 3,
+      "effort": 1,
+      "proposedByModels": [
+        "claude-opus-5-5"
+      ],
+      "firstSeenRound": "round-002",
+      "lastSeenRound": "round-002",
+      "lastUpdated": "2026-12-07T06:56:46.939Z",
+      "seenCount": 1,
+      "status": "open",
+      "rank": 309,
+      "fileGroup": null,
+      "mergedIntoId": null,
+      "implementedInCommit": null,
+      "implementedInRound": null
+    },
+    {
+      "id": "sugg-sky-f97d681689",
+      "shotId": "sky/env-orbit-limb",
+      "title": "Enable planetScale earthLike world, baked planet/night-lights maps, and disable debug shells in sky orbit view",
+      "category": "material",
+      "targetFiles": [
+        "example/shared/globe.ts",
+        "example/sky/vanilla/sky.ts"
+      ],
+      "description": "Because `createGlobeWorld` defaults to `planetScale: false` without baked planet albedo/specular/night-lights maps, the globe renders as speckled noisy gravel with tiny cyan ponds, while `shells: { enabled: true }` adds colliding debug labels and a hard outer glass ring.",
+      "codebaseChange": "In `example/sky/vanilla/sky.ts` (and `example/shared/globe.ts`), configure the sky globe with `planetScale: true` (using `earthLike` macro continental wavelengths, deep blue ocean basins, Hadley desert belts, and polar ice caps), bake and bind `bakePlanetMaps` + `renderPlanetNightLights` to `terrain.setPlanetMaps(...)` so oceans exhibit crisp orbital sun-glint speculars and night-side cities glow, and set `shells: { enabled: false }` by default.",
+      "expectedBenefit": 10,
+      "effort": 3,
+      "proposedByModels": [
+        "gemini-4-neon"
+      ],
+      "firstSeenRound": "round-002",
+      "lastSeenRound": "round-002",
+      "lastUpdated": "2026-12-07T07:01:18.310Z",
+      "seenCount": 1,
+      "status": "open",
+      "rank": 10,
+      "fileGroup": "group-05-sky-8e3dd5",
+      "mergedIntoId": null,
+      "implementedInCommit": null,
+      "implementedInRound": null
+    },
+    {
+      "id": "sugg-sky-ff8254915c",
+      "shotId": "sky/env-orbit-limb",
+      "title": "Reframe orbit view to a dramatic grazing horizon limb across a golden-to-night solar terminator",
+      "category": "lighting",
+      "targetFiles": [
+        "example/sky/vanilla/sky.ts"
+      ],
+      "description": "`orbit: [0, 220_000, 100, 0]` points straight down at a flatly front-lit whole planet instead of framing the luminous atmospheric limb across planetary curvature.",
+      "codebaseChange": "In `example/sky/vanilla/sky.ts` (`setView`), reposition the `orbit` camera closer and offset tangentially (e.g., ~55–90 km altitude aiming across the planet's horizon limb rather than center `(0,0,0)`) and rotate the clock/sun angle to place a crisp solar terminator diagonally across the visible curved horizon—yielding deep night space, glowing orange-to-electric-blue Rayleigh limb scattering, sunlit ocean glint, and glowing night-side city networks.",
+      "expectedBenefit": 9,
+      "effort": 2,
+      "proposedByModels": [
+        "gemini-4-neon"
+      ],
+      "firstSeenRound": "round-002",
+      "lastSeenRound": "round-002",
+      "lastUpdated": "2026-12-07T07:01:18.310Z",
+      "seenCount": 1,
+      "status": "open",
+      "rank": 33,
+      "fileGroup": null,
+      "mergedIntoId": null,
+      "implementedInCommit": null,
+      "implementedInRound": null
+    },
+    {
+      "id": "sugg-sky-76cf961b23",
+      "shotId": "sky/env-orbit-limb",
+      "title": "Add macro-scale synoptic weather bands, domain-warped cyclones, and cast cloud shadows at orbital altitudes",
+      "category": "shader",
+      "targetFiles": [
+        "example/shared/globe.ts",
+        "packages/sky/src/clouds.ts"
+      ],
+      "description": "From orbit, `DEMO_GLOBE_CLOUDS` (`featureSize: 9000`, `cumulus.size: [750, 2200]`) renders hundreds of uniform tiny white popcorn dots with zero planetary weather organization or surface shadows.",
+      "codebaseChange": "In `packages/sky/src/clouds.ts` (`cloudColorNode`), blend an altitude-dependent macro planetary weather envelope (zonal latitude bands + curled domain-warped fBm fronts at `0.35–0.8 × R` wavelength) into `lowDensityAt` and `cirrusField` as camera altitude exceeds `15 km` so orbital views show coherent continental cloud decks, trade-wind streaks, and swirling cyclones rather than isotropic confetti; pass the resulting cloud coverage to the planet surface for subtle offset cloud shadow darkening.",
+      "expectedBenefit": 9,
+      "effort": 3,
+      "proposedByModels": [
+        "gemini-4-neon"
+      ],
+      "firstSeenRound": "round-002",
+      "lastSeenRound": "round-002",
+      "lastUpdated": "2026-12-07T07:01:18.310Z",
+      "seenCount": 1,
+      "status": "open",
+      "rank": 34,
+      "fileGroup": null,
+      "mergedIntoId": null,
+      "implementedInCommit": null,
+      "implementedInRound": null
+    },
+    {
+      "id": "sugg-sky-910bf2bfd0",
+      "shotId": "sky/env-orbit-limb",
+      "title": "Ensure smooth exponential outer-atmosphere decay and clean upper-limb depth blending in atmosphere.ts",
+      "category": "shader",
+      "targetFiles": [
+        "packages/sky/src/atmosphere.ts"
+      ],
+      "description": "The upper-left limb exhibits blocky dark edge artifacts where terrain depth meets the atmospheric overlay, and the outer scattering boundary transitions too abruptly.",
+      "codebaseChange": "In `packages/sky/src/atmosphere.ts` (`buildAtmosphereNode`), multiply `dens(h)` by a smooth outer-boundary taper `smoothstep(u.atmosphereHeight, u.atmosphereHeight.mul(0.72), h)` so density reaches exact zero cleanly before `Ra`, and in the `orbitalOverlay` branch feather `hasTerrain` across the grazing horizon angle (`dot(normal, view)`) so coarse orbital terrain silhouette chords never produce dark jagged rim artifacts.",
+      "expectedBenefit": 7,
+      "effort": 2,
+      "proposedByModels": [
+        "gemini-4-neon"
+      ],
+      "firstSeenRound": "round-002",
+      "lastSeenRound": "round-002",
+      "lastUpdated": "2026-12-07T07:01:18.310Z",
+      "seenCount": 1,
+      "status": "open",
+      "rank": 200,
+      "fileGroup": null,
+      "mergedIntoId": null,
+      "implementedInCommit": null,
+      "implementedInRound": null
+    }
+  ]
+}

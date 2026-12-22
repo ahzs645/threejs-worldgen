@@ -1,0 +1,258 @@
+{
+  "shotId": "props/fg-power-pylons",
+  "pkg": "props",
+  "scene": "props/vanilla/props.html",
+  "url": "props/vanilla/props.html",
+  "kind": "foreground",
+  "subject": "High-voltage steel lattice transmission pylons and sagging conductors spanning rolling meadow",
+  "sourceFiles": [
+    "packages/props/src/props.ts",
+    "packages/props/src/roads.ts",
+    "packages/props/src/geometry.ts",
+    "example/props/vanilla/props.ts"
+  ],
+  "roundId": "round-001",
+  "timestamp": "2026-12-07T05:25:28.750Z",
+  "reviewTimestamp": "2026-12-07T05-25-28-752Z",
+  "photo": "review-2026-12-07T05-25-28-752Z-photo.jpg",
+  "averageScoreOutOf50": 24,
+  "reviewsByModel": {
+    "gemini-4-neon": {
+      "model": "gemini-4-neon",
+      "timestamp": "2026-12-07T05:25:28.750Z",
+      "scoreOutOf50": 24,
+      "maxScore": 50,
+      "percent": 48,
+      "questions": [
+        {
+          "id": "lighting_contrast_shadow",
+          "factor": "Lighting & Shadow Contrast",
+          "maxScore": 5,
+          "score": 2.5,
+          "rationale": "Foreground and roadside oak/birch trees cast readable directional shadows under the 34-degree sun, and AgX keeps dynamic range balanced. However, the hero steel transmission pylon and its cables cast no visible shadow onto the hillside grass because shadowRange: 90 (180 m ortho frustum) and normalBias: 0.04 make 0.06-0.20 m lattice struts sub-texel, and Props.apply disables castShadow on cables. Meanwhile, flat untextured box crossarms on the pylon's left side reflect bright uniform pale-white glare while the tower core looks flat mid-grey."
+        },
+        {
+          "id": "grounding_contact_shadows",
+          "factor": "Grounding & Contact AO",
+          "maxScore": 5,
+          "score": 2,
+          "rationale": "The pylon placement samples terrain height only at its center point (planPowerLine) across a ~7.2 m wide footprint (b = 3.6 +/- 10% in catalog.ts) on a steep meadow slope. Consequently, the downhill left legs barely graze or visually hover at grass-tip height while uphill legs plunge directly into the turf with zero concrete foundation piers, anchor plates, gravel pad, or basal contact AO."
+        },
+        {
+          "id": "material_pbr_response",
+          "factor": "PBR Material Differentiation",
+          "maxScore": 5,
+          "score": 2.5,
+          "rationale": "Foreground grass blades show credible base-to-tip variation (#2a4514 to #82ae3b) and roadside asphalt separates cleanly from turf. However, pylon steel (metalness: 0.75, roughness: 0.38-0.48) reads as uniform smooth painted metal without galvanized spangle, joint oxidation, or grime; suspension insulators (glass, opacity: 0.36, roughness: 0.05) turn nearly invisible against the meadow; cables (roughness: 0.6, metalness: 0.3) look like flat dark ink lines; and distant meadow terrain reads matte and velvety."
+        },
+        {
+          "id": "micro_detail_texture_scale",
+          "factor": "Micro-Detail & Texture Scale",
+          "maxScore": 5,
+          "score": 2.5,
+          "rationale": "Near-camera grass blades and oak/birch foliage show convincing metric scale. Beyond 155 m where 3D grass fades out, however, the 3600 m terrain mesh (320 segments, ~11.25 m quads) drops to soft, blurry olive-green procedural noise patches, and the pylon itself lacks bolted gusset plates, step-bolts, warning signage, and ribbed insulator discs."
+        },
+        {
+          "id": "geometry_silhouette_proportions",
+          "factor": "Geometry & Silhouette Fidelity",
+          "maxScore": 5,
+          "score": 2.5,
+          "rationale": "From a distance the tapered A-frame tower silhouette reads clearly as a transmission pylon, but close inspection reveals a linear cone lacking a distinct flared base/waist transition, hollow 3-bar triangular crossarms with no internal web lacing, smooth single-cylinder glass insulators instead of ribbed suspension disc strings, and rigid 16-segment 4-sided square prism cables over ~263 m spans."
+        },
+        {
+          "id": "anti_tiling_artifact_freedom",
+          "factor": "Anti-Tiling & Artifact Freedom",
+          "maxScore": 5,
+          "score": 1.5,
+          "rationale": "Severe visual artifacts mar the upper frame: razor-sharp stepped rectangular/polygonal cutouts slice through the upper-right and far-left cumulus clouds, accompanied by faint angular pale-blue terrain silhouettes along the horizon (example/props/vanilla/props.ts leaves WorldTerrain enabled in createDemoWorld while adding worldGround, using depthBuffer: 'standard' over far: 350_000). Additionally, 0.03 m 4-sided wires suffer visible dashed pixel-stipple aliasing against the sky."
+        },
+        {
+          "id": "atmosphere_sky_depth",
+          "factor": "Atmosphere & Aerial Depth",
+          "maxScore": 5,
+          "score": 2,
+          "rationale": "The Rayleigh sky gradient, volumetric cumulus shading, and distant horizon haze establish credible atmospheric depth, but the jarring hard-edged polygonal clipping in the upper-right and left clouds and the detached pale-blue horizon layer behind the green ridge severely disrupt sky-to-ground continuity."
+        },
+        {
+          "id": "color_albedo_tonemapping",
+          "factor": "Natural Albedos & Tonemapping",
+          "maxScore": 5,
+          "score": 3.5,
+          "rationale": "THREE.AgXToneMapping with exposure: 1 delivers natural filmic contrast without neon greens, blown-out highlights, or crushed pitch-black shadows. Summer foliage and grass hues are generally believable, though the hillside meadow shifts slightly warm olive-chartreuse in direct sun and distant ground albedos lack color variety."
+        },
+        {
+          "id": "scene_density_composition",
+          "factor": "Scene Detail Density & Transitions",
+          "maxScore": 5,
+          "score": 2.5,
+          "rationale": "The tree-lined road in the lower-left provides welcome framing, but the vast left-center rolling valley and the slope beneath the pylon are barren: there are no gravel maintenance pads, rocks, hedgerows, wildflowers, or scrub around the tower base, and neighboring pylons at +/-260 m sit outside the camera frustum so the corridor feels isolated."
+        },
+        {
+          "id": "photographic_plausibility",
+          "factor": "Overall Photographic Plausibility",
+          "maxScore": 5,
+          "score": 2.5,
+          "rationale": "While foreground grass and roadside oaks initially sell a solid realtime 3D countryside scene, the sharp rectangular cloud cutout, ungrounded pylon legs on the steep slope, invisible glass insulators, aliased stippled cables, and blurry procedural midground hill make it unmistakably synthetic CG."
+        }
+      ],
+      "specificQuestions": [
+        {
+          "question": "Do the transmission tower's 4 splayed corner legs anchor physically into the steep hillside with concrete footings and slope extensions?",
+          "score": 1.5,
+          "answer": "No. planPowerLine places the pylon using a single center height y = frame.height(found.x, found.z), while catalog.ts starts all four legs at y = 0 across a ~7.2 m footprint with no concrete pier caissons. On this steep hill, downhill left legs appear to hover/barely touch grass tips while uphill legs sink into the slope with no foundation plinths or contact AO."
+        },
+        {
+          "question": "Do the pylon crossarms, suspension insulators, and steel lattice read as authentic high-voltage truss and ceramic/glass disc hardware?",
+          "score": 2,
+          "answer": "No. Each crossarm is an unbraced 3-bar triangle whose flat box beams catch bright white glare on the left side, and the suspension insulators are single smooth 1.9 m glass cylinders (opacity: 0.36) that vanish against the meadow instead of reading as stacked ribbed insulator sheds with yoke and clamp hardware."
+        },
+        {
+          "question": "Do the sagging catenary conductors read as continuous, smooth, alias-free metallic cables across the 260 m span?",
+          "score": 2,
+          "answer": "No. Using 16 straight segments of a flat-shaded 4-sided 'wire' prism (0.03 m thick, flat #1c1c1c) over ~263 m spans causes subtle chord kinks and pronounced subpixel stipple/dashed line breakup against the sky, with no strand glint or bundled spacer hardware."
+        }
+      ],
+      "summary": "Review score 24.0/50. The foreground grassy hillside, tree shadows, and AgX tonemapping provide a credible base, but photorealism is heavily undermined by a severe rectangular cutout artifact slicing through the upper-right and left sky clouds, ungrounded pylon legs lacking concrete foundation piers on the steep slope, missing pylon ground shadow, invisible smooth-cylinder insulators, aliased 4-sided 16-segment power cables, and a vast empty blurry midground meadow past the 155 m grass fade.",
+      "defectsObserved": [
+        "Sharp stepped rectangular/polygonal cutout clipping the upper-right and far-left clouds, plus faint ghostly blue horizon terrain silhouettes behind the green hills (WorldTerrain enabled alongside worldGround with depthBuffer: 'standard').",
+        "Pylon legs lack concrete foundation caissons/piers or downhill leg extensions across its ~7.2 m base on the steep slope, making the downhill legs look detached/floating while uphill legs bury directly into turf.",
+        "No visible pylon lattice shadow cast onto the hillside grass (shadowRange: 90 makes 6-20 cm struts sub-texel; cables have castShadow: false).",
+        "Smooth translucent glass insulator cylinders (opacity: 0.36) virtually vanish instead of showing stacked ribbed suspension disc strings; left crossarm box faces flash flat bright white.",
+        "Power cables rendered as 16 segments of 4-sided 0.03 m prisms break up into dashed/aliased pixel dots against the sky.",
+        "Vast left-midground meadow beyond 155 m grass maxDistance looks smooth, blurry, and barren with no rocks, scrub, or visible neighboring pylons."
+      ]
+    }
+  },
+  "suggestions": [
+    {
+      "id": "sugg-props-edc7f92ecb",
+      "shotId": "props/fg-power-pylons",
+      "title": "Add concrete pier footings, waisted lattice geometry, crossarm web bracing, and ribbed suspension insulator strings to pylon",
+      "category": "geometry",
+      "targetFiles": [
+        "packages/props/src/catalog.ts",
+        "packages/props/src/placement.ts"
+      ],
+      "description": "The pylon's 4 legs start flat at y = 0 from center terrain height across a ~7.2 m base so downhill legs nearly float on sloped hillsides, crossarms are hollow 3-bar triangles, and glass cylinder insulators disappear visually.",
+      "codebaseChange": "In packages/props/src/catalog.ts inside Props builder `pylon(k, r)` (lines 989-1035): (1) add cylindrical/tapered `concrete` foundation piers extending from y = -2.2 to y = +0.55 with bolted steel base plates (`bevel-box`) under all 4 `[sx * b, 0, sz * b]` corner legs, plus optionally sample max corner drop in `planPowerLine` (`packages/props/src/placement.ts`) so deep footings never expose gaps on steep hills; (2) replace the linear taper `hw(y)` with a waisted multi-tier tower profile (flared lower leg portal, waist collar, upper cage) and add internal diagonal truss lacing plus horizontal top/bottom chords to both crossarms; (3) replace the smooth `glass` cylinder at line 1030 with an 8-10 shed tiered insulator string (alternating wide/narrow `cylinder`/`dome` discs in glazed `#b5c2bc` / `#d6d2c7` on a `steel` pin with clevis yoke and corona ring), plus climbing step-bolts and a warning sign plate near the base.",
+      "expectedBenefit": 9,
+      "effort": 3,
+      "proposedByModels": [
+        "gemini-4-neon"
+      ],
+      "firstSeenRound": "round-001",
+      "lastSeenRound": "round-001",
+      "lastUpdated": "2026-12-07T05:25:28.750Z",
+      "seenCount": 1,
+      "status": "open",
+      "rank": 87,
+      "fileGroup": null,
+      "implementedInCommit": null,
+      "mergedIntoId": null
+    },
+    {
+      "id": "sugg-props-f875484854",
+      "shotId": "props/fg-power-pylons",
+      "title": "Eliminate duplicate WorldTerrain and switch to reversed depth buffer to fix sky/cloud rectangular cutouts",
+      "category": "other",
+      "targetFiles": [
+        "example/props/vanilla/props.ts"
+      ],
+      "description": "Sharp rectangular/polygonal cutouts clip the upper-right and far-left clouds and pale-blue mountain silhouettes peek above the green ridge because `example/props/vanilla/props.ts` omits only `['props', 'water', 'grass', 'trees', 'scatter', 'vehicles']` (leaving `WorldTerrain` active behind `worldGround`) while using `depthBuffer: 'standard'` over `near: 0.3, far: 350_000`, collapsing depth precision near the `farDomePosition()` cloud dome.",
+      "codebaseChange": "In example/props/vanilla/props.ts: (1) include `'terrain'` in `createDemoWorld`'s `omit` list at line 215 (`omit: ['terrain', 'props', 'water', 'grass', 'trees', 'scatter', 'vehicles']`) so `WorldTerrain` does not conflict with the local `hillyFrame` `worldGround` mesh; (2) change `depthBuffer: 'standard'` at line 217 to `'reversed'` (or `'auto'`) so the sky and cloud domes at 98% of the far plane render without depth-precision clipping; and (3) ensure the outer perimeter skirt of `ground.terrain` (lines 260-270) smoothly meets the horizon haze without exposed edges.",
+      "expectedBenefit": 9,
+      "effort": 2,
+      "proposedByModels": [
+        "gemini-4-neon"
+      ],
+      "firstSeenRound": "round-001",
+      "lastSeenRound": "round-001",
+      "lastUpdated": "2026-12-07T05:25:28.750Z",
+      "seenCount": 1,
+      "status": "open",
+      "rank": 86,
+      "fileGroup": null,
+      "implementedInCommit": null,
+      "mergedIntoId": null
+    },
+    {
+      "id": "sugg-props-8aa07b102b",
+      "shotId": "props/fg-power-pylons",
+      "title": "Upgrade catenary cables to 6-sided high-segment conductors with metallic strand sheen and subpixel stability",
+      "category": "geometry",
+      "targetFiles": [
+        "packages/props/src/geometry.ts",
+        "packages/props/src/materials.ts",
+        "packages/props/src/props.ts"
+      ],
+      "description": "Using 16 straight segments of a flat-shaded 4-sided `'wire'` prism (`thickness: 0.03`, `#1c1c1c`) over ~263 m spans produces polygonal kinks and broken stippled 1-pixel dotted lines against the sky.",
+      "codebaseChange": "In packages/props/src/geometry.ts:865, change `case 'wire'` from `cylinder(4, false)` to `cylinder(6, false)` for a rounder cross-section; in packages/props/src/props.ts (`DEFAULT_PROPS.cables` at line 78 and `layout`/`update`), raise default `segments` from `16` to `36` (or scale dynamically per span `clamp(Math.ceil(L / 8), 16, 48)`), bump default `thickness` to `0.045` for HV conductors, and lighten default cable `color` to weathered aluminum-steel `#383e44`; in packages/props/src/materials.ts:148-151 (`case 'cable'`), raise `metalness` from `0.3` to `0.65` with `roughness: 0.44` and subtle world/axial strand noise so overhead lines catch natural sky highlights instead of appearing as flat black ink lines.",
+      "expectedBenefit": 7,
+      "effort": 2,
+      "proposedByModels": [
+        "gemini-4-neon"
+      ],
+      "firstSeenRound": "round-001",
+      "lastSeenRound": "round-001",
+      "lastUpdated": "2026-12-07T05:25:28.750Z",
+      "seenCount": 1,
+      "status": "open",
+      "rank": 237,
+      "fileGroup": null,
+      "implementedInCommit": null,
+      "mergedIntoId": null
+    },
+    {
+      "id": "sugg-props-c930ca5318",
+      "shotId": "props/fg-power-pylons",
+      "title": "Restore pylon hillside shadow readability and break up flat white crossarm specular glare",
+      "category": "lighting",
+      "targetFiles": [
+        "example/props/vanilla/props.ts",
+        "packages/props/src/catalog.ts",
+        "packages/props/src/materials.ts"
+      ],
+      "description": "The hero pylon casts no visible lattice shadow on the hillside grass (`shadowRange: 90` makes 6-20 cm struts sub-texel under PCF and `normalBias: 0.04`), while left crossarms reflect uniform bright white glare across smooth flat box faces.",
+      "codebaseChange": "In packages/props/src/materials.ts (`case 'steel'`, lines 100-105), lower `metalness` from `0.75` to `0.55`, widen roughness variation (`n(6).mul(0.18).add(n(22).mul(0.08)).add(0.44)`), and add subtle dual-scale zinc patina/dirt modulation so angled crossarms do not blow out into flat pale bars; in packages/props/src/catalog.ts (`pylon`, lines 1003-1029), slightly thicken primary leg/crossarm steel profiles (legs `0.24`, horizontal chords `0.12`, crossarm chords `0.13`); and in example/props/vanilla/props.ts (`go('pylons')` / line 226), tighten `shadowRange` (e.g., `55-65` for closer hero shots or `sky.sun.shadow.normalBias = 0.02`) so the pylon truss casts crisp diagonal shadows across the meadow.",
+      "expectedBenefit": 7,
+      "effort": 2,
+      "proposedByModels": [
+        "gemini-4-neon"
+      ],
+      "firstSeenRound": "round-001",
+      "lastSeenRound": "round-001",
+      "lastUpdated": "2026-12-07T05:25:28.750Z",
+      "seenCount": 1,
+      "status": "open",
+      "rank": 238,
+      "fileGroup": null,
+      "implementedInCommit": null,
+      "mergedIntoId": null
+    },
+    {
+      "id": "sugg-props-5911efa753",
+      "shotId": "props/fg-power-pylons",
+      "title": "Enrich midground meadow texture, add pylon gravel pad/scrub, and frame sequential towers",
+      "category": "scene-detail",
+      "targetFiles": [
+        "example/props/vanilla/props.ts"
+      ],
+      "description": "Beyond 155 m grass fade, the rolling left-center valley falls back to smooth blurry green procedural noise, the pylon base lacks any cleared service pad or boulders, and neighboring pylons fall outside the camera frustum.",
+      "codebaseChange": "In example/props/vanilla/props.ts: (1) extend `Grass` `maxDistance` from `155` to `240` with an outer sparse tussock LOD and preserve mid-frequency pasture mottling/bump in `terrainMat` (`midFade` / `loamCol`, lines 281-303) so distant hills beyond grass cutoff retain granular turf and soil breaks rather than soft airbrushed blobs; (2) clear a small compacted-gravel service pad (`grassMap` coverage reduction + gravel tint near `pylons` coordinates) and scatter boulders/scrub shrubs along the slope and right-of-way via `vegSpecies`; and (3) reduce `planPowerLine` spacing from `260` to `190` (line 416) or adjust `spots.pylons` (lines 1228-1231) so at least two pylons along the valley ridge remain visible in-frame.",
+      "expectedBenefit": 8,
+      "effort": 3,
+      "proposedByModels": [
+        "gemini-4-neon"
+      ],
+      "firstSeenRound": "round-001",
+      "lastSeenRound": "round-001",
+      "lastUpdated": "2026-12-07T05:25:28.750Z",
+      "seenCount": 1,
+      "status": "open",
+      "rank": 174,
+      "fileGroup": null,
+      "implementedInCommit": null,
+      "mergedIntoId": null
+    }
+  ]
+}

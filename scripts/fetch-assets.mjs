@@ -1,11 +1,12 @@
 #!/usr/bin/env node
-// Downloads the CC0 tree, plant, rock, bark and leaf assets listed in packages/trees/cc0-assets.json into example/public/cc0/
-// (committed, served by the demos at ./cc0/) and writes example/public/cc0/manifest.json, which the demos and `loadAssetLibrary()` read.
+// Downloads CC0 assets listed in a manifest into a local directory and writes <out>/manifest.json.
 //
-//   node scripts/fetch-assets.mjs                     fetch everything missing (checksums verified)
+//   node scripts/fetch-assets.mjs                     fetch packages/trees/cc0-assets.json into example/public/cc0/
+//   node scripts/fetch-assets.mjs --pbr               fetch root cc0-assets.json (PBR textures) into scripts/blender/assets/cc0/
+//   node scripts/fetch-assets.mjs --manifest <path>   use a specific manifest JSON
 //   node scripts/fetch-assets.mjs --only fern_02,pine_bark
 //   node scripts/fetch-assets.mjs --out some/dir      another target directory
-//   node scripts/fetch-assets.mjs --write-checksums   record sha256 of new downloads in the committed manifest
+//   node scripts/fetch-assets.mjs --write-checksums   record sha256 of new downloads in the manifest
 //
 // No dependencies: Node's fetch, crypto and zlib (ambientCG ships zips; only the listed maps are kept).
 // Every asset is CC0 (Poly Haven, ambientCG). Files are downloaded once and self-hosted, never hotlinked.
@@ -16,14 +17,17 @@ import { fileURLToPath } from 'node:url'
 import { inflateRawSync } from 'node:zlib'
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..')
-const manifestPath = join(root, 'packages/trees/cc0-assets.json')
 const args = process.argv.slice(2)
 const flag = (name) => args.includes(name)
 const option = (name) => {
   const i = args.indexOf(name)
   return i >= 0 ? args[i + 1] : undefined
 }
-const out = resolve(root, option('--out') ?? 'example/public/cc0')
+const pbr = flag('--pbr')
+const manifestArg = option('--manifest') ?? (pbr ? 'cc0-assets.json' : 'packages/trees/cc0-assets.json')
+const manifestPath = resolve(root, manifestArg)
+const defaultOut = pbr || manifestArg === 'cc0-assets.json' ? 'scripts/blender/assets/cc0' : 'example/public/cc0'
+const out = resolve(root, option('--out') ?? defaultOut)
 const only = option('--only')?.split(',')
 const writeChecksums = flag('--write-checksums')
 // Poly Haven asks API clients for an identifying user agent; we use it for file downloads too.

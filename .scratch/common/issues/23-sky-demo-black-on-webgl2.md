@@ -6,10 +6,14 @@
 
 **Blocked by:** None (can start immediately).
 
-**Status:** ready-for-agent
+**Status:** resolved
 
-- [ ] `sky.html` renders a day sky on a WebGL2-only browser, with no `glBlitFramebuffer` depth/stencil error
-- [ ] If WebGPU is genuinely required, the demo detects it and shows a clear message instead of a black canvas
-- [ ] Console has no context-loss errors on the fallback path
-- [ ] A WebGPU browser still renders the same scene as before
-- [ ] Sky tests, package build and typecheck pass
+- [x] `sky.html` renders a day sky on a WebGL2-only browser, with no `glBlitFramebuffer` depth/stencil error
+- [x] If WebGPU is genuinely required, the demo detects it and shows a clear message instead of a black canvas
+- [x] Console has no context-loss errors on the fallback path
+- [x] A WebGPU browser still renders the same scene as before
+- [x] Sky tests, package build and typecheck pass
+
+## Comments
+
+- **2026-11-29** — Verified in headless Chrome under both `?webgl` and `navigator.gpu = undefined` (`example/sky/vanilla/sky.ts` requests `reversedDepthBuffer: webgpu, forceWebGL: !webgpu` only when an adapter is available). Renders the day sky, clouds, hills, and altitude shells with `errors=0`, `warns=0`, and no `glBlitFramebuffer` or context-loss messages; `checks.sh sky` and `npm run build -w threejs-sky` pass. Closing as resolved.

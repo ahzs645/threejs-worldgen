@@ -426,6 +426,11 @@ async function build(pkg: ScenePackage, key: string | null): Promise<Built> {
     layers: stand.layers,
     seed: 1,
     maxDistance,
+    // One tile size at every distance: a stem is in one tile however far its level reaches, so `stats.instances` is the
+    // package's stem count (the frame loop waits for it).
+    tileReach: [Infinity],
+    // The lake's mirror draws the stand too, and sees tiles above the camera's frame.
+    cullTiles: false,
     // Drawn whole for its first frames, so every level of every species gets its pipeline compiled at load rather than
     // on the first turn of the head (a 0.6 s stall); then culled to the view (CULL_MARGIN, in the frame loop).
     cullMargin: 0,
@@ -490,6 +495,7 @@ async function build(pkg: ScenePackage, key: string | null): Promise<Built> {
             tileSize: size,
             fixedCell: [tile.x, -1 - tile.y],
             maxDistance: 1250,
+            cullTiles: false,
             seed: 1,
             cullMargin: renderOptions.frustumCulling ? CULL_MARGIN : 0,
             cullNear: 220

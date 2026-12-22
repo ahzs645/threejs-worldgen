@@ -27,7 +27,8 @@
   "dependencies": {
     "threejs-heightfield": "^0.1.0",
     "threejs-biomes": "^0.1.0",
-    "threejs-weathering": "^0.1.0"
+    "threejs-weathering": "^0.1.0",
+    "threejs-sky": "^0.1.0"
   },
   "peerDependencies": {
     "@react-three/fiber": ">=9",

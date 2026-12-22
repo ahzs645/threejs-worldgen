@@ -9,7 +9,7 @@
 import { useEffect, useImperativeHandle, useRef, useState, type Ref } from 'react'
 import { useFrame, useThree } from '@react-three/fiber'
 import type { Camera } from 'three/webgpu'
-import type { LocalFrame, World } from 'threejs-biomes'
+import type { LocalFrame, World, WorldWorkers } from 'threejs-biomes'
 import type { WaterRenderer } from './common.ts'
 import type { HydrologyResult } from './hydrology.ts'
 import { Lakes as LakesImpl, type LakesInput } from './lakes.ts'
@@ -96,6 +96,8 @@ export interface RiversProps extends RiversInput {
   camera?: Camera
   /** Optional scene prepass; see {@link WaterPrepass}. Call `update()` from a `useFrame` before the render. */
   prepass?: WaterPrepass | null
+  /** The page's shared worker pool, for routing the world's creeks (read once, like `world`). */
+  pool?: WorldWorkers
 }
 
 /**
@@ -106,7 +108,14 @@ export interface RiversProps extends RiversInput {
  * <Rivers world={world} maxDistance={2000} flowSpeed={1.4} />
  * ```
  */
-export function Rivers({ ref, world, camera, prepass = null, ...options }: RiversProps): React.JSX.Element | null {
+export function Rivers({
+  ref,
+  world,
+  camera,
+  prepass = null,
+  pool,
+  ...options
+}: RiversProps): React.JSX.Element | null {
   const { camera: defaultCamera, gl } = useThree()
   const activeCamera = camera ?? defaultCamera
   const [rivers, setRivers] = useState<RiversImpl | null>(null)
@@ -121,6 +130,7 @@ export function Rivers({ ref, world, camera, prepass = null, ...options }: River
       world,
       renderer: gl as unknown as WaterRenderer,
       prepass,
+      pool,
       ...latest.current
     }).then((r) => {
       if (cancelled) return r.dispose()

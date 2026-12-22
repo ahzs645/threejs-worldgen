@@ -1,7 +1,7 @@
 /**
  * React Three Fiber entry point: `<City>` (one settlement), `<Settlements>` (every settlement of a
  * population), `usePopulation` and `<PopulationOverlay>`, plus everything from `threejs-city` (the classes
- * are re-exported as `CityImpl`, `SettlementsImpl` and `PopulationOverlayImpl`).
+ * are re-exported as `CityImpl`, `SettlementsImpl`, `PopulationOverlayImpl` and `GdBuildingImpl`), plus `<GdBuilding>`.
  *
  * @module threejs-city/react
  */
@@ -31,6 +31,8 @@ export interface CityProps extends CityInput {
   world: World
   /** Layout frame (`world.frame` by default). Changing it rebuilds the city. */
   frame?: LocalFrame
+  /** Floating origin subtracted when positioning the city in render space. */
+  origin?: [number, number, number]
   /** LOD camera; defaults to the R3F camera. */
   camera?: Camera
   /** Receives the underlying City (for `graph`, `data()`, `buildingAt`, `stats`, …). */
@@ -46,16 +48,20 @@ export interface CityProps extends CityInput {
  * <City world={world} size="village" center={[200, -50]} facade={{ night }} />
  * ```
  */
-export function City({ world, frame, camera, ref, ...options }: CityProps): React.JSX.Element | null {
+export function City({ world, frame, origin, camera, ref, ...options }: CityProps): React.JSX.Element | null {
   const { camera: defaultCamera } = useThree()
   const latest = useRef(options)
   latest.current = options
-  const city = useInstance(() => new CityImpl({ world, frame, ...latest.current }), {
+  const city = useInstance(() => new CityImpl({ world, frame, origin, ...latest.current }), {
     dispose: (c) => c.dispose(),
     reset: (c) => c.reset(latest.current),
     deps: [world, frame],
     ref
   })
+
+  useEffect(() => {
+    if (city && origin) city.setOrigin(origin)
+  }, [city, origin?.[0], origin?.[1], origin?.[2]])
 
   useFrame(() => {
     if (!city) return
@@ -107,13 +113,30 @@ export function Settlements({ world, frame, camera, ref, ...options }: Settlemen
 /**
  * A {@link Population} on `world` that follows `input` declaratively: created once per world, then
  * `reset(input)` whenever the settings change (compared by value, so inline objects are fine).
+ * Changes apply at once by default. Pass `debounce` ms (e.g. `150`) to wait for the settings to settle, so dragging
+ * a slider does not recompute the whole population model on every frame; until then the population holds the
+ * previous settings, so read it from `population.onChange` rather than from an effect keyed on `input`.
  */
-export function usePopulation(world: World, input: PopulationInput = {}): Population {
+export function usePopulation(world: World, input: PopulationInput = {}, debounce = 0): Population {
   const population = useMemo(() => new Population(world, input), [world])
   const key = JSON.stringify(input)
+  // The settings the population holds: its constructor's at first, then the last reset's.
+  const applied = useRef<{ population: Population; key: string } | null>(null)
+
   useEffect(() => {
-    population.reset(input)
-  }, [population, key])
+    if (applied.current?.population !== population) {
+      applied.current = { population, key } // just constructed with this input
+      return
+    }
+    if (applied.current.key === key) return
+    const apply = () => {
+      applied.current = { population, key }
+      population.reset(input)
+    }
+    if (debounce <= 0) return apply()
+    const id = setTimeout(apply, debounce)
+    return () => clearTimeout(id)
+  }, [population, key, debounce])
   useEffect(() => population.follow(), [population])
   return population
 }
@@ -169,3 +192,10 @@ export function PopulationOverlay({
   useFrame(() => overlay?.update())
   return overlay ? <primitive object={overlay.object} /> : null
 }
+export {
+  GdBuilding,
+  GdBuildingImpl,
+  type GdBuildingAssetsState,
+  type GdBuildingProps,
+  useGdBuildingAssets
+} from './gd-building-react.tsx'

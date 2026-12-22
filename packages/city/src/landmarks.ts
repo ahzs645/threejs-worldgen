@@ -200,15 +200,13 @@ function church(lot: PlannedLot, c: ChurchOptions, ctx: LandmarkContext, rand: (
         tiers: [{ polygon: boxCorners(nave), top: wall }],
         rect: nave,
         roof: flat ? 'flat' : 'gable',
-        roofHeight: flat ? 0 : nave.halfWidth * c.pitch,
-        blank: true
+        roofHeight: flat ? 0 : nave.halfWidth * c.pitch
       },
       {
         tiers: [{ polygon: boxCorners(tower), top }],
         rect: tower,
         roof: flat || c.spire <= 0 ? 'flat' : 'hip',
-        roofHeight: flat ? 0 : tw * c.spire,
-        blank: true
+        roofHeight: flat ? 0 : tw * c.spire
       }
     ],
     {

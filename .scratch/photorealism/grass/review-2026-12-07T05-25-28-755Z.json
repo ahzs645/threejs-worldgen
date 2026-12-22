@@ -1,0 +1,236 @@
+{
+  "shotId": "grass/fg-meadow-hero",
+  "pkg": "grass",
+  "scene": "grass/vanilla/index.html",
+  "url": "grass/vanilla/index.html",
+  "kind": "foreground",
+  "subject": "Close meadow grass blades, winding eroded dirt/gravel path, rolling spheres, and sunlit sky",
+  "sourceFiles": [
+    "packages/grass/src/grass.ts",
+    "packages/grass/src/corn.ts",
+    "packages/grass/src/materials.ts",
+    "example/grass/vanilla/vanilla.ts",
+    "example/grass/vanilla/corn.ts",
+    "example/shared/shared.ts"
+  ],
+  "roundId": "round-001",
+  "timestamp": "2026-12-07T05:25:28.750Z",
+  "reviewTimestamp": "2026-12-07T05-25-28-755Z",
+  "photo": "review-2026-12-07T05-25-28-755Z-photo.jpg",
+  "averageScoreOutOf50": 23.2,
+  "reviewsByModel": {
+    "gemini-4-neon": {
+      "model": "gemini-4-neon",
+      "timestamp": "2026-12-07T05:25:28.750Z",
+      "scoreOutOf50": 23.2,
+      "maxScore": 50,
+      "percent": 46.4,
+      "questions": [
+        {
+          "id": "lighting_contrast_shadow",
+          "factor": "Lighting & Shadow Contrast",
+          "maxScore": 5,
+          "score": 2.8,
+          "rationale": "Directional 28-degree sun and sky IBL produce credible key/fill contrast on the oak and spruce canopies, white spheres, and right-side grass ridges. However, cast shadows from the spheres onto the dirt/grass are faint, foreground blades lack self-shadow definition (2048px shadow map over a +/-110 m frustum gives ~10.7 cm texels, unable to resolve 3.8 cm blades), and aoNode (0.26) crushes the under-grass soil toward dark uniform mud."
+        },
+        {
+          "id": "grounding_contact_shadows",
+          "factor": "Grounding & Contact AO",
+          "maxScore": 5,
+          "score": 1.8,
+          "rationale": "Major grounding defect in the focal midground: the left white sphere is visibly clipped into a half-sphere and an adjacent swath of the mid-left basin is missing grass because createGlobePatchGeometry(500, 160, height, { lift: 0.08 }) bridges up to 1.37 m above world.height across the narrow ravine while Grass and balls sample raw height(x, z). The right sphere also lacks a convincing contact AO skirt on the path."
+        },
+        {
+          "id": "material_pbr_response",
+          "factor": "PBR Material Differentiation",
+          "maxScore": 5,
+          "score": 2.6,
+          "rationale": "Grass blades show reasonable longitudinal vein roughness (0.35-0.65) and controlled waxy specular highlights without white blowouts. Conversely, the two rolling spheres read as uniform smooth matte plastic (#f4f4f0, roughness 0.35), the bare left humus looks flat and muddy with little micro-specular breakup, and grass translucency appears muted at this sun angle."
+        },
+        {
+          "id": "micro_detail_texture_scale",
+          "factor": "Micro-Detail & Texture Scale",
+          "maxScore": 5,
+          "score": 2.3,
+          "rationale": "Foreground kentuckyBluegrass blades (bladeWidth 0.038 m) are roughly 6-10x wider than real bluegrass, reading like thick coarse reeds or agave strips over dark bare soil. Neither the winding dirt path nor the large bare mid-left soil expanse resolves crisp pebbles, grit, moss, or matted thatch at meter scale because meadowHeight omits high-frequency nMicro and aoNode flattens dark contrast."
+        },
+        {
+          "id": "geometry_silhouette_proportions",
+          "factor": "Geometry & Silhouette Fidelity",
+          "maxScore": 5,
+          "score": 2.5,
+          "rationale": "Foreground blade taper, droop, and wind-combed swirls form pleasant silhouettes, and midground broadleaf oaks have varied branching. However, the left white sphere is sliced by coarse 3.125 m terrain triangles, distant conifers on the left horizon thin into skeletal bare sticks (simplifiedDetail 0.35, variants 1), and rapid LOD thinning (0.28 at 28 m, 0.08 at 65 m) plus heightTaper (0.38) leave the mid-left slope looking bald."
+        },
+        {
+          "id": "anti_tiling_artifact_freedom",
+          "factor": "Anti-Tiling & Artifact Freedom",
+          "maxScore": 5,
+          "score": 1.5,
+          "rationale": "Severe rendering artifacts dominate the upper frame: the volumetric clouds in Sky render as giant perspective-projected rectangular 3D voxel blocks with hard straight edges and dithered stipple transitions. Additionally, distant powerline wires (planPowerLine) alias into faint horizontal dashed pixel lines across the horizon sky on the left and center, and the terrain mesh clips through the left sphere."
+        },
+        {
+          "id": "atmosphere_sky_depth",
+          "factor": "Atmosphere & Aerial Depth",
+          "maxScore": 5,
+          "score": 2.3,
+          "rationale": "The Rayleigh sky gradient and exponential altitude-aware aerial haze separate the foreground meadow from distant treelines effectively. However, the illusion of natural sky depth is immediately broken by the blocky cuboid cloud cells hovering over the treeline and the sub-pixel dotted wire lines cutting across the distant horizon."
+        },
+        {
+          "id": "color_albedo_tonemapping",
+          "factor": "Natural Albedos & Tonemapping",
+          "maxScore": 5,
+          "score": 3,
+          "rationale": "ACES filmic tonemapping prevents clipped highlights and keeps grass greens naturalistic rather than neon, aided by ~12% warm ochre straw blades. Still, the under-grass loam multiplied by aoNode 0.26 reads overly dark chocolate brown, contrasting harshly with green blades, and the clean off-white spheres look synthetically bright against the dirty path."
+        },
+        {
+          "id": "scene_density_composition",
+          "factor": "Scene Detail Density & Transitions",
+          "maxScore": 5,
+          "score": 2.2,
+          "rationale": "Foreground-to-horizon framing has clear depth layers (close grass, winding path, treeline, sky), yet the huge bald brown area on the mid-left third feels barren. The meadow lacks secondary botanical richness—no clover, moss, wildflowers, seed heads, path-edge stones, or rut relief—and the two smooth white spheres read as synthetic physics test props."
+        },
+        {
+          "id": "photographic_plausibility",
+          "factor": "Overall Photographic Plausibility",
+          "maxScore": 5,
+          "score": 2.2,
+          "rationale": "Reads unmistakably as a procedural WebGL demo rather than a real photograph: blocky voxel clouds, a half-buried white test sphere, an unnatural bare brown swath on the left, thick ribbon-like grass stalks over dark smooth mud, and aliased powerline dots shatter suspension of disbelief despite credible tree silhouettes and grass sway."
+        }
+      ],
+      "specificQuestions": [
+        {
+          "question": "Why is a large swath of the mid-left meadow bare dark brown and the left rolling sphere clipped into a hemisphere?",
+          "score": 1.5,
+          "answer": "example/grass/vanilla/vanilla.ts builds the terrain mesh with createGlobePatchGeometry(500, 160, height, { lift: 0.08 }), whose 3.125 m triangles plus +8 cm lift bridge up to 1.37 m above world.height across the narrow ravine near (-5..-25, -6..-25), burying Grass blades and slicing the left sphere, while sparse LOD 1-2 blades (0.28->0.08 density, 0.38 heightTaper) and slow farBlend (22..95 m) leave the sloping left basin exposed as dark under soil."
+        },
+        {
+          "question": "How well do the volumetric sky clouds and distant powerline props integrate visually with the sunlit meadow?",
+          "score": 1.4,
+          "answer": "Poorly: the clouds in packages/sky/src/clouds.ts exhibit glaring axis-aligned 3D voxel block edges and stippled raymarch jitter across the sky, while distant powerlines spawned by createDemoWorld (planPowerLine) rasterize as faint horizontal dashed pixel lines behind the treeline."
+        },
+        {
+          "question": "Does the winding dirt path transition naturally into the surrounding meadow grass via grassMap and createGroundMaterial?",
+          "score": 2.5,
+          "answer": "The S-curved path on the right feathers blades cleanly via edgeTaper and map.coverage, and shoulder darkening adds slight border contrast, but the dirt surface lacks strong rut/pebble micro-relief and the path visually merges into the unintentional bare terrain patch on the left."
+        }
+      ],
+      "summary": "Solid directional sunlight, tree canopy silhouettes, and foreground blade curvature are undermined by three severe visual flaws: (1) coarse 3.125 m terrain triangles (+0.08 m lift) bridging above world.height in the mid-left ravine, half-burying the left sphere and hiding grass underground; (2) sparse LOD 1-2 grass over overly dark under-soil before farBlend engages at 22-95 m; and (3) glaring blocky 3D-voxel clouds and aliased horizontal powerline dots in the sky.",
+      "defectsObserved": [
+        "Volumetric clouds render as giant perspective-projected rectangular/voxel blocks with sharp vertical and horizontal edges and stippled boundary noise.",
+        "Left rolling sphere is clipped into a half-sphere and mid-left ravine grass is buried beneath the coarse createGlobePatchGeometry mesh (up to 1.37 m above height(x, z)).",
+        "Mid-left sloping basin (20-55 m) reads as bare dark brown mud because LOD 1-2 grass density/height drops faster than createGroundMaterial's farBlend (22-95 m) transitions to meadow green.",
+        "Faint horizontal dashed/dotted pixel lines cut across the left and center horizon sky from sub-pixel aliased distant powerline wires.",
+        "Foreground grass blades (0.038 m wide) appear overly broad and widely spaced over featureless dark chocolate soil with minimal cast shadow or contact AO around the rolling spheres."
+      ]
+    }
+  },
+  "suggestions": [
+    {
+      "id": "sugg-grass-127fe165d1",
+      "shotId": "grass/fg-meadow-hero",
+      "title": "Align patch terrain mesh height and resolution with Grass and interactor spheres",
+      "category": "geometry",
+      "targetFiles": [
+        "example/grass/vanilla/vanilla.ts",
+        "example/shared/globe.ts"
+      ],
+      "description": "In the mid-left ravine, the left sphere is sliced in half and grass blades vanish underground because createGlobePatchGeometry(500, 160, height, { lift: 0.08 }) bridges up to 1.37 m over steep terrain dips while Grass and balls evaluate raw height(x, z).",
+      "codebaseChange": "In example/shared/globe.ts (createGlobePatchGeometry), increase near-field grid density (e.g. non-uniform radial concentration or segments >= 320 for 500 m, or lower size to 220 m with 256 segments inside clearRadius) and drop lift inside the grass patch from 0.08 to 0.01 m (omitting env.terrain inside the patch footprint or sinking env.terrain under it). Export a triangle-interpolated height sampler matching the patch geometry in example/grass/vanilla/vanilla.ts so Grass.create({ terrain }) and balls[i].position.y track the exact rendered ground surface.",
+      "expectedBenefit": 9,
+      "effort": 2,
+      "proposedByModels": [
+        "gemini-4-neon"
+      ],
+      "firstSeenRound": "round-001",
+      "lastSeenRound": "round-001",
+      "lastUpdated": "2026-12-07T05:25:28.750Z",
+      "seenCount": 1,
+      "status": "open",
+      "rank": 81,
+      "fileGroup": null,
+      "implementedInCommit": null,
+      "mergedIntoId": null
+    },
+    {
+      "id": "sugg-grass-5387a17656",
+      "shotId": "grass/fg-meadow-hero",
+      "title": "Eliminate mid-distance bald zone by coupling farBlend to LOD distances and boosting LOD 1-2 coverage",
+      "category": "material",
+      "targetFiles": [
+        "example/shared/shared.ts",
+        "packages/grass/src/grass-settings.ts",
+        "packages/grass/src/material.ts"
+      ],
+      "description": "Looking down into the 20-55 m left basin exposes dark bare ground because blade density drops to 0.28->0.08 and heightTaper shrinks blades to 0.38x long before createGroundMaterial's farBlend (22..95 m) transitions under-soil to meadow color.",
+      "codebaseChange": "In example/shared/shared.ts (createGroundMaterial), move farBlend from smoothstep(22, 95, distToCam) inward to smoothstep(8, 36, distToCam) aligned with DEFAULTS.lods, and raise under-soil brightness and aoNode floor from 0.26 to 0.44 with warm mossy-thatch mottling. In packages/grass/src/grass-settings.ts and packages/grass/src/material.ts, raise LOD 1-2 densities (0.45 at 28 m, 0.18 at 65 m) and soften heightTaper floor from 0.38 to 0.58.",
+      "expectedBenefit": 8,
+      "effort": 2,
+      "proposedByModels": [
+        "gemini-4-neon"
+      ],
+      "firstSeenRound": "round-001",
+      "lastSeenRound": "round-001",
+      "lastUpdated": "2026-12-07T05:25:28.750Z",
+      "seenCount": 1,
+      "status": "open",
+      "rank": 169,
+      "fileGroup": null,
+      "implementedInCommit": null,
+      "mergedIntoId": null
+    },
+    {
+      "id": "sugg-grass-7ab2a2639f",
+      "shotId": "grass/fg-meadow-hero",
+      "title": "Fix blocky 3D-voxel clouds and remove sub-pixel horizon wire aliasing",
+      "category": "shader",
+      "targetFiles": [
+        "example/shared/demo-world.ts",
+        "packages/sky/src/clouds.ts"
+      ],
+      "description": "Clouds appear as coarse rectangular cubes with straight axis-aligned faces across the sky, and distant powerlines alias into dashed horizontal lines above the treeline.",
+      "codebaseChange": "In packages/sky/src/clouds.ts, investigate WebGL2 Data3DTexture filtering in createCloudNoiseTexture and add smooth coordinate domain-warping plus manual/smoothed sampling or multi-octave procedural 3D noise in cloudColorNode (sampleMacro/sampleDetail) while softening lowDeck's sharp min(max(cover - erode, 0) * 3, 1) ramp so 64^3 texture cells never form visible cuboid planes. In example/shared/demo-world.ts (createDemoWorld), increase wire thickness or suppress far planPowerLine catenary wires when sub-pixel at horizon distance.",
+      "expectedBenefit": 9,
+      "effort": 3,
+      "proposedByModels": [
+        "gemini-4-neon"
+      ],
+      "firstSeenRound": "round-001",
+      "lastSeenRound": "round-001",
+      "lastUpdated": "2026-12-07T07:20:46.930Z",
+      "seenCount": 1,
+      "status": "done",
+      "rank": 99,
+      "fileGroup": null,
+      "implementedInCommit": null,
+      "mergedIntoId": null,
+      "implementedInRound": "round-002"
+    },
+    {
+      "id": "sugg-grass-ecf388da7b",
+      "shotId": "grass/fg-meadow-hero",
+      "title": "Add contact AO skirts and realistic surface detail to rolling spheres and path edges",
+      "category": "scene-detail",
+      "targetFiles": [
+        "example/grass/vanilla/vanilla.ts",
+        "example/shared/shared.ts",
+        "packages/grass/src/material.ts"
+      ],
+      "description": "The two white spheres look like smooth ungrounded plastic props with minimal shadow/AO contact, and the meadow lacks path-shoulder stones, wheel ruts, or secondary floral variation.",
+      "codebaseChange": "In example/grass/vanilla/vanilla.ts, replace the flat #f4f4f0 sphere material on balls with a procedural weathered stone/canvas material (noise-modulated albedo, normal perturbation, lower dust grime). In example/shared/shared.ts (createGroundMaterial), pass interactor positions or path-shoulder scatter to darken ground contact AO under interactors and add coarse gravel/pebbles and subtle wheel ruts along paintPath; in packages/grass/src/material.ts, subtly shade blades bent by interactors with ground bounce/occlusion.",
+      "expectedBenefit": 7,
+      "effort": 3,
+      "proposedByModels": [
+        "gemini-4-neon"
+      ],
+      "firstSeenRound": "round-001",
+      "lastSeenRound": "round-001",
+      "lastUpdated": "2026-12-07T05:25:28.750Z",
+      "seenCount": 1,
+      "status": "open",
+      "rank": 235,
+      "fileGroup": null,
+      "implementedInCommit": null,
+      "mergedIntoId": null
+    }
+  ]
+}

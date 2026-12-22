@@ -17,3 +17,11 @@ site
 dist-pgmaps
 dist-pgmaps-worker
 pgmaps-scene-*.zip
+
+# Python bytecode from the Blender scripts
+__pycache__/
+*.pyc
+
+# Photorealism temp runs & worktree patches (keep per-package review-<ts>.json, review-<ts>-photo.jpg, history.json & reports)
+.scratch/photorealism/runs/
+.scratch/photorealism/patches/

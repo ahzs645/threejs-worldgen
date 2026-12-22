@@ -85,3 +85,7 @@ Related: #56
 ---
 <sub>Migrated from Linear ASK-259 · created 2026-10-11 by Alice Knag · </sub>
 <!-- linear-id: ASK-259 -->
+
+## Comments
+
+- **2026-12-08** — Reconciled against working tree: partly applied — texture anisotropy is set in biomes, grass, trees, city and WFC (e.g. `packages/biomes/src/terrain-detail-textures.ts`, `packages/trees/src/materials.ts`), grass and tree cards use alpha-to-coverage (`packages/grass/src/material.ts`, `packages/trees/src/materials.ts`), and `fwidth` filtering appears in city, fauna, grass, particles, props, sky, trees, water, WFC and weathering. Remaining: the rule is not in the README/AGENTS conventions, there is no TRAA/FXAA post anywhere, and vehicles has no procedural AA, so the box stays open.

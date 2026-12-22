@@ -1,0 +1,438 @@
+{
+  "shotId": "wave-function-collapse/fg-volume-storefront-closeup",
+  "pkg": "wave-function-collapse",
+  "scene": "wave-function-collapse/vanilla/volume-editor.html",
+  "url": "wave-function-collapse/vanilla/volume-editor.html?preset=courtyard",
+  "kind": "foreground",
+  "subject": "Close-up on dual-grid street-level storefronts, sagged striped awnings, recessed windows, and stringcourse seams",
+  "sourceFiles": [
+    "packages/wave-function-collapse/src/core/socket-coherence.ts",
+    "packages/wave-function-collapse/src/three/instancing.ts",
+    "packages/wave-function-collapse/src/three/assets.ts",
+    "packages/wave-function-collapse/src/volume/rendering.ts",
+    "packages/wave-function-collapse/src/grammar/model.ts",
+    "example/wave-function-collapse/vanilla/wfc.ts",
+    "example/wave-function-collapse/vanilla/volume-editor.ts",
+    "example/wave-function-collapse/vanilla/grammar.ts"
+  ],
+  "roundId": "round-002",
+  "timestamp": "2026-12-07T06:56:46.939Z",
+  "reviewTimestamp": "2026-12-07T06-47-54-852Z",
+  "photo": "review-2026-12-07T06-47-54-852Z-photo.jpg",
+  "averageScoreOutOf50": 24.6,
+  "averageSpecificOutOf10": 4.2,
+  "averageTotalOutOf60": 28.8,
+  "reviewsByModel": {
+    "claude-opus-5-5": {
+      "model": "claude-opus-5-5",
+      "timestamp": "2026-12-07T06:56:46.939Z",
+      "scoreOutOf50": 23.5,
+      "specificScoreOutOf10": 4.3,
+      "totalScoreOutOf60": 27.8,
+      "maxScore": 50,
+      "maxSpecificScore": 10,
+      "maxTotalScore": 60,
+      "percent": 47,
+      "totalPercent": 46.3,
+      "questions": [
+        {
+          "id": "lighting_contrast_shadow",
+          "factor": "Lighting & Shadow Contrast",
+          "maxScore": 5,
+          "score": 2.5,
+          "rationale": "Soft frontal light; awnings and portico cast faint shadows, recessed windows read via geometry rather than light. Plausible but flat."
+        },
+        {
+          "id": "grounding_contact_shadows",
+          "factor": "Grounding & Contact AO",
+          "maxScore": 5,
+          "score": 2,
+          "rationale": "Portico columns and steps sit on paving with no contact AO; storefront base has no darkening at sidewalk junction; planter boxes float on brackets with no shadow on wall."
+        },
+        {
+          "id": "material_pbr_response",
+          "factor": "PBR Material Differentiation",
+          "maxScore": 5,
+          "score": 2,
+          "rationale": "Glass panes are flat bluish-grey with no reflection; portico glass roof is opaque mint; awning fabric has no sheen or translucency; facade, columns and steps share one matte grey."
+        },
+        {
+          "id": "micro_detail_texture_scale",
+          "factor": "Micro-Detail & Texture Scale",
+          "maxScore": 5,
+          "score": 2,
+          "rationale": "Facade grid lines are visible but no surface grain at close range; columns are smooth cylinders; paving is clean flat tiles."
+        },
+        {
+          "id": "geometry_silhouette_proportions",
+          "factor": "Geometry & Silhouette Fidelity",
+          "maxScore": 5,
+          "score": 3,
+          "rationale": "Shutters, sill planters, fire escape, scalloped awnings and window frames are well articulated. Columns lack capitals/entasis; awnings are stiff wedges; portico slab is a plain box."
+        },
+        {
+          "id": "anti_tiling_artifact_freedom",
+          "factor": "Anti-Tiling & Artifact Freedom",
+          "maxScore": 5,
+          "score": 2.5,
+          "rationale": "Identical window/shutter modules repeat; paving grid regular; minor bright aliasing on window muntins and fire-escape rails."
+        },
+        {
+          "id": "atmosphere_sky_depth",
+          "factor": "Atmosphere & Aerial Depth",
+          "maxScore": 5,
+          "score": 2,
+          "rationale": "Tiny sliver of sky/mountain; little depth cue. Background tree is crisp with no haze."
+        },
+        {
+          "id": "color_albedo_tonemapping",
+          "factor": "Natural Albedos & Tonemapping",
+          "maxScore": 5,
+          "score": 2.5,
+          "rationale": "Neutral greys and navy shutters OK; striped awnings slightly saturated; whites near clipping on portico top."
+        },
+        {
+          "id": "scene_density_composition",
+          "factor": "Scene Detail Density & Transitions",
+          "maxScore": 5,
+          "score": 3,
+          "rationale": "Planters with plants, varied awning colours and fire escape add life; shop interiors are dark voids with no signage, goods or lighting."
+        },
+        {
+          "id": "photographic_plausibility",
+          "factor": "Overall Photographic Plausibility",
+          "maxScore": 5,
+          "score": 2,
+          "rationale": "Clean architectural previz look; no grime, signage or reflections to sell a real street."
+        }
+      ],
+      "specificQuestions": [
+        {
+          "question": "Do the striped awnings drape and read as canvas fabric?",
+          "maxScore": 5,
+          "score": 2,
+          "answer": "Scalloped valance helps, but the canopy is a rigid planar wedge with no sag between frame ribs, no fabric weave or translucency; stripes are perfectly crisp."
+        },
+        {
+          "question": "Do storefront windows show believable interiors/reflections?",
+          "maxScore": 5,
+          "score": 1.5,
+          "answer": "Interiors are uniform dark voids; no sky/street reflection Fresnel, no interior card or emissive shop lighting, no signage band."
+        },
+        {
+          "question": "Are stringcourse seams and sills visually coherent with the facade?",
+          "maxScore": 5,
+          "score": 3,
+          "answer": "Stringcourse at ground-floor line and sill ledges are continuous and aligned; lack shadow-gap depth and drip edge staining."
+        }
+      ],
+      "summary": "Close-up confirms good modular facade articulation, but materials collapse at close range: flat glass, plastic portico roof, uniform concrete and empty shopfronts keep it in previz territory.",
+      "defectsObserved": [
+        "Opaque mint portico glass roof",
+        "Storefront interiors are dark voids, no reflections",
+        "No contact AO under columns/steps",
+        "Rigid awning geometry without sag",
+        "Aliasing on muntins and fire-escape rails"
+      ]
+    },
+    "gemini-4-neon": {
+      "model": "gemini-4-neon",
+      "timestamp": "2026-12-07T07:01:18.310Z",
+      "scoreOutOf50": 25.7,
+      "specificScoreOutOf10": 4,
+      "totalScoreOutOf60": 29.7,
+      "maxScore": 50,
+      "maxSpecificScore": 10,
+      "maxTotalScore": 60,
+      "percent": 51.4,
+      "totalPercent": 49.5,
+      "questions": [
+        {
+          "id": "lighting_contrast_shadow",
+          "factor": "Lighting & Shadow Contrast",
+          "maxScore": 5,
+          "score": 2.1,
+          "rationale": "The entire storefront facade sits in uniform diffuse fill shadow with almost no directional sunlight sculpting; the projecting classical portico, scalloped awnings, and wrought-iron fire escape cast barely perceptible shadows onto the wall or pavers."
+        },
+        {
+          "id": "grounding_contact_shadows",
+          "factor": "Grounding & Contact AO",
+          "maxScore": 5,
+          "score": 2.6,
+          "rationale": "The portico plinth steps and storefront wall bases sit cleanly on the stone plaza without floating gaps, but contact ambient occlusion at the wall-to-paver seam, column bases, and under-awning corners is too weak to anchor the geometry photographically."
+        },
+        {
+          "id": "material_pbr_response",
+          "factor": "PBR Material Differentiation",
+          "maxScore": 5,
+          "score": 2.3,
+          "rationale": "Concrete wall piers, painted shutters, striped fabric awnings, limestone columns, flat mint-green portico roof cap, and window glazing lack distinct roughness/specular differentiation; glass panes show virtually no Fresnel sky reflection or crisp highlights."
+        },
+        {
+          "id": "micro_detail_texture_scale",
+          "factor": "Micro-Detail & Texture Scale",
+          "maxScore": 5,
+          "score": 2.4,
+          "rationale": "Up close, the concrete facade texture is soft and low-frequency with no crisp aggregate or mortar relief, the giant 1.35 m plaza pavers look overly smooth with wide soft dark grooves, and shutters/doors/awnings lack fine wood-slat or woven-canvas micro-texture."
+        },
+        {
+          "id": "geometry_silhouette_proportions",
+          "factor": "Geometry & Silhouette Fidelity",
+          "maxScore": 5,
+          "score": 3.5,
+          "rationale": "Strong architectural geometry at close distance: chamfered portico steps, capital/base moldings, sagged striped awnings with scalloped valances, multi-flight fire escape stairs, window sills, and tiny flower boxes; minor flaws include flat dark backing boxes inside storefronts and blank signboard rectangles."
+        },
+        {
+          "id": "anti_tiling_artifact_freedom",
+          "factor": "Anti-Tiling & Artifact Freedom",
+          "maxScore": 5,
+          "score": 2.5,
+          "rationale": "Free of Z-fighting and mesh gaps, but crisp pale vertical and horizontal WFC module seams slice noticeably across the facade masonry piers, and the oversized repetitive paver grid dominates the bottom frame."
+        },
+        {
+          "id": "atmosphere_sky_depth",
+          "factor": "Atmosphere & Aerial Depth",
+          "maxScore": 5,
+          "score": 2.3,
+          "rationale": "The far-left slice reveals a distant tree and flat grey mountain silhouette with limited depth separation, while storefront and upper window glazing fail to tie the exterior sky environment into the street facade via reflections."
+        },
+        {
+          "id": "color_albedo_tonemapping",
+          "factor": "Natural Albedos & Tonemapping",
+          "maxScore": 5,
+          "score": 2.8,
+          "rationale": "Pleasant restrained color balance with tasteful striped awnings and dark blue shutters, though the shadowed cool-grey masonry feels flat and lacks warm sunlit bounce light from the street."
+        },
+        {
+          "id": "scene_density_composition",
+          "factor": "Scene Detail Density & Transitions",
+          "maxScore": 5,
+          "score": 2.7,
+          "rationale": "Well-framed close-up showing rich facade layering, but every dark-blue storefront signboard fascia above the awnings is completely blank, shopfront interiors are empty grey steps, and the wide sidewalk has zero street-level life or weathering."
+        },
+        {
+          "id": "photographic_plausibility",
+          "factor": "Overall Photographic Plausibility",
+          "maxScore": 5,
+          "score": 2.5,
+          "rationale": "Reads as a tidy, well-modeled realtime architectural showcase rather than a real urban street photograph due to flat shadowless lighting, visible cell grid seams, dead non-reflective glass, blank fascias, and oversized plaza tiles."
+        }
+      ],
+      "specificQuestions": [
+        {
+          "question": "Do the sagged striped awnings, recessed shopfront vitrines, and classical portico produce believable contact occlusion and raking shadow depth?",
+          "maxScore": 5,
+          "score": 2,
+          "answer": "No—the storefront facade is uniformly backlit/in flat ambient fill, so awnings, portico columns, and the fire escape cast almost no directional shadows or deep recess darkening onto the masonry and pavement."
+        },
+        {
+          "question": "How convincing are the storefront vitrine glass reflections and interior depth at close-up range?",
+          "maxScore": 5,
+          "score": 1.8,
+          "answer": "Weak—glass reads as flat translucent/matte grey with negligible Fresnel reflection of the sky or street, exposing stark dark-grey stepped box geometry behind thin mullions."
+        },
+        {
+          "question": "Are the modular WFC tile seams and ground-to-wall transitions seamless up close?",
+          "maxScore": 5,
+          "score": 2.2,
+          "answer": "No—pale straight module boundaries cut across concrete wall piers between every bay, and the wall meets oversized bright 1.35 m pavers with minimal base grime or plinth transition."
+        }
+      ],
+      "summary": "Up close, the dual-grid storefront exhibits clean architectural modeling (columned portico, scalloped striped awnings, fire escape, shuttered windows), yet falls short of photorealism because the facade sits in flat shadowless lighting, modular WFC cell seams cut visibly across the masonry, vitrine and upper-floor glass lacks Fresnel reflections and interior depth, signboard fascias are blank, and oversized smooth pavers dominate the sidewalk.",
+      "defectsObserved": [
+        "Entire south storefront facade sits in flat shadowless ambient fill with almost no raking sunlight or cast shadows from portico, awnings, or fire escape.",
+        "Pale straight horizontal and vertical WFC cell seams clearly visible across concrete wall piers between windows.",
+        "Window and storefront glass lacks Fresnel sky reflections and interior depth, showing flat grey panes and stark dark box interiors.",
+        "Blank solid dark-navy signboard fascias above every storefront awning and flat smooth mint-green portico roof cap.",
+        "Oversized smooth 1.35 m plaza pavers meeting the building base with almost no contact AO or sidewalk grime."
+      ]
+    }
+  },
+  "suggestions": [
+    {
+      "id": "sugg-wavefunctioncollapse-2a1ed83a2d",
+      "shotId": "wave-function-collapse/fg-volume-storefront-closeup",
+      "title": "Give storefront and window glass parallax interior + Fresnel environment reflection",
+      "category": "shader",
+      "targetFiles": [
+        "packages/wave-function-collapse/src/volume/rendering.ts",
+        "packages/wave-function-collapse/src/volume/synthetic-meshes.ts"
+      ],
+      "description": "matGlass (#26343e, roughness 0.16, metalness 0.38) renders as flat grey; real shopfronts show reflections and lit interiors.",
+      "codebaseChange": "Set matGlass metalness 0, roughness 0.05, add schlick Fresnel mix between an interior-mapping node (cube-room parallax using positionLocal/viewDir per instance, hash-chosen room tint and emissive shop light gated by isGlass enableEmission) and envMap reflection; keep per-instance hash so adjacent panes differ.",
+      "expectedBenefit": 8,
+      "effort": 3,
+      "proposedByModels": [
+        "claude-opus-5-5"
+      ],
+      "firstSeenRound": "round-002",
+      "lastSeenRound": "round-002",
+      "lastUpdated": "2026-12-07T06:56:46.939Z",
+      "seenCount": 1,
+      "status": "open",
+      "rank": 185,
+      "fileGroup": null,
+      "mergedIntoId": null,
+      "implementedInCommit": null,
+      "implementedInRound": null
+    },
+    {
+      "id": "sugg-wavefunctioncollapse-93488a5e97",
+      "shotId": "wave-function-collapse/fg-volume-storefront-closeup",
+      "title": "Bake per-vertex contact AO into column bases, steps and wall/pavement junction",
+      "category": "geometry",
+      "targetFiles": [
+        "packages/wave-function-collapse/src/volume/rendering.ts"
+      ],
+      "description": "Columns and steps look pasted onto paving; wall base has no darkening.",
+      "codebaseChange": "Extend the existing 'Ground-contact plinth + hemisphere overhang AO per vertex' pass (~line 907) to apply to portico/detail parts: darken vertices within 0.3 m of local y=0 by up to 45%, and emit a decal-strip AO quad along the facade footprint onto the ground material.",
+      "expectedBenefit": 6,
+      "effort": 2,
+      "proposedByModels": [
+        "claude-opus-5-5"
+      ],
+      "firstSeenRound": "round-002",
+      "lastSeenRound": "round-002",
+      "lastUpdated": "2026-12-07T06:56:46.939Z",
+      "seenCount": 1,
+      "status": "open",
+      "rank": 283,
+      "fileGroup": null,
+      "mergedIntoId": null,
+      "implementedInCommit": null,
+      "implementedInRound": null
+    },
+    {
+      "id": "sugg-wavefunctioncollapse-71dd1e4585",
+      "shotId": "wave-function-collapse/fg-volume-storefront-closeup",
+      "title": "Sag awning canopies and add canvas weave/translucency",
+      "category": "geometry",
+      "targetFiles": [
+        "packages/wave-function-collapse/src/volume/synthetic-meshes.ts"
+      ],
+      "description": "Awnings are rigid wedges; real canvas sags between ribs and glows when backlit.",
+      "codebaseChange": "Subdivide awning canopy to ~8x4 segments and displace y by -0.04*sin(pi*u_rib)*v catenary between rib positions; add a weave normal (high-frequency sin grid) and a thin-surface transmission term (sheen 0.3, backlight tint) on the awning material.",
+      "expectedBenefit": 4,
+      "effort": 2,
+      "proposedByModels": [
+        "claude-opus-5-5"
+      ],
+      "firstSeenRound": "round-002",
+      "lastSeenRound": "round-002",
+      "lastUpdated": "2026-12-07T06:56:46.939Z",
+      "seenCount": 1,
+      "status": "open",
+      "rank": 307,
+      "fileGroup": null,
+      "mergedIntoId": null,
+      "implementedInCommit": null,
+      "implementedInRound": null
+    },
+    {
+      "id": "sugg-wavefunctioncollapse-6dc12189a6",
+      "shotId": "wave-function-collapse/fg-volume-storefront-closeup",
+      "title": "Make the portico roof frosted glass with metal frame",
+      "category": "material",
+      "targetFiles": [
+        "packages/wave-function-collapse/src/volume/synthetic-meshes.ts"
+      ],
+      "description": "The mint slab reads as painted plastic.",
+      "codebaseChange": "Swap portico top to matGlass-derived transmissive material (transmission 0.8, roughness 0.35, slight green tint) inset in a matSteel frame lip 4 cm thick.",
+      "expectedBenefit": 3,
+      "effort": 1,
+      "proposedByModels": [
+        "claude-opus-5-5"
+      ],
+      "firstSeenRound": "round-002",
+      "lastSeenRound": "round-002",
+      "lastUpdated": "2026-12-07T06:56:46.939Z",
+      "seenCount": 1,
+      "status": "open",
+      "rank": 310,
+      "fileGroup": null,
+      "mergedIntoId": null,
+      "implementedInCommit": null,
+      "implementedInRound": null
+    },
+    {
+      "id": "sugg-wavefunctioncollapse-04420c64c7",
+      "shotId": "wave-function-collapse/fg-volume-storefront-closeup",
+      "title": "Angle raking sunlight onto the storefront facade and deepen cavity/contact occlusion",
+      "category": "lighting",
+      "targetFiles": [
+        "example/wave-function-collapse/vanilla/volume-editor.ts",
+        "packages/wave-function-collapse/src/volume/rendering.ts"
+      ],
+      "description": "The storefront faces away from the current sun azimuth (220°), leaving the portico, striped awnings, shutters, and fire escape uniformly flat-lit with minimal shadow sculpting.",
+      "codebaseChange": "In `example/wave-function-collapse/vanilla/volume-editor.ts`, shift `sky.azimuth` to ~`145–165°` (or `205°` with lower elevation `24–28°`) so raking afternoon sunlight grazes the `+Z` storefront facade, casting crisp diagonal shadows from the fire escape, columned portico, scalloped awnings, and window sills; in `packages/wave-function-collapse/src/volume/rendering.ts`, strengthen vertex `aAo` contrast in recesses and add a world-space base contact-AO term near `positionWorld.y ≈ STAGE_Y`.",
+      "expectedBenefit": 8,
+      "effort": 2,
+      "proposedByModels": [
+        "gemini-4-neon"
+      ],
+      "firstSeenRound": "round-002",
+      "lastSeenRound": "round-002",
+      "lastUpdated": "2026-12-07T07:01:18.310Z",
+      "seenCount": 1,
+      "status": "open",
+      "rank": 184,
+      "fileGroup": null,
+      "mergedIntoId": null,
+      "implementedInCommit": null,
+      "implementedInRound": null
+    },
+    {
+      "id": "sugg-wavefunctioncollapse-dff62b2bc2",
+      "shotId": "wave-function-collapse/fg-volume-storefront-closeup",
+      "title": "Add procedural masonry micro-relief, seam-masking triplanar grain, and physical glazing reflections",
+      "category": "shader",
+      "targetFiles": [
+        "packages/wave-function-collapse/src/volume/rendering.ts"
+      ],
+      "description": "Close-up walls look overly smooth with exposed WFC cell seams, while storefront vitrines and upper windows read as dead flat grey instead of reflective architectural glass.",
+      "codebaseChange": "In `packages/wave-function-collapse/src/volume/rendering.ts` (`applyInstanceAttributesToMaterial`), add world-space multi-frequency plaster/stone micro-grain bump perturbation and subtle low-frequency color patina so continuous wall texture bridges across module seams; for `isGlass` materials, drive `roughnessNode` down to `0.05–0.10`, add Schlick Fresnel sky/horizon reflection modulation and subtle warm interior room parallax/gradient backing so vitrines and upper panes read as glossy glass over lived-in interiors.",
+      "expectedBenefit": 8,
+      "effort": 3,
+      "proposedByModels": [
+        "gemini-4-neon"
+      ],
+      "firstSeenRound": "round-002",
+      "lastSeenRound": "round-002",
+      "lastUpdated": "2026-12-07T07:01:18.310Z",
+      "seenCount": 1,
+      "status": "open",
+      "rank": 186,
+      "fileGroup": null,
+      "mergedIntoId": null,
+      "implementedInCommit": null,
+      "implementedInRound": null
+    },
+    {
+      "id": "sugg-wavefunctioncollapse-45298e7a53",
+      "shotId": "wave-function-collapse/fg-volume-storefront-closeup",
+      "title": "Downscale ashlar sidewalk pavers and add storefront signage & sidewalk dressing",
+      "category": "scene-detail",
+      "targetFiles": [
+        "example/shared/shared.ts",
+        "example/wave-function-collapse/vanilla/volume-editor.ts"
+      ],
+      "description": "Oversized smooth pavers, blank navy signboard fascias, and an empty sidewalk make the close-up read like an unfinished architectural maquette.",
+      "codebaseChange": "In `example/shared/shared.ts` (`createPlazaGroundMaterial`), reduce `tileScale` to `0.6`, add high-frequency stone aggregate normal detail (`dHdx`/`dHdz` scaled properly in world meters) and gutter/base-of-wall damp grime streaks; in `example/wave-function-collapse/vanilla/volume-editor.ts`, add street-edge details along the `+Z` storefront curb (cast-iron lamp posts, sidewalk planters/bollards, and subtle procedural fascia typography or illuminated storefront backing accents).",
+      "expectedBenefit": 7,
+      "effort": 2,
+      "proposedByModels": [
+        "gemini-4-neon"
+      ],
+      "firstSeenRound": "round-002",
+      "lastSeenRound": "round-002",
+      "lastUpdated": "2026-12-07T07:01:18.310Z",
+      "seenCount": 1,
+      "status": "open",
+      "rank": 241,
+      "fileGroup": null,
+      "mergedIntoId": null,
+      "implementedInCommit": null,
+      "implementedInRound": null
+    }
+  ]
+}

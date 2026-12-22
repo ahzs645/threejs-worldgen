@@ -16,9 +16,9 @@ export default {
   thumb: 'fauna/thumb.jpg',
   thumbAlt: 'Twelve procedural fish species in rows on deep blue water',
   demos: [
-    { label: 'Fish gallery', href: 'fauna.html' },
-    { label: 'Fish and birds in a world', href: 'fauna.html?world' },
-    { label: 'React Three Fiber demo', href: 'fauna-r3f.html' }
+    { label: 'Fish gallery', href: 'fauna/vanilla/fauna.html' },
+    { label: 'Fish and birds in a world', href: 'fauna/vanilla/fauna.html?world' },
+    { label: 'React Three Fiber demo', href: 'fauna/react/fauna-r3f.html' }
   ],
   stats: [
     ['12', 'fish species'],

@@ -1,0 +1,237 @@
+{
+  "shotId": "particles/fg-bonfire-embers",
+  "pkg": "particles",
+  "scene": "particles/vanilla/particles.html",
+  "url": "particles/vanilla/particles.html",
+  "kind": "foreground",
+  "subject": "Macro view of bonfire stone ring, blackbody glowing charcoal bed, crossed logs, and flame root",
+  "sourceFiles": [
+    "packages/particles/src/system.ts",
+    "packages/particles/src/fluid-surface.ts",
+    "packages/particles/src/mpm-snow.ts",
+    "packages/particles/src/mpm-water.ts",
+    "packages/particles/src/mpm-lava.ts",
+    "example/particles/shared/mpm-scene.ts",
+    "example/particles/shared/mpm-snow-scene.ts",
+    "example/particles/shared/mpm-water-scene.ts",
+    "example/particles/shared/mpm-lava-scene.ts",
+    "example/particles/vanilla/particles.ts"
+  ],
+  "roundId": "round-001",
+  "timestamp": "2026-12-07T05:25:28.750Z",
+  "reviewTimestamp": "2026-12-07T05-25-28-750Z",
+  "photo": "review-2026-12-07T05-25-28-750Z-photo.jpg",
+  "averageScoreOutOf50": 21.2,
+  "reviewsByModel": {
+    "gemini-4-neon": {
+      "model": "gemini-4-neon",
+      "timestamp": "2026-12-07T05:25:28.750Z",
+      "scoreOutOf50": 21.2,
+      "maxScore": 50,
+      "percent": 42.4,
+      "questions": [
+        {
+          "id": "lighting_contrast_shadow",
+          "factor": "Lighting & Shadow Contrast",
+          "maxScore": 5,
+          "score": 2.2,
+          "rationale": "Warm firelight illuminates the inner faces of the stone ring against cool dusk ambient fill, but createFireLight() places the shadow-casting PointLight at y = 0.64-0.72 m with shadow.radius = 2.5 directly adjacent to the upper crossed log tips, carving harsh razor-edged dark shadow spikes across the foreground ground while leaving the stone exteriors evenly ambient-lit with no directional dusk rim or soft flame penumbra."
+        },
+        {
+          "id": "grounding_contact_shadows",
+          "factor": "Grounding & Contact AO",
+          "maxScore": 5,
+          "score": 2.3,
+          "rationale": "The 16 ring stones and lower crib logs are partially sunk into the soil and charcoal bed, and CharcoalChunks cast/receive shadows; however, the camera-facing exterior bases of the boulders lack contact ambient occlusion, crevice shadows, or disturbed ash/dirt skirts, making several stones read as resting lightly on a flat ground plane."
+        },
+        {
+          "id": "material_pbr_response",
+          "factor": "PBR Material Differentiation",
+          "maxScore": 5,
+          "score": 2.4,
+          "rationale": "Stone roughness/bump, matte soot, and glowing blackbody cracks read distinctly across the fire pit, but the uncharred outer log sections appear overly smooth and uniform, ash lacks powdery diffuse softness, and the exposed flat pale-grey WorldTerrain pad behind the clearing behaves like featureless putty."
+        },
+        {
+          "id": "micro_detail_texture_scale",
+          "factor": "Micro-Detail & Texture Scale",
+          "maxScore": 5,
+          "score": 2,
+          "rationale": "Granite speckle and bumpNormal relief on the stones and dirt pebble normal perturbation read decently at macro distance, but the incandescent cracks on CrossedLogs (mx_worley_noise_vec2(pLog * 14)) and EmberBed (pBed.xz * 6.5) look like oversized isotropic Voronoi honeycomb cells rather than anisotropic wood-grain splits, flaky char scales, and heterogeneous cinders."
+        },
+        {
+          "id": "geometry_silhouette_proportions",
+          "factor": "Geometry & Silhouette Fidelity",
+          "maxScore": 5,
+          "score": 2.2,
+          "rationale": "The campfire ring and crossed log crib have believable proportions, yet macro framing exposes low-poly faceted silhouettes on IcosahedronGeometry(1, 2) stones and IcosahedronGeometry(1, 1) coals, and CylinderGeometry(16, 12) logs end in visibly circular cut-disc butts with only mild sine-wave bark ridges."
+        },
+        {
+          "id": "anti_tiling_artifact_freedom",
+          "factor": "Anti-Tiling & Artifact Freedom",
+          "maxScore": 5,
+          "score": 1.8,
+          "rationale": "Procedural world-space noise avoids UV grid tiling, but three artifacts severely hurt the frame: pixelated/stepped depth clipping inside the blown-out flame core at the log apex, an abrupt boundary where ScorchedGround (hill < -0.1) dips beneath WorldTerrain's smooth pale-grey -0.1 m flat pad, and razor-sharp radial PointLight shadow beams across the foreground dirt."
+        },
+        {
+          "id": "atmosphere_sky_depth",
+          "factor": "Atmosphere & Aerial Depth",
+          "maxScore": 5,
+          "score": 2,
+          "rationale": "Dusk twilight sky and distant pine silhouettes establish basic background depth, but the upper-left mountain peak reads as a flat untextured cardboard cutout, clouds look smeared, and the missing flames/smoke/heat haze leave empty sterile air above the crossed logs."
+        },
+        {
+          "id": "color_albedo_tonemapping",
+          "factor": "Natural Albedos & Tonemapping",
+          "maxScore": 5,
+          "score": 2.5,
+          "rationale": "AgX tonemapping keeps the dusk twilight blues and warm orange firelight cohesive without clipping the distant grass to neon, yet the Voronoi log cracks stay overly saturated red-orange against dark shadow zones while the flame center clips to a tiny white-hot dot without a rich multi-stop amber/orange flame gradient."
+        },
+        {
+          "id": "scene_density_composition",
+          "factor": "Scene Detail Density & Transitions",
+          "maxScore": 5,
+          "score": 1.8,
+          "rationale": "Outside the 3.7 m stone ring, the entire clearing out to clearRadius = 28 m is completely bare plane transitioning harshly into pale-grey flat terrain and a distant grass bank, lacking small pebbles, twigs, kindling, stacked logs, or sparse inward grass tufts."
+        },
+        {
+          "id": "photographic_plausibility",
+          "factor": "Overall Photographic Plausibility",
+          "maxScore": 5,
+          "score": 2,
+          "rationale": "Reads immediately as obvious procedural CG: the macro view showcases isotropic Voronoi glow lines on low-poly cylinders and faceted stones, harsh radial shadow stripes, an exposed pale-grey flat pad behind the pit, and virtually absent flame tongues."
+        }
+      ],
+      "specificQuestions": [
+        {
+          "question": "Does the blackbody ember bed and glowing log char read as authentic incandescent charcoal and split burning wood rather than a procedural Voronoi shader?",
+          "score": 1.8,
+          "answer": "No — mx_worley_noise_vec2 on CharredLogs and EmberBed creates uniform isotropic polygonal glowing lines across the logs rather than longitudinal grain fissures, flaky char plates, and fine ash-muffled cinders."
+        },
+        {
+          "question": "Are the flame root and lower blackbody flame tongues convincingly rendered above the charcoal bed and wrapping around the crossed logs?",
+          "score": 1.2,
+          "answer": "No — FLAMES collapses to a tiny clipped white-orange starburst at the upper log apex with pixelated depth edges and faint wispy smear, missing vigorous orange-yellow flame tongues rising from y = 0.18 m around the crib."
+        },
+        {
+          "question": "Do the fire-ring boulders and logs transition naturally into the surrounding forest clearing floor without visible terrain pad seams?",
+          "score": 1.8,
+          "answer": "No — boulders lack outer contact AO against the dirt, and just behind the scorched earth disc ScorchedGround drops below WorldTerrain's BONFIRE_FLAT_PAD (elevation -0.1 m, shaded pale grey below sea level), producing an artificial smooth grey band."
+        }
+      ],
+      "summary": "Macro campfire shot suffers from near-missing flame tongues (collapsed into a clipped white apex starburst with stepped occlusion), obviously procedural isotropic Voronoi crack patterns on low-poly logs/coals, razor-edged radial PointLight shadow spikes, and an abrupt smooth pale-grey WorldTerrain flat pad peeking out just behind the scorched dirt ring.",
+      "defectsObserved": [
+        "Flame tongues (FLAMES) are nearly invisible except for a small clipped white-orange hotspot at the crossed-log apex with pixelated depth-intersection edges, due to aggressive T^4 cooling (cooling: 1.2) and PassNode FloatType/reversedDepthBuffer vs viewportDepthTexture UnsignedIntType mismatch.",
+        "CrossedLogs and EmberBed rely on isotropic mx_worley_noise_vec2 cellular cracks that visually read as glowing honeycomb lines instead of wood-grain-aligned fissures and flaky charcoal.",
+        "IcosahedronGeometry(1, 2) stones and CylinderGeometry(16, 12) log ends expose faceted polygon silhouettes and flat circular cylinder butts in macro close-up, with minimal exterior contact AO.",
+        "createFireLight() sits at y = 0.64-0.72 m inside the upper crossed log tips with shadow.radius = 2.5, casting sharp radial shadow bars across the foreground.",
+        "Behind the dark brown clearing, ScorchedGround dips below BONFIRE_FLAT_PAD (elevation: -0.1 m, below seaLevel = 0), exposing WorldTerrain's pale-grey sand/seabed shader as an unnatural smooth band."
+      ]
+    }
+  },
+  "suggestions": [
+    {
+      "id": "sugg-particles-9f272c9032",
+      "shotId": "particles/fg-bonfire-embers",
+      "title": "Fix PassNode depth mismatch and soften flame T^4 cooling for lush blackbody flame tongues",
+      "category": "shader",
+      "targetFiles": [
+        "example/particles/shared/particles.panel.ts",
+        "example/particles/vanilla/particles.ts",
+        "example/shared/demo-world-config.ts",
+        "packages/particles/src/system.ts"
+      ],
+      "description": "Flames only appear as a tiny clipped white starburst at the log apex instead of tall billowing blackbody tongues wrapping from the ember bed up through the crossed logs.",
+      "codebaseChange": "In example/shared/demo-world-config.ts (resolveDepthBufferMode) and example/particles/vanilla/particles.ts, select logarithmicDepthBuffer: true (or pass depthBuffer: 'logarithmic') whenever bloom RenderPipeline runs alongside ParticleSystem, and update sceneViewZ() in packages/particles/src/system.ts to guard unpopulated/reversed depth and match FloatType depth when needed. In system.ts (flame branch) and particles.panel.ts (FLAMES), lower cooling from 1.2 to ~0.45, apply soft HDR highlight compression bb / (1 + 0.35 * bb) instead of raw unrolled pow(T/1400, 4) clipping, and keep T warmer along q.y so rich orange-amber flames visibly lick upward from y = 0.18 m.",
+      "expectedBenefit": 9,
+      "effort": 3,
+      "proposedByModels": [
+        "gemini-4-neon"
+      ],
+      "firstSeenRound": "round-001",
+      "lastSeenRound": "round-001",
+      "lastUpdated": "2026-12-07T07:20:46.937Z",
+      "seenCount": 1,
+      "status": "done",
+      "rank": 83,
+      "fileGroup": null,
+      "implementedInCommit": null,
+      "mergedIntoId": null,
+      "implementedInRound": "round-002"
+    },
+    {
+      "id": "sugg-particles-cfbb508405",
+      "shotId": "particles/fg-bonfire-embers",
+      "title": "Replace isotropic Voronoi log cracks with grain-aligned wood fissures, ash crust, and denser coals",
+      "category": "material",
+      "targetFiles": [
+        "example/particles/shared/particles.panel.ts"
+      ],
+      "description": "Glowing cracks on CrossedLogs and EmberBed look like uniform procedural Voronoi polygons rather than charred wood splitting along the grain and embers buried in powdery ash.",
+      "codebaseChange": "In createBonfireScene (example/particles/shared/particles.panel.ts), evaluate logMat cracks in stretched log-local coordinates (passing a local position attribute or UV so Worley ridges stretch 5-8x along the cylinder Y axis into longitudinal wood fissures), add multi-scale blistered char bump, increase white-grey ash accumulation on upward-facing charred surfaces (normalWorld.y), boost CharcoalChunks count from 96 to ~260 with irregular grain-split shapes, and soften EmberBed crack contrast with fine cinder-dust modulation.",
+      "expectedBenefit": 8,
+      "effort": 3,
+      "proposedByModels": [
+        "gemini-4-neon"
+      ],
+      "firstSeenRound": "round-001",
+      "lastSeenRound": "round-001",
+      "lastUpdated": "2026-12-07T05:25:28.750Z",
+      "seenCount": 1,
+      "status": "open",
+      "rank": 153,
+      "fileGroup": null,
+      "implementedInCommit": null,
+      "mergedIntoId": null
+    },
+    {
+      "id": "sugg-particles-586fe3d3b4",
+      "shotId": "particles/fg-bonfire-embers",
+      "title": "Soften PointLight shadow spokes, subdivide boulders/log ends, and add stone contact AO",
+      "category": "lighting",
+      "targetFiles": [
+        "example/particles/shared/particles.panel.ts"
+      ],
+      "description": "Hard-edged shadow bars radiate across the dirt from the low PointLight, while boulders show faceted edges and sit on the ground without outer contact AO.",
+      "codebaseChange": "In createFireLight/updateFireLight (example/particles/shared/particles.panel.ts), raise the shadow-casting firelight above the log apex (y = 0.95-1.15 m) with shadow.radius = 6 and add a non-shadow warm ember fill light at y = 0.32 m so shadows have realistic flame-volume penumbras. Upgrade createRockGeometry to IcosahedronGeometry(1, 3) with multi-octave strata displacement, add ground-proximity AO darkening in stoneMat, and replace flat log cylinder ends in createLogGeometry with jagged split/broken profiles.",
+      "expectedBenefit": 8,
+      "effort": 3,
+      "proposedByModels": [
+        "gemini-4-neon"
+      ],
+      "firstSeenRound": "round-001",
+      "lastSeenRound": "round-001",
+      "lastUpdated": "2026-12-07T05:25:28.750Z",
+      "seenCount": 1,
+      "status": "open",
+      "rank": 154,
+      "fileGroup": null,
+      "implementedInCommit": null,
+      "mergedIntoId": null
+    },
+    {
+      "id": "sugg-particles-133a4e8419",
+      "shotId": "particles/fg-bonfire-embers",
+      "title": "Fix -0.1 m flat-pad exposure and scatter transitional pebbles, twigs, and kindling",
+      "category": "scene-detail",
+      "targetFiles": [
+        "example/particles/shared/particles.panel.ts"
+      ],
+      "description": "A smooth pale-grey terrain pad pops through behind the dark brown earth ring, and the surrounding clearing is empty.",
+      "codebaseChange": "Raise BONFIRE_FLAT_PAD.elevation from -0.1 to +0.25 (above seaLevel = 0 so terrain-material.ts keeps forest-floor tones instead of seabed/sand shading), match ScorchedGround heights cleanly above world.height(x, z) inside the clearing without negative hill dips, and add instanced peripheral pebbles, fallen twigs, and sparse dry grass tufts around r = 2.0-8.0 m.",
+      "expectedBenefit": 7,
+      "effort": 2,
+      "proposedByModels": [
+        "gemini-4-neon"
+      ],
+      "firstSeenRound": "round-001",
+      "lastSeenRound": "round-001",
+      "lastUpdated": "2026-12-07T05:25:28.750Z",
+      "seenCount": 1,
+      "status": "open",
+      "rank": 227,
+      "fileGroup": null,
+      "implementedInCommit": null,
+      "mergedIntoId": null
+    }
+  ]
+}

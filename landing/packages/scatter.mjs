@@ -19,7 +19,7 @@ export default {
   },
   thumb: 'scatter/thumb.jpg',
   thumbAlt: 'A mixed forest of conifers and broadleaf trees running to a hazy ridge',
-  demos: [{ label: 'three.js demo', href: 'scatter.html' }],
+  demos: [{ label: 'three.js demo', href: 'scatter/vanilla/scatter.html' }],
   stats: [
     ['~25k', 'instances in the demo'],
     ['82', 'draw calls for all of them'],

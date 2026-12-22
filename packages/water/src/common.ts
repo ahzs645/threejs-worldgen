@@ -74,17 +74,8 @@ export async function prepareRenderer(renderer: WaterRenderer | undefined, what:
   if (renderer?.hasInitialized?.() === false) await renderer.init?.()
 }
 
-/** Calls `update` whenever `scene` renders; returns the undo function. */
-export function hookScene(scene: Object3D, update: () => void): () => void {
-  const previous = scene.onBeforeRender
-  scene.onBeforeRender = (...args) => {
-    previous.apply(scene, args)
-    update()
-  }
-  return () => {
-    scene.onBeforeRender = previous
-  }
-}
+/** Calls `update` whenever `scene` renders; returns the undo function. Safe to undo in any order (common #71). */
+export { subscribeScene as hookScene } from 'threejs-heightfield'
 
 /** Seconds since the previous call, clamped so a background tab doesn't jump the waves. */
 export class Clock {

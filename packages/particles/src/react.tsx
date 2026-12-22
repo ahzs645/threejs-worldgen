@@ -5,16 +5,7 @@
  *
  * @module threejs-particles/react
  */
-import {
-  createContext,
-  useContext,
-  useEffect,
-  useImperativeHandle,
-  useMemo,
-  useRef,
-  type ReactNode,
-  type Ref
-} from 'react'
+import { createContext, useContext, useEffect, useRef, type ReactNode, type Ref } from 'react'
 import { useFrame, useThree } from '@react-three/fiber'
 import type { Renderer, Texture } from 'three/webgpu'
 import { useInstance } from 'threejs-heightfield/react'
@@ -56,15 +47,19 @@ export interface ParticleGridProps extends DeepPartial<GridOptions> {
  * self-shadowing). Splats are up to you (see `ParticleGrid.splat`: run them in a `useFrame` of a child
  * after the `<Particles>`); the grid resolves once per frame after its children update.
  */
-export function ParticleGrid({ ref, children, ...options }: ParticleGridProps): React.JSX.Element {
+export function ParticleGrid({ ref, children, ...options }: ParticleGridProps): React.JSX.Element | null {
   const { gl } = useThree()
-  const grid = useMemo(() => new ParticleGridImpl(options), [JSON.stringify(options.resolution)])
-  useEffect(() => () => grid.dispose(), [grid])
-  useEffect(() => void grid.set(options))
+  const latest = useRef(options)
+  latest.current = options
+  const grid = useInstance(() => new ParticleGridImpl(latest.current), {
+    dispose: (g) => g.dispose(),
+    reset: (g) => g.set(latest.current),
+    deps: [JSON.stringify(options.resolution)],
+    ref
+  })
   // Priority 0 (a positive one would take over rendering): children subscribe first, so it runs after them.
-  useFrame((_, dt) => grid.resolve(gl as unknown as Renderer, dt))
-  useImperativeHandle(ref, () => grid, [grid])
-  return <GridContext.Provider value={grid}>{children}</GridContext.Provider>
+  useFrame((_, dt) => grid?.resolve(gl as unknown as Renderer, dt))
+  return grid ? <GridContext.Provider value={grid}>{children}</GridContext.Provider> : null
 }
 
 /** Props of `<Particles>`: every {@link ParticleInput} setting plus the ones below. */

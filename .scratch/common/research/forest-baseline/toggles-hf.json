@@ -1,0 +1,4 @@
+[
+ {"id":"toggle-hf","page":"heightfield/vanilla/heightfield.html","query":"impostors","views":[{"name":"ground","settleMs":4000,"measureMs":3000}],
+  "toggleCost":{"cycles":1,"states":["t0","t1","t2","t1@700","t2@1500"],"pairs":8,"frames":24,"settleMs":2000}}
+]

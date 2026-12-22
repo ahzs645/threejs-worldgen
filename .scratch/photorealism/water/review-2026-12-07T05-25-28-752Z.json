@@ -1,0 +1,234 @@
+{
+  "shotId": "water/env-plane-lakes",
+  "pkg": "water",
+  "scene": "water/vanilla/water.html",
+  "url": "water/vanilla/water.html?surface=plane",
+  "kind": "environment",
+  "subject": "Flat terrain coastal watershed with drainage-basin carved rivers and highland lakes",
+  "sourceFiles": [
+    "packages/water/src/ocean.ts",
+    "packages/water/src/rivers.ts",
+    "packages/water/src/lakes.ts",
+    "packages/water/src/prepass.ts",
+    "example/water/vanilla/water.ts"
+  ],
+  "roundId": "round-001",
+  "timestamp": "2026-12-07T05:25:28.750Z",
+  "reviewTimestamp": "2026-12-07T05-25-28-752Z",
+  "photo": "review-2026-12-07T05-25-28-752Z-photo.jpg",
+  "averageScoreOutOf50": 15,
+  "reviewsByModel": {
+    "gemini-4-neon": {
+      "model": "gemini-4-neon",
+      "timestamp": "2026-12-07T05:25:28.750Z",
+      "scoreOutOf50": 15,
+      "maxScore": 50,
+      "percent": 30,
+      "questions": [
+        {
+          "id": "lighting_contrast_shadow",
+          "factor": "Lighting & Shadow Contrast",
+          "maxScore": 5,
+          "score": 1.5,
+          "rationale": "Broad daylight key illumination is present on the background hills and specular highlights appear on the water, but there are zero cast shadows anywhere in the frame (not from the sailboat, terrain ridges, riverbanks, or floating chunk overhangs) and the flat olive-brown terrain exhibits minimal direct-to-ambient contrast."
+        },
+        {
+          "id": "grounding_contact_shadows",
+          "factor": "Grounding & Contact AO",
+          "maxScore": 5,
+          "score": 0.5,
+          "rationale": "Severely broken grounding: two foreground green square terrain chunks float above sunken rectangular cyan water pools with dark stippled skirts hanging down into the basins, while the sailboat in the central inlet has no waterline contact shadow, ambient occlusion, or hull wake."
+        },
+        {
+          "id": "material_pbr_response",
+          "factor": "PBR Material Differentiation",
+          "maxScore": 5,
+          "score": 2,
+          "rationale": "Water shows glossy sky/cloud reflection patches and sea-level banks receive pale sand coloration, yet the water surface reads like painted cyan-and-white graphics without believable depth-driven absorption rolloff, and highland lake/river banks stay completely dry matte mud with zero wet-soil roughness darkening."
+        },
+        {
+          "id": "micro_detail_texture_scale",
+          "factor": "Micro-Detail & Texture Scale",
+          "maxScore": 5,
+          "score": 1.5,
+          "rationale": "The vast olive-brown plain appears smooth and virtually untextured at near-to-mid camera range, distant mountains show soft synthetic strata banding, and river flow ripples read as coarse patchy blotches rather than crisp metric capillary detail."
+        },
+        {
+          "id": "geometry_silhouette_proportions",
+          "factor": "Geometry & Silhouette Fidelity",
+          "maxScore": 5,
+          "score": 1.5,
+          "rationale": "Right-hand river and lake shorelines expose jagged sawtooth triangular polygons and 6 m grid stair-steps, distant hills are smooth low-poly mounds, and the sailboat uses crude BoxGeometry hull and cabin blocks."
+        },
+        {
+          "id": "anti_tiling_artifact_freedom",
+          "factor": "Anti-Tiling & Artifact Freedom",
+          "maxScore": 5,
+          "score": 0.5,
+          "rationale": "Major visual artifacts dominate the shot: un-rebuilt stale green terrain chunks hover like detached square roofs over carved lake basins, sharp 1-pixel dark contour lines outline wave/reflection patches across the left foreground river, and straight grid-aligned seams cut between buildRiverGeometry and buildLakeGeometry."
+        },
+        {
+          "id": "atmosphere_sky_depth",
+          "factor": "Atmosphere & Aerial Depth",
+          "maxScore": 5,
+          "score": 3,
+          "rationale": "Soft high clouds and blue-grey atmospheric haze over the left and far-right mountain silhouettes establish credible horizon depth, partially rescuing spatial scale despite the broken foreground."
+        },
+        {
+          "id": "color_albedo_tonemapping",
+          "factor": "Natural Albedos & Tonemapping",
+          "maxScore": 5,
+          "score": 2,
+          "rationale": "Colors avoid neon clipping under AgX tonemapping, but the monotonous dark olive-brown mud albedo dominates the land while the chalky white-and-cyan river reflections contrast unnaturally against unshaded banks."
+        },
+        {
+          "id": "scene_density_composition",
+          "factor": "Scene Detail Density & Transitions",
+          "maxScore": 5,
+          "score": 1.5,
+          "rationale": "Besides one tiny sailboat and the carved waterway, the plain is sterile and bare: zero shoreline pebbles, reeds, riparian grass, boulders, or upland beach transitions around the highland lakes."
+        },
+        {
+          "id": "photographic_plausibility",
+          "factor": "Overall Photographic Plausibility",
+          "maxScore": 5,
+          "score": 1,
+          "rationale": "Reads unmistakably as a broken WebGL debug build due to hovering green terrain chunk lids over rectangular water holes, jagged sawtooth shoreline triangles, and 1-pixel black contour artifacts on the river."
+        }
+      ],
+      "specificQuestions": [
+        {
+          "question": "Why are square green terrain patches floating above rectangular water pools in the foreground?",
+          "score": 0,
+          "answer": "In example/water/vanilla/water.ts, runHydrology() runs inside setTimeout(..., 30) and mutates world.set({ rivers: { enabled: false } }) plus world.addModifier(...riverModifiers(hydrology, frame)), while WorldTerrain (packages/biomes/src/terrain.ts) keeps drawing stale pre-hydrology green grass chunks with downward skirts (skirt: 0.05) until background workers finish rebuilding—occurring after capture.mjs's 450 ms sleep."
+        },
+        {
+          "question": "How clean and artifact-free are the river-to-lake and river-to-ocean junctions?",
+          "score": 0.5,
+          "answer": "Poor: the lower river mouth drops to -0.029 m and overlaps Ocean Gerstner waves (amplitude 0.16 m at seaLevel = 0) and lingering Rivers tiles with depthWrite: true, producing jagged wave-crest depth intersections and dark 1-px contour outlines; meanwhile buildRiverGeometry's runs(p, inLake) clips abruptly against buildLakeGeometry's 6 m grid quads right beside the sailboat."
+        },
+        {
+          "question": "Do the highland lake and riverbanks exhibit plausible shoreline material transitions and organic contour shapes?",
+          "score": 1,
+          "answer": "No: buildLakeGeometry and lakeModifiers operate on coarse 6 m discrete cells producing stepped rectangular bays and sawtooth triangle banks, and terrain-material.ts only blends sand near seaLevel (aboveSea.abs()), leaving upper lakes (+2.45 to +6.30 m) bordered by dry unshaded mud."
+        }
+      ],
+      "summary": "Severely compromised by terrain-rebuild race artifacts, water-mesh intersections, and coarse grid shoreline geometry. Four un-rebuilt stale green grass chunks remain visible—two hovering like square lids with skirts directly over carved rectangular lake pools—while the lower river channel suffers from 1-pixel dark contour lines where Ocean waves and SSR depth-cutoff edges interfere with the river ribbon. Sawtooth lake triangles, zero cast shadows, and bare untextured mud further reduce realism (15.0/50).",
+      "defectsObserved": [
+        "Stale un-rebuilt green grass terrain chunks with vertical skirts hovering above newly depressed rectangular cyan lake pools (foreground right and mid-left).",
+        "Sharp 1-pixel dark contour lines and wave-intersection artifacts across the left/foreground river channel where Ocean (amplitude 0.16 m at seaLevel) overlaps Lakes.riverMesh (min surface -0.029 m) and SSR validHit cuts off sharply against terrain banks.",
+        "Jagged sawtooth triangular shorelines and blocky 6 m cell steps on the right-hand lake/river branches from buildLakeGeometry and axis-aligned lakeModifiers runs.",
+        "Abrupt straight-edge seam cutting across the water surface right next to the sailboat where buildRiverGeometry's inLake clip meets buildLakeGeometry.",
+        "Uniform featureless olive-brown mud plain with no grass, boulders, riparian detail, upland sand/wet-bank transitions, or cast shadows."
+      ]
+    }
+  },
+  "suggestions": [
+    {
+      "id": "sugg-water-957d50e7cd",
+      "shotId": "water/env-plane-lakes",
+      "title": "Await terrain chunk rebuilds after hydrology carving and retire overlapping noise Rivers",
+      "category": "other",
+      "targetFiles": [
+        "example/water/vanilla/water.ts",
+        "packages/biomes/src/terrain.ts",
+        "scripts/photorealism/catalog.mjs"
+      ],
+      "description": "Two foreground green chunks float above rectangular water basins because WorldTerrain continues rendering stale pre-hydrology meshes while worker rebuilds are still queued when capture.mjs takes the screenshot, and the initial noise Rivers instance remains in the scene after runHydrology() disables world.rivers.",
+      "codebaseChange": "Add a `waitReady()` / synchronous flush helper on `WorldTerrain` in `packages/biomes/src/terrain.ts` resolving once `stats.queued === 0 && stats.building === 0`; refactor `runHydrology()` in `example/water/vanilla/water.ts` to remove the `setTimeout(..., 30)` wrapper, call `rivers.dispose()` (or hide `rivers.object.visible = false`) when bounded hydrology takes over, await `terrain.waitReady()`, and update `catalog.mjs` `water/env-plane-lakes` `evalJs` to `return window.runHydrology?.()` so `capture.mjs` waits for all carved chunks before capturing.",
+      "expectedBenefit": 9,
+      "effort": 2,
+      "proposedByModels": [
+        "gemini-4-neon"
+      ],
+      "firstSeenRound": "round-001",
+      "lastSeenRound": "round-001",
+      "lastUpdated": "2026-12-07T05:25:28.750Z",
+      "seenCount": 1,
+      "status": "open",
+      "rank": 26,
+      "fileGroup": null,
+      "implementedInCommit": null,
+      "mergedIntoId": null
+    },
+    {
+      "id": "sugg-water-997f728644",
+      "shotId": "water/env-plane-lakes",
+      "title": "Eliminate Ocean–River depth interference and soften SSR bank-hit cutoffs",
+      "category": "shader",
+      "targetFiles": [
+        "example/water/vanilla/water.ts",
+        "packages/water/src/lakes.ts",
+        "packages/water/src/material.ts"
+      ],
+      "description": "Where the carved river approaches sea level (-0.029 m), Ocean's waving Gerstner mesh intersects Lakes.riverMesh with depthWrite: true, and createWaterMaterial's hard validHit boolean gate causes 1-pixel dark contours where SSR rays graze dark mud banks.",
+      "codebaseChange": "In `packages/water/src/lakes.ts` (`buildRiverGeometry` / `runs`), stop or gently ramp river ribbon endpoints once `river.surface[i]` reaches `seaLevel + 0.05` (or suppress Ocean wave displacement inside river mouths via a coast/river mask uniform) so two transparent `depthWrite: true` water meshes never cross at sea level; in `packages/water/src/material.ts` (`createWaterMaterial`), replace the hard `validHit` step on `zDiff` with a smooth ramp `smoothstep(-0.4, 0.0, zDiff).mul(smoothstep(maxThick, maxThick.mul(0.5), zDiff))` and widen the `above` fade `[0.04, 0.35]` to eliminate 1-px black SSR transition contours.",
+      "expectedBenefit": 9,
+      "effort": 4,
+      "proposedByModels": [
+        "gemini-4-neon"
+      ],
+      "firstSeenRound": "round-001",
+      "lastSeenRound": "round-001",
+      "lastUpdated": "2026-12-07T05:25:28.750Z",
+      "seenCount": 1,
+      "status": "open",
+      "rank": 43,
+      "fileGroup": null,
+      "implementedInCommit": null,
+      "mergedIntoId": null
+    },
+    {
+      "id": "sugg-water-eadb468065",
+      "shotId": "water/env-plane-lakes",
+      "title": "Smooth lake shoreline contours and feather river-to-lake junctions",
+      "category": "geometry",
+      "targetFiles": [
+        "packages/water/src/hydrology.ts",
+        "packages/water/src/lakes.ts"
+      ],
+      "description": "Lake boundaries render as blocky 6 m cell grids with sawtooth triangles and rectangular carved basins, and rivers terminate along an abrupt straight cell line where inLake switches true.",
+      "codebaseChange": "In `packages/water/src/lakes.ts` (`buildLakeGeometry`), extract a smooth shoreline contour via Chaikin boundary relaxation or signed-distance contour interpolation against `(heights - lake.level)` instead of raw binary `mask` quads, and extend `buildRiverGeometry` 1–2 segments into the lake body with tapered edge alpha instead of hard `runs(p, inLake)` clipping; in `packages/water/src/hydrology.ts` (`lakeModifiers`), replace axis-aligned horizontal/vertical run paths with distance-smoothed perimeter falloff so carved basins avoid rectangular pits.",
+      "expectedBenefit": 8,
+      "effort": 4,
+      "proposedByModels": [
+        "gemini-4-neon"
+      ],
+      "firstSeenRound": "round-001",
+      "lastSeenRound": "round-001",
+      "lastUpdated": "2026-12-07T05:25:28.750Z",
+      "seenCount": 1,
+      "status": "open",
+      "rank": 76,
+      "fileGroup": null,
+      "implementedInCommit": null,
+      "mergedIntoId": null
+    },
+    {
+      "id": "sugg-water-12faf14a57",
+      "shotId": "water/env-plane-lakes",
+      "title": "Add wet-bank darkening, upland shore pebbles/sand, and cast shadows",
+      "category": "material",
+      "targetFiles": [
+        "example/water/vanilla/water.ts",
+        "packages/biomes/src/terrain-material.ts"
+      ],
+      "description": "Upland lake and river banks show flat dry mud right up to the waterline (sand only appears near seaLevel = 0), terrain lacks surface relief, and the boxy sailboat casts no shadows.",
+      "codebaseChange": "In `packages/biomes/src/terrain-material.ts`, use `wet` (`climate.z`) and low-roughness capillary noise to darken shoreline moisture (`roughnessNode` down to ~0.25) and blend warm silt/pebble gravel along carved banks above sea level; in `example/water/vanilla/water.ts`, enable `renderer.shadowMap.enabled = true` and `sun.castShadow = true` for `boat` and terrain chunks, and replace `boat`'s `BoxGeometry` hull/cabin with a tapered boat hull `BufferGeometry`.",
+      "expectedBenefit": 7,
+      "effort": 3,
+      "proposedByModels": [
+        "gemini-4-neon"
+      ],
+      "firstSeenRound": "round-001",
+      "lastSeenRound": "round-001",
+      "lastUpdated": "2026-12-07T05:25:28.750Z",
+      "seenCount": 1,
+      "status": "open",
+      "rank": 52,
+      "fileGroup": null,
+      "implementedInCommit": null,
+      "mergedIntoId": "sugg-worldgen-0f2fb3d2fd"
+    }
+  ]
+}

@@ -1,0 +1,437 @@
+{
+  "shotId": "sky/env-ground-day",
+  "pkg": "sky",
+  "scene": "sky/vanilla/sky.html",
+  "url": "sky/vanilla/sky.html",
+  "kind": "environment",
+  "subject": "Daytime physical Rayleigh/Mie atmosphere with volumetric clouds over coastal ocean and hills",
+  "sourceFiles": [
+    "packages/sky/src/sky.ts",
+    "packages/sky/src/atmosphere.ts",
+    "packages/sky/src/clouds.ts",
+    "example/sky/vanilla/sky.ts"
+  ],
+  "roundId": "round-002",
+  "timestamp": "2026-12-07T06:56:46.939Z",
+  "reviewTimestamp": "2026-12-07T06-45-48-516Z",
+  "photo": "review-2026-12-07T06-45-48-516Z-photo.jpg",
+  "averageScoreOutOf50": 20.5,
+  "averageSpecificOutOf10": 2.5,
+  "averageTotalOutOf60": 23,
+  "reviewsByModel": {
+    "claude-opus-5-5": {
+      "model": "claude-opus-5-5",
+      "timestamp": "2026-12-07T06:56:46.939Z",
+      "scoreOutOf50": 21.5,
+      "specificScoreOutOf10": 3,
+      "totalScoreOutOf60": 24.5,
+      "maxScore": 50,
+      "maxSpecificScore": 10,
+      "maxTotalScore": 60,
+      "percent": 43,
+      "totalPercent": 40.8,
+      "questions": [
+        {
+          "id": "lighting_contrast_shadow",
+          "factor": "Lighting & Shadow Contrast",
+          "maxScore": 5,
+          "score": 2.5,
+          "rationale": "Sun direction visible via tree shadows, but a large dark soft shadow band cuts across the mid-slope and sand that doesn't match any visible occluder."
+        },
+        {
+          "id": "grounding_contact_shadows",
+          "factor": "Grounding & Contact AO",
+          "maxScore": 5,
+          "score": 2.5,
+          "rationale": "Trees have contact shadows; shoreline water meets sand via a scalloped sawtooth edge which breaks contact."
+        },
+        {
+          "id": "material_pbr_response",
+          "factor": "PBR Material Differentiation",
+          "maxScore": 5,
+          "score": 2,
+          "rationale": "Grass matte, sand matte; water has some foam/caustic texture but reads as tiled image. No specular sky reflection on water."
+        },
+        {
+          "id": "micro_detail_texture_scale",
+          "factor": "Micro-Detail & Texture Scale",
+          "maxScore": 5,
+          "score": 2,
+          "rationale": "Grass has fine noise, sand has grain streaks, but tree foliage is blobby and the scale of shoreline teeth (~1 m) is unnatural."
+        },
+        {
+          "id": "geometry_silhouette_proportions",
+          "factor": "Geometry & Silhouette Fidelity",
+          "maxScore": 5,
+          "score": 2.5,
+          "rationale": "Trees are acceptable meshes; distant rocky peaks poke unnaturally above the treed hill crest."
+        },
+        {
+          "id": "anti_tiling_artifact_freedom",
+          "factor": "Anti-Tiling & Artifact Freedom",
+          "maxScore": 5,
+          "score": 1.5,
+          "rationale": "Regular sawtooth/scallop pattern along water edge; hard straight diagonal seam in sand (right, ~x=860,y=545) and grass/sand step; debug altitude labels rendered over scene."
+        },
+        {
+          "id": "atmosphere_sky_depth",
+          "factor": "Atmosphere & Aerial Depth",
+          "maxScore": 5,
+          "score": 2.5,
+          "rationale": "Pleasant blue sky with one cumulus at left, but little aerial perspective across the hill; far peaks not hazed."
+        },
+        {
+          "id": "color_albedo_tonemapping",
+          "factor": "Natural Albedos & Tonemapping",
+          "maxScore": 5,
+          "score": 2,
+          "rationale": "Grass is a saturated lime/neon green; pinkish-lilac patches on the hill top look unnatural."
+        },
+        {
+          "id": "scene_density_composition",
+          "factor": "Scene Detail Density & Transitions",
+          "maxScore": 5,
+          "score": 2.5,
+          "rationale": "Trees populate the hill decently, but no understorey, rocks or beach debris; shore transition crude."
+        },
+        {
+          "id": "photographic_plausibility",
+          "factor": "Overall Photographic Plausibility",
+          "maxScore": 5,
+          "score": 1.5,
+          "rationale": "Overlay labels (Apogee/Ionosphere/Kármán/Troposphere) and sawtooth shore make it unmistakably a debug CG scene."
+        }
+      ],
+      "specificQuestions": [
+        {
+          "question": "Does the water-sand interface read as natural swash?",
+          "maxScore": 5,
+          "score": 1,
+          "answer": "No: a periodic sawtooth of dark triangular notches, clearly a mesh/LOD or depth-mask aliasing artifact."
+        },
+        {
+          "question": "Are the altitude shell labels hidden in the ground review shot?",
+          "maxScore": 5,
+          "score": 0.5,
+          "answer": "No, four HUD labels float mid-frame, destroying photographic read."
+        },
+        {
+          "question": "Is the sky atmosphere (Rayleigh/Mie) convincing at ground level?",
+          "maxScore": 5,
+          "score": 3,
+          "answer": "Gradient and hue are plausible for mid-morning; Mie halo/horizon whitening mild; clouds sparse but OK."
+        }
+      ],
+      "summary": "Daytime sky gradient is fine, but debug altitude labels, a sawtooth shoreline, a hard sand seam and neon grass make the ground view read as a debug CG scene.",
+      "defectsObserved": [
+        "HUD altitude labels rendered in screenshot",
+        "Sawtooth/scalloped water edge along shoreline",
+        "Hard straight diagonal seam in sand at right",
+        "Over-saturated lime grass, lilac patches on hilltop",
+        "Large unexplained dark shadow band across slope",
+        "Distant peaks protrude unnaturally behind hill"
+      ]
+    },
+    "gemini-4-neon": {
+      "model": "gemini-4-neon",
+      "timestamp": "2026-12-07T07:01:18.310Z",
+      "scoreOutOf50": 19.5,
+      "specificScoreOutOf10": 2,
+      "totalScoreOutOf60": 21.5,
+      "maxScore": 50,
+      "maxSpecificScore": 10,
+      "maxTotalScore": 60,
+      "percent": 39,
+      "totalPercent": 35.8,
+      "questions": [
+        {
+          "id": "lighting_contrast_shadow",
+          "factor": "Lighting & Shadow Contrast",
+          "maxScore": 5,
+          "score": 2.5,
+          "rationale": "Sunlight casts crisp tree shadows across the green hillside with coherent directionality, though the terrain surface lacks micro-shadow relief and dramatic cloud-shadow dappling."
+        },
+        {
+          "id": "grounding_contact_shadows",
+          "factor": "Grounding & Contact AO",
+          "maxScore": 5,
+          "score": 2.5,
+          "rationale": "Trees are rooted solidly into the slope with shadow contact, yet tree bases lack undergrowth skirts and the sand-to-water shoreline breaks down into jagged geometric sawtooth intersections."
+        },
+        {
+          "id": "material_pbr_response",
+          "factor": "PBR Material Differentiation",
+          "maxScore": 5,
+          "score": 2,
+          "rationale": "Shallow water displays decent turquoise translucency, but the beach sand has bizarre smeared directional streaks and the broad green hillside looks like uniform smooth matte paint."
+        },
+        {
+          "id": "micro_detail_texture_scale",
+          "factor": "Micro-Detail & Texture Scale",
+          "maxScore": 5,
+          "score": 2,
+          "rationale": "Tree foliage clusters and the distant rocky crest show passable detail, but the foreground sand texture appears stretched/fibrous and the hillside lacks 3D grass blades, soil patches, or rock scatter."
+        },
+        {
+          "id": "geometry_silhouette_proportions",
+          "factor": "Geometry & Silhouette Fidelity",
+          "maxScore": 5,
+          "score": 2,
+          "rationale": "Tree silhouettes and the far mountain peak read reasonably well, but the repeating sawtooth triangular notches cutting along the entire bottom shoreline are an egregious geometric flaw."
+        },
+        {
+          "id": "anti_tiling_artifact_freedom",
+          "factor": "Anti-Tiling & Artifact Freedom",
+          "maxScore": 5,
+          "score": 1,
+          "rationale": "Severely marred by three obvious artifacts: floating debug altitude labels (`Apogee`, `Ionosphere`, `Kármán line`, `Troposphere`) dead-center in the frame, severe sawtooth shoreline triangles along the entire bottom edge, and a razor-sharp diagonal chunk/LOD seam cutting across the right beach."
+        },
+        {
+          "id": "atmosphere_sky_depth",
+          "factor": "Atmosphere & Aerial Depth",
+          "maxScore": 5,
+          "score": 2,
+          "rationale": "The small strip of blue sky at the top has a natural color, but downward camera framing leaves only ~20% sky with almost no visible Rayleigh/Mie horizon glow or volumetric cloud architecture, and debug text destroys atmospheric immersion."
+        },
+        {
+          "id": "color_albedo_tonemapping",
+          "factor": "Natural Albedos & Tonemapping",
+          "maxScore": 5,
+          "score": 2.5,
+          "rationale": "Sky blue and distant peak tones are natural, but the hillside green is somewhat uniform/blotchy and the bright teal shallow water contrasts harshly against drab streaky sand."
+        },
+        {
+          "id": "scene_density_composition",
+          "factor": "Scene Detail Density & Transitions",
+          "maxScore": 5,
+          "score": 1.5,
+          "rationale": "Framing fails the shot's purpose (80% bare hillside, 20% empty sky), lacks foreground grass/rocks/coastal surf foam, and places four floating debug labels across the visual center."
+        },
+        {
+          "id": "photographic_plausibility",
+          "factor": "Overall Photographic Plausibility",
+          "maxScore": 5,
+          "score": 1.5,
+          "rationale": "Floating debug labels, sawtooth shoreline triangles, and the diagonal beach seam immediately expose this as a debug WebGL viewport rather than a photograph."
+        }
+      ],
+      "specificQuestions": [
+        {
+          "question": "Are debug overlays cleanly disabled so the daytime atmosphere and volumetric clouds are presented unobstructed?",
+          "maxScore": 5,
+          "score": 0.5,
+          "answer": "No—`shells: { enabled: true }` renders four bright colored altitude labels (`Troposphere 4.5 km`, `Kármán line 12 km`, `Ionosphere 300 km`, `Apogee 405 383 km`) right over the middle of the hillside and sky."
+        },
+        {
+          "question": "Does the ground camera framing showcase physical Rayleigh/Mie horizon scattering and multi-layer volumetric clouds?",
+          "maxScore": 5,
+          "score": 1.5,
+          "answer": "No—the camera pitches downward (+28 m looking down at +6 m), filling 80% of the viewport with bare grassy slope and leaving only a tiny blank blue sky strip with one blurry cloud corner."
+        },
+        {
+          "question": "Is the coastal beach-to-ocean intersection smooth and free of mesh triangulation sawtooth or chunk seams?",
+          "maxScore": 5,
+          "score": 1,
+          "answer": "No—coarse diagonal terrain triangles create repeating sawtooth notches along the entire waterline, and a sharp straight diagonal chunk seam cuts across the right side of the sand."
+        }
+      ],
+      "summary": "Intended as a daytime volumetric sky and atmosphere showcase, this shot is severely undermined by floating altitude-shell debug labels dead-center in frame, downward camera pitch leaving only 20% empty sky, glaring sawtooth triangles along the shoreline, and a diagonal chunk seam across the beach.",
+      "defectsObserved": [
+        "Four floating debug altitude labels (`Apogee`, `Ionosphere`, `Kármán line`, `Troposphere`) appear dead-center over the landscape and sky.",
+        "Severe repeating sawtooth triangular notches run along the entire foreground beach-to-ocean shoreline.",
+        "A sharp straight diagonal chunk/LOD seam cuts directly across the sand beach on the lower right.",
+        "Camera pitches downward so ~80% of the frame is a bare grassy hillside and only ~20% is mostly empty blue sky with one tiny cloud smudge.",
+        "Foreground beach sand exhibits smeared, directional fibrous stretching artifacts."
+      ]
+    }
+  },
+  "suggestions": [
+    {
+      "id": "sugg-sky-93e3848240",
+      "shotId": "sky/env-ground-day",
+      "title": "Hide shell labels in photo/review shots",
+      "category": "other",
+      "targetFiles": [
+        "example/sky/vanilla/sky.ts"
+      ],
+      "description": "Altitude labels overlay the scene and immediately mark it as a debug render.",
+      "codebaseChange": "Gate shell label visibility on a `photo`/shot-hook flag (or default `labelSize`/label opacity to 0 for view 'ground'); toggle label CSS2D/sprite group visible=false during review capture.",
+      "expectedBenefit": 6,
+      "effort": 1,
+      "proposedByModels": [
+        "claude-opus-5-5"
+      ],
+      "firstSeenRound": "round-002",
+      "lastSeenRound": "round-002",
+      "lastUpdated": "2026-12-07T06:56:46.939Z",
+      "seenCount": 1,
+      "status": "open",
+      "rank": 270,
+      "fileGroup": null,
+      "mergedIntoId": null,
+      "implementedInCommit": null,
+      "implementedInRound": null
+    },
+    {
+      "id": "sugg-sky-4aa2937c14",
+      "shotId": "sky/env-ground-day",
+      "title": "Fix sawtooth shoreline by smoothing the water mask with depth-based fade",
+      "category": "shader",
+      "targetFiles": [
+        "packages/water/src/material.ts",
+        "packages/water/src/ocean.ts"
+      ],
+      "description": "Water edge shows regular triangular notches, a vertex-resolution aliasing of the shoreline intersection.",
+      "codebaseChange": "Compute water-to-seabed depth in the ocean fragment (scene depth or seabed height texture) and fade opacity/foam with smoothstep(0, 0.4 m, depth) so the edge is a per-pixel soft line; add animated swash foam band; raise terrain mesh resolution near sea level or apply a small depth bias to avoid triangle-scallop intersections.",
+      "expectedBenefit": 6,
+      "effort": 3,
+      "proposedByModels": [
+        "claude-opus-5-5"
+      ],
+      "firstSeenRound": "round-002",
+      "lastSeenRound": "round-002",
+      "lastUpdated": "2026-12-07T06:56:46.939Z",
+      "seenCount": 1,
+      "status": "open",
+      "rank": 271,
+      "fileGroup": null,
+      "mergedIntoId": null,
+      "implementedInCommit": null,
+      "implementedInRound": null
+    },
+    {
+      "id": "sugg-sky-29ce120400",
+      "shotId": "sky/env-ground-day",
+      "title": "Desaturate grass albedo and remove lilac hilltop tint",
+      "category": "material",
+      "targetFiles": [
+        "packages/biomes/src/terrain-material.ts",
+        "packages/grass/src/material.ts"
+      ],
+      "description": "Grass is neon lime; pink patches on the hilltop look like a biome-color bug.",
+      "codebaseChange": "Clamp grass albedo to sRGB ~ (0.20,0.28,0.10) range with saturation ≤0.55 via the existing saturation uniform; audit the biome palette entry producing pinkish heath/rock colour and shift to grey-brown.",
+      "expectedBenefit": 4,
+      "effort": 2,
+      "proposedByModels": [
+        "claude-opus-5-5"
+      ],
+      "firstSeenRound": "round-002",
+      "lastSeenRound": "round-002",
+      "lastUpdated": "2026-12-07T06:56:46.939Z",
+      "seenCount": 1,
+      "status": "open",
+      "rank": 302,
+      "fileGroup": null,
+      "mergedIntoId": null,
+      "implementedInCommit": null,
+      "implementedInRound": null
+    },
+    {
+      "id": "sugg-sky-f65bf16a81",
+      "shotId": "sky/env-ground-day",
+      "title": "Blend sand/grass boundary with noise instead of straight seam",
+      "category": "shader",
+      "targetFiles": [
+        "packages/biomes/src/terrain-material.ts"
+      ],
+      "description": "A hard straight diagonal edge separates two sand tones, likely a chunk/LOD boundary.",
+      "codebaseChange": "Make the beach band use world-space continuous height/noise (not chunk-local) and dither the transition with a 2-octave noise over 2-4 m; verify neighbouring chunks share identical biome weights at edges (seam stitching in chunk.ts/lod.ts).",
+      "expectedBenefit": 4,
+      "effort": 2,
+      "proposedByModels": [
+        "claude-opus-5-5"
+      ],
+      "firstSeenRound": "round-002",
+      "lastSeenRound": "round-002",
+      "lastUpdated": "2026-12-07T06:56:46.939Z",
+      "seenCount": 1,
+      "status": "open",
+      "rank": 303,
+      "fileGroup": null,
+      "mergedIntoId": null,
+      "implementedInCommit": null,
+      "implementedInRound": null
+    },
+    {
+      "id": "sugg-sky-8a0cfe177f",
+      "shotId": "sky/env-ground-day",
+      "title": "Disable altitude shell debug overlay by default in sky demo ground/orbit views",
+      "category": "scene-detail",
+      "targetFiles": [
+        "example/sky/vanilla/sky.ts",
+        "packages/sky/src/shells.ts"
+      ],
+      "description": "Floating colored text labels (`Troposphere`, `Kármán line`, `Ionosphere`, `Apogee`) sit directly across the center of the daytime landscape, ruining photographic plausibility.",
+      "codebaseChange": "In `example/sky/vanilla/sky.ts`, set `shells: { enabled: false }` in `Sky.create(...)` (keeping the GUI toggle available for educational inspection) so default ground and orbit shots render pure unobstructed atmosphere.",
+      "expectedBenefit": 9,
+      "effort": 1,
+      "proposedByModels": [
+        "gemini-4-neon"
+      ],
+      "firstSeenRound": "round-002",
+      "lastSeenRound": "round-002",
+      "lastUpdated": "2026-12-07T07:01:18.310Z",
+      "seenCount": 1,
+      "status": "open",
+      "rank": 60,
+      "fileGroup": null,
+      "mergedIntoId": null,
+      "implementedInCommit": null,
+      "implementedInRound": null
+    },
+    {
+      "id": "sugg-sky-7c7f5c436b",
+      "shotId": "sky/env-ground-day",
+      "title": "Reframe ground camera upward across coastal ocean toward horizon clouds and raise cloud showcase coverage",
+      "category": "lighting",
+      "targetFiles": [
+        "example/sky/vanilla/sky.ts"
+      ],
+      "description": "The current `groundCamPos` (+28 m) looking down at `groundTarget` (+6 m) hides the sky, horizon Rayleigh/Mie gradient, and volumetric cloud layers behind a bare grassy hill.",
+      "codebaseChange": "In `example/sky/vanilla/sky.ts`, lower `groundCamPos` near coastal eye-level (`surfaceAt(...) + 6`) and pitch `groundTarget` slightly above the horizon (`+22` to `+35` m over the coastal bay/hills) so sky and multi-layer cumulus + cirrus clouds occupy 60–70% of the viewport; bump `clouds.coverage` to `0.48` and place the sun at ~22°–28° elevation in the forward-oblique quadrant to reveal crisp Beer–Powder cloud tops, silver lining, and horizon Mie haze.",
+      "expectedBenefit": 9,
+      "effort": 1,
+      "proposedByModels": [
+        "gemini-4-neon"
+      ],
+      "firstSeenRound": "round-002",
+      "lastSeenRound": "round-002",
+      "lastUpdated": "2026-12-07T07:01:18.310Z",
+      "seenCount": 1,
+      "status": "open",
+      "rank": 61,
+      "fileGroup": null,
+      "mergedIntoId": null,
+      "implementedInCommit": null,
+      "implementedInRound": null
+    },
+    {
+      "id": "sugg-sky-e20dc9a3a0",
+      "shotId": "sky/env-ground-day",
+      "title": "Eliminate shoreline sawtooth triangulation and diagonal beach chunk seam via finer coastal LOD and depth-feathered foam",
+      "category": "geometry",
+      "targetFiles": [
+        "example/sky/vanilla/sky.ts",
+        "packages/biomes/src/terrain-material.ts",
+        "packages/water/src/ocean.ts"
+      ],
+      "description": "Coarse terrain mesh chords intersecting the water plane produce glaring repeating sawtooth triangles along the waterline, while geomorph/chunk boundary discontinuities draw a straight diagonal seam across the beach and `ripple` noise stretches directionally across the sand.",
+      "codebaseChange": "In `example/sky/vanilla/sky.ts`, increase `terrain` resolution / lower `minChunkSize` (`2`) and increase `lodFactor` (`2.4`) near the coastal camera; in `packages/water/src/ocean.ts`, soften the alpha/foam feather band over shallow depth (`0..0.45 m`) with organic cellular foam breakup to mask sub-chord water intersections; and in `packages/biomes/src/terrain-material.ts`, replace the anisotropic `rippleN` scaling (`p.x * 0.9, ..., p.z * 4.5`) with isotropic/slope-aligned multi-octave sand grain + subtle wind ripples so sand never streaks diagonally across the beach.",
+      "expectedBenefit": 8,
+      "effort": 3,
+      "proposedByModels": [
+        "gemini-4-neon"
+      ],
+      "firstSeenRound": "round-002",
+      "lastSeenRound": "round-002",
+      "lastUpdated": "2026-12-07T07:01:18.310Z",
+      "seenCount": 1,
+      "status": "open",
+      "rank": 144,
+      "fileGroup": null,
+      "mergedIntoId": null,
+      "implementedInCommit": null,
+      "implementedInRound": null
+    }
+  ]
+}

@@ -1,0 +1,296 @@
+{
+  "pkg": "particles",
+  "updatedAt": "2026-12-07T07:20:47.029Z",
+  "screenshots": [
+    {
+      "shotId": "particles/fg-bonfire-embers",
+      "latestRoundId": "round-001",
+      "latestReviewFile": "review-2026-12-07T05-25-28-750Z.json",
+      "latestPhotoFile": "review-2026-12-07T05-25-28-750Z-photo.jpg",
+      "latestScoreOutOf50": 21.2,
+      "openSuggestions": 3
+    },
+    {
+      "shotId": "particles/fg-bonfire-hero",
+      "latestRoundId": "round-002",
+      "latestReviewFile": "review-2026-12-07T06-48-24-312Z.json",
+      "latestPhotoFile": "review-2026-12-07T06-48-24-312Z-photo.jpg",
+      "latestScoreOutOf50": 19.4,
+      "openSuggestions": 6
+    },
+    {
+      "shotId": "particles/fg-mpm-jelly",
+      "latestRoundId": "round-001",
+      "latestReviewFile": "review-2026-12-07T05-25-28-752Z.json",
+      "latestPhotoFile": "review-2026-12-07T05-25-28-752Z-photo.jpg",
+      "latestScoreOutOf50": 13.5,
+      "openSuggestions": 3
+    },
+    {
+      "shotId": "particles/fg-mpm-lava-day",
+      "latestRoundId": "round-002",
+      "latestReviewFile": "review-2026-12-07T06-53-09-775Z.json",
+      "latestPhotoFile": "review-2026-12-07T06-53-09-775Z-photo.jpg",
+      "latestScoreOutOf50": 12.5,
+      "openSuggestions": 8
+    },
+    {
+      "shotId": "particles/fg-mpm-lava-night",
+      "latestRoundId": "round-002",
+      "latestReviewFile": "review-2026-12-07T06-53-09-810Z.json",
+      "latestPhotoFile": "review-2026-12-07T06-53-09-810Z-photo.jpg",
+      "latestScoreOutOf50": 6.8,
+      "openSuggestions": 8
+    },
+    {
+      "shotId": "particles/fg-mpm-snow-avalanche",
+      "latestRoundId": "round-001",
+      "latestReviewFile": "review-2026-12-07T05-25-28-755Z.json",
+      "latestPhotoFile": "review-2026-12-07T05-25-28-755Z-photo.jpg",
+      "latestScoreOutOf50": 10,
+      "openSuggestions": 3
+    },
+    {
+      "shotId": "particles/fg-mpm-snow-footprints",
+      "latestRoundId": "round-001",
+      "latestReviewFile": "review-2026-12-07T05-25-28-756Z.json",
+      "latestPhotoFile": "review-2026-12-07T05-25-28-756Z-photo.jpg",
+      "latestScoreOutOf50": 12,
+      "openSuggestions": 3
+    },
+    {
+      "shotId": "particles/fg-mpm-water-rain-puddles",
+      "latestRoundId": "round-002",
+      "latestReviewFile": "review-2026-12-07T06-48-40-202Z.json",
+      "latestPhotoFile": "review-2026-12-07T06-48-40-202Z-photo.jpg",
+      "latestScoreOutOf50": 18.6,
+      "openSuggestions": 6
+    },
+    {
+      "shotId": "particles/fg-mpm-water-waterfall",
+      "latestRoundId": "round-002",
+      "latestReviewFile": "review-2026-12-07T06-48-20-024Z.json",
+      "latestPhotoFile": "review-2026-12-07T06-48-20-024Z-photo.jpg",
+      "latestScoreOutOf50": 13,
+      "openSuggestions": 6
+    }
+  ],
+  "reviews": [
+    {
+      "shotId": "particles/fg-bonfire-embers",
+      "roundId": "round-001",
+      "timestamp": "2026-12-07T05:25:28.750Z",
+      "reviewFile": "review-2026-12-07T05-25-28-750Z.json",
+      "photoFile": "review-2026-12-07T05-25-28-750Z-photo.jpg",
+      "scoreOutOf50": 21.2,
+      "models": [
+        "gemini-4-neon"
+      ],
+      "openSuggestions": 3,
+      "doneSuggestions": 1
+    },
+    {
+      "shotId": "particles/fg-bonfire-hero",
+      "roundId": "round-001",
+      "timestamp": "2026-12-07T05:25:28.750Z",
+      "reviewFile": "review-2026-12-07T05-25-28-751Z.json",
+      "photoFile": "review-2026-12-07T05-25-28-751Z-photo.jpg",
+      "scoreOutOf50": 17.3,
+      "models": [
+        "gemini-4-neon"
+      ],
+      "openSuggestions": 3,
+      "doneSuggestions": 1
+    },
+    {
+      "shotId": "particles/fg-mpm-jelly",
+      "roundId": "round-001",
+      "timestamp": "2026-12-07T05:25:28.750Z",
+      "reviewFile": "review-2026-12-07T05-25-28-752Z.json",
+      "photoFile": "review-2026-12-07T05-25-28-752Z-photo.jpg",
+      "scoreOutOf50": 13.5,
+      "models": [
+        "gemini-4-neon"
+      ],
+      "openSuggestions": 3,
+      "doneSuggestions": 1
+    },
+    {
+      "shotId": "particles/fg-mpm-lava-day",
+      "roundId": "round-001",
+      "timestamp": "2026-12-07T05:25:28.750Z",
+      "reviewFile": "review-2026-12-07T05-25-28-753Z.json",
+      "photoFile": "review-2026-12-07T05-25-28-753Z-photo.jpg",
+      "scoreOutOf50": 1.5,
+      "models": [
+        "gemini-4-neon"
+      ],
+      "openSuggestions": 2,
+      "doneSuggestions": 2
+    },
+    {
+      "shotId": "particles/fg-mpm-lava-night",
+      "roundId": "round-001",
+      "timestamp": "2026-12-07T05:25:28.750Z",
+      "reviewFile": "review-2026-12-07T05-25-28-754Z.json",
+      "photoFile": "review-2026-12-07T05-25-28-754Z-photo.jpg",
+      "scoreOutOf50": 3,
+      "models": [
+        "gemini-4-neon"
+      ],
+      "openSuggestions": 1,
+      "doneSuggestions": 3
+    },
+    {
+      "shotId": "particles/fg-mpm-snow-avalanche",
+      "roundId": "round-001",
+      "timestamp": "2026-12-07T05:25:28.750Z",
+      "reviewFile": "review-2026-12-07T05-25-28-755Z.json",
+      "photoFile": "review-2026-12-07T05-25-28-755Z-photo.jpg",
+      "scoreOutOf50": 10,
+      "models": [
+        "gemini-4-neon"
+      ],
+      "openSuggestions": 3,
+      "doneSuggestions": 1
+    },
+    {
+      "shotId": "particles/fg-mpm-snow-footprints",
+      "roundId": "round-001",
+      "timestamp": "2026-12-07T05:25:28.750Z",
+      "reviewFile": "review-2026-12-07T05-25-28-756Z.json",
+      "photoFile": "review-2026-12-07T05-25-28-756Z-photo.jpg",
+      "scoreOutOf50": 12,
+      "models": [
+        "gemini-4-neon"
+      ],
+      "openSuggestions": 3,
+      "doneSuggestions": 1
+    },
+    {
+      "shotId": "particles/fg-mpm-water-rain-puddles",
+      "roundId": "round-001",
+      "timestamp": "2026-12-07T05:25:28.750Z",
+      "reviewFile": "review-2026-12-07T05-25-28-757Z.json",
+      "photoFile": "review-2026-12-07T05-25-28-757Z-photo.jpg",
+      "scoreOutOf50": 17.5,
+      "models": [
+        "gemini-4-neon"
+      ],
+      "openSuggestions": 3,
+      "doneSuggestions": 1
+    },
+    {
+      "shotId": "particles/fg-mpm-water-waterfall",
+      "roundId": "round-001",
+      "timestamp": "2026-12-07T05:25:28.750Z",
+      "reviewFile": "review-2026-12-07T05-25-28-758Z.json",
+      "photoFile": "review-2026-12-07T05-25-28-758Z-photo.jpg",
+      "scoreOutOf50": 15.5,
+      "models": [
+        "gemini-4-neon"
+      ],
+      "openSuggestions": 3,
+      "doneSuggestions": 1
+    },
+    {
+      "shotId": "particles/fg-mpm-water-waterfall",
+      "roundId": "round-002",
+      "timestamp": "2026-12-07T06:56:46.939Z",
+      "reviewFile": "review-2026-12-07T06-48-20-024Z.json",
+      "photoFile": "review-2026-12-07T06-48-20-024Z-photo.jpg",
+      "scoreOutOf50": 13,
+      "models": [
+        "claude-opus-5-5",
+        "gemini-4-neon"
+      ],
+      "openSuggestions": 6,
+      "doneSuggestions": 0
+    },
+    {
+      "shotId": "particles/fg-bonfire-hero",
+      "roundId": "round-002",
+      "timestamp": "2026-12-07T06:56:46.939Z",
+      "reviewFile": "review-2026-12-07T06-48-24-312Z.json",
+      "photoFile": "review-2026-12-07T06-48-24-312Z-photo.jpg",
+      "scoreOutOf50": 19.4,
+      "models": [
+        "claude-opus-5-5",
+        "gemini-4-neon"
+      ],
+      "openSuggestions": 6,
+      "doneSuggestions": 0
+    },
+    {
+      "shotId": "particles/fg-mpm-water-rain-puddles",
+      "roundId": "round-002",
+      "timestamp": "2026-12-07T06:56:46.939Z",
+      "reviewFile": "review-2026-12-07T06-48-40-202Z.json",
+      "photoFile": "review-2026-12-07T06-48-40-202Z-photo.jpg",
+      "scoreOutOf50": 18.6,
+      "models": [
+        "claude-opus-5-5",
+        "gemini-4-neon"
+      ],
+      "openSuggestions": 6,
+      "doneSuggestions": 0
+    },
+    {
+      "shotId": "particles/fg-mpm-lava-day",
+      "roundId": "round-002",
+      "timestamp": "2026-12-07T06:56:46.939Z",
+      "reviewFile": "review-2026-12-07T06-53-09-775Z.json",
+      "photoFile": "review-2026-12-07T06-53-09-775Z-photo.jpg",
+      "scoreOutOf50": 12.5,
+      "models": [
+        "claude-opus-5-5",
+        "gemini-4-neon"
+      ],
+      "openSuggestions": 8,
+      "doneSuggestions": 0
+    },
+    {
+      "shotId": "particles/fg-mpm-lava-night",
+      "roundId": "round-002",
+      "timestamp": "2026-12-07T06:56:46.939Z",
+      "reviewFile": "review-2026-12-07T06-53-09-810Z.json",
+      "photoFile": "review-2026-12-07T06-53-09-810Z-photo.jpg",
+      "scoreOutOf50": 6.8,
+      "models": [
+        "claude-opus-5-5",
+        "gemini-4-neon"
+      ],
+      "openSuggestions": 8,
+      "doneSuggestions": 0
+    }
+  ],
+  "rounds": [
+    {
+      "roundId": "round-001",
+      "timestamp": "2026-12-07T05:25:28.750Z",
+      "shotCount": 9,
+      "averageScoreOutOf50": 12.4,
+      "averageSpecificOutOf10": 1.4,
+      "averageTotalOutOf60": 13.8,
+      "averageByModel": {
+        "gemini-4-neon": 12.4
+      }
+    },
+    {
+      "roundId": "round-002",
+      "timestamp": "2026-12-07T06:56:46.939Z",
+      "shotCount": 5,
+      "averageScoreOutOf50": 14.1,
+      "averageSpecificOutOf10": 1.8,
+      "averageTotalOutOf60": 15.9,
+      "averageByModel": {
+        "claude-opus-5-5": 15.3,
+        "gemini-4-neon": 12.8
+      }
+    }
+  ],
+  "totals": {
+    "openSuggestions": 58,
+    "doneSuggestions": 12
+  }
+}

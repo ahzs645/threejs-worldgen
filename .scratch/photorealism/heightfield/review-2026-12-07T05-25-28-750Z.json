@@ -1,0 +1,231 @@
+{
+  "shotId": "heightfield/env-valley-overview",
+  "pkg": "heightfield",
+  "scene": "heightfield/vanilla/heightfield.html",
+  "url": "heightfield/vanilla/heightfield.html",
+  "kind": "environment",
+  "subject": "Highland ridged valley with baked heightfield contours, slope heatmap, outcrop, and stone bridge",
+  "sourceFiles": [
+    "packages/heightfield/src/heightfield.ts",
+    "example/heightfield/shared/heightfield-scene.ts",
+    "example/heightfield/vanilla/heightfield.ts"
+  ],
+  "roundId": "round-001",
+  "timestamp": "2026-12-07T05:25:28.750Z",
+  "reviewTimestamp": "2026-12-07T05-25-28-750Z",
+  "photo": "review-2026-12-07T05-25-28-750Z-photo.jpg",
+  "averageScoreOutOf50": 16,
+  "reviewsByModel": {
+    "gemini-4-neon": {
+      "model": "gemini-4-neon",
+      "timestamp": "2026-12-07T05:25:28.750Z",
+      "scoreOutOf50": 16,
+      "maxScore": 50,
+      "percent": 32,
+      "questions": [
+        {
+          "id": "lighting_contrast_shadow",
+          "factor": "Lighting & Shadow Contrast",
+          "maxScore": 5,
+          "score": 2,
+          "rationale": "The low 19-degree sun casts clear diagonal tree shadows across the snowy left flank and illuminates ridge crests, but the huge lower-left foreground slope and main cliff face sit in flat, muddy shadow with weak sky/bounce fill (environmentIntensity 0.36) and stark white specular glare on the grazing-angle wings."
+        },
+        {
+          "id": "grounding_contact_shadows",
+          "factor": "Grounding & Contact AO",
+          "maxScore": 5,
+          "score": 1.5,
+          "rationale": "While the bridge spans the central channel without floating, outerSkirt terminates along sharp square edges against WorldTerrain and Ocean, background trees on the flat brown plain lack grass collars or contact AO, bridge abutments slice cleanly into smooth banks, and an orange 3D reticle beacon hovers over the water beside the bridge."
+        },
+        {
+          "id": "material_pbr_response",
+          "factor": "PBR Material Differentiation",
+          "maxScore": 5,
+          "score": 1.5,
+          "rationale": "Terrain TSL roughness varies subtly by slope, yet at overview range the valley hills read as uniform matte clay striped by the translucent heatmap and contour lines, the flooded water looks like a glowing cyan Voronoi grid plus flat white/navy mirrored sheets, and distant horizon snow ridges are flat untextured silhouettes."
+        },
+        {
+          "id": "micro_detail_texture_scale",
+          "factor": "Micro-Detail & Texture Scale",
+          "maxScore": 5,
+          "score": 1.5,
+          "rationale": "The lower-left foreground slope (~35% of the frame) is almost completely smooth and featureless because terrain bump scale (0.045) is barely perceptible and clearRadius 150 removes all grass and rocks. The x = 30 cliff crest lacks fractured rock micro-relief, and the water's oversized Worley web is wildly out of scale with the bridge."
+        },
+        {
+          "id": "geometry_silhouette_proportions",
+          "factor": "Geometry & Silhouette Fidelity",
+          "maxScore": 5,
+          "score": 2,
+          "rationale": "The packhorse bridge has a readable arched silhouette and the central valley dip is well framed, but the hills read as smooth sine-wave mounds (1.25 m grid spacing), a dead-straight terrain edge cuts across the left valley water, and the outer background consists of a flat plane with thin needle-like trees and flat horizon mountain cutouts."
+        },
+        {
+          "id": "anti_tiling_artifact_freedom",
+          "factor": "Anti-Tiling & Artifact Freedom",
+          "maxScore": 5,
+          "score": 1,
+          "rationale": "Severe structural and shader artifacts dominate the frame: sharp square borders around outerSkirt (outerHalf 195) and patchMesh (survey overlay on +/-70 m vs plain meshApron), blocky stepped/stippled edges on volumetric clouds, giant repeating Voronoi webs in the flooded channel, and a stray orange survey reticle floating in the valley."
+        },
+        {
+          "id": "atmosphere_sky_depth",
+          "factor": "Atmosphere & Aerial Depth",
+          "maxScore": 5,
+          "score": 2,
+          "rationale": "Gentle horizon fog separates the pale mountain range from the midground, yet the blocky stepped cloud edges, stipple noise fringes, muddy brown horizon haze band, and high-contrast foreground cyan water prevent cohesive physical aerial perspective."
+        },
+        {
+          "id": "color_albedo_tonemapping",
+          "factor": "Natural Albedos & Tonemapping",
+          "maxScore": 5,
+          "score": 1.5,
+          "rationale": "Terrain base greens and rocks avoid neon saturation and clouds are not blown out, but the overall palette clashes heavily: a crushed dark olive-brown foreground, dark maroon heatmap cliff with bright cream contour stripes, electric cyan Voronoi water, white snow-glare wings, and a muddy brown outer plain with frosted grey trees."
+        },
+        {
+          "id": "scene_density_composition",
+          "factor": "Scene Detail Density & Transitions",
+          "maxScore": 5,
+          "score": 1.5,
+          "rationale": "The foreground bottom-left third is blocked by an empty shadowed hillside, while clearRadius 150 leaves the entire 140 m showcase valley and 70-100 m apron barren of grass blades, shrubs, streamside boulders, or bank gravel; scattered distant powerline pylons on the flat plain add awkward visual clutter."
+        },
+        {
+          "id": "photographic_plausibility",
+          "factor": "Overall Photographic Plausibility",
+          "maxScore": 5,
+          "score": 1.5,
+          "rationale": "The image reads unmistakably as a technical WebGL/WebGPU terrain sandbox rather than a real highland valley photograph due to the flooded Voronoi ocean, square terrain skirt borders, contour/heatmap overlays, bare clay-smooth foreground hill, blocky clouds, and floating orange reticle."
+        }
+      ],
+      "specificQuestions": [
+        {
+          "question": "How seamlessly do the central heightfield patch, horizon skirt, ocean water, and surrounding globe terrain integrate?",
+          "score": 1,
+          "answer": "Poorly: patchMesh (+/-70 m) carries applySurveyOverlay while meshApron/outerSkirt do not, producing a visible seam; outerSkirt stops abruptly at outerHalf = 195 with a -7 m edgeFade sink that exposes Ocean (y = 0) over the -4.5 m flatPad and leaves stark square borders against the flat brown WorldTerrain."
+        },
+        {
+          "question": "Do the foreground hillside and ridged valley cliffs exhibit plausible natural micro-relief and surface detail at overview distance?",
+          "score": 1.5,
+          "answer": "No: clearRadius 150 strips all grass, shrubs, and rocks from the valley, leaving the entire lower-left hillside a smooth shadowed brown expanse with negligible bump relief (0.045), while the x = 30 cliff reads as a smooth sine-wave mound striped with contour lines."
+        },
+        {
+          "question": "How naturally do the volumetric clouds and horizon atmosphere integrate with the terrain?",
+          "score": 1.5,
+          "answer": "Weakly: the distant white mountains read as flat unshaded cutouts above a muddy brown fog band, and the raymarched clouds show obvious rectangular voxel/step artifacts and grainy dither fringes in the upper-left sky."
+        }
+      ],
+      "summary": "Highland valley overview suffers from severe world-layer collisions and barren terrain framing: createDemoWorld enables Ocean over a -4.5 m flatPad while outerSkirt stops at a 195 m square boundary, clearRadius 150 strips all grass and rocks from a huge smooth foreground hillside, volumetric clouds show blocky steps, and the flooded valley water exhibits loud cyan Voronoi cell lines.",
+      "defectsObserved": [
+        "Sharp square geometric cutoff borders where createHorizonSkirt (outerHalf = 195) meets flooded Ocean water and flat muddy-brown WorldTerrain.",
+        "Huge featureless dark olive-brown hillside (meshApron/outerSkirt) filling the lower-left 35% of the frame with a straight ridge clipping across left valley water.",
+        "Visible material/color seam between patchMesh (+/-70 m with survey heatmap/contours) and meshApron (no survey overlay).",
+        "Flooded valley channel filled with artificial glowing cyan/white Voronoi honeycomb webs (Ocean/Rivers) and white/navy glare sheets.",
+        "Blocky stepped/voxelized cloud edges and grainy dither fringes in the upper-left sky.",
+        "Emissive orange 3D reticle and floating pin resting on the water near the right bridge pier from initial screen-center raycast."
+      ]
+    }
+  },
+  "suggestions": [
+    {
+      "id": "sugg-heightfield-216f4a1c19",
+      "shotId": "heightfield/env-valley-overview",
+      "title": "Eliminate square skirt seams, Ocean flooding, and bare foreground valley",
+      "category": "scene-detail",
+      "targetFiles": [
+        "example/heightfield/shared/heightfield-scene.ts",
+        "example/heightfield/vanilla/heightfield.ts"
+      ],
+      "description": "Ocean at y = 0 floods the -4.5 m flatPad and -5.6 m valley dip while outerSkirt stops at a 195 m square border, and clearRadius = 150 leaves the entire foreground hillside and valley banks completely bare clay-smooth mesh.",
+      "codebaseChange": "In example/heightfield/vanilla/heightfield.ts, omit 'water' (or disable Ocean and keep only a narrow valley stream below bridge springY), raise flatPad.elevation to match skirtHeight's outer baseline, and replace clearRadius = 150 with a tight exclude(x, z) predicate covering only the bridge footprint and outcrop core so threejs-grass and Scatter shrubs/boulders populate the foreground slope and valley banks. In example/heightfield/shared/heightfield-scene.ts, expand createHorizonSkirt buildRadialHorizonGeometry(SIZE / 2, 1200, 160, 20), remove the -7 * edgeFade sink, blend skirtHeight smoothly into surrounding WorldTerrain, fade applySurveyOverlay smoothly at PATCH_SIZE/2, and adjust CAMERA_POSITION/hills near (-102, 100) so a shadowed slab no longer blocks 35% of the frame.",
+      "expectedBenefit": 9,
+      "effort": 3,
+      "proposedByModels": [
+        "gemini-4-neon"
+      ],
+      "firstSeenRound": "round-001",
+      "lastSeenRound": "round-001",
+      "lastUpdated": "2026-12-07T05:25:28.750Z",
+      "seenCount": 1,
+      "status": "open",
+      "rank": 23,
+      "fileGroup": null,
+      "implementedInCommit": null,
+      "mergedIntoId": null
+    },
+    {
+      "id": "sugg-heightfield-b4c631c549",
+      "shotId": "heightfield/env-valley-overview",
+      "title": "Replace Voronoi honeycomb water caustics and foam with natural advected ripples",
+      "category": "shader",
+      "targetFiles": [
+        "packages/water/src/material.ts"
+      ],
+      "description": "Shallow water across the valley displays loud, geometric cyan-and-white Voronoi/Worley cell webs that immediately read as a stylized procedural shader grid rather than natural water.",
+      "codebaseChange": "In packages/water/src/material.ts (evalVoronoiRidge lines 1032-1046 and evalFoamLace lines 1108-1148), domain-warp the caustic UVs with higher-amplitude multi-octave fBm noise, soften the edge smoothstep from (0, 0.32) to (0, 0.58) with lower caustic intensity on flat turbid beds, and replace the polygonal Worley shore-foam lace with patchy fBm-broken bubble filaments restricted to steep bank intersections.",
+      "expectedBenefit": 8,
+      "effort": 3,
+      "proposedByModels": [
+        "gemini-4-neon"
+      ],
+      "firstSeenRound": "round-001",
+      "lastSeenRound": "round-001",
+      "lastUpdated": "2026-12-07T07:20:46.932Z",
+      "seenCount": 1,
+      "status": "done",
+      "rank": 101,
+      "fileGroup": null,
+      "implementedInCommit": null,
+      "mergedIntoId": null,
+      "implementedInRound": "round-002"
+    },
+    {
+      "id": "sugg-heightfield-7fea2d9d22",
+      "shotId": "heightfield/env-valley-overview",
+      "title": "Smooth volumetric cloud raymarch stepping and 64-cube texel boxing",
+      "category": "shader",
+      "targetFiles": [
+        "packages/sky/src/clouds.ts"
+      ],
+      "description": "Volumetric clouds in the upper-left sky show blatant blocky rectangular step boundaries and stippled dither noise where low-elevation view rays cross the thin 1100 m cloud slab across coarse ray steps.",
+      "codebaseChange": "In packages/sky/src/clouds.ts (lowDeck and raymarch Loop lines 569-717), combine two offset octaves of noiseTex sampling or soften lowDeck's coverage ramp from 0.16 to 0.28 and base shape ramp from 0.05 to 0.14, clamp march len proportionally to slab thickness so grazing rays maintain dense sampling inside the cloud layer, and replace single-frame IGN jitter with smoother multi-tap density integration.",
+      "expectedBenefit": 7,
+      "effort": 3,
+      "proposedByModels": [
+        "gemini-4-neon"
+      ],
+      "firstSeenRound": "round-001",
+      "lastSeenRound": "round-001",
+      "lastUpdated": "2026-12-07T07:20:46.932Z",
+      "seenCount": 1,
+      "status": "done",
+      "rank": 208,
+      "fileGroup": null,
+      "implementedInCommit": null,
+      "mergedIntoId": null,
+      "implementedInRound": "round-002"
+    },
+    {
+      "id": "sugg-heightfield-ece4b613cb",
+      "shotId": "heightfield/env-valley-overview",
+      "title": "Boost terrain micro-relief, cliff rock talus, and shadow bounce fill",
+      "category": "material",
+      "targetFiles": [
+        "example/heightfield/shared/heightfield-scene.ts",
+        "example/heightfield/vanilla/heightfield.ts"
+      ],
+      "description": "Shadowed valley slopes and the x = 30 cliff crest look playdough-smooth with faint micro-normals, overly stark contour bands, and an uninvited orange reticle hovering in the valley.",
+      "codebaseChange": "In example/heightfield/shared/heightfield-scene.ts, raise createTerrainMaterial perturbNormal strength from 0.045..0.12 to 0.16..0.34 with multi-scale triplanar rock/gravel detail, add scattered talus boulders along the x = 30 cliff toe, dial down applySurveyOverlay contour opacity (minorLine * 0.08, majorLine * 0.22), and keep survey reticle hidden until user pointer interaction (instead of running initial cast() at pointer (0,0) in vanilla/heightfield.ts); raise environmentIntensity from 0.36 to ~0.55 to lift crushed shadows.",
+      "expectedBenefit": 7,
+      "effort": 2,
+      "proposedByModels": [
+        "gemini-4-neon"
+      ],
+      "firstSeenRound": "round-001",
+      "lastSeenRound": "round-001",
+      "lastUpdated": "2026-12-07T05:25:28.750Z",
+      "seenCount": 1,
+      "status": "open",
+      "rank": 178,
+      "fileGroup": null,
+      "implementedInCommit": null,
+      "mergedIntoId": null
+    }
+  ]
+}

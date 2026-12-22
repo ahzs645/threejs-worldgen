@@ -1,0 +1,472 @@
+{
+  "shotId": "wave-function-collapse/fg-socket-closeup",
+  "pkg": "wave-function-collapse",
+  "scene": "wave-function-collapse/vanilla/wfc.html",
+  "url": "wave-function-collapse/vanilla/wfc.html?footprint=l-shape",
+  "kind": "foreground",
+  "subject": "Close-up on socket-WFC facade masonry, cornice seams, window frames, awnings, and ground plinths",
+  "sourceFiles": [
+    "packages/wave-function-collapse/src/core/socket-coherence.ts",
+    "packages/wave-function-collapse/src/three/instancing.ts",
+    "packages/wave-function-collapse/src/three/assets.ts",
+    "packages/wave-function-collapse/src/volume/rendering.ts",
+    "packages/wave-function-collapse/src/grammar/model.ts",
+    "example/wave-function-collapse/vanilla/wfc.ts",
+    "example/wave-function-collapse/vanilla/volume-editor.ts",
+    "example/wave-function-collapse/vanilla/grammar.ts"
+  ],
+  "roundId": "round-001",
+  "timestamp": "2026-12-07T04:50:05.257Z",
+  "reviewTimestamp": "2026-12-07T04-50-05-258Z",
+  "photo": "review-2026-12-07T04-50-05-258Z-photo.jpg",
+  "averageScoreOutOf50": 19.3,
+  "reviewsByModel": {
+    "claude-fable-5-2": {
+      "model": "claude-fable-5-2",
+      "timestamp": "2026-12-07T04:50:05.257Z",
+      "scoreOutOf50": 20,
+      "maxScore": 50,
+      "percent": 40,
+      "questions": [
+        {
+          "id": "lighting_contrast_shadow",
+          "factor": "Lighting & Shadow Contrast",
+          "maxScore": 5,
+          "score": 2,
+          "rationale": "Facade is almost uniformly lit; the two wings meeting at the inner corner have nearly identical brightness and no cornice, shutter or sill casts a readable shadow. Only the roof cap shows a slight key/fill split."
+        },
+        {
+          "id": "grounding_contact_shadows",
+          "factor": "Grounding & Contact AO",
+          "maxScore": 5,
+          "score": 1.5,
+          "rationale": "Building meets the pad on a razor-sharp line with zero contact darkening, and a glowing water sheet laps directly against the stone base. No plinth shadow, no dirt line."
+        },
+        {
+          "id": "material_pbr_response",
+          "factor": "PBR Material Differentiation",
+          "maxScore": 5,
+          "score": 2,
+          "rationale": "Clapboard, stone base, shutters and glass all share the same matte response. Glass is flat dark with no reflection; shutters are flat black cards."
+        },
+        {
+          "id": "micro_detail_texture_scale",
+          "factor": "Micro-Detail & Texture Scale",
+          "maxScore": 5,
+          "score": 2,
+          "rationale": "Siding and stone-block textures are soft and low-res at this close range; no normal relief, courses smear. Stone stringcourse inserts are sharper than the wall they sit in, exposing the mismatch."
+        },
+        {
+          "id": "geometry_silhouette_proportions",
+          "factor": "Geometry & Silhouette Fidelity",
+          "maxScore": 5,
+          "score": 2.5,
+          "rationale": "Proportions are plausible (3 storeys, arched stair windows, door surround), but windows have no reveal depth, shutters are zero-thickness, and the cornice is a flat band with no projection."
+        },
+        {
+          "id": "anti_tiling_artifact_freedom",
+          "factor": "Anti-Tiling & Artifact Freedom",
+          "maxScore": 5,
+          "score": 2,
+          "rationale": "Vertical tile seams are visible in the siding every module, stone stringcourse appears as disconnected fragments rather than a continuous band, and the pad shows GridHelper lines."
+        },
+        {
+          "id": "atmosphere_sky_depth",
+          "factor": "Atmosphere & Aerial Depth",
+          "maxScore": 5,
+          "score": 2.5,
+          "rationale": "Hazy mountain and trees give some depth, but the sky is a blown white smear across the upper frame with no cloud structure."
+        },
+        {
+          "id": "color_albedo_tonemapping",
+          "factor": "Natural Albedos & Tonemapping",
+          "maxScore": 5,
+          "score": 2.5,
+          "rationale": "Neutral, restrained wall albedo is believable, but the sky clips to white, the water caustics clip, and the pad is a featureless blue-grey."
+        },
+        {
+          "id": "scene_density_composition",
+          "factor": "Scene Detail Density & Transitions",
+          "maxScore": 5,
+          "score": 1.5,
+          "rationale": "Close-up reveals almost no secondary detail: one door lamp, no downpipes, vents, signage, staining, steps or pavement joints. Awnings named in the subject are absent."
+        },
+        {
+          "id": "photographic_plausibility",
+          "factor": "Overall Photographic Plausibility",
+          "maxScore": 5,
+          "score": 1.5,
+          "rationale": "Reads immediately as a realtime test scene: flat unshadowed facade, debug grid, caustic sheet on asphalt."
+        }
+      ],
+      "specificQuestions": [
+        {
+          "question": "Do cornice and stringcourse seams read as continuous built masonry?",
+          "score": 1.5,
+          "answer": "No. The stone stringcourse is broken into separate rubble strips under some bays and missing under others; the roof cornice is a blurry flat band with visible module joints."
+        },
+        {
+          "question": "Do window frames and shutters have physical depth?",
+          "score": 1.5,
+          "answer": "No. Frames sit coplanar with the wall, there is no reveal shadow, shutters are flat black planes with no louvre relief."
+        },
+        {
+          "question": "Does the ground plinth transition convincingly into the paved lot?",
+          "score": 1,
+          "answer": "No. The stone base ends in a hard line on a grid-lined pad with water caustics drawn across it."
+        }
+      ],
+      "summary": "A clean but flat socket-WFC facade. Layout coherence is good (uniform wall family, aligned bays), but the close-up exposes soft textures, no reveal depth, no AO or cast shadow, fragmented stringcourse, and a flooded debug-grid pad.",
+      "defectsObserved": [
+        "Water caustic sheet rendered over the paved pad against the facade",
+        "GridHelper lines visible on ground",
+        "Stone stringcourse fragments are discontinuous between bays",
+        "Visible vertical tile seams in siding",
+        "Sky clipped to white",
+        "No cast or contact shadows on facade"
+      ]
+    },
+    "gemini-4-neon": {
+      "model": "gemini-4-neon",
+      "timestamp": "2026-12-07T05:25:28.750Z",
+      "scoreOutOf50": 18.5,
+      "maxScore": 50,
+      "percent": 37,
+      "questions": [
+        {
+          "id": "lighting_contrast_shadow",
+          "factor": "Lighting & Shadow Contrast",
+          "maxScore": 5,
+          "score": 1.5,
+          "rationale": "The sun (azimuth 220°, elevation 34° in example/wave-function-collapse/vanilla/wfc.ts) sits behind the building relative to the camera ([15, 7.5, 16]), leaving both primary +Z and +X L-wing facades completely in flat ambient shadow with minimal inner-corner bounce contrast or crisp cast shadows under shutters, window sills, or the parapet."
+        },
+        {
+          "id": "grounding_contact_shadows",
+          "factor": "Grounding & Contact AO",
+          "maxScore": 5,
+          "score": 1,
+          "rationale": "Severe grounding failure: the Ocean water surface clips directly through the right courtyard ground pad into the base of the ashlar masonry and front entrance stoop with zero curb, seawall, or wet contact shadow, while the left side exposes raw GridHelper wireframe lines on a dark slate polygon."
+        },
+        {
+          "id": "material_pbr_response",
+          "factor": "PBR Material Differentiation",
+          "maxScore": 5,
+          "score": 2,
+          "rationale": "Backlit shading collapses specular differentiation between upper clapboard siding, ground ashlar stone, shutters, and parapet concrete. Primary facade glass panes look like flat dark matte rectangles with painted horizontal blind bars, whereas the sunlit far-left -X upper windows blow out to washed-out pale grey."
+        },
+        {
+          "id": "micro_detail_texture_scale",
+          "factor": "Micro-Detail & Texture Scale",
+          "maxScore": 5,
+          "score": 2.5,
+          "rationale": "Horizontal clapboard courses, ashlar block joints, and parapet speckle read at credible architectural scale, though normal relief looks soft in flat ambient light, the dark mottled stone lintel bands appear overly coarse relative to the pale ashlar below, and door/railing surfaces lack close-up grain."
+        },
+        {
+          "id": "geometry_silhouette_proportions",
+          "factor": "Geometry & Silhouette Fidelity",
+          "maxScore": 5,
+          "score": 2.5,
+          "rationale": "Window sashes, paneled black shutters, arched central windows, and the green entrance stoop with thin railings and wall lantern are well-proportioned, but the building tops out as an unrelieved flat-parapet L-box and exhibits a 3-bay blank ground-floor wall on the right wing with disconnected floating dark lintel bars."
+        },
+        {
+          "id": "anti_tiling_artifact_freedom",
+          "factor": "Anti-Tiling & Artifact Freedom",
+          "maxScore": 5,
+          "score": 1.5,
+          "rationale": "Multiple glaring visual artifacts: ocean caustic polygons intersect directly through the ground pad and facade masonry, GridHelper wireframe lines remain visible, repeating modular clapboard and stone tile boundaries lack per-instance variation, and dark stone lintel bands stop short of cell borders to form dashed floating bars."
+        },
+        {
+          "id": "atmosphere_sky_depth",
+          "factor": "Atmosphere & Aerial Depth",
+          "maxScore": 5,
+          "score": 2,
+          "rationale": "threejs-sky provides an atmospheric gradient and subtle haze, but behind the building a smooth untextured low-poly mountain cone and a blurry pale cloud smear sit abruptly behind sparse twiggy trees with little midground context."
+        },
+        {
+          "id": "color_albedo_tonemapping",
+          "factor": "Natural Albedos & Tonemapping",
+          "maxScore": 5,
+          "score": 2.5,
+          "rationale": "The architectural palette itself (pale grey clapboard, limestone ashlar, black shutters, forest-green door) is natural and non-neon, yet backlit ambient lighting flattens the facade tonal range into cool grey while the foreground Ocean Worley caustics produce overly bright synthetic cyan-white highlights."
+        },
+        {
+          "id": "scene_density_composition",
+          "factor": "Scene Detail Density & Transitions",
+          "maxScore": 5,
+          "score": 1.5,
+          "rationale": "Aside from the single entrance stoop handrail and lantern, the ground level is an empty stage with zero sidewalk, curb, awnings/storefronts, planters, downspouts, or street props, and the blank stone bay on the right wing accentuates the sparse composition."
+        },
+        {
+          "id": "photographic_plausibility",
+          "factor": "Overall Photographic Plausibility",
+          "maxScore": 5,
+          "score": 1.5,
+          "rationale": "Reads unmistakably as a synthetic WebGL 3D procedural test scene due to ocean water clipping through the facade base, exposed wireframe GridHelper lines, unlit shadowed primary facades, and bare low-poly background terrain."
+        }
+      ],
+      "specificQuestions": [
+        {
+          "question": "How cleanly do the building's ground plinth, entrance stoop, and exterior apron transition into the surrounding ground and water?",
+          "score": 0.5,
+          "answer": "Severely broken: flatPad.elevation (-0.06) places the terrain below sea level so Ocean caustics rise through the tapered ground patch and clip straight into the stone wall and entrance stoop, while the dry side shows raw GridHelper lines with no curb or contact AO."
+        },
+        {
+          "question": "Are the facade masonry, siding, and cornice bands free of repetitive tile seams and discontinuous architectural trim?",
+          "score": 2,
+          "answer": "Vertical module repetition is visible across identical siding and stone tiles because WFCModel/InstancedSynthesisView applies no per-placement tint or wear variation, three adjacent ground_plain tiles form a long blank wall on the right wing, and dark speckled lintel strips sit disconnected inside each bay."
+        },
+        {
+          "question": "Do window openings, shutters, and door glazing exhibit convincing physical depth, directional shadow reveals, and Fresnel reflection?",
+          "score": 2,
+          "answer": "Window mullions and shutters have clean geometry, but backlit sun placement (azimuth 220°) leaves the main +Z/+X windows flatly lit without reveal shadows or specular sky Fresnel, while the sunlit -X upper windows blow out to pale grey."
+        }
+      ],
+      "summary": "Solid modular window and door geometry is undermined by severe staging and lighting defects: flatPad.elevation (-0.06) floods the L-courtyard with Ocean caustics clipping straight into the building plinth and stoop, GridHelper lines remain exposed on the dark ground pad, azimuth 220° backlights both camera-facing facades into flat shadow, and missing per-instance variation plus consecutive ground_plain bays expose repetitive seams and floating lintel bars.",
+      "defectsObserved": [
+        "Ocean caustic water surface clips directly into the front-right ashlar ground wall and entrance stoop due to flatPad.elevation: -0.06 below y=0 sea level.",
+        "Exposed THREE.GridHelper wireframe lines over a stark dark slate polygon instead of a curbed sidewalk/plaza apron.",
+        "Sun azimuth 220° backlights the building relative to the +X/+Z camera, putting all primary hero facades and the inner L-corner into flat ambient shadow while blowing out the far-left -X windows.",
+        "Three consecutive ground_plain modules on the right wing create an empty blank stone bay topped by disconnected dashed dark speckled lintel strips.",
+        "Zero per-placement tint/wear/plinth-AO variation in WFCModel / InstancedSynthesisView leaves visible modular repetition across clapboard siding and ashlar masonry."
+      ]
+    }
+  },
+  "suggestions": [
+    {
+      "id": "sugg-wavefunctioncollapse-03626b5c68",
+      "shotId": "wave-function-collapse/fg-socket-closeup",
+      "title": "Stop the water sheet flooding the paved building pad",
+      "category": "scene-detail",
+      "targetFiles": [
+        "example/shared/demo-world.ts",
+        "example/wave-function-collapse/vanilla/wfc.ts"
+      ],
+      "description": "A bright voronoi caustic/foam water sheet is drawn on top of the paved lot right up to the facade base, with a hard-edged outline and no depth or shoreline. A building standing in ankle-deep glowing caustics on a flat asphalt pad is the single most synthetic cue in frame.",
+      "codebaseChange": "In createDemoWorld the `flatPad` only flattens terrain elevation; the Ocean/Rivers surfaces created in the `enabled.water` block still cover the pad because waterLevel is above `flatPad.elevation` (-0.06). Either pass `water: { rivers: false }` (and/or ocean false) from the example, or better: in demo-world.ts mask water inside `clearRadius` (discard/alpha-fade where distance to `clearCenter` < flatPad.radius) and raise the pad elevation above the sampled waterLevel so the lot reads as dry ground with a proper shore falloff.",
+      "expectedBenefit": 8,
+      "effort": 2,
+      "proposedByModels": [
+        "claude-fable-5-2"
+      ],
+      "firstSeenRound": "round-001",
+      "lastSeenRound": "round-001",
+      "lastUpdated": "2026-12-07T07:20:46.958Z",
+      "seenCount": 1,
+      "status": "done",
+      "rank": 142,
+      "fileGroup": null,
+      "implementedInCommit": null,
+      "mergedIntoId": null,
+      "implementedInRound": "round-002"
+    },
+    {
+      "id": "sugg-wavefunctioncollapse-6edb49ec48",
+      "shotId": "wave-function-collapse/fg-socket-closeup",
+      "title": "Add baked crevice AO and contact grime to facade tiles",
+      "category": "shader",
+      "targetFiles": [
+        "packages/wave-function-collapse/src/three/instancing.ts",
+        "packages/wave-function-collapse/src/volume/rendering.ts"
+      ],
+      "description": "Window reveals, cornice undersides, stringcourse seams and the wall/ground junction are all the same brightness as the open wall. Nothing occludes anything, so the facade reads as a printed card rather than masonry with depth.",
+      "codebaseChange": "Extend `applyInstanceAttributesToMaterial` (the TSL branch that already builds `wearDarken` from `aWear` and `mx_noise_float(positionWorld*0.55)`) with a height-based ground-contact term: `smoothstep(0, 1.2, positionWorld.y - buildingBaseY)` darkening and roughening the first ~1 m, plus a per-vertex AO attribute baked at merge time in the merged-batch path of `VolumeInstancedView` / `InstancedSynthesisView` (cheap hemisphere AO from tile-local geometry: recessed faces and faces under overhangs get 0.55-0.8). Multiply into `colorNode` and feed `aoNode`.",
+      "expectedBenefit": 7,
+      "effort": 3,
+      "proposedByModels": [
+        "claude-fable-5-2"
+      ],
+      "firstSeenRound": "round-001",
+      "lastSeenRound": "round-001",
+      "lastUpdated": "2026-12-07T07:20:46.958Z",
+      "seenCount": 1,
+      "status": "done",
+      "rank": 243,
+      "fileGroup": null,
+      "implementedInCommit": null,
+      "mergedIntoId": null,
+      "implementedInRound": "round-002"
+    },
+    {
+      "id": "sugg-wavefunctioncollapse-da6662e4a5",
+      "shotId": "wave-function-collapse/fg-socket-closeup",
+      "title": "Replace blurry wall albedo with tiling detail normal + roughness breakup",
+      "category": "material",
+      "targetFiles": [
+        "packages/wave-function-collapse/src/three/assets.ts",
+        "packages/wave-function-collapse/src/volume/rendering.ts"
+      ],
+      "description": "Wall textures are low-resolution and soft at this distance: clapboard/stone courses blur into grey mush, there is no normal relief, and specular is uniform, so the wall has no grain and no real-world scale.",
+      "codebaseChange": "In `extractMeshParts` / `deduplicateLibraryMaterials` post-process wall-role materials: set `anisotropy` to the renderer max and `colorSpace`/mipmaps correctly on `map`, and when `normalMap`/`roughnessMap` are missing (TEXTURE_SLOTS) inject a procedural TSL detail layer — world-space triplanar `mx_noise`/brick-course function driving `normalNode` and `roughnessNode` at a metric scale (course height 75 mm brick / 300 mm ashlar / 120 mm clapboard lap) so relief stays sharp regardless of the baked atlas resolution.",
+      "expectedBenefit": 7,
+      "effort": 3,
+      "proposedByModels": [
+        "claude-fable-5-2"
+      ],
+      "firstSeenRound": "round-001",
+      "lastSeenRound": "round-001",
+      "lastUpdated": "2026-12-07T04:50:05.257Z",
+      "seenCount": 1,
+      "status": "open",
+      "rank": 213,
+      "fileGroup": null,
+      "implementedInCommit": null,
+      "mergedIntoId": null
+    },
+    {
+      "id": "sugg-wavefunctioncollapse-caf8f11d75",
+      "shotId": "wave-function-collapse/fg-socket-closeup",
+      "title": "Make the stringcourse a continuous per-facade-plane band",
+      "category": "geometry",
+      "targetFiles": [
+        "packages/wave-function-collapse/src/core/socket-coherence.ts"
+      ],
+      "description": "Stone stringcourse pieces appear under some window bays and not others, so the band reads as random stickers rather than a structural course.",
+      "codebaseChange": "In `applySocketFacadeCoherenceConstraints`, alongside the existing per-floor per-facade-plane window style unification, add a band-continuity rule: for each (floor, facade plane) decide stringcourse yes/no once from the hashed seed and restrict every cell in that run to tiles whose `classifySocketWallRole`/tags agree; report violations in `verifyGridCoherence` (`GridCoherenceReport`).",
+      "expectedBenefit": 5,
+      "effort": 3,
+      "proposedByModels": [
+        "claude-fable-5-2"
+      ],
+      "firstSeenRound": "round-001",
+      "lastSeenRound": "round-001",
+      "lastUpdated": "2026-12-07T04:50:05.257Z",
+      "seenCount": 1,
+      "status": "open",
+      "rank": 295,
+      "fileGroup": null,
+      "implementedInCommit": null,
+      "mergedIntoId": null
+    },
+    {
+      "id": "sugg-wavefunctioncollapse-344b2bc6aa",
+      "shotId": "wave-function-collapse/fg-socket-closeup",
+      "title": "Hide the debug grid in shot captures and add pavement joints instead",
+      "category": "scene-detail",
+      "targetFiles": [
+        "example/wave-function-collapse/vanilla/wfc.ts"
+      ],
+      "description": "The 45 m GridHelper overlay is an unmistakable editor artefact under the building.",
+      "codebaseChange": "Gate `gridHelper` behind a `?grid=1` param (off by default / off in shot mode) and replace the flat `groundMat` colour with a TSL paver/expansion-joint pattern (world-space 3 m slab joints + low-frequency stain noise in `colorNode`/`roughnessNode`).",
+      "expectedBenefit": 4,
+      "effort": 1,
+      "proposedByModels": [
+        "claude-fable-5-2"
+      ],
+      "firstSeenRound": "round-001",
+      "lastSeenRound": "round-001",
+      "lastUpdated": "2026-12-07T07:20:46.958Z",
+      "seenCount": 1,
+      "status": "done",
+      "rank": 342,
+      "fileGroup": null,
+      "implementedInCommit": null,
+      "mergedIntoId": null,
+      "implementedInRound": "round-002"
+    },
+    {
+      "id": "sugg-wavefunctioncollapse-1696c15d83",
+      "shotId": "wave-function-collapse/fg-socket-closeup",
+      "title": "Raise flatPad above sea level and build a curbed sidewalk apron without default GridHelper",
+      "category": "scene-detail",
+      "targetFiles": [
+        "example/wave-function-collapse/vanilla/wfc.ts"
+      ],
+      "description": "In fg-socket-closeup.png, Ocean water clips straight into the courtyard stone wall and entrance stoop while the dry ground displays raw GridHelper wireframe lines over a flat slate polygon.",
+      "codebaseChange": "In example/wave-function-collapse/vanilla/wfc.ts, raise flatPad to { radius: 48, falloff: 120, elevation: 1.2 } so the stage sits well above y=0 sea level, elevate ground and model.object.position.y to 1.2, hide gridHelper by default (visible = false unless toggled), and replace the bare groundMat disk with a curbed concrete/paver sidewalk apron mesh using procedural TSL aggregate grain, paving joints, and subtle roughness variation.",
+      "expectedBenefit": 9,
+      "effort": 2,
+      "proposedByModels": [
+        "gemini-4-neon"
+      ],
+      "firstSeenRound": "round-001",
+      "lastSeenRound": "round-001",
+      "lastUpdated": "2026-12-07T07:20:46.958Z",
+      "seenCount": 1,
+      "status": "done",
+      "rank": 62,
+      "fileGroup": null,
+      "implementedInCommit": null,
+      "mergedIntoId": null,
+      "implementedInRound": "round-002"
+    },
+    {
+      "id": "sugg-wavefunctioncollapse-fee62173af",
+      "shotId": "wave-function-collapse/fg-socket-closeup",
+      "title": "Reposition key sun azimuth to cast raking directional shadows across hero +Z and +X facades",
+      "category": "lighting",
+      "targetFiles": [
+        "example/wave-function-collapse/vanilla/wfc.ts"
+      ],
+      "description": "Both main L-wing facades face +Z/+X away from the azimuth 220° sun, stripping window recesses, shutters, clapboard ridges, and the inner L-corner of directional key light and cast shadows.",
+      "codebaseChange": "In example/wave-function-collapse/vanilla/wfc.ts, update createDemoWorld sky options from azimuth: 220 to a front-3/4 raking angle (e.g., elevation: 32, azimuth: 35 or 315) and tune sun.shadow.bias (-0.0002) and normalBias (0.02) so shutters, cornice edges, clapboard laps, and the L-wing corner cast crisp modeling shadows across the hero masonry.",
+      "expectedBenefit": 8,
+      "effort": 1,
+      "proposedByModels": [
+        "gemini-4-neon"
+      ],
+      "firstSeenRound": "round-001",
+      "lastSeenRound": "round-001",
+      "lastUpdated": "2026-12-07T05:25:28.750Z",
+      "seenCount": 1,
+      "status": "open",
+      "rank": 119,
+      "fileGroup": null,
+      "implementedInCommit": null,
+      "mergedIntoId": null
+    },
+    {
+      "id": "sugg-wavefunctioncollapse-043210cf91",
+      "shotId": "wave-function-collapse/fg-socket-closeup",
+      "title": "Add per-placement tint/wear/ground-AO TSL modulation and preserve tangents in socket WFC",
+      "category": "shader",
+      "targetFiles": [
+        "packages/wave-function-collapse/src/three/assets.ts",
+        "packages/wave-function-collapse/src/three/instancing.ts",
+        "packages/wave-function-collapse/src/three/wfc-model.ts",
+        "packages/wave-function-collapse/src/volume/rendering.ts"
+      ],
+      "description": "Identical clapboard and stone modules tile visibly across the facade without micro-tonal variation, ground-plinth contact AO darkening, or preserved tangent space for normal relief.",
+      "codebaseChange": "Preserve tangent and uv1 attributes inside mergeBakedGeometries in assets.ts; wire AssetLibrary materials through applyInstanceAttributesToMaterial (updated to sample roughnessMap when present) from WFCModel/InstancedSynthesisView; emit deterministic per-placement aTint/aWear in instancing.ts (low-amplitude ±2% shift) paired with world-space positionWorld macro noise and smoothstep(0.0, 0.85, positionWorld.y) plinth AO darkening.",
+      "expectedBenefit": 8,
+      "effort": 3,
+      "proposedByModels": [
+        "gemini-4-neon"
+      ],
+      "firstSeenRound": "round-001",
+      "lastSeenRound": "round-001",
+      "lastUpdated": "2026-12-07T07:20:46.958Z",
+      "seenCount": 1,
+      "status": "done",
+      "rank": 143,
+      "fileGroup": null,
+      "implementedInCommit": null,
+      "mergedIntoId": null,
+      "implementedInRound": "round-002"
+    },
+    {
+      "id": "sugg-wavefunctioncollapse-927b0fb1c9",
+      "shotId": "wave-function-collapse/fg-socket-closeup",
+      "title": "Prevent consecutive ground_plain bays and allow storefronts on siding buildings",
+      "category": "geometry",
+      "targetFiles": [
+        "packages/wave-function-collapse/src/core/socket-coherence.ts"
+      ],
+      "description": "The right wing collapses three blank ground_plain tiles in a row with floating dark lintel bars, and siding buildings currently suppress storefronts/awnings on primary streets.",
+      "codebaseChange": "In packages/wave-function-collapse/src/core/socket-coherence.ts, extend getCoherentCompatBits' forbidWindowlessBands pass to also forbid horizontally adjacent ground_plain prototypes (analysis.protoIsGroundWall[p] && protoRole[p] === 'plain') when ground windows exist, and relax line 906 (!isSiding) in applySocketFacadeCoherenceConstraints so primary +Z/+X ground fronts can receive coherent storefronts/awnings.",
+      "expectedBenefit": 7,
+      "effort": 2,
+      "proposedByModels": [
+        "gemini-4-neon"
+      ],
+      "firstSeenRound": "round-001",
+      "lastSeenRound": "round-001",
+      "lastUpdated": "2026-12-07T05:25:28.750Z",
+      "seenCount": 1,
+      "status": "open",
+      "rank": 211,
+      "fileGroup": null,
+      "implementedInCommit": null,
+      "mergedIntoId": null
+    }
+  ]
+}

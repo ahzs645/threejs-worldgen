@@ -1,0 +1,474 @@
+{
+  "shotId": "wave-function-collapse/fg-volume-stepped",
+  "pkg": "wave-function-collapse",
+  "scene": "wave-function-collapse/vanilla/volume-editor.html",
+  "url": "wave-function-collapse/vanilla/volume-editor.html?preset=stepped&seed=9",
+  "kind": "foreground",
+  "subject": "Dual-grid stepped podium-and-tower building showcasing setbacks, terraces, parapets, and variants",
+  "sourceFiles": [
+    "packages/wave-function-collapse/src/core/socket-coherence.ts",
+    "packages/wave-function-collapse/src/three/instancing.ts",
+    "packages/wave-function-collapse/src/three/assets.ts",
+    "packages/wave-function-collapse/src/volume/rendering.ts",
+    "packages/wave-function-collapse/src/grammar/model.ts",
+    "example/wave-function-collapse/vanilla/wfc.ts",
+    "example/wave-function-collapse/vanilla/volume-editor.ts",
+    "example/wave-function-collapse/vanilla/grammar.ts"
+  ],
+  "roundId": "round-001",
+  "timestamp": "2026-12-07T04:50:05.257Z",
+  "reviewTimestamp": "2026-12-07T04-50-05-263Z",
+  "photo": "review-2026-12-07T04-50-05-263Z-photo.jpg",
+  "averageScoreOutOf50": 22.8,
+  "reviewsByModel": {
+    "claude-fable-5-2": {
+      "model": "claude-fable-5-2",
+      "timestamp": "2026-12-07T04:50:05.257Z",
+      "scoreOutOf50": 23,
+      "maxScore": 50,
+      "percent": 46,
+      "questions": [
+        {
+          "id": "lighting_contrast_shadow",
+          "factor": "Lighting & Shadow Contrast",
+          "maxScore": 5,
+          "score": 2.5,
+          "rationale": "Sun direction is legible on terraces and porticos, with cast shadows from tanks on roofs; the black walls absorb all shading so facade form is lost."
+        },
+        {
+          "id": "grounding_contact_shadows",
+          "factor": "Grounding & Contact AO",
+          "maxScore": 5,
+          "score": 2,
+          "rationale": "Porticos sit well, podium base has no AO, and the caustic water sheet covers a quarter of the plaza up to the wall."
+        },
+        {
+          "id": "material_pbr_response",
+          "factor": "PBR Material Differentiation",
+          "maxScore": 5,
+          "score": 2,
+          "rationale": "Dark brick, light trim, wooden tanks and copper cupolas differ in hue; the brick has no specular breakup and windows are opaque."
+        },
+        {
+          "id": "micro_detail_texture_scale",
+          "factor": "Micro-Detail & Texture Scale",
+          "maxScore": 5,
+          "score": 1.5,
+          "rationale": "Walls are so dark that any brick texture is invisible; they read as flat black panels with white pinstripes."
+        },
+        {
+          "id": "geometry_silhouette_proportions",
+          "factor": "Geometry & Silhouette Fidelity",
+          "maxScore": 5,
+          "score": 3.5,
+          "rationale": "Podium, two setbacks, tower, terraces with parapets, corner quoins, water towers, dormers and column porticos: strong, credible massing."
+        },
+        {
+          "id": "anti_tiling_artifact_freedom",
+          "factor": "Anti-Tiling & Artifact Freedom",
+          "maxScore": 5,
+          "score": 2,
+          "rationale": "Sparkling dotted aliasing along trim lines and window heads, repeated window module, and tower top is cropped by framing."
+        },
+        {
+          "id": "atmosphere_sky_depth",
+          "factor": "Atmosphere & Aerial Depth",
+          "maxScore": 5,
+          "score": 2.5,
+          "rationale": "Same serviceable tree line and haze; sky sliver only."
+        },
+        {
+          "id": "color_albedo_tonemapping",
+          "factor": "Natural Albedos & Tonemapping",
+          "maxScore": 5,
+          "score": 1.5,
+          "rationale": "Wall albedo is crushed to near-black (well below any real brick ~0.08-0.2), creating extreme contrast with near-white trim; terrain sand is over-bright."
+        },
+        {
+          "id": "scene_density_composition",
+          "factor": "Scene Detail Density & Transitions",
+          "maxScore": 5,
+          "score": 3.5,
+          "rationale": "Terraces carry tanks, HVAC, planters, vents; street has awnings and three porticos. No signage, people-scale props or weathering."
+        },
+        {
+          "id": "photographic_plausibility",
+          "factor": "Overall Photographic Plausibility",
+          "maxScore": 5,
+          "score": 2,
+          "rationale": "Convincing as a stylised city-builder model; the black/white graphic contrast and flooded plaza are not photographic."
+        }
+      ],
+      "specificQuestions": [
+        {
+          "question": "Do setbacks and terraces resolve with proper parapets and roof decks?",
+          "score": 3.5,
+          "answer": "Yes: each setback has a continuous parapet and a membrane deck with props; corners are closed."
+        },
+        {
+          "question": "Is the dark variant albedo physically plausible?",
+          "score": 1,
+          "answer": "No. Walls are near RGB 20-30, darker than soot-stained brick, with trim near white."
+        },
+        {
+          "question": "Do material variants read as different masonry rather than recolours?",
+          "score": 2,
+          "answer": "It is a recolour: same geometry and no visible texture change."
+        }
+      ],
+      "summary": "Excellent stepped massing and roofscape, spoiled by a crushed near-black wall variant with pinstripe trim, sparkling aliasing and the flooded plaza.",
+      "defectsObserved": [
+        "Wall albedo crushed to near black",
+        "Sparkling dotted highlights along trim/window heads",
+        "Water caustics over plaza",
+        "Tower cropped at top of frame",
+        "No wall texture readable"
+      ]
+    },
+    "gemini-4-neon": {
+      "model": "gemini-4-neon",
+      "timestamp": "2026-12-07T05:25:28.750Z",
+      "scoreOutOf50": 22.5,
+      "maxScore": 50,
+      "percent": 45,
+      "questions": [
+        {
+          "id": "lighting_contrast_shadow",
+          "factor": "Lighting & Shadow Contrast",
+          "maxScore": 5,
+          "score": 2.5,
+          "rationale": "createDemoWorld's directional sun (elevation 34, azimuth 220) cleanly separates the sunlit right facade and roof terraces from the shaded left facade and casts believable building and water-tower shadows, yet near-black industrial masonry compresses shadow-side surface readability."
+        },
+        {
+          "id": "grounding_contact_shadows",
+          "factor": "Grounding & Contact AO",
+          "maxScore": 5,
+          "score": 1,
+          "rationale": "Grounding is severely broken: volume-editor.ts sets flatPad.elevation = -0.06 while Ocean water remains enabled at seaLevel = 0, causing glowing white Voronoi ocean foam webs to slice directly across the sharp-edged 54x54 grey concrete square plane and flood into the ground-floor storefronts, awnings, and entrance portico."
+        },
+        {
+          "id": "material_pbr_response",
+          "factor": "PBR Material Differentiation",
+          "maxScore": 5,
+          "score": 2.5,
+          "rationale": "Real CFG GLB props show distinct wood staves, matte striped fabric awnings, copper/slate turret caps, steel tower bracing, and reflective window panes; however, CFG Brick [industrial] reads nearly pure charcoal-black, CFG Window Trim stays un-mapped bright white in the GLBs, and applyInstanceAttributesToMaterial silently no-ops under WebGPURenderer on GLTF MeshStandardMaterials."
+        },
+        {
+          "id": "micro_detail_texture_scale",
+          "factor": "Micro-Detail & Texture Scale",
+          "maxScore": 5,
+          "score": 2.5,
+          "rationale": "Architectural relief (bay windows, porticos, awnings, water-tower framing, HVAC units, quoins) sits at crisp real-world metric scale, yet the dark industrial brick texture loses brick/mortar readability at viewing distance and the 54x54 concrete plaza PlaneGeometry is completely untextured."
+        },
+        {
+          "id": "geometry_silhouette_proportions",
+          "factor": "Geometry & Silhouette Fidelity",
+          "maxScore": 5,
+          "score": 3.5,
+          "rationale": "The stepped podium-midrise-tower massing, projecting columned porticos, mansard corner turrets, bay windows, parapets, and rooftop water towers produce an authentic, complex urban silhouette—detracted mainly by rooftop water towers crowding/clipping corner turrets and boxy 3m grid steps."
+        },
+        {
+          "id": "anti_tiling_artifact_freedom",
+          "factor": "Anti-Tiling & Artifact Freedom",
+          "maxScore": 5,
+          "score": 1.5,
+          "rationale": "Multiple severe visual artifacts: ocean shoreline foam Z-clips straight across the sharp grey plaza square and ground storefronts; bright white 12cm floor stringcourses (STRING_Z0..Z1) and corner quoins trace every 3.0x3.2m voxel seam against near-black walls like a wireframe grid; and podium water towers physically touch/clip corner mansard turrets."
+        },
+        {
+          "id": "atmosphere_sky_depth",
+          "factor": "Atmosphere & Aerial Depth",
+          "maxScore": 5,
+          "score": 3,
+          "rationale": "Integration with threejs-sky, clouds, and height-based exponential aerial fog produces plausible distant mountain haze and horizon depth, though the clearRadius 56 sandy moat around the grey square pad creates a harsh transition to distant terrain."
+        },
+        {
+          "id": "color_albedo_tonemapping",
+          "factor": "Natural Albedos & Tonemapping",
+          "maxScore": 5,
+          "score": 1.5,
+          "rationale": "On seed=9 ('industrial'), wall masonry is crushed near-black (~#1a1d21 in frame) while white window sashes, floor bands, quoins, and ocean shoreline foam spike starkly bright with subtle bloom glow—producing an inverted-contrast synthetic look."
+        },
+        {
+          "id": "scene_density_composition",
+          "factor": "Scene Detail Density & Transitions",
+          "maxScore": 5,
+          "score": 2.5,
+          "rationale": "The building itself has dense, varied facade and rooftop detail, but the surrounding lot is an empty grey square with a CAD GridHelper resting inside an unlandscaped sandy beach ring with sparse background trees and no curbs, sidewalks, planters, or street props."
+        },
+        {
+          "id": "photographic_plausibility",
+          "factor": "Overall Photographic Plausibility",
+          "maxScore": 5,
+          "score": 2,
+          "rationale": "Despite rich GLB architectural components and sky atmosphere, the flooded Voronoi water foam slicing through a square grey pad and black walls traced in white grid lines immediately break suspension of disbelief."
+        }
+      ],
+      "specificQuestions": [
+        {
+          "question": "Why are ocean shoreline foam polygons cutting across the concrete plaza and ground-floor storefronts?",
+          "score": 0.5,
+          "answer": "volume-editor.ts configures createDemoWorld with omit: [] (leaving Ocean enabled at seaLevel = 0) and flatPad: { radius: 48, falloff: 120, elevation: -0.06 }, placing the terrain pad 6 cm underwater so Ocean surface foam intersects the 54x54 PlaneGeometry at y=0 and submerges the lower storefronts."
+        },
+        {
+          "question": "Do the 'industrial' variant masonry, trim, and awnings integrate cleanly without voxel-grid outlines?",
+          "score": 1.5,
+          "answer": "No—CFG Brick [industrial] bakes to very dark low-contrast charcoal while CFG Carved Limestone/CFG Trim and un-mapped CFG Window Trim remain bright light grey/white, turning the 12 cm per-floor stringcourses and corner quoins into harsh white voxel-grid outlines around dark boxes."
+        },
+        {
+          "question": "Are rooftop landmarks (water towers and corner mansard turrets) spaced cleanly without collisions?",
+          "score": 2,
+          "answer": "No—two mb_rooftop_water_tower placements on the podium corners sit flush against and clip into the corner mansard turrets because detail-wfc.ts defaults multiBlockGlobalMinSpacing to 0 and mb_rooftop_water_tower checks only a 2x3x2 footprint with no edge/corner clearance."
+        }
+      ],
+      "summary": "The stepped dual-grid building boasts strong architectural massing, believable GLB props (porticos, bay windows, awnings, water towers), and threejs-sky depth, but suffers from severe environmental grounding bugs (flatPad elevation -0.06 flooding Voronoi ocean foam straight through the 54x54 grey pad and storefronts), crushed near-black industrial masonry outlined by stark white voxel-grid stringcourses/quoins, non-functional WebGPU instance attributes on GLBs, and rooftop water-tower/turret clipping (22.5/50).",
+      "defectsObserved": [
+        "flatPad.elevation = -0.06 with active Ocean water at seaLevel = 0 floods Voronoi water foam across the sharp-edged 54x54 PlaneGeometry and into ground-floor storefronts/portico.",
+        "seed=9 resolves to 'industrial', whose dark baked brick texture (mean RGB ~[88.9, 81.0, 79.7]) crushes walls to near-black while bright stringcourses (STRING_Z0..Z1), quoins, and un-mapped CFG Window Trim outline every 3m floor/corner grid line.",
+        "applyInstanceAttributesToMaterial (rendering.ts) falls back to ignored onBeforeCompile on GLTF-loaded MeshStandardMaterials in WebGPURenderer, disabling per-bay aTint, macro weathering aWear, and warm window aEmission.",
+        "mb_rooftop_water_tower clips into corner mansard turrets on the podium roof because detail-wfc.ts defaults multiBlockGlobalMinSpacing to 0 and lacks perimeter/corner setback checks.",
+        "The ground plaza is an untextured #8d908d square PlaneGeometry(54, 54) with an always-on GridHelper and bare sand transition before distant trees."
+      ]
+    }
+  },
+  "suggestions": [
+    {
+      "id": "sugg-wavefunctioncollapse-4b31a688c2",
+      "shotId": "wave-function-collapse/fg-volume-stepped",
+      "title": "Clamp variant wall albedo to a physical range and keep tint multiplicative-safe",
+      "category": "material",
+      "targetFiles": [
+        "packages/wave-function-collapse/src/three/assets.ts",
+        "packages/wave-function-collapse/src/volume/rendering.ts"
+      ],
+      "description": "The dark variant multiplies an already dark map by a dark `aTint`, then `wearDarken` lowers it further, giving near-black walls.",
+      "codebaseChange": "In `applyInstanceAttributesToMaterial` clamp the final `colorNode` luminance to ≥0.04 linear (e.g. `max(color, vec3(0.04))` or remap tint so it shifts hue/value around the map mean instead of multiplying), and in `pickMaterialVariantForSeed`/variant resolution validate each variant’s mean albedo into 0.05-0.6; also reduce trim/wall contrast for dark variants.",
+      "expectedBenefit": 8,
+      "effort": 2,
+      "proposedByModels": [
+        "claude-fable-5-2"
+      ],
+      "firstSeenRound": "round-001",
+      "lastSeenRound": "round-001",
+      "lastUpdated": "2026-12-07T07:20:46.959Z",
+      "seenCount": 1,
+      "status": "done",
+      "rank": 195,
+      "fileGroup": null,
+      "implementedInCommit": null,
+      "mergedIntoId": null,
+      "implementedInRound": "round-002"
+    },
+    {
+      "id": "sugg-wavefunctioncollapse-433002afa1",
+      "shotId": "wave-function-collapse/fg-volume-stepped",
+      "title": "Stop the water sheet flooding the paved building pad",
+      "category": "scene-detail",
+      "targetFiles": [
+        "example/shared/demo-world.ts",
+        "example/wave-function-collapse/vanilla/volume-editor.ts"
+      ],
+      "description": "A bright voronoi caustic/foam water sheet is drawn on top of the paved lot right up to the facade base, with a hard-edged outline and no depth or shoreline. A building standing in ankle-deep glowing caustics on a flat asphalt pad is the single most synthetic cue in frame.",
+      "codebaseChange": "In createDemoWorld the `flatPad` only flattens terrain elevation; the Ocean/Rivers surfaces created in the `enabled.water` block still cover the pad because waterLevel is above `flatPad.elevation` (-0.06). Either pass `water: { rivers: false }` (and/or ocean false) from the example, or better: in demo-world.ts mask water inside `clearRadius` (discard/alpha-fade where distance to `clearCenter` < flatPad.radius) and raise the pad elevation above the sampled waterLevel so the lot reads as dry ground with a proper shore falloff.",
+      "expectedBenefit": 8,
+      "effort": 2,
+      "proposedByModels": [
+        "claude-fable-5-2"
+      ],
+      "firstSeenRound": "round-001",
+      "lastSeenRound": "round-001",
+      "lastUpdated": "2026-12-07T07:20:46.959Z",
+      "seenCount": 1,
+      "status": "done",
+      "rank": 196,
+      "fileGroup": null,
+      "implementedInCommit": null,
+      "mergedIntoId": null,
+      "implementedInRound": "round-002"
+    },
+    {
+      "id": "sugg-wavefunctioncollapse-562f2951b6",
+      "shotId": "wave-function-collapse/fg-volume-stepped",
+      "title": "Remove specular sparkle on thin trim with roughness floor and geometric specular AA",
+      "category": "shader",
+      "targetFiles": [
+        "packages/wave-function-collapse/src/volume/rendering.ts"
+      ],
+      "description": "Trim edges and window heads show strings of bright dots that shimmer (bloom is on).",
+      "codebaseChange": "Raise the `clamp(…, 0.06, 0.98)` roughness floor to ~0.25 for non-glass materials and add normal-variance-based roughness widening (`dFdx/dFdy` of normalView added to roughness) in the TSL branch; exclude sub-threshold highlights from bloom.",
+      "expectedBenefit": 5,
+      "effort": 2,
+      "proposedByModels": [
+        "claude-fable-5-2"
+      ],
+      "firstSeenRound": "round-001",
+      "lastSeenRound": "round-001",
+      "lastUpdated": "2026-12-07T07:20:46.959Z",
+      "seenCount": 1,
+      "status": "done",
+      "rank": 336,
+      "fileGroup": null,
+      "implementedInCommit": null,
+      "mergedIntoId": null,
+      "implementedInRound": "round-002"
+    },
+    {
+      "id": "sugg-wavefunctioncollapse-ee79301904",
+      "shotId": "wave-function-collapse/fg-volume-stepped",
+      "title": "Add baked crevice AO and contact grime to facade tiles",
+      "category": "shader",
+      "targetFiles": [
+        "packages/wave-function-collapse/src/three/instancing.ts",
+        "packages/wave-function-collapse/src/volume/rendering.ts"
+      ],
+      "description": "Window reveals, cornice undersides, stringcourse seams and the wall/ground junction are all the same brightness as the open wall. Nothing occludes anything, so the facade reads as a printed card rather than masonry with depth.",
+      "codebaseChange": "Extend `applyInstanceAttributesToMaterial` (the TSL branch that already builds `wearDarken` from `aWear` and `mx_noise_float(positionWorld*0.55)`) with a height-based ground-contact term: `smoothstep(0, 1.2, positionWorld.y - buildingBaseY)` darkening and roughening the first ~1 m, plus a per-vertex AO attribute baked at merge time in the merged-batch path of `VolumeInstancedView` / `InstancedSynthesisView` (cheap hemisphere AO from tile-local geometry: recessed faces and faces under overhangs get 0.55-0.8). Multiply into `colorNode` and feed `aoNode`.",
+      "expectedBenefit": 7,
+      "effort": 3,
+      "proposedByModels": [
+        "claude-fable-5-2"
+      ],
+      "firstSeenRound": "round-001",
+      "lastSeenRound": "round-001",
+      "lastUpdated": "2026-12-07T07:20:46.959Z",
+      "seenCount": 1,
+      "status": "done",
+      "rank": 269,
+      "fileGroup": null,
+      "implementedInCommit": null,
+      "mergedIntoId": null,
+      "implementedInRound": "round-002"
+    },
+    {
+      "id": "sugg-wavefunctioncollapse-ac08ff17c7",
+      "shotId": "wave-function-collapse/fg-volume-stepped",
+      "title": "Replace blurry wall albedo with tiling detail normal + roughness breakup",
+      "category": "material",
+      "targetFiles": [
+        "packages/wave-function-collapse/src/three/assets.ts",
+        "packages/wave-function-collapse/src/volume/rendering.ts"
+      ],
+      "description": "Wall textures are low-resolution and soft at this distance: clapboard/stone courses blur into grey mush, there is no normal relief, and specular is uniform, so the wall has no grain and no real-world scale.",
+      "codebaseChange": "In `extractMeshParts` / `deduplicateLibraryMaterials` post-process wall-role materials: set `anisotropy` to the renderer max and `colorSpace`/mipmaps correctly on `map`, and when `normalMap`/`roughnessMap` are missing (TEXTURE_SLOTS) inject a procedural TSL detail layer — world-space triplanar `mx_noise`/brick-course function driving `normalNode` and `roughnessNode` at a metric scale (course height 75 mm brick / 300 mm ashlar / 120 mm clapboard lap) so relief stays sharp regardless of the baked atlas resolution.",
+      "expectedBenefit": 7,
+      "effort": 3,
+      "proposedByModels": [
+        "claude-fable-5-2"
+      ],
+      "firstSeenRound": "round-001",
+      "lastSeenRound": "round-001",
+      "lastUpdated": "2026-12-07T04:50:05.257Z",
+      "seenCount": 1,
+      "status": "open",
+      "rank": 234,
+      "fileGroup": null,
+      "implementedInCommit": null,
+      "mergedIntoId": null
+    },
+    {
+      "id": "sugg-wavefunctioncollapse-9b7a040dd6",
+      "shotId": "wave-function-collapse/fg-volume-stepped",
+      "title": "Elevate flatPad above sea level, disable plaza flooding, and replace square plane with curbed paved lot",
+      "category": "scene-detail",
+      "targetFiles": [
+        "example/wave-function-collapse/vanilla/volume-editor.ts"
+      ],
+      "description": "flatPad.elevation = -0.06 sinks the terrain below Ocean seaLevel = 0, causing glowing Voronoi shoreline foam to slice through the 54x54 concrete square and flood the building's storefronts.",
+      "codebaseChange": "Raise flatPad.elevation in volume-editor.ts from -0.06 to +2.4 (or omit water via water: { ocean: false, rivers: false } / terrain pad aligned cleanly above seaLevel), replace the sharp-cornered PlaneGeometry(54, 54) with a beveled/curbed architectural sidewalk block (or tapered createGlobePatchGeometry with textured concrete/paver TSL material and perimeter curb), hide GridHelper unless hovered/editing, and scatter perimeter trees/grass closer to the curb edge.",
+      "expectedBenefit": 10,
+      "effort": 2,
+      "proposedByModels": [
+        "gemini-4-neon"
+      ],
+      "firstSeenRound": "round-001",
+      "lastSeenRound": "round-001",
+      "lastUpdated": "2026-12-07T07:20:46.959Z",
+      "seenCount": 1,
+      "status": "done",
+      "rank": 32,
+      "fileGroup": null,
+      "implementedInCommit": null,
+      "mergedIntoId": null,
+      "implementedInRound": "round-002"
+    },
+    {
+      "id": "sugg-wavefunctioncollapse-abd010d4b2",
+      "shotId": "wave-function-collapse/fg-volume-stepped",
+      "title": "Convert GLB MeshStandardMaterials to NodeMaterials so aTint, aWear, and aEmission render in WebGPU",
+      "category": "shader",
+      "targetFiles": [
+        "packages/wave-function-collapse/src/volume/rendering.ts",
+        "packages/wave-function-collapse/src/volume/synthetic-meshes.ts"
+      ],
+      "description": "applyInstanceAttributesToMaterial checks `material instanceof MeshStandardNodeMaterial`, which is false for GLTFLoader's MeshStandardMaterial, falling back to onBeforeCompile which WebGPURenderer ignores.",
+      "codebaseChange": "In loadConfigSetAssetLibrary (or inside applyInstanceAttributesToMaterial), upgrade loaded MeshStandardMaterials to MeshStandardNodeMaterial (copying map, normalMap, roughnessMap, metalnessMap, aoMap, color, roughness, metalness, opacity, transparent) before applying TSL attribute('aTint'), attribute('aWear'), and attribute('aEmission') nodes—and enable subtle warm interior window emission on glazing materials.",
+      "expectedBenefit": 7,
+      "effort": 3,
+      "proposedByModels": [
+        "gemini-4-neon"
+      ],
+      "firstSeenRound": "round-001",
+      "lastSeenRound": "round-001",
+      "lastUpdated": "2026-12-07T07:20:46.959Z",
+      "seenCount": 1,
+      "status": "done",
+      "rank": 271,
+      "fileGroup": null,
+      "implementedInCommit": null,
+      "mergedIntoId": null,
+      "implementedInRound": "round-002"
+    },
+    {
+      "id": "sugg-wavefunctioncollapse-961b0c06bf",
+      "shotId": "wave-function-collapse/fg-volume-stepped",
+      "title": "Recalibrate industrial brick/trim contrast and re-export GLBs with complete variant mappings",
+      "category": "material",
+      "targetFiles": [
+        "scripts/blender/cfg_export.py",
+        "scripts/blender/cfg_kit.py"
+      ],
+      "description": "Industrial brick renders nearly pure charcoal-black while un-remapped CFG Window Trim and light floor stringcourses/quoins pop out as glaring white voxel grid seams.",
+      "codebaseChange": "Raise ind_brick albedo in build_cfg_material_variants (cfg_export.py) to a legible weathered dark terracotta/ironspot brick (e.g. (0.24, 0.115, 0.088) with contrasting mortar and ~0.35 weathering), darken/desaturate ind_trim to medium weathered slate concrete matching dark brick, re-export configset GLBs so CFG Window Trim (M['trim_white']) and awnings include all 4 KHR_materials_variants mappings, and soften STRING_Z0..Z1 contrast or add crevice AO along horizontal floor bands.",
+      "expectedBenefit": 8,
+      "effort": 3,
+      "proposedByModels": [
+        "gemini-4-neon"
+      ],
+      "firstSeenRound": "round-001",
+      "lastSeenRound": "round-001",
+      "lastUpdated": "2026-12-07T05:25:28.750Z",
+      "seenCount": 1,
+      "status": "open",
+      "rank": 168,
+      "fileGroup": null,
+      "implementedInCommit": null,
+      "mergedIntoId": null
+    },
+    {
+      "id": "sugg-wavefunctioncollapse-2e324735cf",
+      "shotId": "wave-function-collapse/fg-volume-stepped",
+      "title": "Enforce rooftop multi-block spacing and corner clearance to prevent water-tower/turret clipping",
+      "category": "physics",
+      "targetFiles": [
+        "packages/wave-function-collapse/src/volume/detail-wfc.ts",
+        "packages/wave-function-collapse/src/volume/multiblock.ts",
+        "scripts/blender/assets/cfg/configset.json"
+      ],
+      "description": "Water towers stamp immediately adjacent to podium corners and clip into mansard corner turrets.",
+      "codebaseChange": "Default multiBlockGlobalMinSpacing in VolumeDetailSession (detail-wfc.ts) to >= 2 spots, extend stampMultiBlocks / filterCandidate in multiblock.ts to verify adjacent rooftop spot neighbors are roof interior (not exterior parapet/corner edges) for mb_rooftop_water_tower, or expand mb_rooftop_water_tower's pattern in configset.json with surrounding solid-below/air-above buffer checks.",
+      "expectedBenefit": 6,
+      "effort": 2,
+      "proposedByModels": [
+        "gemini-4-neon"
+      ],
+      "firstSeenRound": "round-001",
+      "lastSeenRound": "round-001",
+      "lastUpdated": "2026-12-07T05:25:28.750Z",
+      "seenCount": 1,
+      "status": "open",
+      "rank": 276,
+      "fileGroup": null,
+      "implementedInCommit": null,
+      "mergedIntoId": null
+    }
+  ]
+}

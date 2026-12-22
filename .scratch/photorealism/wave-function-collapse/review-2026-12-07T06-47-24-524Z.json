@@ -1,0 +1,437 @@
+{
+  "shotId": "wave-function-collapse/fg-socket-lshape",
+  "pkg": "wave-function-collapse",
+  "scene": "wave-function-collapse/vanilla/wfc.html",
+  "url": "wave-function-collapse/vanilla/wfc.html?footprint=l-shape",
+  "kind": "foreground",
+  "subject": "3D socket-WFC L-shaped building using coherent facades, pitched/mansard roofs, and GLB palette",
+  "sourceFiles": [
+    "packages/wave-function-collapse/src/core/socket-coherence.ts",
+    "packages/wave-function-collapse/src/three/instancing.ts",
+    "packages/wave-function-collapse/src/three/assets.ts",
+    "packages/wave-function-collapse/src/volume/rendering.ts",
+    "packages/wave-function-collapse/src/grammar/model.ts",
+    "example/wave-function-collapse/vanilla/wfc.ts",
+    "example/wave-function-collapse/vanilla/volume-editor.ts",
+    "example/wave-function-collapse/vanilla/grammar.ts"
+  ],
+  "roundId": "round-002",
+  "timestamp": "2026-12-07T06:56:46.939Z",
+  "reviewTimestamp": "2026-12-07T06-47-24-524Z",
+  "photo": "review-2026-12-07T06-47-24-524Z-photo.jpg",
+  "averageScoreOutOf50": 25.3,
+  "averageSpecificOutOf10": 3.9,
+  "averageTotalOutOf60": 29.2,
+  "reviewsByModel": {
+    "claude-opus-5-5": {
+      "model": "claude-opus-5-5",
+      "timestamp": "2026-12-07T06:56:46.939Z",
+      "scoreOutOf50": 27.5,
+      "specificScoreOutOf10": 4.7,
+      "totalScoreOutOf60": 32.2,
+      "maxScore": 50,
+      "maxSpecificScore": 10,
+      "maxTotalScore": 60,
+      "percent": 55,
+      "totalPercent": 53.7,
+      "questions": [
+        {
+          "id": "lighting_contrast_shadow",
+          "factor": "Lighting & Shadow Contrast",
+          "maxScore": 5,
+          "score": 3,
+          "rationale": "Strong directional key with crisp cast shadow; shadowed facades are a bit flat-lit and the shadow edge is uniformly hard with no penumbra variation."
+        },
+        {
+          "id": "grounding_contact_shadows",
+          "factor": "Grounding & Contact AO",
+          "maxScore": 5,
+          "score": 2,
+          "rationale": "Building drops straight onto grass with no plinth, foundation skirt, path, gravel strip or contact AO; reads placed rather than built."
+        },
+        {
+          "id": "material_pbr_response",
+          "factor": "PBR Material Differentiation",
+          "maxScore": 5,
+          "score": 2.5,
+          "rationale": "Roof membrane, metal rooftop units and solar panels differ, but facade is uniform pale grey siding; windows lack glass reflection/Fresnel."
+        },
+        {
+          "id": "micro_detail_texture_scale",
+          "factor": "Micro-Detail & Texture Scale",
+          "maxScore": 5,
+          "score": 2.5,
+          "rationale": "Clapboard/stone texture visible and scaled okay; ground grass texture is smooth with a dark patchy blend."
+        },
+        {
+          "id": "geometry_silhouette_proportions",
+          "factor": "Geometry & Silhouette Fidelity",
+          "maxScore": 5,
+          "score": 3.5,
+          "rationale": "Cornice, parapet, shutters, arched windows, rusticated quoins, rooftop HVAC and solar give good architectural articulation."
+        },
+        {
+          "id": "anti_tiling_artifact_freedom",
+          "factor": "Anti-Tiling & Artifact Freedom",
+          "maxScore": 5,
+          "score": 3,
+          "rationale": "Facade modules are coherent; window arrangement shows some repetition; distant trees and power pylons look stamped."
+        },
+        {
+          "id": "atmosphere_sky_depth",
+          "factor": "Atmosphere & Aerial Depth",
+          "maxScore": 5,
+          "score": 3,
+          "rationale": "Distant mountains fade with haze; sky barely visible; reasonable depth."
+        },
+        {
+          "id": "color_albedo_tonemapping",
+          "factor": "Natural Albedos & Tonemapping",
+          "maxScore": 5,
+          "score": 3,
+          "rationale": "Natural olive grass and neutral facade; grass shows a brown radial patch near the building that looks artificial."
+        },
+        {
+          "id": "scene_density_composition",
+          "factor": "Scene Detail Density & Transitions",
+          "maxScore": 5,
+          "score": 2.5,
+          "rationale": "Building sits alone in an empty field with no driveway, walkway, landscaping, fence or parking; trees evenly scattered."
+        },
+        {
+          "id": "photographic_plausibility",
+          "factor": "Overall Photographic Plausibility",
+          "maxScore": 5,
+          "score": 2.5,
+          "rationale": "Reads as a good game-engine asset preview; missing site context and grounding keep it from a photograph."
+        }
+      ],
+      "specificQuestions": [
+        {
+          "question": "Does the L-shape inner corner resolve coherently (facades, cornice, roof)?",
+          "maxScore": 5,
+          "score": 3.5,
+          "answer": "Yes — cornice and parapet wrap the inner corner cleanly and facade modules stay consistent across the bend."
+        },
+        {
+          "question": "Is the building grounded by a foundation/plinth and contact occlusion?",
+          "maxScore": 5,
+          "score": 1.5,
+          "answer": "No plinth or skirt; facade bottom meets grass with a hard line and no AO darkening."
+        },
+        {
+          "question": "Do windows read as glass with reflections?",
+          "maxScore": 5,
+          "score": 2,
+          "answer": "Windows read as flat light panes with mullions; no sky reflection or interior depth."
+        }
+      ],
+      "summary": "Architecture is well articulated (cornice, shutters, rooftop clutter) and the L-corner coherence works, but the building floats on an empty lawn with no foundation, AO, paths or site detail, and windows lack glass response.",
+      "defectsObserved": [
+        "No plinth/foundation or contact AO at ground line",
+        "Window glass lacks reflection",
+        "Empty site with no path/driveway/landscaping",
+        "Artificial brown radial ground patch"
+      ]
+    },
+    "gemini-4-neon": {
+      "model": "gemini-4-neon",
+      "timestamp": "2026-12-07T07:01:18.310Z",
+      "scoreOutOf50": 23,
+      "specificScoreOutOf10": 3,
+      "totalScoreOutOf60": 26,
+      "maxScore": 50,
+      "maxSpecificScore": 10,
+      "maxTotalScore": 60,
+      "percent": 46,
+      "totalPercent": 43.3,
+      "questions": [
+        {
+          "id": "lighting_contrast_shadow",
+          "factor": "Lighting & Shadow Contrast",
+          "maxScore": 5,
+          "score": 2,
+          "rationale": "The sun azimuth (220 deg) sits nearly 180 degrees behind the building relative to the camera at [28, 23.2, 30], plunging every visible facade into flat shadow while casting a giant, harsh, overly dark L-shaped shadow triangle straight toward the viewer."
+        },
+        {
+          "id": "grounding_contact_shadows",
+          "factor": "Grounding & Contact AO",
+          "maxScore": 5,
+          "score": 1.5,
+          "rationale": "The stone-paver plaza, granite curbs, and corner planter boxes constructed in wfc.ts are completely buried beneath the terrain, leaving the building walls plunging abruptly into bare grass with zero sidewalk/plinth transition and two half-buried green icosahedron bush blobs sticking awkwardly out of the dirt."
+        },
+        {
+          "id": "material_pbr_response",
+          "factor": "PBR Material Differentiation",
+          "maxScore": 5,
+          "score": 2,
+          "rationale": "All visible shadowed walls read as uniform matte blue-grey clay/plastic, window glass is completely opaque flat grey with zero Fresnel sky reflection or interior depth, and the flat roof membrane is an untextured dark-brown slab."
+        },
+        {
+          "id": "micro_detail_texture_scale",
+          "factor": "Micro-Detail & Texture Scale",
+          "maxScore": 5,
+          "score": 2.5,
+          "rationale": "Architectural proportions of corner quoins, horizontal siding courses, multi-pane muntins, and shutters are well-scaled, but shadow-side wall normal relief, roof gravel/membrane texture, and surrounding grass/dirt micro-detail appear flat and soft."
+        },
+        {
+          "id": "geometry_silhouette_proportions",
+          "factor": "Geometry & Silhouette Fidelity",
+          "maxScore": 5,
+          "score": 3,
+          "rationale": "Coherent 3-storey L-shaped neoclassical massing with belt courses, parapet coping, arched entrance, shutters, and rooftop HVAC/solar detail; however, it resolves to a plain flat roof with three identical bare grey cubes instead of a pitched/mansard roof silhouette, and the protruding icosahedron bushes look crude."
+        },
+        {
+          "id": "anti_tiling_artifact_freedom",
+          "factor": "Anti-Tiling & Artifact Freedom",
+          "maxScore": 5,
+          "score": 2,
+          "rationale": "Facade socket coherence joins modules cleanly without visible UV seams or Z-fighting, but the buried plaza leaving disembodied green bush domes, an abrupt diagonal green-to-tan biome seam right past the building corners, and three copy-pasted roof vent boxes detract noticeably."
+        },
+        {
+          "id": "atmosphere_sky_depth",
+          "factor": "Atmosphere & Aerial Depth",
+          "maxScore": 5,
+          "score": 3,
+          "rationale": "Soft pale horizon fog and distant mountain silhouettes create believable depth behind the background treeline, though the sky itself is mostly cropped out and distant conifers look slightly spindly."
+        },
+        {
+          "id": "color_albedo_tonemapping",
+          "factor": "Natural Albedos & Tonemapping",
+          "maxScore": 5,
+          "score": 2.5,
+          "rationale": "Colors stay restrained and non-neon, yet backlighting renders the facades a dull flat blue-grey while the foreground cast shadow is crushed too dark and muddy over the olive-brown ground."
+        },
+        {
+          "id": "scene_density_composition",
+          "factor": "Scene Detail Density & Transitions",
+          "maxScore": 5,
+          "score": 2,
+          "rationale": "With the stone plaza, curbs, and planters submerged under the terrain, the L-shaped building sits isolated in a bare grass field with no entrance walkway, plaza pavers, street lamps, benches, or landscaping around its footprint."
+        },
+        {
+          "id": "photographic_plausibility",
+          "factor": "Overall Photographic Plausibility",
+          "maxScore": 5,
+          "score": 2.5,
+          "rationale": "Coherent modular WFC facade architecture gives a respectable 3D asset showcase look, but the 180-degree backlit flat facades, buried plaza with floating-looking green bush blobs, opaque matte windows, and sterile surrounding meadow keep it clearly synthetic."
+        }
+      ],
+      "specificQuestions": [
+        {
+          "question": "Does the stone courtyard plaza, perimeter curbing, and landscaping properly anchor the L-shaped WFC building to the ground?",
+          "maxScore": 5,
+          "score": 1,
+          "answer": "No. The entire stone-paver plaza, granite curbs, and planter boxes built in wfc.ts are buried beneath the WorldTerrain surface, leaving the building sitting directly on raw grass/dirt and only two tiny green bush tops poking out of the ground on either side."
+        },
+        {
+          "question": "Does the key light angle sculpt facade depth, window recesses, quoins, and shutters across the visible L-shaped wings?",
+          "maxScore": 5,
+          "score": 1.5,
+          "answer": "No. Because cameraPosition is [28, 23.2, 30] (~43 deg azimuth) and sky sun azimuth is 220 deg, the sun is directly behind the building, keeping every visible facade in flat shadow."
+        },
+        {
+          "question": "Do window panes and rooftop details read with realistic glass Fresnel reflections and varied architectural roof craft?",
+          "maxScore": 5,
+          "score": 2,
+          "answer": "No. Windows read as opaque dull grey stickers with no sky reflection or interior depth, and the flat dark-brown roof features three identical plain grey vent cubes instead of a pitched/mansard roof or textured membrane with varied mechanicals."
+        }
+      ],
+      "summary": "A structurally coherent 3-storey socket-WFC L-shaped building with clean corner quoins, shutters, and belt courses, but severely handicapped by a 180-degree backlit sun placing all visible facades in flat shadow, a completely submerged stone courtyard plaza and planters (leaving only two green bush tops poking out of bare grass), opaque matte window panes, and a plain flat brown roof with three identical grey cubes.",
+      "defectsObserved": [
+        "Sun azimuth (220 deg) is directly behind the building relative to camera [28, 23.2, 30], putting all visible front and inner-L facades into flat shadow and throwing a huge dark shadow toward the camera.",
+        "Stone plaza ground (createPlazaGroundMaterial), granite perimeter curbs, and planter boxes are buried beneath WorldTerrain, leaving only two tiny dark-green bush domes poking out of bare grass.",
+        "Window panes appear completely opaque matte grey with zero glass Fresnel reflection or interior depth/lighting.",
+        "Roof solves to an untextured flat dark-brown slab with three identical bare grey cubes rather than a pitched/mansard roof or textured gravel/membrane roof.",
+        "Abrupt diagonal green-to-tan biome boundary runs across the bare ground right behind the building corners."
+      ]
+    }
+  },
+  "suggestions": [
+    {
+      "id": "sugg-wavefunctioncollapse-46cae52bf2",
+      "shotId": "wave-function-collapse/fg-socket-lshape",
+      "title": "Emit a foundation plinth and gravel drip-edge around the WFC footprint",
+      "category": "geometry",
+      "targetFiles": [
+        "example/wave-function-collapse/vanilla/wfc.ts",
+        "packages/wave-function-collapse/src/three/instancing.ts"
+      ],
+      "description": "The building meets grass with a hard line and no foundation, which is the biggest grounding failure in the shot.",
+      "codebaseChange": "After instancing ground-floor modules, extrude the footprint outline outward by ~0.15 m and down 0.4 m into a darker stone plinth mesh; in wfc.ts add a 0.5 m gravel strip decal/material ring around it and enable SSAO/contact AO (or a baked AO footprint decal) to darken the grass at the wall base.",
+      "expectedBenefit": 6,
+      "effort": 2,
+      "proposedByModels": [
+        "claude-opus-5-5"
+      ],
+      "firstSeenRound": "round-002",
+      "lastSeenRound": "round-002",
+      "lastUpdated": "2026-12-07T06:56:46.939Z",
+      "seenCount": 1,
+      "status": "open",
+      "rank": 286,
+      "fileGroup": null,
+      "mergedIntoId": null,
+      "implementedInCommit": null,
+      "implementedInRound": null
+    },
+    {
+      "id": "sugg-wavefunctioncollapse-4aa2f8b99f",
+      "shotId": "wave-function-collapse/fg-socket-lshape",
+      "title": "Give window glass Fresnel reflection via an environment map",
+      "category": "material",
+      "targetFiles": [
+        "packages/wave-function-collapse/src/three/assets.ts"
+      ],
+      "description": "Windows read as flat pale panes; real glass reflects sky and darkens head-on.",
+      "codebaseChange": "In resolvePartMaterial, detect glass parts (by GLB material name) and swap to MeshPhysicalNodeMaterial with roughness ~0.05, metalness 0, low albedo, and envMap from the scene PMREM; optionally add an interior-mapping parallax term for depth.",
+      "expectedBenefit": 5,
+      "effort": 2,
+      "proposedByModels": [
+        "claude-opus-5-5"
+      ],
+      "firstSeenRound": "round-002",
+      "lastSeenRound": "round-002",
+      "lastUpdated": "2026-12-07T06:56:46.939Z",
+      "seenCount": 1,
+      "status": "open",
+      "rank": 300,
+      "fileGroup": null,
+      "mergedIntoId": null,
+      "implementedInCommit": null,
+      "implementedInRound": null
+    },
+    {
+      "id": "sugg-wavefunctioncollapse-8c341585de",
+      "shotId": "wave-function-collapse/fg-socket-lshape",
+      "title": "Add site context: walkway to the door, lawn variation, and boundary features",
+      "category": "scene-detail",
+      "targetFiles": [
+        "example/wave-function-collapse/vanilla/wfc.ts"
+      ],
+      "description": "A three-storey building alone in an empty field with no path to its entrance is implausible.",
+      "codebaseChange": "Detect door modules from the solved grid and lay a paved path spline from each to the scene edge; replace the brown radial patch with mowed-lawn stripes/noise; scatter shrubs along the facade and a low fence or hedge around the lot.",
+      "expectedBenefit": 5,
+      "effort": 2,
+      "proposedByModels": [
+        "claude-opus-5-5"
+      ],
+      "firstSeenRound": "round-002",
+      "lastSeenRound": "round-002",
+      "lastUpdated": "2026-12-07T06:56:46.939Z",
+      "seenCount": 1,
+      "status": "open",
+      "rank": 301,
+      "fileGroup": null,
+      "mergedIntoId": null,
+      "implementedInCommit": null,
+      "implementedInRound": null
+    },
+    {
+      "id": "sugg-wavefunctioncollapse-a6ce82ccd5",
+      "shotId": "wave-function-collapse/fg-socket-lshape",
+      "title": "Fix courtyard plaza elevation alignment so pavers, curbs, and planters sit above terrain",
+      "category": "geometry",
+      "targetFiles": [
+        "example/shared/globe.ts",
+        "example/wave-function-collapse/vanilla/wfc.ts"
+      ],
+      "description": "In example/wave-function-collapse/vanilla/wfc.ts, STAGE_Y = 1.2 is hardcoded and createGlobePatchGeometry is called with lift: 0, causing the stone-paver plaza, perimeter curbs, and planter boxes to be buried under WorldTerrain so only the tops of the two corner IcosahedronGeometry bushes poke through the grass.",
+      "codebaseChange": "In example/wave-function-collapse/vanilla/wfc.ts, sample the actual settled pad height via const baseY = env.height(0, 0) (rather than assuming flatPad elevation equals local y = STAGE_Y = 1.2), build the courtyard mesh with createGlobePatchGeometry(48, 32, (x, z) => env.height(x, z), { lift: 0.08, edgeDrop: 0.55, taperStart: 0.4 }), and place model.object, curbs, planters, and entrance walkway relative to baseY + 0.08 so the ashlar limestone plaza and granite curbs cleanly anchor the building base.",
+      "expectedBenefit": 10,
+      "effort": 2,
+      "proposedByModels": [
+        "gemini-4-neon"
+      ],
+      "firstSeenRound": "round-002",
+      "lastSeenRound": "round-002",
+      "lastUpdated": "2026-12-07T07:01:18.310Z",
+      "seenCount": 1,
+      "status": "open",
+      "rank": 50,
+      "fileGroup": null,
+      "mergedIntoId": null,
+      "implementedInCommit": null,
+      "implementedInRound": null
+    },
+    {
+      "id": "sugg-wavefunctioncollapse-dd94c7a5f9",
+      "shotId": "wave-function-collapse/fg-socket-lshape",
+      "title": "Reposition sun azimuth to three-quarter front-side key lighting for crisp architectural relief",
+      "category": "lighting",
+      "targetFiles": [
+        "example/wave-function-collapse/vanilla/wfc.ts"
+      ],
+      "description": "With camera at [28, 23.2, 30] and sun azimuth at 220 deg, the building is 180 degrees backlit, plunging both visible wings into flat ambient shadow and casting a massive dark shadow across the foreground.",
+      "codebaseChange": "In example/wave-function-collapse/vanilla/wfc.ts (line 28), rotate sky.azimuth from 220 to a three-quarter raking front-side angle (e.g. azimuth: 115..135 or 330..355, elevation: 32..38) so one wing of the L-shape receives warm sunlit key light while the perpendicular wing sits in cool sky-filled shadow, sculpting window recesses, shutters, corner quoins, and stringcourses with crisp shadow contact.",
+      "expectedBenefit": 9,
+      "effort": 1,
+      "proposedByModels": [
+        "gemini-4-neon"
+      ],
+      "firstSeenRound": "round-002",
+      "lastSeenRound": "round-002",
+      "lastUpdated": "2026-12-07T07:01:18.310Z",
+      "seenCount": 1,
+      "status": "open",
+      "rank": 105,
+      "fileGroup": null,
+      "mergedIntoId": null,
+      "implementedInCommit": null,
+      "implementedInRound": null
+    },
+    {
+      "id": "sugg-wavefunctioncollapse-cf8ee2b715",
+      "shotId": "wave-function-collapse/fg-socket-lshape",
+      "title": "Upgrade WFC window glazing PBR and flat-roof membrane / pitched roof lookdev",
+      "category": "material",
+      "targetFiles": [
+        "packages/wave-function-collapse/src/three/assets.ts",
+        "packages/wave-function-collapse/src/three/instancing.ts"
+      ],
+      "description": "In the GLB/node-material upgrade pipeline, window glass renders as opaque matte grey with zero Fresnel reflection or interior depth, and flat roof membranes render as smooth untextured brown plastic with repetitive grey cube vents.",
+      "codebaseChange": "In packages/wave-function-collapse/src/three/assets.ts (upgradeMaterialToNodeMaterial), detect glazing materials by name/roughness and assign physical glass PBR (roughness 0.05-0.1, metalness 0.08, envMapIntensity 1.6-2.2, dark interior depth tint + subtle per-window warm interior emissive variation via placement seed from instancing.ts resolvePlacementVariation). For roof membrane materials, add procedural ballast-gravel/tar-seam roughness and bump variation and subtle weathering near parapet edges; also ensure socket-coherence/default seed favors pitched/mansard roof modules where appropriate or varies rooftop mechanical silhouettes.",
+      "expectedBenefit": 8,
+      "effort": 3,
+      "proposedByModels": [
+        "gemini-4-neon"
+      ],
+      "firstSeenRound": "round-002",
+      "lastSeenRound": "round-002",
+      "lastUpdated": "2026-12-07T07:01:18.310Z",
+      "seenCount": 1,
+      "status": "open",
+      "rank": 198,
+      "fileGroup": null,
+      "mergedIntoId": null,
+      "implementedInCommit": null,
+      "implementedInRound": null
+    },
+    {
+      "id": "sugg-wavefunctioncollapse-2c15859f60",
+      "shotId": "wave-function-collapse/fg-socket-lshape",
+      "title": "Replace crude icosahedron planter blobs with natural courtyard landscaping and ground-level detail",
+      "category": "scene-detail",
+      "targetFiles": [
+        "example/wave-function-collapse/vanilla/wfc.ts"
+      ],
+      "description": "The four corner planters use single IcosahedronGeometry(0.85, 1) meshes with flat green color, and the courtyard perimeter lacks walkways, lamp posts, benches, or foundation plinth detail.",
+      "codebaseChange": "In example/wave-function-collapse/vanilla/wfc.ts, once the plaza sits cleanly above terrain, replace the single IcosahedronGeometry bushes with multi-cluster layered foliage crowns or threejs-trees shrub instances, add stone entry paving leading to the inner-L doorway, corner wrought-iron bollards or vintage streetlamps, and a low stone foundation plinth / contact AO collar around the building perimeter.",
+      "expectedBenefit": 7,
+      "effort": 2,
+      "proposedByModels": [
+        "gemini-4-neon"
+      ],
+      "firstSeenRound": "round-002",
+      "lastSeenRound": "round-002",
+      "lastUpdated": "2026-12-07T07:01:18.310Z",
+      "seenCount": 1,
+      "status": "open",
+      "rank": 249,
+      "fileGroup": null,
+      "mergedIntoId": null,
+      "implementedInCommit": null,
+      "implementedInRound": null
+    }
+  ]
+}

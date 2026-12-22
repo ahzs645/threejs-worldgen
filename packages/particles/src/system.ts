@@ -60,9 +60,9 @@ import {
   vec2,
   vec3,
   vec4,
-  viewportDepthTexture,
   viewportSharedTexture
 } from 'three/tsl'
+import { sceneDepthTexture } from 'threejs-heightfield'
 import { CountingSort } from 'three/addons/gpgpu/CountingSort.js'
 import { blackbodyNode } from './blackbody.ts'
 import { CurveUniforms } from './curves.ts'
@@ -413,7 +413,15 @@ export class ParticleSystem {
 
   /** Back-to-front depth sort (when `render.sort` and a camera was given to the last prepare/update). */
   sort(renderer: Renderer): this {
-    if (this.sorter && this.camera) this.sorter.compute(renderer)
+    if (!this.sorter || !this.camera) return this
+    // One compute call for the four passes (CountingSort.compute submits each separately): WebGPU orders dispatches.
+    const s = this.sorter as unknown as Record<
+      '_resetNode' | '_histogramNode' | '_prefixNode' | '_scatterNode',
+      ComputeNode
+    >
+    const passes = [s._resetNode, s._histogramNode, s._prefixNode, s._scatterNode]
+    if (passes.every(Boolean)) renderer.compute(passes)
+    else this.sorter.compute(renderer) // Three versions with a different internal pass layout.
     return this
   }
 
@@ -753,10 +761,11 @@ export class ParticleSystem {
       const body = smoothstep(1, 0.55, d.add(n2.sub(0.5).mul(mix(0.2, 0.7, detail))))
       const density = body.mul(smoothstep(0, 0.1, q.y)).mul(smoothstep(1, 0.7, q.y.add(n1.sub(0.5).mul(0.5))))
       const T = vTemp
-        .mul(float(0.7).add(pow(d.oneMinus().clamp(0, 1), 2).mul(0.5)))
-        .mul(float(1).sub(q.y.mul(0.3)))
+        .mul(float(0.76).add(pow(d.oneMinus().clamp(0, 1), 2).mul(0.45)))
+        .mul(float(1).sub(q.y.mul(0.16)))
         .mul(n2.mul(0.25).add(0.88))
-      const bb = blackbodyNode(T).mul(pow(T.div(1400), 4))
+      const rawBb = blackbodyNode(T).mul(pow(T.div(1400), 4))
+      const bb = rawBb.div(rawBb.mul(0.35).add(1))
       color = mix(curve.xyz, bb.mul(curve.xyz), u.blackbody).mul(u.intensity)
       alpha = density.mul(curve.w).mul(u.opacity).mul(soft)
       if (r.blending === 'premultiplied') {
@@ -787,36 +796,57 @@ export class ParticleSystem {
         const ca: any = ang.cos().toVar(),
           sa: any = ang.sin().toVar()
         const rc: any = (vec2 as any)(c.x.mul(ca).sub(c.y.mul(sa)), c.x.mul(sa).add(c.y.mul(ca))).toVar()
-        const density = (o2: any) => {
-          // Warped, billowing, evolving noise dominates the shape; the radial falloff only keeps it inside the quad.
-          const p = vec3(o2.mul(0.55).add(vSeed.mul(13)), vSeed.mul(7).add(vT.mul(0.3)).add(u.time.mul(0.01)))
+        const noisePos = (o2: any) =>
+          vec3(o2.mul(0.55).add(vSeed.mul(13)), vSeed.mul(7).add(vT.mul(0.3)).add(u.time.mul(0.01)))
+        const noiseDensity = (p: any) => {
           const warp = sampleNoise(N, p.mul(0.5).add(3.1)).xyz.sub(0.5).mul(0.35)
           const n1 = sampleNoise(N, p.add(warp)).w
           const n2 = sampleNoise(N, p.mul(2.7).add(warp.mul(2))).w
-          const n = mix(float(0.55), n1.mul(0.65).add(n2.mul(0.35)), det)
+          return n1.mul(0.65).add(n2.mul(0.35))
+        }
+        const puffDensity = (o2: any, noiseVal: any) => {
+          // Warped, billowing, evolving noise dominates the shape; the radial falloff only keeps it inside the quad.
+          const n = mix(float(0.55), noiseVal, det)
           const r2 = dot(o2, o2).mul(4)
           // Soft gaussian-like falloff, so overlapping puffs blend with no visible rims.
           const falloff = exp(r2.mul(-3))
           const soft2 = falloff.mul(1.35).sub(0.3).add(n.sub(0.55).mul(1.4)).sub(vT.mul(0.25))
+          const edgeMask = smoothstep(0.5, 0.3, length(o2))
           // In the cap the billows are denser and sharply edged.
-          return clamp(soft2.mul(mix(float(1), float(2.4), vCap)).add(vCap.mul(0.15)), 0, 1)
+          return clamp(soft2.mul(mix(float(1), float(2.4), vCap)).add(vCap.mul(0.15)), 0, 1).mul(edgeMask)
         }
-        const dens = density(rc).toVar()
+        const density = (o2: any) => puffDensity(o2, noiseDensity(noisePos(o2)))
+        const p0 = noisePos(rc).toVar()
+        const b0 = noiseDensity(p0).toVar()
+        const dens = puffDensity(rc, b0).toVar()
         const Ldir = L.sunDirection
-        // Self-shadow: a few density taps towards the sun across the billboard; skipped (branch) when far away.
+        // Self-shadow: density taps towards the sun and 3D noise density gradients for sculpted curls; skipped far away.
         const shadow = float(0).toVar()
-        if (r.shadowSteps > 0) {
-          const sx: any = dot(Ldir, vSide),
-            sy: any = dot(Ldir, vAxis)
-          const sdir = (vec2 as any)(sx.mul(ca).add(sy.mul(sa)), sy.mul(ca).sub(sx.mul(sa)))
-            .mul(0.16)
-            .toVar()
-          If(det.greaterThan(0.05), () => {
+        const grad = vec3(0).toVar()
+        If(det.greaterThan(0.05), () => {
+          if (r.shadowSteps > 0) {
+            const sx: any = dot(Ldir, vSide),
+              sy: any = dot(Ldir, vAxis)
+            const sdir = (vec2 as any)(sx.mul(ca).sub(sy.mul(sa)), sx.mul(sa).add(sy.mul(ca)))
+              .mul(0.16)
+              .toVar()
             let sum: any = float(0)
             for (let k = 1; k <= r.shadowSteps; k++) sum = sum.add(density(rc.add(sdir.mul(k))))
             shadow.assign(sum.mul(det))
-          })
-        }
+          }
+          const ep = 0.018
+          const invStep = 0.55 / ep
+          const gx = noiseDensity(p0.add(vec3(ep, 0, 0)))
+            .sub(b0)
+            .mul(invStep)
+          const gy = noiseDensity(p0.add(vec3(0, ep, 0)))
+            .sub(b0)
+            .mul(invStep)
+          const gz = noiseDensity(p0.add(vec3(0, 0, ep)))
+            .sub(b0)
+            .mul(invStep)
+          grad.assign(vec3(gx.mul(ca).add(gy.mul(sa)), gy.mul(ca).sub(gx.mul(sa)), gz))
+        })
         const Tself = exp(
           shadow
             .mul(u.absorption)
@@ -824,11 +854,12 @@ export class ParticleSystem {
             .mul(float(1).sub(vCap.mul(0.4)))
         )
         const r2 = clamp(dot(c, c).mul(4), 0, 1)
+        const bump = grad.mul(det.mul(mix(float(0.32), float(0.48), vCap)))
         const Nrm = normalize(
           vSide
-            .mul(c.x)
-            .add(vAxis.mul(c.y))
-            .add(vToCam.mul(sqrt(float(1).sub(r2)).add(0.6)))
+            .mul(c.x.sub(bump.x))
+            .add(vAxis.mul(c.y.sub(bump.y)))
+            .add(vToCam.mul(max(float(0.25), sqrt(float(1).sub(r2)).add(0.6).sub(bump.z.mul(0.4)))))
         )
         const g = u.anisotropy
         const cosT = dot(Ldir.negate(), vToCam)
@@ -877,13 +908,21 @@ function randomDirection(a: any, b: any): any {
   return vec3(s.mul(phi.cos()), z, s.mul(phi.sin()))
 }
 
-/** View-space z of the opaque scene behind the current fragment (plain and logarithmic depth). */
+/**
+ * Raw opaque-scene depth at `uv` (default: this fragment), safe under reversed float depth: the copy's format follows
+ * the target being drawn (a `RenderPipeline` pass is `depth32float`, the canvas `depth24plus`), so it never fails to copy.
+ */
+export const sceneDepthAt = (uv: any = screenUV) => sceneDepthTexture(uv).x
+
+/** View-space z of the opaque scene behind the current fragment (plain, reversed, and logarithmic depth). */
 const sceneViewZ = () =>
   Fn((builder: any) => {
-    const d = viewportDepthTexture().x
-    return builder.renderer.logarithmicDepthBuffer
+    const d = sceneDepthAt()
+    const viewZ = builder.renderer.logarithmicDepthBuffer
       ? logarithmicDepthToViewZ(d, cameraNear, cameraFar)
       : perspectiveDepthToViewZ(d, cameraNear, cameraFar)
+    // Guard unpopulated (0) and sky/far depth (0 in reversed, 1 in standard/log) so particles in front of the sky stay visible.
+    return select(d.lessThanEqual(1e-6).or(d.greaterThanEqual(1 - 1e-6)), cameraFar.negate(), viewZ)
   })()
 
 const _v = new Vector3()

@@ -1,0 +1,503 @@
+{
+  "shotId": "wave-function-collapse/fg-socket-courtyard",
+  "pkg": "wave-function-collapse",
+  "scene": "wave-function-collapse/vanilla/wfc.html",
+  "url": "wave-function-collapse/vanilla/wfc.html?footprint=courtyard&seed=11",
+  "kind": "foreground",
+  "subject": "Socket-WFC courtyard building testing inner-corner roof stitching and perimeter storefront coherence",
+  "sourceFiles": [
+    "packages/wave-function-collapse/src/core/socket-coherence.ts",
+    "packages/wave-function-collapse/src/three/instancing.ts",
+    "packages/wave-function-collapse/src/three/assets.ts",
+    "packages/wave-function-collapse/src/volume/rendering.ts",
+    "packages/wave-function-collapse/src/grammar/model.ts",
+    "example/wave-function-collapse/vanilla/wfc.ts",
+    "example/wave-function-collapse/vanilla/volume-editor.ts",
+    "example/wave-function-collapse/vanilla/grammar.ts"
+  ],
+  "roundId": "round-001",
+  "timestamp": "2026-12-07T04:50:05.257Z",
+  "reviewTimestamp": "2026-12-07T04-50-05-259Z",
+  "photo": "review-2026-12-07T04-50-05-259Z-photo.jpg",
+  "averageScoreOutOf50": 19.9,
+  "reviewsByModel": {
+    "claude-fable-5-2": {
+      "model": "claude-fable-5-2",
+      "timestamp": "2026-12-07T04:50:05.257Z",
+      "scoreOutOf50": 19.5,
+      "maxScore": 50,
+      "percent": 39,
+      "questions": [
+        {
+          "id": "lighting_contrast_shadow",
+          "factor": "Lighting & Shadow Contrast",
+          "maxScore": 5,
+          "score": 2.5,
+          "rationale": "Clear key direction with a long cast shadow on the terrain, but shadow regions on the ground are huge dark wedges that look like projection-frustum artefacts rather than the building shadow; facades themselves show little shadowing."
+        },
+        {
+          "id": "grounding_contact_shadows",
+          "factor": "Grounding & Contact AO",
+          "maxScore": 5,
+          "score": 1.5,
+          "rationale": "Building corner sits in a caustic water sheet, the dark ground floor merges into the pad with no base definition, and the pad itself overhangs the terrain as a floating slab at the front."
+        },
+        {
+          "id": "material_pbr_response",
+          "factor": "PBR Material Differentiation",
+          "maxScore": 5,
+          "score": 2,
+          "rationale": "Blue clapboard, slate roof and white trim separate by hue; no specular difference. Windows are flat white-framed cards with dark fill."
+        },
+        {
+          "id": "micro_detail_texture_scale",
+          "factor": "Micro-Detail & Texture Scale",
+          "maxScore": 5,
+          "score": 2,
+          "rationale": "Siding lap lines and slate courses are visible but soft; ground floor is nearly textureless dark blue-grey."
+        },
+        {
+          "id": "geometry_silhouette_proportions",
+          "factor": "Geometry & Silhouette Fidelity",
+          "maxScore": 5,
+          "score": 2.5,
+          "rationale": "Hipped roof with courtyard well is a good silhouette, but the roof-to-courtyard stitching shows flat brown patches outlined by bright white lines instead of valleys/ridges, and eaves have no overhang."
+        },
+        {
+          "id": "anti_tiling_artifact_freedom",
+          "factor": "Anti-Tiling & Artifact Freedom",
+          "maxScore": 5,
+          "score": 1.5,
+          "rationale": "White outline quads on the roof at inner corners (exposed trim edges or coplanar caps), strict repetition of one window module across three floors, grid lines on pad."
+        },
+        {
+          "id": "atmosphere_sky_depth",
+          "factor": "Atmosphere & Aerial Depth",
+          "maxScore": 5,
+          "score": 2.5,
+          "rationale": "Tree line and haze are fine; a snow-white patch and blown sky at the top of the frame flatten the horizon."
+        },
+        {
+          "id": "color_albedo_tonemapping",
+          "factor": "Natural Albedos & Tonemapping",
+          "maxScore": 5,
+          "score": 2,
+          "rationale": "Left terrain is a dark olive mass, right is bright sand; shadow wedges crush toward black; saturated blue siding is slightly cartoonish."
+        },
+        {
+          "id": "scene_density_composition",
+          "factor": "Scene Detail Density & Transitions",
+          "maxScore": 5,
+          "score": 1.5,
+          "rationale": "One chimney; no dormers, gutters, downpipes, doors with steps, or storefront detail despite the subject calling for perimeter storefronts."
+        },
+        {
+          "id": "photographic_plausibility",
+          "factor": "Overall Photographic Plausibility",
+          "maxScore": 5,
+          "score": 1.5,
+          "rationale": "Reads as a procedural block on a debug pad; the roof artefacts and flooded corner break believability."
+        }
+      ],
+      "specificQuestions": [
+        {
+          "question": "Is the inner-corner roof stitching around the courtyard clean?",
+          "score": 1.5,
+          "answer": "No. Inner corners show flat brown quads with bright white borders and mismatched ridge lines rather than mitred valleys."
+        },
+        {
+          "question": "Is the perimeter ground floor coherent as storefronts?",
+          "score": 1.5,
+          "answer": "Ground floor is a dark band of arched windows with no doors, signage or awnings visible; coherent but not a storefront."
+        },
+        {
+          "question": "Is the cast shadow physically plausible?",
+          "score": 2,
+          "answer": "Direction matches the sun, but the dark wedges extend far past the building footprint with dead-straight edges, suggesting shadow-map bounds or pad self-shadowing."
+        }
+      ],
+      "summary": "Coherent blue clapboard courtyard block with a real hipped roof, undermined by broken inner-corner roof caps, oversized hard shadow wedges, a floating pad edge, flooded corner and near-zero secondary detail.",
+      "defectsObserved": [
+        "White-outlined flat quads at courtyard roof inner corners",
+        "Oversized straight-edged dark shadow wedges on terrain",
+        "Pad slab overhangs terrain at front",
+        "Water caustics over pad and building corner",
+        "GridHelper lines",
+        "Ground floor nearly black"
+      ]
+    },
+    "gemini-4-neon": {
+      "model": "gemini-4-neon",
+      "timestamp": "2026-12-07T05:25:28.750Z",
+      "scoreOutOf50": 20.2,
+      "maxScore": 50,
+      "percent": 40.4,
+      "questions": [
+        {
+          "id": "lighting_contrast_shadow",
+          "factor": "Lighting & Shadow Contrast",
+          "maxScore": 5,
+          "score": 2.5,
+          "rationale": "Directional sunlight creates clear warm-lit right facades versus shaded left facades and casts a sharp long shadow onto the terrain/pad, but shadow edges are razor-hard CG lines with zero penumbra softening, shaded facades lack sky/ground bounce separation, and the bright directional shadow contrasts oddly with the hazy pale overcast sky."
+        },
+        {
+          "id": "grounding_contact_shadows",
+          "factor": "Grounding & Contact AO",
+          "maxScore": 5,
+          "score": 1.5,
+          "rationale": "Severe grounding failure: the building sits flush on a flat dark-slate CAD GridHelper plane at y=0 with sharp square boundaries cutting into the terrain, while a bright white Voronoi cellular water stream passes straight underneath the front-right corner, front-left wall, and interior courtyard with zero foundation plinth, curb, seawall, or wall-to-ground contact AO."
+        },
+        {
+          "id": "material_pbr_response",
+          "factor": "PBR Material Differentiation",
+          "maxScore": 5,
+          "score": 2,
+          "rationale": "Window panes across all four floors render as dead opaque flat medium-grey rectangles (~#555c63) with zero Fresnel sky reflection, specular glint, or interior depth; black shutters crush near pure black; meanwhile metallic roof_flash curbs and hip/valley caps reflect bright sky light like glaring white wireframe lines."
+        },
+        {
+          "id": "micro_detail_texture_scale",
+          "factor": "Micro-Detail & Texture Scale",
+          "maxScore": 5,
+          "score": 2.2,
+          "rationale": "Horizontal lap siding courses, dark slate roof shingles, and arched ground window moldings read at macro scale, yet the concrete ground base, ground pad (#7a7f78 flat material), and surrounding muddy olive/tan terrain lack fine aggregate grain, mortar joints, weathering streaks, or micro-bump relief at camera distance."
+        },
+        {
+          "id": "geometry_silhouette_proportions",
+          "factor": "Geometry & Silhouette Fidelity",
+          "maxScore": 5,
+          "score": 2.2,
+          "rationale": "Wall bay proportions (3.0m x 3.2m), arched ground windows, and projecting floor string-courses read cleanly, but the courtyard roof stitching breaks down on the 1-cell inner spine into alternating flat brown roof_hip_deck trays and stubby peaked roof_hip_ridge_end segments outlined in bright metallic trim instead of a continuous hipped courtyard ridge loop."
+        },
+        {
+          "id": "anti_tiling_artifact_freedom",
+          "factor": "Anti-Tiling & Artifact Freedom",
+          "maxScore": 5,
+          "score": 1.5,
+          "rationale": "Multiple glaring artifacts break visual coherence: (1) bright white Voronoi cellular foam water cutting through the square dark ground pad and under the building, (2) raw THREE.GridHelper wireframe lines at y=0.01 with a dotted edge seam extending to the lower right, and (3) bright silver-white triangular wireframe-like flashing outlines across the courtyard roof."
+        },
+        {
+          "id": "atmosphere_sky_depth",
+          "factor": "Atmosphere & Aerial Depth",
+          "maxScore": 5,
+          "score": 2.3,
+          "rationale": "Distance fogNode haze separates scattered midground trees and distant grey silhouette hills/pylons from the foreground building, though the beige-grey horizon haze looks somewhat flat and muted rather than crisp Rayleigh/Mie atmospheric depth, and sky reflections are absent on building glazing."
+        },
+        {
+          "id": "color_albedo_tonemapping",
+          "factor": "Natural Albedos & Tonemapping",
+          "maxScore": 5,
+          "score": 2.3,
+          "rationale": "The slate-blue industrial siding and muted roof shingles have restrained non-neon albedos under ACESFilmicToneMapping, yet dark shutters and shadowed ground base crush toward flat black while the Voronoi river foam and metallic roof flashing curbs blow out toward stark white against muddy olive-tan terrain."
+        },
+        {
+          "id": "scene_density_composition",
+          "factor": "Scene Detail Density & Transitions",
+          "maxScore": 5,
+          "score": 1.8,
+          "rationale": "Reads like an isolated CG testbed dropped onto a bare CAD grid inside a barren 46m clearRadius moat; lacks sidewalks, curbs, foundation shrubs, courtyard paving/planters, gutters/downspouts, or road context, and seed=11's siding family suppressed ground-floor storefronts via !isSiding."
+        },
+        {
+          "id": "photographic_plausibility",
+          "factor": "Overall Photographic Plausibility",
+          "maxScore": 5,
+          "score": 1.9,
+          "rationale": "Unmistakably a synthetic WebGL/CG scene due to the GridHelper baseplate, bright white Voronoi water flowing directly beneath the building corners, flat opaque grey windows, and jagged white-outlined courtyard roof modules."
+        }
+      ],
+      "specificQuestions": [
+        {
+          "question": "How cleanly do the courtyard inner-corner valley and perimeter hip ridge roof modules stitch without gaps, flat cutouts, or glowing metallic outlines?",
+          "score": 1.5,
+          "answer": "Poorly. Along the 1-cell-wide courtyard roof spine between the outer and inner roof_eave_slope rings, WFC interleaves flat brown roof_hip_deck squares (Z=1.60m) with peaked roof_hip_ridge_end segments (Z=2.35m). Bright metallic M[\"roof_flash\"] curbs and diagonal add_ridge_cap_beam flashing strips catch sky IBL like glaring white wireframe triangles and squares instead of forming a continuous roof_ridge + roof_ridge_l courtyard loop."
+        },
+        {
+          "question": "Does the courtyard ground floor deliver the intended perimeter storefront coherence and stepped architectural grounding?",
+          "score": 1.5,
+          "answer": "No. Because seed=11 picks the siding wall family (industrial variant), applySocketFacadeCoherenceConstraints in socket-coherence.ts suppresses ground storefronts (!isSiding) in favor of arched windows and one recessed entrance. At ground level, the building rests unplinthed on a dark GridHelper pad that is actively flooded by a white Voronoi river cutting underneath the building."
+        },
+        {
+          "question": "How realistic are the window glazing reflections, interior depth, and facade material differentiation under daylight?",
+          "score": 1.8,
+          "answer": "Window glass renders as flat matte medium-grey panels with zero Fresnel sky reflection or dark interior depth because Window Glass (transmission=1.0, alpha=0.40, bright base albedo in toon_kit.py) loses physical glass contrast when merged in WebGPU InstancedSynthesisView. Meanwhile shutters read as near-black patches and horizontal siding lacks subtle weathering/dirt gradients."
+        }
+      ],
+      "summary": "Score 20.2 / 50. While the 4-storey courtyard massing, arched ground bays, and window/shutter geometry establish a solid architectural silhouette, photorealism is heavily undermined by three codebase issues: (1) wfc.ts places a bare GridHelper(45, 15) pad on flatPad.elevation = -0.06 (below sea level) with water enabled, flooding bright white Worley river foam straight under the building; (2) the 3-cell courtyard roof ring mixes flat roof_hip_deck trays with peaked roof_hip_ridge_end caps outlined in bright reflective roof_flash metal, creating jagged white wireframe-like triangles; and (3) merged Window Glass renders as flat opaque grey rectangles with zero Fresnel sky reflection or interior depth.",
+      "defectsObserved": [
+        "Rivers Worley cellular foam stream passes directly across the dark square GridHelper pad and underneath the building's front corner and courtyard.",
+        "Stark THREE.GridHelper(45, 15) lines at y=0.01 and hard square borders of the 54m createGlobePatchGeometry pad cut sharply into bare tan/olive terrain, with a dotted seam artifact extending off the bottom-right corner.",
+        "Courtyard roof 1-cell spine alternates flat brown roof_hip_deck boxes with peaked roof_hip_ridge_end triangles, and high-metalness M[\"roof_flash\"] curbs/ridge caps blow out into bright white wireframe-like triangle outlines.",
+        "All window glass panes render as flat opaque grey rectangles (~#555c63) with zero Fresnel sky reflection, specular glint, or interior room parallax.",
+        "Black shutters crush toward pure black and walls lack y=0 plinth/step grounding, contact AO, sidewalks, and courtyard landscaping.",
+        "On seed=11 (siding family), applySocketFacadeCoherenceConstraints suppresses ground-floor storefronts (!isSiding), leaving no perimeter storefront coherence showcase."
+      ]
+    }
+  },
+  "suggestions": [
+    {
+      "id": "sugg-wavefunctioncollapse-cab64c0d36",
+      "shotId": "wave-function-collapse/fg-socket-courtyard",
+      "title": "Fix inner-corner roof caps so courtyard valleys mitre",
+      "category": "geometry",
+      "targetFiles": [
+        "packages/wave-function-collapse/src/core/socket-coherence.ts",
+        "packages/wave-function-collapse/src/three/wfc-model.ts"
+      ],
+      "description": "At each courtyard inner corner the roof shows a flat membrane-coloured quad with a bright white rim instead of two slopes meeting in a valley.",
+      "codebaseChange": "Add an inner-corner roof role to `classifySocketWallRole`/`analyzeSocketTileset` and constrain in `applySocketFacadeCoherenceConstraints` so concave footprint corners only admit roof tiles tagged as valley/inner-hip; when the tileset has none, synthesise a valley cap in `WFCModel` by clipping the two adjacent pitched tiles along the 45° plane rather than dropping in a flat cap with trim border.",
+      "expectedBenefit": 7,
+      "effort": 4,
+      "proposedByModels": [
+        "claude-fable-5-2"
+      ],
+      "firstSeenRound": "round-001",
+      "lastSeenRound": "round-001",
+      "lastUpdated": "2026-12-07T04:50:05.257Z",
+      "seenCount": 1,
+      "status": "open",
+      "rank": 218,
+      "fileGroup": null,
+      "implementedInCommit": null,
+      "mergedIntoId": null
+    },
+    {
+      "id": "sugg-wavefunctioncollapse-76edeaca28",
+      "shotId": "wave-function-collapse/fg-socket-courtyard",
+      "title": "Stop the water sheet flooding the paved building pad",
+      "category": "scene-detail",
+      "targetFiles": [
+        "example/shared/demo-world.ts",
+        "example/wave-function-collapse/vanilla/wfc.ts"
+      ],
+      "description": "A bright voronoi caustic/foam water sheet is drawn on top of the paved lot right up to the facade base, with a hard-edged outline and no depth or shoreline. A building standing in ankle-deep glowing caustics on a flat asphalt pad is the single most synthetic cue in frame.",
+      "codebaseChange": "In createDemoWorld the `flatPad` only flattens terrain elevation; the Ocean/Rivers surfaces created in the `enabled.water` block still cover the pad because waterLevel is above `flatPad.elevation` (-0.06). Either pass `water: { rivers: false }` (and/or ocean false) from the example, or better: in demo-world.ts mask water inside `clearRadius` (discard/alpha-fade where distance to `clearCenter` < flatPad.radius) and raise the pad elevation above the sampled waterLevel so the lot reads as dry ground with a proper shore falloff.",
+      "expectedBenefit": 8,
+      "effort": 2,
+      "proposedByModels": [
+        "claude-fable-5-2"
+      ],
+      "firstSeenRound": "round-001",
+      "lastSeenRound": "round-001",
+      "lastUpdated": "2026-12-07T07:20:46.958Z",
+      "seenCount": 1,
+      "status": "done",
+      "rank": 151,
+      "fileGroup": null,
+      "implementedInCommit": null,
+      "mergedIntoId": null,
+      "implementedInRound": "round-002"
+    },
+    {
+      "id": "sugg-wavefunctioncollapse-9f7cac80f4",
+      "shotId": "wave-function-collapse/fg-socket-courtyard",
+      "title": "Fit shadow frustum to the lot and stop the pad casting terrain shadows",
+      "category": "lighting",
+      "targetFiles": [
+        "example/shared/demo-world.ts",
+        "example/wave-function-collapse/vanilla/wfc.ts"
+      ],
+      "description": "Dark wedges with ruler-straight edges cover large areas of terrain around the lot, far larger than the building shadow.",
+      "codebaseChange": "The `createGlobePatchGeometry(54, …, { edgeDrop: 0.45 })` pad sits above the falling terrain and shadows it; set `ground.castShadow = false`, extend `flatPad.radius` so terrain meets the pad edge, and derive `sky.shadowRange` from the building bounds so the cascade covers only the lot at high texel density with a soft PCSS-style penumbra.",
+      "expectedBenefit": 6,
+      "effort": 2,
+      "proposedByModels": [
+        "claude-fable-5-2"
+      ],
+      "firstSeenRound": "round-001",
+      "lastSeenRound": "round-001",
+      "lastUpdated": "2026-12-07T04:50:05.257Z",
+      "seenCount": 1,
+      "status": "open",
+      "rank": 266,
+      "fileGroup": null,
+      "implementedInCommit": null,
+      "mergedIntoId": null
+    },
+    {
+      "id": "sugg-wavefunctioncollapse-d824ec74a8",
+      "shotId": "wave-function-collapse/fg-socket-courtyard",
+      "title": "Add baked crevice AO and contact grime to facade tiles",
+      "category": "shader",
+      "targetFiles": [
+        "packages/wave-function-collapse/src/three/instancing.ts",
+        "packages/wave-function-collapse/src/volume/rendering.ts"
+      ],
+      "description": "Window reveals, cornice undersides, stringcourse seams and the wall/ground junction are all the same brightness as the open wall. Nothing occludes anything, so the facade reads as a printed card rather than masonry with depth.",
+      "codebaseChange": "Extend `applyInstanceAttributesToMaterial` (the TSL branch that already builds `wearDarken` from `aWear` and `mx_noise_float(positionWorld*0.55)`) with a height-based ground-contact term: `smoothstep(0, 1.2, positionWorld.y - buildingBaseY)` darkening and roughening the first ~1 m, plus a per-vertex AO attribute baked at merge time in the merged-batch path of `VolumeInstancedView` / `InstancedSynthesisView` (cheap hemisphere AO from tile-local geometry: recessed faces and faces under overhangs get 0.55-0.8). Multiply into `colorNode` and feed `aoNode`.",
+      "expectedBenefit": 7,
+      "effort": 3,
+      "proposedByModels": [
+        "claude-fable-5-2"
+      ],
+      "firstSeenRound": "round-001",
+      "lastSeenRound": "round-001",
+      "lastUpdated": "2026-12-07T07:20:46.958Z",
+      "seenCount": 1,
+      "status": "done",
+      "rank": 249,
+      "fileGroup": null,
+      "implementedInCommit": null,
+      "mergedIntoId": null,
+      "implementedInRound": "round-002"
+    },
+    {
+      "id": "sugg-wavefunctioncollapse-15bb139aa2",
+      "shotId": "wave-function-collapse/fg-socket-courtyard",
+      "title": "Give glazing real Fresnel reflection and interior parallax",
+      "category": "material",
+      "targetFiles": [
+        "packages/wave-function-collapse/src/three/assets.ts",
+        "packages/wave-function-collapse/src/volume/rendering.ts"
+      ],
+      "description": "Every window is a flat near-black rectangle (or a flat blinds decal). There is no sky reflection, no Fresnel falloff and no interior depth, so the glass is indistinguishable from dark paint.",
+      "codebaseChange": "In the glass material path (`matGlass` in `createSyntheticBuildingAssetLibrary`, and glass-tagged parts resolved by `resolvePartMaterial`) drop metalness to 0, roughness to ~0.05, raise `envMapIntensity`, and add a TSL fake-interior: a parallax-offset room box (interior-mapping from view direction in tangent space) mixed under a Schlick Fresnel sky reflection; keep the existing `aEmission` hook from `applyInstanceAttributesToMaterial` for lit rooms.",
+      "expectedBenefit": 6,
+      "effort": 3,
+      "proposedByModels": [
+        "claude-fable-5-2"
+      ],
+      "firstSeenRound": "round-001",
+      "lastSeenRound": "round-001",
+      "lastUpdated": "2026-12-07T04:50:05.257Z",
+      "seenCount": 1,
+      "status": "open",
+      "rank": 267,
+      "fileGroup": null,
+      "implementedInCommit": null,
+      "mergedIntoId": null
+    },
+    {
+      "id": "sugg-wavefunctioncollapse-7a52cd37c6",
+      "shotId": "wave-function-collapse/fg-socket-courtyard",
+      "title": "Eliminate river flooding under the lot, remove GridHelper, and add a textured architectural plinth & paved plaza",
+      "category": "scene-detail",
+      "targetFiles": [
+        "example/shared/demo-world.ts",
+        "example/wave-function-collapse/vanilla/wfc.ts"
+      ],
+      "description": "In wfc.ts, flatPad.elevation is -0.06 (below seaLevel=0) with omit:[], causing Rivers and shallow-depth evalFoamLace Worley foam (packages/water/src/material.ts) to flood directly over the CAD GridHelper(45, 15) pad and under the building.",
+      "codebaseChange": "In example/wave-function-collapse/vanilla/wfc.ts, raise flatPad.elevation well above water (e.g. elevation: 6.0) or pass omit: ['water'] to createDemoWorld; remove the always-on THREE.GridHelper(45, 15); replace the flat #7a7f78 groundMat with a procedural cobblestone/ashlar plaza + curb apron TSL shader transitioning smoothly into grass at the lot edge; and seat model.object on a 0.18 m stone plinth/step skirt.",
+      "expectedBenefit": 9,
+      "effort": 2,
+      "proposedByModels": [
+        "gemini-4-neon"
+      ],
+      "firstSeenRound": "round-001",
+      "lastSeenRound": "round-001",
+      "lastUpdated": "2026-12-07T07:20:46.958Z",
+      "seenCount": 1,
+      "status": "done",
+      "rank": 68,
+      "fileGroup": null,
+      "implementedInCommit": null,
+      "mergedIntoId": null,
+      "implementedInRound": "round-002"
+    },
+    {
+      "id": "sugg-wavefunctioncollapse-f192f556c1",
+      "shotId": "wave-function-collapse/fg-socket-courtyard",
+      "title": "Enforce continuous courtyard ridge loops and disallow roof_hip_deck on narrow 1-cell courtyard spines",
+      "category": "geometry",
+      "targetFiles": [
+        "packages/wave-function-collapse/src/core/socket-coherence.ts",
+        "scripts/blender/assets/wfc/tileset.json",
+        "scripts/blender/wfc_tiles.py"
+      ],
+      "description": "The 3-cell courtyard wing in buildFootprintPreset has only a 1-cell interior roof spine, yet WFC interleaves flat roof_hip_deck boxes with stubby roof_hip_ridge_end caps, breaking the courtyard ridge into jagged sawtooth trays and triangles.",
+      "codebaseChange": "In analyzeSocketTileset and applySocketFacadeCoherenceConstraints (packages/wave-function-collapse/src/core/socket-coherence.ts), detect narrow building rings/wings (interior roof span < 3 cells between opposite exterior walls) and exclude roof_hip_deck from those roof cells while favoring continuous roof_ridge + roof_ridge_l / roof_valley_corner connections; adjust weights in scripts/blender/wfc_tiles.py and tileset.json accordingly.",
+      "expectedBenefit": 8,
+      "effort": 3,
+      "proposedByModels": [
+        "gemini-4-neon"
+      ],
+      "firstSeenRound": "round-001",
+      "lastSeenRound": "round-001",
+      "lastUpdated": "2026-12-07T05:25:28.750Z",
+      "seenCount": 1,
+      "status": "open",
+      "rank": 127,
+      "fileGroup": null,
+      "implementedInCommit": null,
+      "mergedIntoId": null
+    },
+    {
+      "id": "sugg-wavefunctioncollapse-b69739dbed",
+      "shotId": "wave-function-collapse/fg-socket-courtyard",
+      "title": "Darken and roughen M[\"roof_flash\"] so hip/valley caps and deck curbs stop glowing white",
+      "category": "material",
+      "targetFiles": [
+        "packages/wave-function-collapse/src/three/assets.ts",
+        "scripts/blender/wfc_profiles.py"
+      ],
+      "description": "M[\"roof_flash\"] (rgb=(0.28, 0.30, 0.33), rough=0.42, metal=0.78) catches intense sky IBL along ridge caps, valley channels, and deck curbs, creating distracting bright-white wireframe outlines against the dark slate shingles.",
+      "codebaseChange": "In scripts/blender/wfc_profiles.py (make_wfc_materials), shift M[\"roof_flash\"] to dark weathered zinc/lead (rgb=(0.11, 0.12, 0.135), rough=0.60, metal=0.42) and match valley channels in WP.add_ridge_cap_beam; optionally normalize loaded 'WFC Zinc Flashing' materials in loadAssetLibrary (packages/wave-function-collapse/src/three/assets.ts) as a runtime fallback.",
+      "expectedBenefit": 7,
+      "effort": 2,
+      "proposedByModels": [
+        "gemini-4-neon"
+      ],
+      "firstSeenRound": "round-001",
+      "lastSeenRound": "round-001",
+      "lastUpdated": "2026-12-07T05:25:28.750Z",
+      "seenCount": 1,
+      "status": "open",
+      "rank": 217,
+      "fileGroup": null,
+      "implementedInCommit": null,
+      "mergedIntoId": null
+    },
+    {
+      "id": "sugg-wavefunctioncollapse-880b0e1c70",
+      "shotId": "wave-function-collapse/fg-socket-courtyard",
+      "title": "Upgrade merged Window Glass with TSL Fresnel sky reflections and dark interior depth",
+      "category": "shader",
+      "targetFiles": [
+        "packages/wave-function-collapse/src/three/assets.ts",
+        "packages/wave-function-collapse/src/three/instancing.ts",
+        "scripts/blender/toon_kit.py"
+      ],
+      "description": "Window Glass exported with transmission=1.0, alpha=0.40, and pale base color (0.58, 0.68, 0.74) in toon_kit.py renders as flat opaque matte grey panels when batched inside InstancedSynthesisView.mountChunkMerged.",
+      "codebaseChange": "In loadAssetLibrary / deduplicateLibraryMaterials (packages/wave-function-collapse/src/three/assets.ts), detect glass materials and convert them to a TSL MeshPhysicalNodeMaterial (roughness=0.04, clearcoat=1.0, envMapIntensity=1.6, opaque sorting) blending a deep charcoal-blue interior base (#0b1218) + subtle world-space room/blind variation with grazing Schlick Fresnel sky reflection.",
+      "expectedBenefit": 8,
+      "effort": 3,
+      "proposedByModels": [
+        "gemini-4-neon"
+      ],
+      "firstSeenRound": "round-001",
+      "lastSeenRound": "round-001",
+      "lastUpdated": "2026-12-07T05:25:28.750Z",
+      "seenCount": 1,
+      "status": "open",
+      "rank": 128,
+      "fileGroup": null,
+      "implementedInCommit": null,
+      "mergedIntoId": null
+    },
+    {
+      "id": "sugg-wavefunctioncollapse-4348bcec4a",
+      "shotId": "wave-function-collapse/fg-socket-courtyard",
+      "title": "Add world-space wall-base contact AO, bounce lighting, and perimeter foliage around the lot",
+      "category": "lighting",
+      "targetFiles": [
+        "example/wave-function-collapse/vanilla/wfc.ts",
+        "packages/wave-function-collapse/src/three/instancing.ts"
+      ],
+      "description": "Shaded facades, shutters, and ground junctions lack crevice AO and sky bounce light, while clearRadius: 46 strips all vegetation near the building.",
+      "codebaseChange": "In InstancedSynthesisView.mountChunkMerged (packages/wave-function-collapse/src/three/instancing.ts), attach a shared TSL vertical contact-AO darkening term near y=0 (smoothstep(0.0, 0.65, positionWorld.y)) and subtle macro dirt modulation; in example/wave-function-collapse/vanilla/wfc.ts, shrink clearRadius to ~22m and add foundation shrubs/planters along the plaza apron and courtyard.",
+      "expectedBenefit": 7,
+      "effort": 3,
+      "proposedByModels": [
+        "gemini-4-neon"
+      ],
+      "firstSeenRound": "round-001",
+      "lastSeenRound": "round-001",
+      "lastUpdated": "2026-12-07T07:20:46.958Z",
+      "seenCount": 1,
+      "status": "done",
+      "rank": 250,
+      "fileGroup": null,
+      "implementedInCommit": null,
+      "mergedIntoId": null,
+      "implementedInRound": "round-002"
+    }
+  ]
+}

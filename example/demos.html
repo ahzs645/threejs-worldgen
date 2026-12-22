@@ -27,40 +27,64 @@
   <body>
     <main>
       <h1>threejs-worldgen demos</h1>
-      <p class="lead">Live sandboxes for every package. One card per demo: the thumbnail opens the three.js version, and a React Three Fiber button appears where that version exists. Packages still being built show as dimmed until their demo page lands.</p>
+      <p class="lead">Live sandboxes for every package. One card per demo: the thumbnail opens it in the viewer beside its source, and the buttons open the three.js and React Three Fiber pages on their own. Packages still being built show as dimmed until their demo page lands.</p>
       <div class="grid" id="grid"></div>
     </main>
     <script type="module">
       // One entry per demo: the three.js page (the card and its thumbnail), the React Three Fiber page when one exists,
-      // a description and a thumbnail under site/media/. Thumbnails fall back to a plain tile under the dev server.
+      // a description and a thumbnail under site/media/ (served at /media/ by the dev server too). A thumbnail that fails
+      // to load falls back to a plain tile.
       const demos = [
-        { name: 'threejs-grass', page: 'index.html', react: 'r3f.html', thumb: 'hero.jpg',
+        { name: 'threejs-grass', page: 'grass/vanilla/index.html', react: 'grass/react/r3f.html', thumb: 'hero.jpg',
           text: 'Infinite WebGPU grass: presets, LODs, wind, painter (three.js + lil-gui)' },
-        { name: 'threejs-grass · corn', page: 'corn.html', react: 'corn-r3f.html', thumb: 'corn/thumb.jpg',
+        { name: 'threejs-grass · corn', page: 'grass/vanilla/corn.html', react: 'grass/react/corn-r3f.html', thumb: 'corn/thumb.jpg',
           text: 'Row-planted corn fields: growth stages, harvest stubble, a tractor flattening a track' },
-        { name: 'threejs-heightfield', page: 'heightfield.html', react: 'heightfield-r3f.html', thumb: 'heightfield/thumb.jpg',
+        { name: 'threejs-heightfield', page: 'heightfield/vanilla/heightfield.html', react: 'heightfield/react/heightfield-r3f.html', thumb: 'heightfield/thumb.jpg',
           text: 'Height functions and meshes baked into heightfields: sampling, slope, ray-marching' },
-        { name: 'threejs-biomes', page: 'terrain.html', thumb: 'biomes/thumb.jpg',
+        { name: 'threejs-biomes', page: 'biomes/vanilla/terrain.html', react: 'biomes/react/terrain-r3f.html', thumb: 'biomes/thumb.jpg',
           text: '20 biomes, planet or flat world, streaming LOD terrain from orbit to 1 cm, live maps' },
-        { name: 'threejs-water', page: 'water.html', thumb: 'water/thumb.jpg',
+        { name: 'threejs-water', page: 'water/vanilla/water.html', react: 'water/react/water-r3f.html', thumb: 'water/thumb.jpg',
           text: 'Oceans, noise rivers and bounded hydrology' },
-        { name: 'threejs-scatter + trees', page: 'scatter.html', thumb: 'scatter/thumb.jpg',
+        { name: 'threejs-scatter + trees', page: 'scatter/vanilla/scatter.html', react: 'scatter/react/scatter-r3f.html', thumb: 'scatter/thumb.jpg',
           text: 'Blue-noise instancing, impostors, procedural trees and rocks' },
-        { name: 'threejs-sky', page: 'sky.html', thumb: 'sky/thumb.jpg',
+        { name: 'threejs-sky', page: 'sky/vanilla/sky.html', react: 'sky/react/sky-r3f.html', thumb: 'sky/thumb.jpg',
           text: 'Day/night, moon phases, Milky Way, shooting stars, solar system' },
-        { name: 'threejs-city', page: 'city.html', react: 'city-r3f.html', thumb: 'city/thumb.jpg',
+        { name: 'threejs-city', page: 'city/vanilla/city.html', react: 'city/react/city-r3f.html', thumb: 'city/thumb.jpg',
           text: 'Settlements, roads, blocks, lots and buildings, with every option live in the React version' },
-        { name: 'threejs-props', page: 'props.html', react: 'props-r3f.html', thumb: 'props/thumb.jpg',
+        { name: 'threejs-props', page: 'props/vanilla/props.html', react: 'props/react/props-r3f.html', thumb: 'props/thumb.jpg',
           text: 'Street and countryside props: mailboxes, power lines, street lights, signs, fences' },
-        { name: 'threejs-vehicles', page: 'vehicles.html', react: 'vehicles-r3f.html', thumb: 'vehicles/thumb.jpg',
+        { name: 'threejs-vehicles', page: 'vehicles/vanilla/vehicles.html', react: 'vehicles/react/vehicles-r3f.html', thumb: 'vehicles/thumb.jpg',
           text: 'Animated cars, trains, boats and aircraft on generated networks' },
-        { name: 'threejs-weathering', page: 'weathering.html', thumb: 'weathering/thumb.jpg',
+        { name: 'threejs-weathering', page: 'weathering/vanilla/weathering.html', react: 'weathering/react/weathering-r3f.html', thumb: 'weathering/thumb.jpg',
           text: 'Rain, snow, lightning, wildfires, wet/snowy/burnt/damaged materials' },
-        { name: 'threejs-fauna', page: 'fauna.html', react: 'fauna-r3f.html', thumb: 'fauna/thumb.jpg',
-          text: 'Procedural fish schools' },
-        { name: 'threejs-worldgen', page: 'world.html', thumb: null,
-          text: 'Everything together: the combined world' },
-        { name: 'threejs-worldgen · gallery', page: 'gallery.html', thumb: null,
+        { name: 'threejs-fauna', page: 'fauna/vanilla/fauna.html', react: 'fauna/react/fauna-r3f.html', thumb: 'fauna/thumb.jpg',
+          text: 'Procedural fish schools, bird flocks, and world-mode river mouths & coasts (?world)' },
+        { name: 'threejs-ragdoll · rooftop', page: 'ragdoll/vanilla/rooftop.html', thumb: 'ragdoll/thumb.jpg', text: 'Climb a skyscraper with the crowd. Stair IK, a swinging wrecking ball and a physical fall.' },
+        { name: 'threejs-ragdoll', page: 'ragdoll/vanilla/ragdoll.html', react: 'ragdoll/react/ragdoll-r3f.html', thumb: 'ragdoll/thumb.jpg',
+          text: 'Powered ragdolls: anatomical joint limits and motors whose strength decides how much of a pose they reach' },
+        { name: 'threejs-character', page: 'character/vanilla/character.html', react: 'character/react/character-r3f.html', thumb: 'character/thumb.jpg',
+          text: 'Animated characters: a state machine with crossfades and a speed blend tree, JSON triggers, and ragdoll knock-downs that get up again' },
+        { name: 'threejs-crowd', page: 'crowd/vanilla/crowd.html', react: 'crowd/react/crowd-r3f.html', thumb: 'crowd/thumb.jpg',
+          text: 'Crowds of animated agents: seeded spawning, ORCA avoidance, road routes, a ragdoll cap, LOD and instanced drawing' },
+        { name: 'threejs-wave-function-collapse', page: 'wave-function-collapse/vanilla/wfc.html', react: 'wave-function-collapse/react/wfc-r3f.html', thumb: 'wave-function-collapse/thumb.jpg',
+          text: '3D socket Wave Function Collapse buildings with facade coherence, merged draw calls & material palettes' },
+        { name: 'threejs-wave-function-collapse · volume editor', page: 'wave-function-collapse/vanilla/volume-editor.html', react: 'wave-function-collapse/react/volume-editor-r3f.html', thumb: 'wave-function-collapse/volume-thumb.jpg',
+          text: 'Interactive dual-grid 3D volume editor with live detail WFC, KHR_materials_variants, picking & colliders' },
+        { name: 'threejs-wave-function-collapse · graph grammar', page: 'wave-function-collapse/vanilla/grammar.html', react: 'wave-function-collapse/react/grammar-r3f.html', thumb: 'wave-function-collapse/grammar-thumb.jpg',
+          text: 'Grid-free Merrell graph-grammar building synthesis with 45° chamfers, hexagons and curved walls' },
+        { name: 'threejs-particles', page: 'particles/vanilla/particles.html', react: 'particles/react/particles-r3f.html', thumb: 'particles/thumb.jpg',
+          text: 'WebGPU compute particle pools: seeded emitters, plume grid, lit smoke, blackbody flames & sparks' },
+        { name: 'threejs-particles · MPM', page: 'particles/vanilla/mpm.html', react: 'particles/react/mpm-r3f.html', thumb: 'particles/mpm-thumb.jpg',
+          text: 'WebGPU MLS-MPM solver: soft jelly block colliding with procedural terrain & pluggable stress models' },
+        { name: 'threejs-particles · MPM snow', page: 'particles/vanilla/mpm-snow.html', react: 'particles/react/mpm-snow-r3f.html', thumb: 'particles/mpm-snow-thumb.jpg',
+          text: 'Elastoplastic MPM snow on WebGPU: footprints, wheel tracks & slab avalanches down an alpine gully' },
+        { name: 'threejs-particles · MPM water', page: 'particles/vanilla/mpm-water.html', react: 'particles/react/mpm-water-r3f.html', thumb: 'particles/mpm-water-thumb.jpg',
+          text: 'Weakly compressible MPM fluid on WebGPU: dam break, waterfall plunge pool & rain puddles' },
+        { name: 'threejs-particles · MPM lava', page: 'particles/vanilla/mpm-lava.html', react: 'particles/react/mpm-lava-r3f.html', thumb: 'particles/mpm-lava-thumb.jpg',
+          text: 'Thermal MPM lava flows on WebGPU: cooling basalt crust, Voronoi cracks, blackbody glow & fume' },
+        { name: 'threejs-worldgen', page: 'world.html', react: 'worldgen/react/world-r3f.html', thumb: 'worldgen/thumb.jpg',
+          text: 'Everything together: terrain, biomes, ocean, rivers, forests, grass, fauna, clouds & weather on one seed' },
+        { name: 'threejs-worldgen · gallery', page: 'worldgen/vanilla/gallery.html', react: 'worldgen/react/gallery-r3f.html', thumb: 'worldgen/gallery-thumb.jpg',
           text: 'Fuzzy search every registered asset, tweak its parameters and place it on the ground' },
       ]
       const grid = document.getElementById('grid')
@@ -81,39 +105,45 @@
           return false
         }
       }
-      for (const d of demos) {
+      const checks = demos.map((d) => {
         const card = el('div', 'card')
         const thumb = el('a', 'thumb')
-        thumb.href = d.page
+        thumb.href = `viewer.html?demo=${d.react ?? d.page}`
         if (d.thumb) {
           const img = el('img')
           img.loading = 'lazy'
-          img.alt = ''
+          img.alt = d.name
           img.src = `../media/${d.thumb}`
           img.onerror = () => img.remove()
           thumb.append(img)
         }
         const title = el('b', null, d.name)
         const actions = el('div', 'actions')
-        const buttons = [['three.js', d.page], ...(d.react ? [['React Three Fiber', d.react]] : [])].map(([label, href]) => {
+        // React Three Fiber first: it's the primary variant, plain three.js the secondary one.
+        const buttons = [...(d.react ? [['React Three Fiber', d.react]] : []), ['three.js', d.page]].map(([label, href]) => {
           const a = el('a', 'btn', label)
           a.href = href
           actions.append(a)
           return a
         })
+        const source = el('a', 'btn', 'Viewer + source')
+        source.href = thumb.href
+        actions.append(source)
         card.append(thumb, title, el('span', 'desc', d.text), actions)
         grid.append(card)
         // Dim a version whose page doesn't exist yet; a demo with no page at all is dimmed and tagged in progress.
-        const found = await Promise.all(buttons.map(async (a) => {
+        return Promise.all(buttons.map(async (a) => {
           const ok = await exists(a.getAttribute('href') ?? '')
           if (!ok) a.classList.add('missing')
           return ok
-        }))
-        if (!found[0]) {
-          card.classList.add('missing')
-          title.insertAdjacentHTML('afterbegin', '<em class="tag">in progress</em>')
-        }
-      }
+        })).then((found) => {
+          if (!found[0]) {
+            card.classList.add('missing')
+            title.insertAdjacentHTML('afterbegin', '<em class="tag">in progress</em>')
+          }
+        })
+      })
+      await Promise.all(checks)
     </script>
   </body>
 </html>

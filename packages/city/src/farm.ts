@@ -160,7 +160,7 @@ export interface FarmOptions {
   headland: number
   /** Fields and yard float this far above the ground (hides terrain mesh facets). */
   fieldOffset: number
-  /** Field mesh grid step. */
+  /** Field mesh grid step, metres (fine enough to follow the drawn ground's relief between its vertices). */
   fieldStep: number
   /** Farmhouse: width (along the yard front) and depth ranges, floors. */
   farmhouse: { width: [number, number]; depth: [number, number]; floors: [number, number] }
@@ -220,7 +220,7 @@ export const DEFAULT_FARM: FarmOptions = {
   streaks: 0.07,
   headland: 9,
   fieldOffset: 0.18,
-  fieldStep: 6,
+  fieldStep: 2,
   farmhouse: { width: [10, 14], depth: [8, 11], floors: [1, 2] },
   barn: {
     width: [12, 16],
@@ -364,7 +364,7 @@ export function* planFarm(ground: SiteFn, o: CityOptions, climate: Climate | nul
     }
     return start >= 0 || runs.some(([a, b]) => b - a > o.roads.maxBridge) ? null : runs
   }
-  let yard: {
+  type YardCandidate = {
     x: number
     z: number
     ux: number
@@ -372,7 +372,11 @@ export function* planFarm(ground: SiteFn, o: CityOptions, climate: Climate | nul
     px: number
     pz: number
     bridges: [number, number][]
-  } | null = null
+  }
+  let yard: YardCandidate | null = null
+  let bestYard: YardCandidate | null = null
+  let bestSlope = Infinity
+  const fallbackSlope = f.maxSlope > 0 ? Math.max(f.maxSlope, f.fieldMaxSlope) : 0
   const step = 15
   for (let k = 0; k * step <= f.search && !yard; k++) {
     const n = k ? 6 * k : 1
@@ -407,15 +411,31 @@ export function* planFarm(ground: SiteFn, o: CityOptions, climate: Climate | nul
         [-L / 2, 0],
         [L / 2, 0]
       ].map(([u, v]) => at(u, v))
-      if (probes.some(([qx, qz]) => !site.contains(qx, qz) || site.wet(qx, qz) || site.slope(qx, qz) > f.maxSlope))
-        continue
+      let maxProbeSlope = 0
+      let valid = true
+      for (const [qx, qz] of probes) {
+        if (!site.contains(qx, qz) || site.wet(qx, qz)) {
+          valid = false
+          break
+        }
+        const sl = site.slope(qx, qz)
+        if (sl > maxProbeSlope) maxProbeSlope = sl
+      }
+      if (!valid || maxProbeSlope > fallbackSlope) continue
+      if (maxProbeSlope > f.maxSlope && maxProbeSlope >= bestSlope) continue
       const [fx, fz] = at(L / 2, 0)
       // The driveway must meet the road on dry ground.
       const bridges = site.contains(px, pz) && !site.wet(px, pz) ? wetRuns(px, pz, fx, fz) : null
       if (!bridges) continue
-      yard = { x, z, ux, uz, px, pz, bridges }
+      if (maxProbeSlope <= f.maxSlope) {
+        yard = { x, z, ux, uz, px, pz, bridges }
+      } else {
+        bestSlope = maxProbeSlope
+        bestYard = { x, z, ux, uz, px, pz, bridges }
+      }
     }
   }
+  if (!yard) yard = bestYard
   if (!yard) return empty
   const { x: yx, z: yz, ux, uz } = yard
   const at = (u: number, v: number): Vec2 => [yx + ux * u - uz * v, yz + uz * u + ux * v]
@@ -485,7 +505,12 @@ export function* planFarm(ground: SiteFn, o: CityOptions, climate: Climate | nul
   }
   if (dl > done + 0.5) lane(dl, false)
   assignSurfaces(graph, districts, sizeClass.surfaces, null, o.roads)
-  const profiles = gradeRoads(graph, site, o.terrain)
+  const gradeSite = site.radialSite()
+  const profiles = gradeRoads(graph, gradeSite, o.terrain)
+  if (gradeSite !== site) {
+    for (const n of graph.nodes) n.y = site.toFrameHeight(n.x, n.z, n.y)
+    for (const prof of profiles) for (const pt of prof.points) pt[1] = site.toFrameHeight(pt[0], pt[2], pt[1])
+  }
   yield
 
   // 4. The farmyard and its buildings: farmhouse by the entrance, machine shed across from it, barn and silos behind.

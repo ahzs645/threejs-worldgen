@@ -13,7 +13,7 @@ demo points here.
 
 ## Steps
 
-1. **Open** `http://localhost:8460/<page>` in a tab. Use one tab per page and close it when the check is done.
+1. **Open** `http://localhost:8460/demo/<page>` in a tab. Use one tab per page and close it when the check is done.
 2. **Wait for the canvas and the HUD.** Evaluate:
 
    ```js
@@ -25,7 +25,7 @@ demo points here.
    }
    ```
 
-   Ready means `canvas: true`, `w > 0`, `h > 0`, and either a HUD line or a non-empty scene title. Give it up to 30 s. Worker builds are normal: `scatter.html` shows \"generating trees…\" for several seconds, and chunk streaming fills the terrain demo progressively. Poll until the largest canvas has size and the HUD no longer ends with an ellipsis (`…`), which is how the loading HUDs read ("generating trees…", "loading…"). Do not match on the word "building": the city HUD says "326 buildings" once it is ready.
+   Ready means `canvas: true`, `w > 0`, `h > 0`, and either a HUD line or a non-empty scene title. Give it up to 30 s. Worker builds are normal: `scatter/vanilla/scatter.html` shows \"generating trees…\" for several seconds, and chunk streaming fills the terrain demo progressively. Poll until the largest canvas has size and the HUD no longer ends with an ellipsis (`…`), which is how the loading HUDs read ("generating trees…", "loading…"). Do not match on the word "building": the city HUD says "326 buildings" once it is ready.
 3. **Collect console errors.** With Chrome DevTools MCP: `list_console_messages` filtered to `error` (and `warn` for
    shader warnings). With Playwright MCP, if console collection is unavailable, re-open the page once with a listener
    injected through `addInitScript` if the tool offers one; otherwise record console as **not collected** on the receipt.

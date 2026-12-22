@@ -1,0 +1,209 @@
+{
+  "shotId": "water/fg-sailboat-calm",
+  "pkg": "water",
+  "scene": "water/vanilla/water.html",
+  "url": "water/vanilla/water.html?preset=calm",
+  "kind": "foreground",
+  "subject": "Glassy calm sea highlighting sailboat SSR/sky reflections and coastal shallow reef transparency",
+  "sourceFiles": [
+    "packages/water/src/ocean.ts",
+    "packages/water/src/rivers.ts",
+    "packages/water/src/lakes.ts",
+    "packages/water/src/prepass.ts",
+    "example/water/vanilla/water.ts"
+  ],
+  "roundId": "round-001",
+  "timestamp": "2026-12-07T05:25:28.750Z",
+  "reviewTimestamp": "2026-12-07T05-25-28-753Z",
+  "photo": "review-2026-12-07T05-25-28-753Z-photo.jpg",
+  "averageScoreOutOf50": 6,
+  "reviewsByModel": {
+    "gemini-4-neon": {
+      "model": "gemini-4-neon",
+      "timestamp": "2026-12-07T05:25:28.750Z",
+      "scoreOutOf50": 6,
+      "maxScore": 50,
+      "percent": 12,
+      "questions": [
+        {
+          "id": "lighting_contrast_shadow",
+          "factor": "Lighting & Shadow Contrast",
+          "maxScore": 5,
+          "score": 0.5,
+          "rationale": "The frame is dominated by a dimly lit, almost featureless dark olive-brown hillside with negligible directional key-to-shadow separation and zero cast shadows."
+        },
+        {
+          "id": "grounding_contact_shadows",
+          "factor": "Grounding & Contact AO",
+          "maxScore": 5,
+          "score": 0,
+          "rationale": "Zero grounded foreground subject is visible: the sailboat placed at seaLevel + 0.35 m is buried roughly 33 m underground beneath an inland ridge, and no shoreline or water contact interface enters the frame."
+        },
+        {
+          "id": "material_pbr_response",
+          "factor": "PBR Material Differentiation",
+          "maxScore": 5,
+          "score": 0.5,
+          "rationale": "Only a single matte dark soil surface fills 94% of the viewport with no water speculars, no Fresnel reflection, no reef transmission, and no hull/sail material response in view."
+        },
+        {
+          "id": "micro_detail_texture_scale",
+          "factor": "Micro-Detail & Texture Scale",
+          "maxScore": 5,
+          "score": 0.5,
+          "rationale": "The ground surface shows only very faint, muddy low-contrast procedural noise across the entire frame with no readable pebbles, grass, sand ripples, or surface relief."
+        },
+        {
+          "id": "geometry_silhouette_proportions",
+          "factor": "Geometry & Silhouette Fidelity",
+          "maxScore": 5,
+          "score": 0.5,
+          "rationale": "Only a single gently curved featureless terrain horizon line appears at the very top of the image; the sailboat and coastal topography are completely absent."
+        },
+        {
+          "id": "anti_tiling_artifact_freedom",
+          "factor": "Anti-Tiling & Artifact Freedom",
+          "maxScore": 5,
+          "score": 2.5,
+          "rationale": "No Z-fighting, UV seams, or missing terrain chunks occur on the visible hillside, though the camera framing completely misses the intended coastal ocean scene and subtle noise/tonal banding appears across the dark expanse."
+        },
+        {
+          "id": "atmosphere_sky_depth",
+          "factor": "Atmosphere & Aerial Depth",
+          "maxScore": 5,
+          "score": 1,
+          "rationale": "Only the top ~6% of the frame reveals a narrow strip of flat pale-grey sky above an abrupt dark ground horizon, with no visible clouds, aerial perspective layering, or midground cues."
+        },
+        {
+          "id": "color_albedo_tonemapping",
+          "factor": "Natural Albedos & Tonemapping",
+          "maxScore": 5,
+          "score": 0.5,
+          "rationale": "Nearly the entire image is crushed into a murky, dark olive-brown tone (~RGB 48, 49, 33) with very poor tonal dynamic range and zero color richness."
+        },
+        {
+          "id": "scene_density_composition",
+          "factor": "Scene Detail Density & Transitions",
+          "maxScore": 5,
+          "score": 0,
+          "rationale": "Completely barren dark terrain hillside containing zero ocean, zero sailboat, zero coastal shallow reef, and zero secondary props or vegetation."
+        },
+        {
+          "id": "photographic_plausibility",
+          "factor": "Overall Photographic Plausibility",
+          "maxScore": 5,
+          "score": 0,
+          "rationale": "Fails completely as a foreground calm-sea showcase: reads as an accidental close-up of dark empty ground rather than a sunlit coastal sailboat scene."
+        }
+      ],
+      "specificQuestions": [
+        {
+          "question": "Why are neither the ocean, coastal shallow reef, nor sailboat visible in this shot?",
+          "score": 0,
+          "answer": "In example/water/vanilla/water.ts, findCoast() scans a coarse 5-degree lat/lon grid for probe.elevation > seaLevel + 1 && probe.elevation < 45 && probe.continentalness < 0.08, picking [-10, -150] where terrain elevation is +34.51 m at center and +26.55 m to +42.62 m out to 300 m. Because no sea water exists within the 260 m camera distance, boatWorldPos (at seaLevel + 0.35 m) sits buried ~33 m underground."
+        },
+        {
+          "question": "How well do camera elevation, FOV, and sun angle frame a foreground water reflection study?",
+          "score": 0,
+          "answer": "SurfaceControls defaults to elevation = 0.45 rad (25.8 deg) with camera.fov = 52 deg (26 deg half-FOV), pushing the horizon into the top ~6% of the viewport so clouds are cut off and terrain dominates, while the fixed sunAnchor at (12, -165) leaves [-10, -150] dimly illuminated."
+        },
+        {
+          "question": "How rich is the sky/cloud environment reflection pipeline for Ocean in planet mode?",
+          "score": 1,
+          "answer": "In planet mode (water.ts line 259), activeEnv is explicitly set to null, forcing Ocean's createWaterMaterial (packages/water/src/material.ts line 895) to fall back to a plain 2-color vertical skyGradient instead of reflecting WeatherAtmosphere and WeatherClouds."
+        }
+      ],
+      "summary": "Complete framing/placement failure: findCoast() selects an inland coordinate [-10, -150] at +34.5 m elevation with no sea level within 300 m, burying the sailboat ~33 m underground and filling 94% of the frame with a dimly lit, featureless dark olive-brown hillside under a 6% strip of flat grey sky. Zero ocean, SSR reflections, or shallow reef transparency appear in the shot (6.0/50).",
+      "defectsObserved": [
+        "Ocean water, shallow reef bed, and moored sailboat are completely absent from the image because findCoast() selected an inland location at +34.51 m elevation (+26.5 to +42.6 m within 300 m).",
+        "Sailboat (boatWorldPos placed at seaLevel + 0.35 m) is buried ~33 m below the ground surface.",
+        "SurfaceControls default elevation (0.45 rad) vs 52 deg FOV pushes the horizon to the top ~6% of the frame, cropping out sky and clouds.",
+        "Dark, flat, murky olive-brown terrain albedo with almost no sunlit relief, vegetation, or rock detail.",
+        "Planet mode sets Ocean environment=null (water.ts line 259), preventing cloud/atmosphere reflections even when ocean is in view."
+      ]
+    }
+  },
+  "suggestions": [
+    {
+      "id": "sugg-water-046c757ff1",
+      "shotId": "water/fg-sailboat-calm",
+      "title": "Locate an actual shoreline with deep water and orient SurfaceControls across the boat toward sea",
+      "category": "other",
+      "targetFiles": [
+        "example/water/vanilla/water.ts",
+        "packages/biomes/src/controls.ts"
+      ],
+      "description": "findCoast() picks [-10, -150] (+34.5 m inland) because it never verifies that seaLevel actually occurs near the selected point, and SurfaceControls keeps hardcoded azimuth = 0.6 and high downward pitch = 0.45 rad.",
+      "codebaseChange": "In `example/water/vanilla/water.ts`, update `findCoast()` to search finer steps or walk downhill along the local elevation gradient from low-continentalness candidates until `cf.height(0, 0)` is within `[-0.5, +4.0]` m of `seaLevel` AND probing at `60–120 m` finds submerged seabed (`h <= seaLevel - 3`). Anchor `boatWorldPos` at that submerged coastal offset, set `surfaceControls.lookAt(...)` on the boat/shoreline midpoint at `distance = 75–95` m, and expose/set `azimuth` (quartering inland-to-seaward toward `bestAngle`) and `elevation = 0.16` rad in `packages/biomes/src/controls.ts` so the horizon sits around the upper third with calm water, reef bed, and sailboat reflections centered.",
+      "expectedBenefit": 10,
+      "effort": 2,
+      "proposedByModels": [
+        "gemini-4-neon"
+      ],
+      "firstSeenRound": "round-001",
+      "lastSeenRound": "round-001",
+      "lastUpdated": "2026-12-07T07:20:46.954Z",
+      "seenCount": 1,
+      "status": "done",
+      "rank": 2,
+      "fileGroup": "group-02-biomes-bcafa0",
+      "implementedInCommit": null,
+      "mergedIntoId": "sugg-water-c03f66f7eb",
+      "implementedInRound": "round-002"
+    },
+    {
+      "id": "sugg-water-d05fae0ff6",
+      "shotId": "water/fg-sailboat-calm",
+      "title": "Provide atmospheric/cloud PMREM reflection and coastal sun direction in planet mode",
+      "category": "lighting",
+      "targetFiles": [
+        "example/water/vanilla/water.ts",
+        "packages/water/src/material.ts"
+      ],
+      "description": "Planet mode leaves `activeEnv = null` so Ocean falls back to a flat 2-stop vertical gradient, and the hardcoded global `sunDir` leaves candidate coasts dimly lit at low grazing angles.",
+      "codebaseChange": "In `example/water/vanilla/water.ts`, derive `sunDir` relative to the chosen `findCoast()` normal (e.g. 25–35 deg elevation off-axis from the camera-to-boat vector for crisp specular reflections and sunlit terrain relief) and capture `WeatherAtmosphere` + `WeatherClouds` into a lightweight `PMREMGenerator` / `CubeCamera` environment texture passed as `activeEnv` to `Ocean`, `Rivers`, and `Lakes` (or enrich `skyGradient` in `packages/water/src/material.ts` with solar Mie glow and horizon scattering).",
+      "expectedBenefit": 8,
+      "effort": 3,
+      "proposedByModels": [
+        "gemini-4-neon"
+      ],
+      "firstSeenRound": "round-001",
+      "lastSeenRound": "round-001",
+      "lastUpdated": "2026-12-07T07:20:46.954Z",
+      "seenCount": 1,
+      "status": "done",
+      "rank": 5,
+      "fileGroup": "group-02-biomes-bcafa0",
+      "implementedInCommit": null,
+      "mergedIntoId": "sugg-water-4ff9d04425",
+      "implementedInRound": "round-002"
+    },
+    {
+      "id": "sugg-water-ae636736e7",
+      "shotId": "water/fg-sailboat-calm",
+      "title": "Upgrade sailboat hull geometry, shadow casting, and calm shallow-reef seabed detail",
+      "category": "scene-detail",
+      "targetFiles": [
+        "example/water/vanilla/water.ts",
+        "packages/biomes/src/terrain-material.ts",
+        "packages/water/src/material.ts"
+      ],
+      "description": "Once framed at foreground range (`fg-sailboat-calm`), the boxy primitive sailboat (`BoxGeometry`), unshadowed hull/sail, and flat seabed shading will dominate close-up inspection.",
+      "codebaseChange": "In `example/water/vanilla/water.ts`, replace `hull` and `cabin` `BoxGeometry` meshes with a tapered lofted hull `BufferGeometry` with gunwale trim and boom/rigging detail, and enable `sun.castShadow = true` onto `terrain` so the hull/sail casts shadows onto the submerged reef; in `packages/biomes/src/terrain-material.ts` and `packages/water/src/material.ts`, preserve sand ripple normal/albedo detail below `submerge` (`depth < 4 m`) so Beer–Lambert refraction and Voronoi caustics reveal crisp sunlit reef texture.",
+      "expectedBenefit": 7,
+      "effort": 3,
+      "proposedByModels": [
+        "gemini-4-neon"
+      ],
+      "firstSeenRound": "round-001",
+      "lastSeenRound": "round-001",
+      "lastUpdated": "2026-12-07T05:25:28.750Z",
+      "seenCount": 1,
+      "status": "open",
+      "rank": 41,
+      "fileGroup": null,
+      "implementedInCommit": null,
+      "mergedIntoId": "sugg-water-954ca2e60a"
+    }
+  ]
+}

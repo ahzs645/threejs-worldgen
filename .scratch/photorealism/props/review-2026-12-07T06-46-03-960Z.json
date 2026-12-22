@@ -1,0 +1,435 @@
+{
+  "shotId": "props/env-street-night-wet",
+  "pkg": "props",
+  "scene": "props/vanilla/props.html",
+  "url": "props/vanilla/props.html",
+  "kind": "environment",
+  "subject": "Night rain-wet urban intersection with glowing lamp pools, traffic signals, and wet road reflections",
+  "sourceFiles": [
+    "packages/props/src/props.ts",
+    "packages/props/src/roads.ts",
+    "packages/props/src/geometry.ts",
+    "example/props/vanilla/props.ts"
+  ],
+  "roundId": "round-002",
+  "timestamp": "2026-12-07T06:56:46.939Z",
+  "reviewTimestamp": "2026-12-07T06-46-03-960Z",
+  "photo": "review-2026-12-07T06-46-03-960Z-photo.jpg",
+  "averageScoreOutOf50": 18,
+  "averageSpecificOutOf10": 2.8,
+  "averageTotalOutOf60": 20.8,
+  "reviewsByModel": {
+    "claude-opus-5-5": {
+      "model": "claude-opus-5-5",
+      "timestamp": "2026-12-07T06:56:46.939Z",
+      "scoreOutOf50": 21.5,
+      "specificScoreOutOf10": 3.3,
+      "totalScoreOutOf60": 24.8,
+      "maxScore": 50,
+      "maxSpecificScore": 10,
+      "maxTotalScore": 60,
+      "percent": 43,
+      "totalPercent": 41.3,
+      "questions": [
+        {
+          "id": "lighting_contrast_shadow",
+          "factor": "Lighting & Shadow Contrast",
+          "maxScore": 5,
+          "score": 3,
+          "rationale": "Lamp pools and falloff plausible on road; night ambient believable. Some pools look a bit uniform and the sidewalk arch is lit oddly bright."
+        },
+        {
+          "id": "grounding_contact_shadows",
+          "factor": "Grounding & Contact AO",
+          "maxScore": 5,
+          "score": 2,
+          "rationale": "A traffic signal and a post stand alone in the middle of the brown left field, unrelated to any road; elevated road sits on a steep embankment edge with a dark void beneath."
+        },
+        {
+          "id": "material_pbr_response",
+          "factor": "PBR Material Differentiation",
+          "maxScore": 5,
+          "score": 2.5,
+          "rationale": "Road shows wet specular streaks near lamps; but the large left surface has a blocky glittering speculars like quantized normal map, not wet soil or water."
+        },
+        {
+          "id": "micro_detail_texture_scale",
+          "factor": "Micro-Detail & Texture Scale",
+          "maxScore": 5,
+          "score": 2,
+          "rationale": "Paving tiles on the arch read okay; left surface texture is pixel-blocky; grass is soft."
+        },
+        {
+          "id": "geometry_silhouette_proportions",
+          "factor": "Geometry & Silhouette Fidelity",
+          "maxScore": 5,
+          "score": 2.5,
+          "rationale": "Signals, lamps, crosswalk decent; road ribbon arches over a void forming a weird bridge-hoop shape that reads unnatural for an intersection."
+        },
+        {
+          "id": "anti_tiling_artifact_freedom",
+          "factor": "Anti-Tiling & Artifact Freedom",
+          "maxScore": 5,
+          "score": 1.5,
+          "rationale": "Left surface shows blocky quantized glints; road surface edge clips into terrain; disconnected signal placement; plain-coloured slab at bottom right."
+        },
+        {
+          "id": "atmosphere_sky_depth",
+          "factor": "Atmosphere & Aerial Depth",
+          "maxScore": 5,
+          "score": 1.5,
+          "rationale": "No visible fog, rain haze, or light scattering around lamps; sky barely visible; distance falls to black."
+        },
+        {
+          "id": "color_albedo_tonemapping",
+          "factor": "Natural Albedos & Tonemapping",
+          "maxScore": 5,
+          "score": 2.5,
+          "rationale": "Sodium-warm palette plausible; grass a bit too saturated green under lamplight; left ground muddy brown dominates."
+        },
+        {
+          "id": "scene_density_composition",
+          "factor": "Scene Detail Density & Transitions",
+          "maxScore": 5,
+          "score": 2,
+          "rationale": "Trees, lamps, signals, crosswalks present but no buildings, cars, puddles, drains, signage; large empty brown area."
+        },
+        {
+          "id": "photographic_plausibility",
+          "factor": "Overall Photographic Plausibility",
+          "maxScore": 5,
+          "score": 2,
+          "rationale": "Strange elevated arch road over blocky brown plane with stray traffic light reads as a broken procedural layout."
+        }
+      ],
+      "specificQuestions": [
+        {
+          "question": "Do wet road reflections show lamp streaks and puddle mirrors?",
+          "maxScore": 5,
+          "score": 2.5,
+          "answer": "Some elongated highlights near lamps on the far road, but no distinct puddles, no inverted lamp reflections, no rain ripples."
+        },
+        {
+          "question": "Are props placed coherently with the road network?",
+          "maxScore": 5,
+          "score": 1.5,
+          "answer": "A traffic signal and a bollard/post stand in the open brown field far from the carriageway."
+        },
+        {
+          "question": "Is there rain/night atmosphere (fog, glow halos, rain streaks)?",
+          "maxScore": 5,
+          "score": 1,
+          "answer": "None visible; lamps have no bloom halo or volumetric cone, which real wet night photos always show."
+        }
+      ],
+      "summary": "Lamp pools and wet road highlights are a credible start, but a blocky glittering brown plane, stray traffic signal, arched road geometry and no fog/bloom make it read as a broken procedural layout.",
+      "defectsObserved": [
+        "Traffic signal and post placed in open field away from road",
+        "Left surface has blocky quantized specular glints",
+        "Road ribbon forms an arch over a void near the intersection",
+        "No fog, bloom halos or rain atmosphere",
+        "No puddle mirror reflections"
+      ]
+    },
+    "gemini-4-neon": {
+      "model": "gemini-4-neon",
+      "timestamp": "2026-12-07T07:01:18.310Z",
+      "scoreOutOf50": 14.5,
+      "specificScoreOutOf10": 2.3,
+      "totalScoreOutOf60": 16.8,
+      "maxScore": 50,
+      "maxSpecificScore": 10,
+      "maxTotalScore": 60,
+      "percent": 29,
+      "totalPercent": 28,
+      "questions": [
+        {
+          "id": "lighting_contrast_shadow",
+          "factor": "Lighting & Shadow Contrast",
+          "maxScore": 5,
+          "score": 2,
+          "rationale": "Warm streetlamp cones create plausible light pools along the uphill street and crosswalk, but the central intersection asphalt crushes to pitch-black, traffic signal lenses show no bright emissive glow or colored road spill, and a half-buried lamp illuminates a bare dirt slope."
+        },
+        {
+          "id": "grounding_contact_shadows",
+          "factor": "Grounding & Contact AO",
+          "maxScore": 5,
+          "score": 0.5,
+          "rationale": "Catastrophic terrain-to-road collision: a steep lumpy dirt hillside swallows the entire western intersection arm, burying a streetlight pole, road sign, and traffic signal mast arm halfway into the ground while the foreground sidewalk arches over black void."
+        },
+        {
+          "id": "material_pbr_response",
+          "factor": "PBR Material Differentiation",
+          "maxScore": 5,
+          "score": 2,
+          "rationale": "Wet concrete sidewalks and crosswalk stripes catch grazing streetlamp sheen nicely, but `puddle` in `packages/props/src/roads.ts` excludes asphalt (`surf === 0`), leaving the wet roadway without mirror-like rain puddles and crushing unlit asphalt to flat black."
+        },
+        {
+          "id": "micro_detail_texture_scale",
+          "factor": "Micro-Detail & Texture Scale",
+          "maxScore": 5,
+          "score": 2,
+          "rationale": "Sidewalk slab joints, crosswalk paint, and metallic signal poles have believable metric scale up close, but the dirt slope on the left displays noisy high-contrast stippled bump artifacts."
+        },
+        {
+          "id": "geometry_silhouette_proportions",
+          "factor": "Geometry & Silhouette Fidelity",
+          "maxScore": 5,
+          "score": 1.5,
+          "rationale": "Signal mast arms, visors, and luminaire poles are well proportioned, yet the kinked arching foreground sidewalk, sheer black causeway cliff along the uphill road, and terrain-buried signal arm destroy geometric credibility."
+        },
+        {
+          "id": "anti_tiling_artifact_freedom",
+          "factor": "Anti-Tiling & Artifact Freedom",
+          "maxScore": 5,
+          "score": 0.5,
+          "rationale": "Severe visual defects dominate the frame: massive terrain-through-road clipping burying props, visible black Z-fighting/tearing streaks along the foreground curved sidewalk edge, and a harsh black vertical gap under the right sidewalk."
+        },
+        {
+          "id": "atmosphere_sky_depth",
+          "factor": "Atmosphere & Aerial Depth",
+          "maxScore": 5,
+          "score": 1.5,
+          "rationale": "The night sky and background drop into nearly pure black void with no subtle cool night sky bounce, volumetric streetlamp mist halos, rain streaks, or distant urban horizon depth."
+        },
+        {
+          "id": "color_albedo_tonemapping",
+          "factor": "Natural Albedos & Tonemapping",
+          "maxScore": 5,
+          "score": 2,
+          "rationale": "Warm amber streetlamp pools vs. dark surroundings establish a moody baseline, but crushed blacks and dim unlit-looking traffic signals rob the wet night intersection of vibrant red/green/amber reflections."
+        },
+        {
+          "id": "scene_density_composition",
+          "factor": "Scene Detail Density & Transitions",
+          "maxScore": 5,
+          "score": 1.5,
+          "rationale": "Isolated bare road ribbon snaking through steep lumpy hills with no urban buildings, storefronts, curbs transitioning into yards, parked cars, or rain effects; framing spotlights the worst terrain-burial defect."
+        },
+        {
+          "id": "photographic_plausibility",
+          "factor": "Overall Photographic Plausibility",
+          "maxScore": 5,
+          "score": 1,
+          "rationale": "Broken terrain clipping, floating/arching sidewalk, and buried traffic infrastructure read immediately as a malfunctioning 3D geometry prototype."
+        }
+      ],
+      "specificQuestions": [
+        {
+          "question": "Are the urban intersection roads, sidewalks, curbs, and signal poles cleanly graded against the terrain with zero clipping or burial?",
+          "maxScore": 5,
+          "score": 0.5,
+          "answer": "No—coarse 11.25 m terrain triangles (`worldGround(..., 3600, 320)`) and steep `hillOffset` slopes cut straight through the western intersection arm, burying a streetlight, sign, and traffic signal mast arm while creating a floating arch and vertical black drop-off."
+        },
+        {
+          "question": "Does the rain-wet asphalt exhibit mirror-like puddles reflecting streetlights and glowing traffic signals?",
+          "maxScore": 5,
+          "score": 1.5,
+          "answer": "No—`RoadSurface` (`packages/props/src/roads.ts` lines 514–520) only computes `hollows` for gravel/dirt (`surf === 2 || surf === 3`), making `puddle` permanently 0 on asphalt (`surf === 0`)."
+        },
+        {
+          "question": "Do traffic signal lenses emit luminous red/amber/green light with halos and colored reflections on the wet street?",
+          "maxScore": 5,
+          "score": 1.5,
+          "answer": "No—the visible traffic signal housings look dim and brownish-amber with no bright emissive lenses, bloom halos, or colored specular streaks on the wet pavement."
+        }
+      ],
+      "summary": "A rain-wet night street intersection severely compromised by coarse terrain triangles and steep hills swallowing half the roadway and burying a streetlight and traffic signal arm, Z-fighting along a kinked foreground sidewalk arch, missing asphalt puddles in RoadSurface, and dim non-blooming traffic signals.",
+      "defectsObserved": [
+        "Steep lumpy terrain hill on the left completely buries the western road arm, a streetlight pole, a road sign, and a traffic signal mast arm.",
+        "Foreground curved corner sidewalk (`JunctionCornerSidewalks`) forms a kinked bridge over dark void with black Z-fighting/tearing along its inner curb.",
+        "Uphill road on the right floats with a stark black vertical drop-off separating the sidewalk edge from the grass slope.",
+        "Asphalt (`surf === 0`) receives zero puddles in `RoadSurface` because `hollows` is masked strictly to `surf === 2` and `surf === 3`, causing the intersection asphalt to crush to flat near-black.",
+        "Traffic signal lenses lack high-HDR emissive red/green/amber glow, bloom, and colored wet-road light spill."
+      ]
+    }
+  },
+  "suggestions": [
+    {
+      "id": "sugg-props-8c31945dcb",
+      "shotId": "props/env-street-night-wet",
+      "title": "Constrain prop placement to road-adjacent sidewalks",
+      "category": "physics",
+      "targetFiles": [
+        "example/props/vanilla/props.ts",
+        "packages/props/src/placement.ts"
+      ],
+      "description": "Signals and posts stand in the field, unrelated to any carriageway.",
+      "codebaseChange": "In placementsFor / placement.ts, reject or snap signal/bollard placements whose distance to the nearest RoadPath centreline exceeds laneWidth*lanes/2 + sidewalk + 1 m; align signal arm heading to the road tangent.",
+      "expectedBenefit": 5,
+      "effort": 2,
+      "proposedByModels": [
+        "claude-opus-5-5"
+      ],
+      "firstSeenRound": "round-002",
+      "lastSeenRound": "round-002",
+      "lastUpdated": "2026-12-07T06:56:46.939Z",
+      "seenCount": 1,
+      "status": "open",
+      "rank": 292,
+      "fileGroup": null,
+      "mergedIntoId": null,
+      "implementedInCommit": null,
+      "implementedInRound": null
+    },
+    {
+      "id": "sugg-props-caa778a15e",
+      "shotId": "props/env-street-night-wet",
+      "title": "Fix blocky wet-ground specular by filtering normals and capping wetness gloss",
+      "category": "shader",
+      "targetFiles": [
+        "example/props/vanilla/props.ts",
+        "packages/props/src/roads.ts"
+      ],
+      "description": "The large brown surface glitters in square blocks, a sign of a low-res/nearest-sampled normal or height map with mirror roughness.",
+      "codebaseChange": "Sample the ground bump/normal with linear filtering and mipmaps; apply specular anti-aliasing (Toksvig/roughness += fwidth(normal) variance) and clamp wet roughness to ≥0.12 off-puddle; add explicit puddle mask (low-freq noise × flatness) where roughness drops to 0.02.",
+      "expectedBenefit": 6,
+      "effort": 3,
+      "proposedByModels": [
+        "claude-opus-5-5"
+      ],
+      "firstSeenRound": "round-002",
+      "lastSeenRound": "round-002",
+      "lastUpdated": "2026-12-07T06:56:46.939Z",
+      "seenCount": 1,
+      "status": "open",
+      "rank": 256,
+      "fileGroup": null,
+      "mergedIntoId": null,
+      "implementedInCommit": null,
+      "implementedInRound": null
+    },
+    {
+      "id": "sugg-props-edab3f7b96",
+      "shotId": "props/env-street-night-wet",
+      "title": "Add night lamp bloom and light fog/rain haze",
+      "category": "lighting",
+      "targetFiles": [
+        "example/props/vanilla/props.ts",
+        "packages/props/src/materials.ts"
+      ],
+      "description": "Real wet night scenes have bloom halos around lamps and humid haze; here lamps are crisp dots on black.",
+      "codebaseChange": "Enable a threshold bloom post pass (threshold ~1.0, strength 0.6) for emissive lampIntensity; add exponential height fog tinted by lamp colour near ground when wetness>0.5; optionally a cheap additive cone sprite under each lamp head.",
+      "expectedBenefit": 6,
+      "effort": 2,
+      "proposedByModels": [
+        "claude-opus-5-5"
+      ],
+      "firstSeenRound": "round-002",
+      "lastSeenRound": "round-002",
+      "lastUpdated": "2026-12-07T06:56:46.939Z",
+      "seenCount": 1,
+      "status": "open",
+      "rank": 255,
+      "fileGroup": null,
+      "mergedIntoId": null,
+      "implementedInCommit": null,
+      "implementedInRound": null
+    },
+    {
+      "id": "sugg-props-c07daf5e86",
+      "shotId": "props/env-street-night-wet",
+      "title": "Repair road ribbon arch/embankment at the junction",
+      "category": "geometry",
+      "targetFiles": [
+        "packages/props/src/roads.ts"
+      ],
+      "description": "The sidewalk/road curls into a hoop over an empty void, unlike any real intersection.",
+      "codebaseChange": "In roadRibbon, clamp vertical curvature where terrain drops below the ribbon (add skirt/retaining wall geometry down to terrain) and smooth junction elevation so connecting ribbons don't loop; flatten terrain under junctions in the example ground stitching.",
+      "expectedBenefit": 5,
+      "effort": 3,
+      "proposedByModels": [
+        "claude-opus-5-5"
+      ],
+      "firstSeenRound": "round-002",
+      "lastSeenRound": "round-002",
+      "lastUpdated": "2026-12-07T06:56:46.939Z",
+      "seenCount": 1,
+      "status": "open",
+      "rank": 293,
+      "fileGroup": null,
+      "mergedIntoId": null,
+      "implementedInCommit": null,
+      "implementedInRound": null
+    },
+    {
+      "id": "sugg-props-ecdd923440",
+      "shotId": "props/env-street-night-wet",
+      "title": "Grade urban road corridors cleanly in terrain mesh and subdivide near the intersection to eliminate terrain burial and floating curbs",
+      "category": "geometry",
+      "targetFiles": [
+        "example/props/vanilla/props.ts"
+      ],
+      "description": "`worldGround(..., 3600, 320)` produces 11.25 m terrain quads that cannot conform to narrow 8–11 m urban roads on steep `hillOffset` slopes, causing hills to swallow the west arm/props and leaving vertical drop-offs and Z-fighting around `JunctionCornerSidewalks`.",
+      "codebaseChange": "In `example/props/vanilla/props.ts`, widen the flat urban grading basin in `hillOffset` (`dCity = smooth01(95, 240, ...)`) and flatten `urbanH` smoothly along all four urban road branches (not just a small box around `C`) using `urbanSidewalkDist`; build a higher-resolution inner terrain patch (1.5–2 m vertex spacing within 160 m of `C`) stitched into the outer ground mesh; sink roadbed terrain vertices cleanly `-0.18 m` under the entire carriageway+sidewalk footprint while matching `JunctionCornerSidewalks` vertex heights continuously to the incoming `RoadPath` curb heights to remove both Z-fighting and the floating arch.",
+      "expectedBenefit": 10,
+      "effort": 3,
+      "proposedByModels": [
+        "gemini-4-neon"
+      ],
+      "firstSeenRound": "round-002",
+      "lastSeenRound": "round-002",
+      "lastUpdated": "2026-12-07T07:01:18.310Z",
+      "seenCount": 1,
+      "status": "open",
+      "rank": 11,
+      "fileGroup": "group-06-props-af000d",
+      "mergedIntoId": null,
+      "implementedInCommit": null,
+      "implementedInRound": null
+    },
+    {
+      "id": "sugg-props-2929ba66b7",
+      "shotId": "props/env-street-night-wet",
+      "title": "Enable asphalt rain puddles and glossy wet-film Fresnel reflections in RoadSurface",
+      "category": "shader",
+      "targetFiles": [
+        "packages/props/src/roads.ts"
+      ],
+      "description": "Lines 514–520 of `packages/props/src/roads.ts` define `hollows` solely for dirt/gravel (`eq(surf, 3)` and `eq(surf, 2)`), so `puddle` evaluates to 0 everywhere on asphalt (`surf === 0`), preventing realistic mirror-like wet street reflections at night.",
+      "codebaseChange": "In `packages/props/src/roads.ts` (`RoadSurface.build`), include asphalt wheel-track and low-frequency micro-depression hollows in `hollows` (e.g. `track.mul(0.55).add(mx_noise_float(p.mul(0.22)).mul(0.35).add(0.3)).mul(eq(surf, 0))`), blend wet asphalt roughness down to `0.02–0.08` inside puddles and `0.18–0.28` across the damp film with subtle animated rain-ripple normal perturbation, and preserve a subtle non-zero wet specular floor so unlit asphalt reflects cool night skylight instead of crushing to pitch black.",
+      "expectedBenefit": 9,
+      "effort": 2,
+      "proposedByModels": [
+        "gemini-4-neon"
+      ],
+      "firstSeenRound": "round-002",
+      "lastSeenRound": "round-002",
+      "lastUpdated": "2026-12-07T07:01:18.310Z",
+      "seenCount": 1,
+      "status": "open",
+      "rank": 36,
+      "fileGroup": null,
+      "mergedIntoId": null,
+      "implementedInCommit": null,
+      "implementedInRound": null
+    },
+    {
+      "id": "sugg-props-136fdc54c5",
+      "shotId": "props/env-street-night-wet",
+      "title": "Boost traffic signal emissive HDR lenses, add colored wet-road point-light spill, and add atmospheric night mist/rain",
+      "category": "lighting",
+      "targetFiles": [
+        "example/props/vanilla/props.ts",
+        "packages/props/src/materials.ts"
+      ],
+      "description": "Traffic signals appear dim and unlit in the night wet shot, and the night air lacks atmospheric scatter cones around streetlamps or cool sky bounce in shadow regions.",
+      "codebaseChange": "In `packages/props/src/materials.ts`, increase active traffic signal lens `emissiveNode` HDR intensity (e.g. `6.0–10.0` in saturated red `#ff2211` and signal green `#18ff66`) so bloom and specular highlights register vividly; in `example/props/vanilla/props.ts`, attach low-radius colored `PointLight` spill under active signal heads, add subtle cool-blue night hemisphere fill (`#182844`, intensity `0.18`) to lift pitch-black shadows, and add soft volumetric light-cone sprites/fog halos under streetlamp heads plus subtle rain streaks.",
+      "expectedBenefit": 8,
+      "effort": 2,
+      "proposedByModels": [
+        "gemini-4-neon"
+      ],
+      "firstSeenRound": "round-002",
+      "lastSeenRound": "round-002",
+      "lastUpdated": "2026-12-07T07:01:18.310Z",
+      "seenCount": 1,
+      "status": "open",
+      "rank": 100,
+      "fileGroup": null,
+      "mergedIntoId": null,
+      "implementedInCommit": null,
+      "implementedInRound": null
+    }
+  ]
+}

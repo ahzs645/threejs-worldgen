@@ -1,5 +1,6 @@
 import { Group, type Camera, type Object3D } from 'three/webgpu'
 import type { LocalFrame, World } from 'threejs-biomes'
+import { subscribeScene } from 'threejs-heightfield'
 import { City, type CityStats } from './city.ts'
 import { DEFAULT_CITY, mergeOptions, type CityInput } from './options.ts'
 import { planCities, type CitySite } from './placement.ts'
@@ -66,14 +67,7 @@ export class Settlements {
     this.reset(input)
     if (scene) {
       scene.add(this.object)
-      const previous = scene.onBeforeRender
-      scene.onBeforeRender = (...args) => {
-        previous.apply(scene, args)
-        this.update()
-      }
-      this.unhook = () => {
-        scene.onBeforeRender = previous
-      }
+      this.unhook = subscribeScene(scene, () => this.update())
     }
   }
 
@@ -133,6 +127,7 @@ export class Settlements {
   get stats(): CityStats {
     const t: CityStats = {
       ready: true,
+      modularReady: true,
       roadKm: 0,
       roads: 0,
       junctions: 0,
@@ -140,6 +135,9 @@ export class Settlements {
       blocks: 0,
       lots: 0,
       buildings: 0,
+      wfcBuildings: 0,
+      blenderBuildings: 0,
+      blenderProps: 0,
       population: 0,
       modifiers: 0,
       generationMs: 0,
@@ -148,6 +146,7 @@ export class Settlements {
     for (const c of this.cities) {
       const s = c.stats
       t.ready &&= s.ready
+      t.modularReady &&= s.modularReady
       for (const k of [
         'roadKm',
         'roads',
@@ -156,6 +155,9 @@ export class Settlements {
         'blocks',
         'lots',
         'buildings',
+        'wfcBuildings',
+        'blenderBuildings',
+        'blenderProps',
         'population',
         'modifiers',
         'generationMs',

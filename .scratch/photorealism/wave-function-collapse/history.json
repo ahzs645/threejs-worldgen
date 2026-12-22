@@ -1,0 +1,256 @@
+{
+  "pkg": "wave-function-collapse",
+  "updatedAt": "2026-12-07T07:20:47.032Z",
+  "screenshots": [
+    {
+      "shotId": "wave-function-collapse/fg-grammar-building",
+      "latestRoundId": "round-001",
+      "latestReviewFile": "review-2026-12-07T04-50-05-257Z.json",
+      "latestPhotoFile": "review-2026-12-07T04-50-05-257Z-photo.jpg",
+      "latestScoreOutOf50": 17,
+      "openSuggestions": 8
+    },
+    {
+      "shotId": "wave-function-collapse/fg-socket-closeup",
+      "latestRoundId": "round-001",
+      "latestReviewFile": "review-2026-12-07T04-50-05-258Z.json",
+      "latestPhotoFile": "review-2026-12-07T04-50-05-258Z-photo.jpg",
+      "latestScoreOutOf50": 19.3,
+      "openSuggestions": 4
+    },
+    {
+      "shotId": "wave-function-collapse/fg-socket-courtyard",
+      "latestRoundId": "round-001",
+      "latestReviewFile": "review-2026-12-07T04-50-05-259Z.json",
+      "latestPhotoFile": "review-2026-12-07T04-50-05-259Z-photo.jpg",
+      "latestScoreOutOf50": 19.9,
+      "openSuggestions": 6
+    },
+    {
+      "shotId": "wave-function-collapse/fg-socket-lshape",
+      "latestRoundId": "round-002",
+      "latestReviewFile": "review-2026-12-07T06-47-24-524Z.json",
+      "latestPhotoFile": "review-2026-12-07T06-47-24-524Z-photo.jpg",
+      "latestScoreOutOf50": 25.3,
+      "openSuggestions": 7
+    },
+    {
+      "shotId": "wave-function-collapse/fg-volume-courtyard",
+      "latestRoundId": "round-002",
+      "latestReviewFile": "review-2026-12-07T06-47-26-519Z.json",
+      "latestPhotoFile": "review-2026-12-07T06-47-26-519Z-photo.jpg",
+      "latestScoreOutOf50": 25.1,
+      "openSuggestions": 7
+    },
+    {
+      "shotId": "wave-function-collapse/fg-volume-r3f",
+      "latestRoundId": "round-001",
+      "latestReviewFile": "review-2026-12-07T04-50-05-262Z.json",
+      "latestPhotoFile": "review-2026-12-07T04-50-05-262Z-photo.jpg",
+      "latestScoreOutOf50": 19,
+      "openSuggestions": 5
+    },
+    {
+      "shotId": "wave-function-collapse/fg-volume-stepped",
+      "latestRoundId": "round-001",
+      "latestReviewFile": "review-2026-12-07T04-50-05-263Z.json",
+      "latestPhotoFile": "review-2026-12-07T04-50-05-263Z-photo.jpg",
+      "latestScoreOutOf50": 22.8,
+      "openSuggestions": 3
+    },
+    {
+      "shotId": "wave-function-collapse/fg-volume-storefront-closeup",
+      "latestRoundId": "round-002",
+      "latestReviewFile": "review-2026-12-07T06-47-54-852Z.json",
+      "latestPhotoFile": "review-2026-12-07T06-47-54-852Z-photo.jpg",
+      "latestScoreOutOf50": 24.6,
+      "openSuggestions": 7
+    }
+  ],
+  "reviews": [
+    {
+      "shotId": "wave-function-collapse/fg-grammar-building",
+      "roundId": "round-001",
+      "timestamp": "2026-12-07T04:50:05.257Z",
+      "reviewFile": "review-2026-12-07T04-50-05-257Z.json",
+      "photoFile": "review-2026-12-07T04-50-05-257Z-photo.jpg",
+      "scoreOutOf50": 17,
+      "models": [
+        "claude-fable-5-2",
+        "gemini-4-neon"
+      ],
+      "openSuggestions": 8,
+      "doneSuggestions": 0
+    },
+    {
+      "shotId": "wave-function-collapse/fg-socket-closeup",
+      "roundId": "round-001",
+      "timestamp": "2026-12-07T04:50:05.257Z",
+      "reviewFile": "review-2026-12-07T04-50-05-258Z.json",
+      "photoFile": "review-2026-12-07T04-50-05-258Z-photo.jpg",
+      "scoreOutOf50": 19.3,
+      "models": [
+        "claude-fable-5-2",
+        "gemini-4-neon"
+      ],
+      "openSuggestions": 4,
+      "doneSuggestions": 5
+    },
+    {
+      "shotId": "wave-function-collapse/fg-socket-courtyard",
+      "roundId": "round-001",
+      "timestamp": "2026-12-07T04:50:05.257Z",
+      "reviewFile": "review-2026-12-07T04-50-05-259Z.json",
+      "photoFile": "review-2026-12-07T04-50-05-259Z-photo.jpg",
+      "scoreOutOf50": 19.9,
+      "models": [
+        "claude-fable-5-2",
+        "gemini-4-neon"
+      ],
+      "openSuggestions": 6,
+      "doneSuggestions": 4
+    },
+    {
+      "shotId": "wave-function-collapse/fg-socket-lshape",
+      "roundId": "round-001",
+      "timestamp": "2026-12-07T04:50:05.257Z",
+      "reviewFile": "review-2026-12-07T04-50-05-260Z.json",
+      "photoFile": "review-2026-12-07T04-50-05-260Z-photo.jpg",
+      "scoreOutOf50": 21.5,
+      "models": [
+        "claude-fable-5-2",
+        "gemini-4-neon"
+      ],
+      "openSuggestions": 6,
+      "doneSuggestions": 3
+    },
+    {
+      "shotId": "wave-function-collapse/fg-volume-courtyard",
+      "roundId": "round-001",
+      "timestamp": "2026-12-07T04:50:05.257Z",
+      "reviewFile": "review-2026-12-07T04-50-05-261Z.json",
+      "photoFile": "review-2026-12-07T04-50-05-261Z-photo.jpg",
+      "scoreOutOf50": 23.3,
+      "models": [
+        "claude-fable-5-2",
+        "gemini-4-neon"
+      ],
+      "openSuggestions": 5,
+      "doneSuggestions": 4
+    },
+    {
+      "shotId": "wave-function-collapse/fg-volume-r3f",
+      "roundId": "round-001",
+      "timestamp": "2026-12-07T04:50:05.257Z",
+      "reviewFile": "review-2026-12-07T04-50-05-262Z.json",
+      "photoFile": "review-2026-12-07T04-50-05-262Z-photo.jpg",
+      "scoreOutOf50": 19,
+      "models": [
+        "claude-fable-5-2",
+        "gemini-4-neon"
+      ],
+      "openSuggestions": 5,
+      "doneSuggestions": 3
+    },
+    {
+      "shotId": "wave-function-collapse/fg-volume-stepped",
+      "roundId": "round-001",
+      "timestamp": "2026-12-07T04:50:05.257Z",
+      "reviewFile": "review-2026-12-07T04-50-05-263Z.json",
+      "photoFile": "review-2026-12-07T04-50-05-263Z-photo.jpg",
+      "scoreOutOf50": 22.8,
+      "models": [
+        "claude-fable-5-2",
+        "gemini-4-neon"
+      ],
+      "openSuggestions": 3,
+      "doneSuggestions": 6
+    },
+    {
+      "shotId": "wave-function-collapse/fg-volume-storefront-closeup",
+      "roundId": "round-001",
+      "timestamp": "2026-12-07T04:50:05.257Z",
+      "reviewFile": "review-2026-12-07T04-50-05-264Z.json",
+      "photoFile": "review-2026-12-07T04-50-05-264Z-photo.jpg",
+      "scoreOutOf50": 24.8,
+      "models": [
+        "claude-fable-5-2",
+        "gemini-4-neon"
+      ],
+      "openSuggestions": 5,
+      "doneSuggestions": 4
+    },
+    {
+      "shotId": "wave-function-collapse/fg-socket-lshape",
+      "roundId": "round-002",
+      "timestamp": "2026-12-07T06:56:46.939Z",
+      "reviewFile": "review-2026-12-07T06-47-24-524Z.json",
+      "photoFile": "review-2026-12-07T06-47-24-524Z-photo.jpg",
+      "scoreOutOf50": 25.3,
+      "models": [
+        "claude-opus-5-5",
+        "gemini-4-neon"
+      ],
+      "openSuggestions": 7,
+      "doneSuggestions": 0
+    },
+    {
+      "shotId": "wave-function-collapse/fg-volume-courtyard",
+      "roundId": "round-002",
+      "timestamp": "2026-12-07T06:56:46.939Z",
+      "reviewFile": "review-2026-12-07T06-47-26-519Z.json",
+      "photoFile": "review-2026-12-07T06-47-26-519Z-photo.jpg",
+      "scoreOutOf50": 25.1,
+      "models": [
+        "claude-opus-5-5",
+        "gemini-4-neon"
+      ],
+      "openSuggestions": 7,
+      "doneSuggestions": 0
+    },
+    {
+      "shotId": "wave-function-collapse/fg-volume-storefront-closeup",
+      "roundId": "round-002",
+      "timestamp": "2026-12-07T06:56:46.939Z",
+      "reviewFile": "review-2026-12-07T06-47-54-852Z.json",
+      "photoFile": "review-2026-12-07T06-47-54-852Z-photo.jpg",
+      "scoreOutOf50": 24.6,
+      "models": [
+        "claude-opus-5-5",
+        "gemini-4-neon"
+      ],
+      "openSuggestions": 7,
+      "doneSuggestions": 0
+    }
+  ],
+  "rounds": [
+    {
+      "roundId": "round-001",
+      "timestamp": "2026-12-07T04:50:05.257Z",
+      "shotCount": 8,
+      "averageScoreOutOf50": 21,
+      "averageSpecificOutOf10": 3.7,
+      "averageTotalOutOf60": 24.6,
+      "averageByModel": {
+        "claude-fable-5-2": 21.3,
+        "gemini-4-neon": 20.6
+      }
+    },
+    {
+      "roundId": "round-002",
+      "timestamp": "2026-12-07T06:56:46.939Z",
+      "shotCount": 3,
+      "averageScoreOutOf50": 25,
+      "averageSpecificOutOf10": 4,
+      "averageTotalOutOf60": 29,
+      "averageByModel": {
+        "claude-opus-5-5": 25.3,
+        "gemini-4-neon": 24.6
+      }
+    }
+  ],
+  "totals": {
+    "openSuggestions": 63,
+    "doneSuggestions": 29
+  }
+}

@@ -1,0 +1,235 @@
+{
+  "shotId": "sky/env-ground-day",
+  "pkg": "sky",
+  "scene": "sky/vanilla/sky.html",
+  "url": "sky/vanilla/sky.html",
+  "kind": "environment",
+  "subject": "Daytime physical Rayleigh/Mie atmosphere with volumetric clouds over coastal ocean and hills",
+  "sourceFiles": [
+    "packages/sky/src/sky.ts",
+    "packages/sky/src/atmosphere.ts",
+    "packages/sky/src/clouds.ts",
+    "example/sky/vanilla/sky.ts"
+  ],
+  "roundId": "round-001",
+  "timestamp": "2026-12-07T05:25:28.750Z",
+  "reviewTimestamp": "2026-12-07T05-25-28-750Z",
+  "photo": "review-2026-12-07T05-25-28-750Z-photo.jpg",
+  "averageScoreOutOf50": 22.4,
+  "reviewsByModel": {
+    "gemini-4-neon": {
+      "model": "gemini-4-neon",
+      "timestamp": "2026-12-07T05:25:28.750Z",
+      "scoreOutOf50": 22.4,
+      "maxScore": 50,
+      "percent": 44.8,
+      "questions": [
+        {
+          "id": "lighting_contrast_shadow",
+          "factor": "Lighting & Shadow Contrast",
+          "maxScore": 5,
+          "score": 2.8,
+          "rationale": "Mid-morning sun creates legible lit vs shaded hill flanks and crisp dark shadows beneath trees near the controls target (-90, -15), but DayNight's default sun.shadow.camera bounds ([-60, 60] around followTarget in packages/sky/src/day-night.ts) fail to cover the foreground shoreline trees (~175 m away near [70, 55]), leaving the prominent lower-left tree completely without a cast shadow. Terrain self-shading is smooth with minimal bounce contrast."
+        },
+        {
+          "id": "grounding_contact_shadows",
+          "factor": "Grounding & Contact AO",
+          "maxScore": 5,
+          "score": 2.3,
+          "rationale": "Trees inside the [-60, 60] shadow box sit with dark base shadows, while foreground and ridge trees outside that frustum meet the flat green terrain abruptly without root crevice AO or grass skirts. The sparse grass ticks on the lower-left beach look pasted onto bare sand, and the surf waterline reveals sharp sawtooth mesh triangle intersections along the beach."
+        },
+        {
+          "id": "material_pbr_response",
+          "factor": "PBR Material Differentiation",
+          "maxScore": 5,
+          "score": 2.4,
+          "rationale": "Ocean water exhibits Fresnel sky reflection, turquoise Beer-Lambert shallow absorption, and specular glints, though the white cellular foam reads like opaque matte paint. By contrast, the broad grassy hillside renders as near-uniform matte olive plastic (constant roughness ~0.95 in createTerrainMaterial) with negligible specular sheen variation, soil dampness transition, or foliage translucency."
+        },
+        {
+          "id": "micro_detail_texture_scale",
+          "factor": "Micro-Detail & Texture Scale",
+          "maxScore": 5,
+          "score": 1.8,
+          "rationale": "The hillside spanning more than half the frame blurs into an almost featureless green-to-tan gradient at 80–250 m distance because createTerrainMaterial's near detail fades out around detailDistance (320 m in example/sky/vanilla/sky.ts). Meanwhile, the foreground ocean foam uses oversized 1–3 m Voronoi polygons (evalFoamLace) that look like cracked porcelain rather than fine foam bubbles, and the 64^3 cloud volume has ~40–300 m texels."
+        },
+        {
+          "id": "geometry_silhouette_proportions",
+          "factor": "Geometry & Silhouette Fidelity",
+          "maxScore": 5,
+          "score": 2.6,
+          "rationale": "Rolling hills and the distant brown peak form a plausible coastal landmass, and broadleaf/conifer trees show recognizable organic crown silhouettes at mid-range. However, distant conifers thin into 1–2 px dark sticks, the foreground shoreline shows coarse triangular wave-mesh intersections against the sand slope, and the hills lack rocky outcrops or cliff crags."
+        },
+        {
+          "id": "anti_tiling_artifact_freedom",
+          "factor": "Anti-Tiling & Artifact Freedom",
+          "maxScore": 5,
+          "score": 1.5,
+          "rationale": "Four bright outlined debug HUD labels ('Apogee 405 383 km', 'Ionosphere 300 km', 'Kármán line 12 km', 'Troposphere 4.5 km') render directly over the hillside and sky with depthTest=false (AltitudeShells in packages/sky/src/shells.ts). Additionally, the shoreline foam displays a blatantly synthetic Voronoi polygon net, and upper-left cirrus/low clouds show faint blurry radial streaks."
+        },
+        {
+          "id": "atmosphere_sky_depth",
+          "factor": "Atmosphere & Aerial Depth",
+          "maxScore": 5,
+          "score": 2.5,
+          "rationale": "The sky computes single + multiple Rayleigh/Mie/ozone scattering and light distance haze, but DEMO_GLOBE_ATMOSPHERE (example/shared/globe.ts) sets mie = 5.6e-5 (~14x Earth) and mieAbsorption = 1.173e-5 (~27x Earth), desaturating the daytime sky toward dusty steel-grey blue. Because example/sky/vanilla/sky.ts omits the altitude-aware aerial scattering fogNode from demo-world.ts and uses uniform FogExp2 (0.00022), the mid-ground hill and distant ridge lack crisp aerial depth separation."
+        },
+        {
+          "id": "color_albedo_tonemapping",
+          "factor": "Natural Albedos & Tonemapping",
+          "maxScore": 5,
+          "score": 2.7,
+          "rationale": "Highlights on the cloud mass and beach stay well controlled without clipping under ACES tone mapping and autoExposure. However, the hillside grass albedo reads as a slightly artificial flat yellow-olive ramp, the sand-to-grass transition is an overly wide soft airbrushed gradient, and excessive Mie absorption leaves sky blues somewhat dingy."
+        },
+        {
+          "id": "scene_density_composition",
+          "factor": "Scene Detail Density & Transitions",
+          "maxScore": 5,
+          "score": 1.8,
+          "rationale": "The shoreline and hillside feel sparse and synthetic: a wide blank sand strip with ~20 isolated tiny grass blades near lower-left, scattered medium trees over smooth unbroken grass, and zero coastal boulders, pebbles, driftwood, shrubs, or understory clutter. Floating telemetry labels across the center further break compositional realism."
+        },
+        {
+          "id": "photographic_plausibility",
+          "factor": "Overall Photographic Plausibility",
+          "maxScore": 5,
+          "score": 2,
+          "rationale": "The frame reads immediately as a realtime WebGL technical demo rather than a photograph due to the floating altitude-shell labels over the terrain, giant Voronoi crackle foam on sawtooth surf, smooth untextured grass slopes, and soft airbrushed marshmallow cloud blob on the right."
+        }
+      ],
+      "specificQuestions": [
+        {
+          "question": "Do the volumetric clouds in cloudColorNode read as crisp sunlit coastal cumulus and delicate cirrus with realistic internal self-shadowing?",
+          "score": 2,
+          "answer": "No. With CLOUD_NOISE_SIZE = 64 and featureSize = 8000 (DEMO_GLOBE_CLOUDS), sampleMacro (0.42x) has ~300 m texels and sampleDetail (3.1x) ~40 m texels, making the right-hand cumulus mass look like a smooth cotton-candy blob with weak cauliflower relief, while the left-sky cirrus slice shows faint blurred streaks."
+        },
+        {
+          "question": "Does the daytime Rayleigh/Mie sky integrate cleanly with coastal aerial perspective over the terrain and ocean?",
+          "score": 2.4,
+          "answer": "Partially. The sky dome renders physically continuous scattering down to the horizon, but DEMO_GLOBE_ATMOSPHERE's 27x-Earth mieAbsorption muting plus example/sky/vanilla/sky.ts relying on flat FogExp2 (0.00022) instead of a sun-aware height-integrated aerial scattering fogNode leaves the midground hill and distant peak weakly separated in atmosphere."
+        },
+        {
+          "question": "Is the ocean-to-beach shoreline transition free of procedural mesh and pattern giveaways?",
+          "score": 1.4,
+          "answer": "No. Undamped Gerstner vertex waves in createWaterMaterial intersect the sloping beach along jagged sawtooth triangles, and evalFoamLace produces a bright geometric Voronoi polygon web instead of organic aerated surf froth."
+        }
+      ],
+      "summary": "Solid daytime directional lighting and tree silhouettes near the center, undermined for photorealism by floating AltitudeShells debug labels pasted over the mountain, a soft airbrushed 64^3 cumulus blob, muted high-absorption Mie sky, clipped shadow bounds leaving foreground trees shadowless, smooth untextured terrain slopes, and synthetic Voronoi surf foam.",
+      "defectsObserved": [
+        "Four outlined HUD labels ('Apogee 405 383 km', 'Ionosphere 300 km', 'Kármán line 12 km', 'Troposphere 4.5 km') float directly over the hillside and sky with depthTest=false.",
+        "Foreground lower-left shoreline tree lacks a cast shadow because DayNight's default [-60, 60] shadow camera centers on controls.target (-90, -15), ~175 m away.",
+        "Right-hand cumulus cloud appears overly smooth and cottony with soft blurred edges due to 64^3 3D noise texel scale (~40–300 m at 8 km feature size) and 32 march steps.",
+        "Ocean shoreline shows coarse sawtooth wave-mesh intersection triangles and a bright geometric Voronoi crackle foam net.",
+        "Midground hillside grass lacks surface micro-detail, rocks, shrubs, or crisp beach-to-turf transitions."
+      ]
+    }
+  },
+  "suggestions": [
+    {
+      "id": "sugg-sky-41b068cf22",
+      "shotId": "sky/env-ground-day",
+      "title": "Upgrade cloud 3D noise resolution, turbulent erosion, and stratified cirrus sampling",
+      "category": "shader",
+      "targetFiles": [
+        "example/shared/globe.ts",
+        "packages/sky/src/clouds.ts"
+      ],
+      "description": "The right-hand daytime cumulus cloud reads as a soft blurred marshmallow blob and the left-side cirrus smears faintly because CLOUD_NOISE_SIZE is only 64^3 over an 8000 m featureSize (~40–300 m per texel), 32 raymarch steps undersample long horizon paths, and cirrus is evaluated at a single midpoint radius rCMid.",
+      "codebaseChange": "Increase CLOUD_NOISE_SIZE from 64 to 128 in packages/sky/src/clouds.ts (adding a higher-frequency Worley octave in bakeCloudNoiseVolume), add a third high-frequency detail curl/erosion tap in lowDensityAt, increase DEFAULT_CLOUDS.steps / DEMO_GLOBE_CLOUDS density contrast with adaptive step-size clamping over the 90 km horizon cap, and replace the single rCMid cirrus lookup with 2–3 depth-stratified sheared cirrus sub-layers in cloudColorNode.",
+      "expectedBenefit": 8,
+      "effort": 3,
+      "proposedByModels": [
+        "gemini-4-neon"
+      ],
+      "firstSeenRound": "round-001",
+      "lastSeenRound": "round-001",
+      "lastUpdated": "2026-12-07T07:20:46.948Z",
+      "seenCount": 1,
+      "status": "done",
+      "rank": 4,
+      "fileGroup": "group-01-city-10c536",
+      "implementedInCommit": null,
+      "mergedIntoId": "sugg-trees-98e34cdd5f",
+      "implementedInRound": "round-002"
+    },
+    {
+      "id": "sugg-sky-4a1138b470",
+      "shotId": "sky/env-ground-day",
+      "title": "Disable AltitudeShells overlay in ground view and expand sun shadow frustum coverage",
+      "category": "lighting",
+      "targetFiles": [
+        "example/sky/vanilla/sky.ts",
+        "packages/sky/src/day-night.ts",
+        "packages/sky/src/shells.ts"
+      ],
+      "description": "Floating telemetry labels cut right across the mountain and sky because shells: { enabled: true } is active in ground view with depthTest: false, while DayNight's hardcoded [-60, 60] shadow box leaves foreground trees near [70, 55] completely unshadowed.",
+      "codebaseChange": "In example/sky/vanilla/sky.ts, disable shells in the default 'ground' view (toggle sky.shells.set({ enabled: view !== 'ground' }) inside setView), expand sky.sun.shadow.camera half-extent from 60 m to 180 m at 4096x4096 centered mid-way between camera and target, and add a terrain-depth/horizon fade or depthTest option in AltitudeShells (packages/sky/src/shells.ts) plus shadow edge fade in DayNight (packages/sky/src/day-night.ts).",
+      "expectedBenefit": 9,
+      "effort": 2,
+      "proposedByModels": [
+        "gemini-4-neon"
+      ],
+      "firstSeenRound": "round-001",
+      "lastSeenRound": "round-001",
+      "lastUpdated": "2026-12-07T05:25:28.750Z",
+      "seenCount": 1,
+      "status": "open",
+      "rank": 35,
+      "fileGroup": null,
+      "implementedInCommit": null,
+      "mergedIntoId": "sugg-sky-05b817c926"
+    },
+    {
+      "id": "sugg-sky-00d1170607",
+      "shotId": "sky/env-ground-day",
+      "title": "Calibrate coastal Mie absorption and enable height-integrated aerial perspective fog",
+      "category": "lighting",
+      "targetFiles": [
+        "example/shared/globe.ts",
+        "example/sky/vanilla/sky.ts",
+        "packages/sky/src/day-night.ts"
+      ],
+      "description": "DEMO_GLOBE_ATMOSPHERE sets mieAbsorption = 4.4e-6 * (1200 / 450) (~27x Earth absorption), graying out the sky, while example/sky/vanilla/sky.ts uses flat FogExp2 (0.00022) instead of sun-aware altitude-attenuated aerial perspective, leaving midground hills and distant peaks weakly separated.",
+      "codebaseChange": "Lower DEMO_GLOBE_ATMOSPHERE.mie toward ~8e-6 * (1200 / 450) and mieAbsorption toward ~0.44e-6 * (1200 / 450) in example/shared/globe.ts for clean coastal air, and integrate an exponential-height sun-aware Rayleigh/Mie aerial fogNode (matching example/shared/demo-world.ts) into DayNight (packages/sky/src/day-night.ts) or example/sky/vanilla/sky.ts.",
+      "expectedBenefit": 7,
+      "effort": 2,
+      "proposedByModels": [
+        "gemini-4-neon"
+      ],
+      "firstSeenRound": "round-001",
+      "lastSeenRound": "round-001",
+      "lastUpdated": "2026-12-07T05:25:28.750Z",
+      "seenCount": 1,
+      "status": "open",
+      "rank": 47,
+      "fileGroup": null,
+      "implementedInCommit": null,
+      "mergedIntoId": "sugg-sky-49ecc7e397"
+    },
+    {
+      "id": "sugg-sky-25bcdc1fc6",
+      "shotId": "sky/env-ground-day",
+      "title": "Replace Voronoi shoreline foam with FBM surf froth and damp shallow shore waves",
+      "category": "material",
+      "targetFiles": [
+        "packages/biomes/src/terrain-material.ts",
+        "packages/water/src/material.ts"
+      ],
+      "description": "evalFoamLace renders a stark geometric Worley polygon web while undamped Gerstner vertex waves create sawtooth triangle edges along the beach, and createTerrainMaterial leaves the 80–250 m hillside overly smooth olive-green.",
+      "codebaseChange": "In packages/water/src/material.ts, replace the crisp single-layer Worley ridge in evalFoamLace with multi-octave domain-warped FBM froth + broken bubble clusters and attenuate vertex dx/dy/dz in createWaterMaterial's positionNode near zero water depth; in packages/biomes/src/terrain-material.ts, strengthen midBand normal relief and grass/soil color mottling plus shoreline pebble/wet-sand roughness drop.",
+      "expectedBenefit": 8,
+      "effort": 3,
+      "proposedByModels": [
+        "gemini-4-neon"
+      ],
+      "firstSeenRound": "round-001",
+      "lastSeenRound": "round-001",
+      "lastUpdated": "2026-12-07T07:20:46.948Z",
+      "seenCount": 1,
+      "status": "done",
+      "rank": 3,
+      "fileGroup": "group-02-biomes-bcafa0",
+      "implementedInCommit": null,
+      "mergedIntoId": "sugg-biomes-515f0ee812",
+      "implementedInRound": "round-002"
+    }
+  ]
+}

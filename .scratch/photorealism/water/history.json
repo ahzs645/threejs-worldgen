@@ -1,0 +1,177 @@
+{
+  "pkg": "water",
+  "updatedAt": "2026-12-07T07:20:47.031Z",
+  "screenshots": [
+    {
+      "shotId": "water/env-coast-breeze",
+      "latestRoundId": "round-002",
+      "latestReviewFile": "review-2026-12-07T06-46-27-452Z.json",
+      "latestPhotoFile": "review-2026-12-07T06-46-27-452Z-photo.jpg",
+      "latestScoreOutOf50": 20.3,
+      "openSuggestions": 7
+    },
+    {
+      "shotId": "water/env-coast-storm",
+      "latestRoundId": "round-002",
+      "latestReviewFile": "review-2026-12-07T06-46-36-882Z.json",
+      "latestPhotoFile": "review-2026-12-07T06-46-36-882Z-photo.jpg",
+      "latestScoreOutOf50": 17.3,
+      "openSuggestions": 6
+    },
+    {
+      "shotId": "water/env-plane-lakes",
+      "latestRoundId": "round-002",
+      "latestReviewFile": "review-2026-12-07T06-46-54-818Z.json",
+      "latestPhotoFile": "review-2026-12-07T06-46-54-818Z-photo.jpg",
+      "latestScoreOutOf50": 24.3,
+      "openSuggestions": 6
+    },
+    {
+      "shotId": "water/fg-sailboat-calm",
+      "latestRoundId": "round-002",
+      "latestReviewFile": "review-2026-12-07T06-46-52-084Z.json",
+      "latestPhotoFile": "review-2026-12-07T06-46-52-084Z-photo.jpg",
+      "latestScoreOutOf50": 21.5,
+      "openSuggestions": 5
+    }
+  ],
+  "reviews": [
+    {
+      "shotId": "water/env-coast-breeze",
+      "roundId": "round-001",
+      "timestamp": "2026-12-07T05:25:28.750Z",
+      "reviewFile": "review-2026-12-07T05-25-28-750Z.json",
+      "photoFile": "review-2026-12-07T05-25-28-750Z-photo.jpg",
+      "scoreOutOf50": 5.3,
+      "models": [
+        "gemini-4-neon"
+      ],
+      "openSuggestions": 2,
+      "doneSuggestions": 2
+    },
+    {
+      "shotId": "water/env-coast-storm",
+      "roundId": "round-001",
+      "timestamp": "2026-12-07T05:25:28.750Z",
+      "reviewFile": "review-2026-12-07T05-25-28-751Z.json",
+      "photoFile": "review-2026-12-07T05-25-28-751Z-photo.jpg",
+      "scoreOutOf50": 2.2,
+      "models": [
+        "gemini-4-neon"
+      ],
+      "openSuggestions": 1,
+      "doneSuggestions": 3
+    },
+    {
+      "shotId": "water/env-plane-lakes",
+      "roundId": "round-001",
+      "timestamp": "2026-12-07T05:25:28.750Z",
+      "reviewFile": "review-2026-12-07T05-25-28-752Z.json",
+      "photoFile": "review-2026-12-07T05-25-28-752Z-photo.jpg",
+      "scoreOutOf50": 15,
+      "models": [
+        "gemini-4-neon"
+      ],
+      "openSuggestions": 4,
+      "doneSuggestions": 0
+    },
+    {
+      "shotId": "water/fg-sailboat-calm",
+      "roundId": "round-001",
+      "timestamp": "2026-12-07T05:25:28.750Z",
+      "reviewFile": "review-2026-12-07T05-25-28-753Z.json",
+      "photoFile": "review-2026-12-07T05-25-28-753Z-photo.jpg",
+      "scoreOutOf50": 6,
+      "models": [
+        "gemini-4-neon"
+      ],
+      "openSuggestions": 1,
+      "doneSuggestions": 2
+    },
+    {
+      "shotId": "water/env-coast-breeze",
+      "roundId": "round-002",
+      "timestamp": "2026-12-07T06:56:46.939Z",
+      "reviewFile": "review-2026-12-07T06-46-27-452Z.json",
+      "photoFile": "review-2026-12-07T06-46-27-452Z-photo.jpg",
+      "scoreOutOf50": 20.3,
+      "models": [
+        "claude-opus-5-5",
+        "gemini-4-neon"
+      ],
+      "openSuggestions": 7,
+      "doneSuggestions": 0
+    },
+    {
+      "shotId": "water/env-coast-storm",
+      "roundId": "round-002",
+      "timestamp": "2026-12-07T06:56:46.939Z",
+      "reviewFile": "review-2026-12-07T06-46-36-882Z.json",
+      "photoFile": "review-2026-12-07T06-46-36-882Z-photo.jpg",
+      "scoreOutOf50": 17.3,
+      "models": [
+        "claude-opus-5-5",
+        "gemini-4-neon"
+      ],
+      "openSuggestions": 6,
+      "doneSuggestions": 0
+    },
+    {
+      "shotId": "water/fg-sailboat-calm",
+      "roundId": "round-002",
+      "timestamp": "2026-12-07T06:56:46.939Z",
+      "reviewFile": "review-2026-12-07T06-46-52-084Z.json",
+      "photoFile": "review-2026-12-07T06-46-52-084Z-photo.jpg",
+      "scoreOutOf50": 21.5,
+      "models": [
+        "claude-opus-5-5",
+        "gemini-4-neon"
+      ],
+      "openSuggestions": 5,
+      "doneSuggestions": 0
+    },
+    {
+      "shotId": "water/env-plane-lakes",
+      "roundId": "round-002",
+      "timestamp": "2026-12-07T06:56:46.939Z",
+      "reviewFile": "review-2026-12-07T06-46-54-818Z.json",
+      "photoFile": "review-2026-12-07T06-46-54-818Z-photo.jpg",
+      "scoreOutOf50": 24.3,
+      "models": [
+        "claude-opus-5-5",
+        "gemini-4-neon"
+      ],
+      "openSuggestions": 6,
+      "doneSuggestions": 0
+    }
+  ],
+  "rounds": [
+    {
+      "roundId": "round-001",
+      "timestamp": "2026-12-07T05:25:28.750Z",
+      "shotCount": 4,
+      "averageScoreOutOf50": 7.1,
+      "averageSpecificOutOf10": 0.6,
+      "averageTotalOutOf60": 7.8,
+      "averageByModel": {
+        "gemini-4-neon": 7.1
+      }
+    },
+    {
+      "roundId": "round-002",
+      "timestamp": "2026-12-07T06:56:46.939Z",
+      "shotCount": 4,
+      "averageScoreOutOf50": 20.9,
+      "averageSpecificOutOf10": 3.5,
+      "averageTotalOutOf60": 24.3,
+      "averageByModel": {
+        "claude-opus-5-5": 21.6,
+        "gemini-4-neon": 20
+      }
+    }
+  ],
+  "totals": {
+    "openSuggestions": 32,
+    "doneSuggestions": 7
+  }
+}

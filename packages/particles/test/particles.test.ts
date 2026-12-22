@@ -1,6 +1,17 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import {
+  CustomBlending,
+  DirectionalLight,
+  HemisphereLight,
+  LinearSRGBColorSpace,
+  NormalBlending,
+  OneFactor,
+  OneMinusSrcAlphaFactor,
+  PerspectiveCamera,
+  Scene
+} from 'three/webgpu'
+import {
   EmitterClock,
   SOURCE_STRIDE,
   createSourceTable,
@@ -20,6 +31,7 @@ import {
 import { evalCurve, resampleCurve } from '../src/curves.ts'
 import { blackbodyColor, blackbodyRadiance } from '../src/blackbody.ts'
 import { bakeNoiseVolume } from '../src/noise.ts'
+import { ParticleLighting, ParticleSystem } from '../src/system.ts'
 
 test('emitter clock: same total time, same particles, however the frames split', () => {
   const run = (dts: number[]) => {
@@ -216,4 +228,173 @@ test('noise volume: deterministic, tileable, spans the byte range', () => {
     hi = Math.max(hi, a[i])
   }
   assert.ok(hi - lo > 100)
+})
+
+test('ParticleSystem: smoke gradient normals, premultiplied flames, heat haze & WebGL2 fallback', () => {
+  const smoke0 = new ParticleSystem({ capacity: 32, render: { shading: 'smoke', shadowSteps: 0, sort: true } })
+  const smoke2 = new ParticleSystem({ capacity: 32, render: { shading: 'smoke', shadowSteps: 2, sort: false } })
+  assert.equal(smoke0.object.material.blending, NormalBlending)
+  assert.equal(smoke0.object.material.fog, true)
+  assert.equal(smoke0.object.material.depthWrite, false)
+  assert.ok(smoke0.object.material.colorNode && smoke0.object.material.opacityNode)
+  assert.ok(smoke2.object.material.colorNode && smoke2.object.material.opacityNode)
+  smoke0.set({ render: { detail: 0.4, absorption: 3.2 } })
+  assert.equal(smoke0.uniforms.detail.value, 0.4)
+  assert.equal(smoke0.uniforms.absorption.value, 3.2)
+
+  const flames = new ParticleSystem({
+    capacity: 256,
+    rate: 120,
+    life: [1, 1],
+    render: { shading: 'flame', blending: 'premultiplied', intensity: 1.15, opacity: 0.88 }
+  })
+  assert.equal(flames.object.material.blending, CustomBlending)
+  assert.equal(flames.object.material.blendSrc, OneFactor)
+  assert.equal(flames.object.material.blendDst, OneMinusSrcAlphaFactor)
+  assert.equal(flames.object.material.blendSrcAlpha, OneFactor)
+  assert.equal(flames.object.material.blendDstAlpha, OneMinusSrcAlphaFactor)
+  assert.equal(flames.object.material.fog, false)
+  assert.equal(flames.uniforms.intensity.value, 1.15)
+  assert.equal(flames.uniforms.opacity.value, 0.88)
+
+  const haze = new ParticleSystem({
+    capacity: 16,
+    render: { shading: 'haze', blending: 'alpha', refraction: 0.008, opacity: 0.85 }
+  })
+  assert.equal(haze.object.material.blending, NormalBlending)
+  assert.equal(haze.object.material.fog, false)
+  assert.equal(haze.uniforms.refraction.value, 0.008)
+
+  const cam = new PerspectiveCamera(50, 16 / 9, 0.1, 1000)
+  cam.position.set(0, 2, 10)
+  const webgpuMock = { backend: { isWebGPUBackend: true }, domElement: { height: 720 } } as never
+  const passes = flames.prepare(webgpuMock, 1 / 20, cam)
+  assert.equal(passes.length, 2)
+  assert.equal(flames.clock.spawned, 6)
+
+  const webglMock = {
+    backend: { isWebGPUBackend: false },
+    compute: () => {
+      throw new Error('compute must not run on non-WebGPU backend')
+    }
+  } as never
+  assert.deepEqual(haze.prepare(webglMock, 1 / 60, cam), [])
+  assert.equal(haze.object.visible, false)
+
+  const scene = new Scene()
+  const sun = new DirectionalLight('#ffd0a0', 2)
+  sun.position.set(-10, 4, -5)
+  const fill = new HemisphereLight('#6e8ec4', '#261e16', 0.5)
+  scene.add(sun, sun.target, fill)
+  const lighting = new ParticleLighting().fromScene(scene)
+  assert.ok(lighting.uniforms.sunDirection.value.y > 0)
+  assert.ok(lighting.uniforms.sunColor.value.r > 1)
+  assert.ok(lighting.uniforms.ambient.value.b > 0)
+
+  smoke0.dispose()
+  smoke2.dispose()
+  flames.dispose()
+  haze.dispose()
+})
+
+test('ParticleSystem: WebGPU sceneViewZ depth compatibility and flame HDR compression', async () => {
+  const { FloatType, UnsignedIntType, WebGPURenderer, WGSLNodeBuilder } = await import('three/webgpu')
+  interface BindingEntry {
+    texture?: { isDepthTexture?: boolean; type?: number }
+    bindings?: BindingEntry[]
+  }
+  interface CompiledBuilder {
+    scene: Scene
+    camera: PerspectiveCamera
+    build(): void
+    bindings: { fragment: { render: BindingEntry[]; object: BindingEntry[] } }
+    fragmentShader: string
+  }
+  const canvas = {
+    width: 1280,
+    height: 720,
+    style: {},
+    addEventListener() {},
+    removeEventListener() {},
+    getContext() {
+      return null
+    }
+  } as unknown as HTMLCanvasElement
+
+  for (const cfg of [
+    { reversedDepthBuffer: true, logarithmicDepthBuffer: false, expectFloatDepth: true },
+    { reversedDepthBuffer: false, logarithmicDepthBuffer: true, expectFloatDepth: false }
+  ]) {
+    const renderer = new WebGPURenderer({
+      canvas,
+      reversedDepthBuffer: cfg.reversedDepthBuffer,
+      logarithmicDepthBuffer: cfg.logarithmicDepthBuffer
+    })
+    // Draw straight to the canvas, whose depth is float under reversed depth; a frame-buffer target (tone mapping or an
+    // sRGB output pass) has depth24plus, and the copy follows it (heightfield test/depth.test.ts, common 131).
+    renderer.outputColorSpace = LinearSRGBColorSpace
+    const rendererStub = renderer as unknown as {
+      hasFeature: () => boolean
+      getMaxAnisotropy: () => number
+      backend: { isWebGPUBackend: boolean; renderer: typeof renderer }
+    }
+    rendererStub.hasFeature = () => false
+    rendererStub.getMaxAnisotropy = () => 1
+    rendererStub.backend.isWebGPUBackend = true
+    rendererStub.backend.renderer = renderer
+
+    const flames = new ParticleSystem({ render: { shading: 'flame', blackbody: true, softness: 0.45 } })
+    const smoke = new ParticleSystem({ render: { shading: 'smoke', softness: 1.5 } })
+    const scene = new Scene()
+    const camera = new PerspectiveCamera(45, 16 / 9, 0.1, 1000)
+
+    for (const [label, ps] of [
+      ['flame', flames],
+      ['smoke', smoke]
+    ] as const) {
+      const builder = new WGSLNodeBuilder(ps.object, renderer) as unknown as CompiledBuilder
+      builder.scene = scene
+      builder.camera = camera
+      builder.build()
+
+      const fragBindings = [...builder.bindings.fragment.render, ...builder.bindings.fragment.object]
+        .flatMap((g) => g.bindings ?? [g])
+        .filter((x) => x.texture?.isDepthTexture)
+      assert.equal(fragBindings.length, 1, `${label}: expected 1 depth texture binding`)
+      assert.equal(
+        fragBindings[0].texture?.type,
+        cfg.expectFloatDepth ? FloatType : UnsignedIntType,
+        `${label}: depth texture type mismatch for ${JSON.stringify(cfg)}`
+      )
+      assert.match(builder.fragmentShader, /0\.000001|1e-6/, `${label}: missing sky/unpopulated depth guard`)
+      if (cfg.logarithmicDepthBuffer) {
+        assert.match(builder.fragmentShader, /log2/, `${label}: missing logarithmicDepthToViewZ conversion`)
+      }
+      if (label === 'flame') {
+        assert.match(builder.fragmentShader, /0\.35/, 'flame: missing soft HDR highlight compression factor')
+      }
+    }
+
+    flames.dispose()
+    smoke.dispose()
+  }
+})
+
+test('depth sorting submits all four ordered GPU passes together only with a camera', () => {
+  const system = new ParticleSystem({ capacity: 64, render: { sort: true } })
+  const calls: unknown[][] = []
+  const renderer = {
+    backend: { isWebGPUBackend: true },
+    compute: (passes: unknown[]) => calls.push(passes)
+  } as unknown as Parameters<ParticleSystem['sort']>[0]
+  system.sort(renderer)
+  assert.equal(calls.length, 0)
+  system.prepare(renderer, 1 / 60, new PerspectiveCamera())
+  system.sort(renderer)
+  assert.equal(calls.length, 1)
+  assert.deepEqual(
+    calls[0].map((node: any) => node.name),
+    ['CountingSortReset', 'CountingSortHistogram', 'CountingSortPrefix', 'CountingSortScatter']
+  )
+  system.dispose()
 })

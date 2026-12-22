@@ -24,11 +24,12 @@ import {
   sqrt,
   step,
   time,
+  toneMappingExposure,
   uniform,
   vec3,
   vec4
 } from 'three/tsl'
-import { applySkyState, createSkyUniforms, domeDirection, farDomePosition, type SkyUniforms } from './atmosphere.ts'
+import { FarDomeMaterial, applySkyState, createSkyUniforms, domeDirection, type SkyUniforms } from './atmosphere.ts'
 import {
   DEFAULT_MILKY_WAY,
   applyMilkyWay,
@@ -39,7 +40,8 @@ import {
 } from './milky-way.ts'
 import { moonCoverage } from './moon.ts'
 import type { SkyState } from './observer.ts'
-import { kelvinToRgb, merge, seedOf, type DeepPartial } from './util.ts'
+import { merge } from 'threejs-heightfield'
+import { kelvinToRgb, seedOf, type DeepPartial } from './util.ts'
 
 /** Star field settings. Plain JSON. */
 export interface StarsOptions {
@@ -149,8 +151,10 @@ function layer(
   // N(<m) ∝ 10^(0.5 m): invert the cumulative distribution between mBright and mFaint.
   const lo = 10 ** (0.5 * (mBright - mFaint))
   const m = float(mFaint).add(log(mix(float(lo), float(1), h2.x)).mul(2 / Math.LN10))
-  const flux = exp(m.mul(-0.4 * Math.LN10)).mul(smoothstep(s.limit.add(0.5), s.limit.sub(0.5), m))
-  const sigma = px.mul(s.size).mul(float(0.5).add(max(float(2).sub(m), 0).mul(0.12)))
+  const rawFlux = exp(m.mul(-0.4 * Math.LN10)).mul(smoothstep(s.limit.add(0.5), s.limit.sub(0.5), m))
+  const flux = rawFlux.div(rawFlux.mul(0.35).add(1))
+  // Crisp 1–2 px pinpoint PSF (`px * 0.35` base sigma, slight core growth only for the brightest mag < 1.5 stars).
+  const sigma = px.mul(s.size).mul(float(0.35).add(max(float(1.5).sub(m), 0).mul(0.05)))
   const core = exp(ang.mul(ang).div(sigma.mul(sigma).mul(-2)))
   // Colour: piecewise between black-body stops; most naked-eye stars are white to orange.
   const t = h2.y
@@ -182,8 +186,8 @@ export function starsColorNode(u: SkyUniforms, s: StarUniforms, mw: MilkyWayUnif
   }
   const milky = milkyWayNode(mw, cel)
   const boost = milky.band.mul(3).add(1)
-  const l0 = layer(s, cel, face, px, 48, 0.9, -1.5, 6, 0, float(1))
-  const l1 = layer(s, cel, face, px, 128, 0.35, 6, 7.5, 17, boost)
+  const l0 = layer(s, cel, face, px, 96, 0.24, -1.5, 6, 0, float(1))
+  const l1 = layer(s, cel, face, px, 160, 0.24, 6, 7.5, 17, boost)
   const l2 = layer(s, cel, face, px, 320, 0.12, 7.5, 9, 41, boost.mul(boost))
 
   // Atmosphere: planet occlusion, airmass extinction and scintillation.
@@ -224,14 +228,22 @@ export function starsColorNode(u: SkyUniforms, s: StarUniforms, mw: MilkyWayUnif
           .add(sin(time.mul(s.twinkleSpeed).mul(17.1).add(ph.mul(91))).mul(0.4))
       )
     )
-  const stars = l0.color
+  // Attenuate star and Milky Way gain when night autoExposure raises `toneMappingExposure` (up to 8x),
+  // and soft-cap bright star cores below bloom threshold so stars remain crisp 1–2 px pinpoints.
+  const expRef = max(float(toneMappingExposure as any), 1)
+  const starGain = expRef.pow(-0.76)
+  const mwGain = expRef.pow(-0.62)
+  const rawStars = l0.color
     .mul(tw(l0.phase))
     .add(l1.color.mul(tw(l1.phase)))
     .add(l2.color)
     .mul(s.brightness)
-    .mul(3)
+    .mul(2.4)
+    .mul(starGain)
+  const starCap = vec3(float(2.1).div(expRef))
+  const stars = rawStars.div(rawStars.div(starCap).add(1))
   const mwVisible = smoothstep(3.5, 6.5, s.limit)
-  const total = stars.add(milky.color.mul(mwVisible))
+  const total = stars.add(milky.color.mul(mwVisible).mul(mwGain))
   return total.mul(ext).mul(visible).mul(moonMask)
 }
 
@@ -275,13 +287,12 @@ export class Stars {
       this.uniforms.planetRadius.value = 0
       this.uniforms.density.value = 0
     }
-    const material = new NodeMaterial()
+    const material = new FarDomeMaterial()
     material.side = BackSide
     material.transparent = true
     material.blending = AdditiveBlending
     material.depthWrite = false
     material.fog = false
-    material.vertexNode = farDomePosition()
     material.colorNode = vec4(starsColorNode(this.uniforms, this.starUniforms, this.milkyWay), 1)
     this.object = new Mesh(new SphereGeometry(1, 48, 24), material)
     this.object.name = 'Stars'

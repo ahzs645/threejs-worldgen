@@ -7,7 +7,7 @@ import {
   Vector4,
   type Node
 } from 'three/webgpu'
-import { positionWorld, step, uniform } from 'three/tsl'
+import { min, mix, positionWorld, smoothstep, uniform } from 'three/tsl'
 import { STATE_CHANNELS, type MaterialStates, type StateChannel } from './states.ts'
 import type { ClimatePoint, SurfaceSample, Weather } from './weather.ts'
 import { smoothSample } from './sampling.ts'
@@ -62,12 +62,18 @@ export class StateField {
   version = 0
   /** `xy` = field minimum relative to render-space zero, `zw` = size. */
   readonly bounds = uniform(new Vector4())
+  /**
+   * States outside the region (wetness, snow, burn, damage): the land mean of the last full
+   * {@link StateField.updateFromWeather} pass, so terrain beyond the field keeps the regional weather
+   * instead of ending at a hard line. Burn and damage are local marks and stay 0. Zero until a pass completes.
+   */
+  readonly far = uniform(new Vector4())
 
   private origin: [number, number] = [0, 0]
   private dirty = true
   private climate: Float32Array | null = null
   private climateVersion = -1
-  private weatherRow = 0
+  private weatherTexel = 0
   private weatherTime = 0
   private readonly surface: SurfaceSample = { wetness: 0, snow: 0, snowDepth: 0, water: 0 }
   private readonly point: ClimatePoint = { temperature: 0, moisture: 0, elevation: 0, water: false }
@@ -112,15 +118,25 @@ export class StateField {
         }
       this.data = data
       this.climate = null
-      this.weatherRow = 0
+      this.weatherTexel = 0
       if (n !== oldN) {
         this.texture.image = { data: new Uint8Array(n * n * 4), width: n, height: n }
         this.texture.dispose() // re-allocate at the new size
+        this.texture.needsUpdate = true
       }
       this.changed()
     }
     this.updateBounds()
     return this
+  }
+
+  /**
+   * Keeps the region around the camera: recentres on `position` (x, z; e.g. `camera.position`) once it is more than
+   * `slack` metres from the centre. Follow the camera, not an orbit target, so detail is where the viewer is.
+   */
+  follow(position: { x: number; z: number }, slack = this.options.size / 4): this {
+    const [cx, cz] = this.options.center
+    return Math.hypot(position.x - cx, position.z - cz) > slack ? this.set({ center: [position.x, position.z] }) : this
   }
 
   /** Replaces all settings: anything not in `input` goes back to the defaults. */
@@ -150,19 +166,20 @@ export class StateField {
     return this
   }
 
-  /** All four states at (x, z), bilinear. Zero outside the region. */
+  /** All four states at (x, z), bilinear. {@link StateField.far} outside the region. */
   sample(x: number, z: number, out: MaterialStates = { wetness: 0, snow: 0, burn: 0, damage: 0 }): MaterialStates {
     for (let c = 0; c < 4; c++) out[STATE_CHANNELS[c]] = this.value(STATE_CHANNELS[c], x, z)
     return out
   }
 
-  /** One state at (x, z), bilinear. Zero outside the region. */
+  /** One state at (x, z), bilinear. {@link StateField.far} outside the region. */
   value(channel: StateChannel, x: number, z: number): number {
     const n = this.options.resolution
+    const c = STATE_CHANNELS.indexOf(channel)
     const fi = (x - this.minX) / this.texel - 0.5,
       fj = (z - this.minZ) / this.texel - 0.5
-    if (fi < -0.5 || fj < -0.5 || fi > n - 0.5 || fj > n - 0.5) return 0
-    return bilinear(this.data, n, fi, fj, STATE_CHANNELS.indexOf(channel))
+    if (fi < -0.5 || fj < -0.5 || fi > n - 0.5 || fj > n - 0.5) return this.far.value.getComponent(c)
+    return bilinear(this.data, n, fi, fj, c)
   }
 
   /**
@@ -255,7 +272,7 @@ export class StateField {
 
   /**
    * Writes `wetness` and `snow` from {@link Weather.surfaceAt} at `time`. The work is spread over
-   * calls: each call processes rows until `budget` milliseconds have passed, and a full pass uses the
+   * calls: each call processes texels until `budget` milliseconds have passed, and a full pass uses the
    * time it started with, so the whole field is consistent. Returns true when a pass completes.
    */
   updateFromWeather(weather: Weather, time: number, budget = 2): boolean {
@@ -264,38 +281,36 @@ export class StateField {
     if (!this.climate || this.climateVersion !== weatherKey(weather)) {
       this.climate = new Float32Array(n * n * 4).fill(NaN)
       this.climateVersion = weatherKey(weather)
-      this.weatherRow = 0
+      this.weatherTexel = 0
     }
-    if (this.weatherRow === 0) this.weatherTime = time
+    if (this.weatherTexel === 0) this.weatherTime = time
     const start = now()
     const c = this.point
-    while (this.weatherRow < n) {
-      const j = this.weatherRow++
-      for (let i = 0; i < n; i++) {
-        const k = (j * n + i) * 4
-        const x = this.minX + (i + 0.5) * t,
-          z = this.minZ + (j + 0.5) * t
-        if (Number.isNaN(this.climate[k])) {
-          weather.climateAt(x, z, c)
-          this.climate[k] = c.temperature
-          this.climate[k + 1] = c.moisture
-          this.climate[k + 2] = c.elevation
-          this.climate[k + 3] = c.water ? 1 : 0
-        } else {
-          c.temperature = this.climate[k]
-          c.moisture = this.climate[k + 1]
-          c.elevation = this.climate[k + 2]
-          c.water = this.climate[k + 3] > 0
-        }
-        weather.surfaceAt(x, z, this.weatherTime, this.surface, c)
-        this.data[k] = c.water ? 1 : this.surface.wetness
-        this.data[k + 1] = c.water ? 0 : this.surface.snow
+    // One texel is `surface.samples` weather samples, so a row can cost several budgets: check after each texel.
+    while (this.weatherTexel < n * n) {
+      const j = Math.floor(this.weatherTexel / n),
+        i = this.weatherTexel++ % n
+      if (i === 0) for (let r = Math.max(0, j - 2); r <= Math.min(n - 1, j + 2); r++) this.ensureClimateRow(weather, r)
+      const k = (j * n + i) * 4
+      c.temperature = this.climate[k]
+      c.moisture = this.climate[k + 1]
+      c.elevation = this.climate[k + 2]
+      c.water = this.climate[k + 3] > 0
+      weather.surfaceAt(this.minX + (i + 0.5) * t, this.minZ + (j + 0.5) * t, this.weatherTime, this.surface, c)
+      if (c.water) {
+        this.data[k] = 1
+        this.data[k + 1] = 0
+      } else {
+        const shore = shoreWaterProximity(this.climate, n, i, j)
+        this.data[k] = Math.max(this.surface.wetness, shore)
+        this.data[k + 1] = this.surface.snow * (1 - shore)
       }
       if (now() - start > budget) break
     }
     this.changed()
-    if (this.weatherRow < n) return false
-    this.weatherRow = 0
+    if (this.weatherTexel < n * n) return false
+    this.weatherTexel = 0
+    this.updateFar()
     return true
   }
 
@@ -304,24 +319,63 @@ export class StateField {
     if (!this.dirty) return
     this.dirty = false
     const bytes = this.texture.image.data as Uint8Array
-    for (let k = 0; k < this.data.length; k++) bytes[k] = Math.round(Math.min(1, Math.max(0, this.data[k])) * 255)
-    this.texture.needsUpdate = true
+    // Preserve sub-byte simulation changes without uploading identical RGBA8 data.
+    let changed = false
+    for (let k = 0; k < this.data.length; k++) {
+      const next = Math.round(Math.min(1, Math.max(0, this.data[k])) * 255)
+      if (bytes[k] === next) continue
+      bytes[k] = next
+      changed = true
+    }
+    if (changed) this.texture.needsUpdate = true
   }
 
   /**
-   * The four states as TSL nodes at a render-space XZ position (default `positionWorld.xz`). Zero
-   * outside the region. Pass the result straight to `applyMaterialStates`.
+   * The four states as TSL nodes at a render-space XZ position (default `positionWorld.xz`).
+   * {@link StateField.far} outside the region. Pass the result straight to `applyMaterialStates`.
    */
   node(xz: Node<'vec2'> = positionWorld.xz): StateNodes {
     const uv = xz.sub(this.bounds.xy).div(this.bounds.zw)
-    const inside = step(0, uv.x).mul(step(uv.x, 1)).mul(step(0, uv.y)).mul(step(uv.y, 1))
-    const s = (smoothSample(this.texture, uv, this.bounds.zw, xz, this.texel) as Node<'vec4'>).mul(inside)
+    const edge = min(uv, uv.oneMinus())
+    const inside = smoothstep(0, 0.04, edge.x).mul(smoothstep(0, 0.04, edge.y))
+    const s = mix(this.far, smoothSample(this.texture, uv, this.bounds.zw, xz, this.texel) as Node<'vec4'>, inside)
     return { wetness: s.x, snow: s.y, burn: s.z, damage: s.w }
   }
 
   /** Frees the texture. */
   dispose(): void {
     this.texture.dispose()
+  }
+
+  private ensureClimateRow(weather: Weather, j: number): void {
+    const n = this.options.resolution
+    if (j < 0 || j >= n || !this.climate || !Number.isNaN(this.climate[j * n * 4])) return
+    const t = this.texel
+    const z = this.minZ + (j + 0.5) * t
+    const c = this.point
+    for (let i = 0; i < n; i++) {
+      const k = (j * n + i) * 4
+      weather.climateAt(this.minX + (i + 0.5) * t, z, c)
+      this.climate[k] = c.temperature
+      this.climate[k + 1] = c.moisture
+      this.climate[k + 2] = c.elevation
+      this.climate[k + 3] = c.water ? 1 : 0
+    }
+  }
+
+  // Land mean of wetness and snow (water texels are skipped: they would read as wet, snowless land).
+  private updateFar(): void {
+    const n = this.options.resolution
+    let wet = 0,
+      snow = 0,
+      land = 0
+    for (let k = 0; k < n * n * 4; k += 4) {
+      if (this.climate![k + 3] > 0) continue
+      wet += this.data[k]
+      snow += this.data[k + 1]
+      land++
+    }
+    this.far.value.set(land ? wet / land : 0, land ? snow / land : 0, 0, 0)
   }
 
   private changed(): this {
@@ -356,6 +410,32 @@ const now = () => (typeof performance !== 'undefined' ? performance.now() : Date
 // Cached climate is valid until the world changes.
 function weatherKey(w: Weather): number {
   return w.world?.version ?? 0
+}
+
+// Smooth 0..1 water-proximity factor (2-texel radius) so snow and shoreline wetness feather across banks.
+function shoreWaterProximity(climate: Float32Array, n: number, i: number, j: number): number {
+  let minD2 = 9
+  let weighted = 0
+  let weightSum = 0
+  for (let dj = -2; dj <= 2; dj++) {
+    const nj = j + dj
+    if (nj < 0 || nj >= n) continue
+    for (let di = -2; di <= 2; di++) {
+      const ni = i + di
+      if (ni < 0 || ni >= n) continue
+      const d2 = di * di + dj * dj
+      const w = Math.exp(-d2 / 1.8)
+      weightSum += w
+      if (climate[(nj * n + ni) * 4 + 3] > 0) {
+        weighted += w
+        if (d2 < minD2) minD2 = d2
+      }
+    }
+  }
+  if (minD2 >= 9) return 0
+  const distFactor = Math.exp(-minD2 / 2.2)
+  const areaFactor = weighted / Math.max(1e-6, weightSum)
+  return Math.min(1, distFactor * 0.85 + areaFactor * 0.4)
 }
 
 function bilinear(data: Float32Array, n: number, fi: number, fj: number, c: number): number {

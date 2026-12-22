@@ -1,0 +1,239 @@
+{
+  "shotId": "grass/fg-corn-tractor-track",
+  "pkg": "grass",
+  "scene": "grass/vanilla/corn.html",
+  "url": "grass/vanilla/corn.html?view=path&t=55",
+  "kind": "foreground",
+  "subject": "Red cabbed tractor driving through mature cornfield leaving a flattened wheel swath",
+  "sourceFiles": [
+    "packages/grass/src/grass.ts",
+    "packages/grass/src/corn.ts",
+    "packages/grass/src/materials.ts",
+    "example/grass/vanilla/vanilla.ts",
+    "example/grass/vanilla/corn.ts",
+    "example/shared/shared.ts",
+    "packages/vehicles/src/meshes.ts"
+  ],
+  "roundId": "round-001",
+  "timestamp": "2026-12-07T05:25:28.750Z",
+  "reviewTimestamp": "2026-12-07T05-25-28-753Z",
+  "photo": "review-2026-12-07T05-25-28-753Z-photo.jpg",
+  "averageScoreOutOf50": 20.5,
+  "reviewsByModel": {
+    "gemini-4-neon": {
+      "model": "gemini-4-neon",
+      "timestamp": "2026-12-07T05:25:28.750Z",
+      "scoreOutOf50": 20.5,
+      "maxScore": 50,
+      "percent": 41,
+      "questions": [
+        {
+          "id": "lighting_contrast_shadow",
+          "factor": "Lighting & Shadow Contrast",
+          "maxScore": 5,
+          "score": 2.5,
+          "rationale": "Directional key sunlight gives readable row-ridge contrast in the foreground corn and basic shading on the tractor hood and cab roof, plus subtle view-dependent furrow darkening (`alongRows`). However, shadows across the midground and flattened swath are weak, the tractor's ground shadow barely registers into the crushed track, and the distant background field perimeter wall (`wall = 1`) crushes into a stark near-black stripe."
+        },
+        {
+          "id": "grounding_contact_shadows",
+          "factor": "Grounding & Contact AO",
+          "maxScore": 5,
+          "score": 2,
+          "rationale": "Foreground corn rows sit cleanly on the ground, and the tractor sits within the track path, but the flattened track shows virtually no 3D crushed-stalk geometry because `createCanopyMaterial` lifts `flatTop` to `~0.22 m` while `createCornMaterial` clamps flattened plants down to `~0.05 m`, burying the broken stalks beneath a smooth shader slab. The tractor lacks tire-rut contact indentation and contact AO, and the distant young field sits on a raised polygonal skirt."
+        },
+        {
+          "id": "material_pbr_response",
+          "factor": "PBR Material Differentiation",
+          "maxScore": 5,
+          "score": 2,
+          "rationale": "Close corn leaves exhibit subtle waxy/matte tonal differentiation and tractor paint shows clearcoat highlights. However, the tractor's cab glazing (`CLEAR_GLASS`) renders as bright opaque milky-white panels rather than dark tinted reflective/transmissive glass, the far `CornCanopy` carpet reads like uniform matte green felt (`roughness: 0.72-0.88`, `specularIntensity: 0.08`), and the exposed track surface reads as smooth painted mud."
+        },
+        {
+          "id": "micro_detail_texture_scale",
+          "factor": "Micro-Detail & Texture Scale",
+          "maxScore": 5,
+          "score": 2,
+          "rationale": "From 26 m altitude, foreground rows resolve believable leaf-streak density and 0.76 m row spacing. Beyond ~60 m and across the entire flattened swath, micro-detail collapses into soft low-frequency procedural noise with no readable broken stalks, lugged tire impressions, soil clods, or road gravel grit."
+        },
+        {
+          "id": "geometry_silhouette_proportions",
+          "factor": "Geometry & Silhouette Fidelity",
+          "maxScore": 5,
+          "score": 2.5,
+          "rationale": "The red cabbed tractor proportions (rear lugged wheels, cab pillars, lofted hood) and foreground corn height/row layout are credible. However, `createCornMaterial` culls all tassels beyond `14-24 m`, stripping tassel silhouettes from the entire shot, and the background `young` cornfield (`growth = 0.38`) reads as a rigid flat-topped trapezoidal block (`createCanopyGeometry`) with sharp straight edges."
+        },
+        {
+          "id": "anti_tiling_artifact_freedom",
+          "factor": "Anti-Tiling & Artifact Freedom",
+          "maxScore": 5,
+          "score": 1.5,
+          "rationale": "A glaring curved elliptical LOD boundary cuts right behind the tractor where 3D corn instances thin out and vanish (`60-100 m`), revealing a noticeably darker, smoother `CornCanopy` surface. The upper background shows a razor-sharp black perimeter seam along the adjacent field edge, faint horizontal stripe banding on the left headland turn of the track, and an abrupt flat terrain/water cutoff in the top-right corner."
+        },
+        {
+          "id": "atmosphere_sky_depth",
+          "factor": "Atmosphere & Aerial Depth",
+          "maxScore": 5,
+          "score": 2,
+          "rationale": "Mild aerial perspective haze softens the far top-left meadow, and the top-right corner shows distant pale water/horizon. However, the high downward camera excludes the sky dome and clouds, and the abrupt flat horizon edges with bare polygonal field plateaus diminish real-world atmospheric depth."
+        },
+        {
+          "id": "color_albedo_tonemapping",
+          "factor": "Natural Albedos & Tonemapping",
+          "maxScore": 5,
+          "score": 2.5,
+          "rationale": "Foreground corn greens and dry ochre leaf tips are reasonably natural under ACES tone mapping without neon saturation. Yet `createCanopyMaterial` multiplies far canopy albedo by `0.66-0.74`, making the distant canopy noticeably darker and muddier than the foreground stalks, the wall skirt crushes to near-black, and the tractor's bright red body and white cab windows pop with toy-like contrast."
+        },
+        {
+          "id": "scene_density_composition",
+          "factor": "Scene Detail Density & Transitions",
+          "maxScore": 5,
+          "score": 1.5,
+          "rationale": "The shot contains only three bare crop polygons, one sterile dirt track (`z ~ 98`), empty surrounding meadows (`maxDistance: 120`), and one tractor leaving a single wide trench. There are no twin wheel ruts, dust trails, boundary weeds, fence lines, drainage ditches, hedgerows, windbreak trees, or farm structures to anchor the agricultural landscape."
+        },
+        {
+          "id": "photographic_plausibility",
+          "factor": "Overall Photographic Plausibility",
+          "maxScore": 5,
+          "score": 2,
+          "rationale": "Reads unmistakably as a procedural CG simulation rather than an aerial farm photograph, primarily due to the stark circular 3D-to-canopy LOD dropoff behind the tractor, the flat raised box plateau with black edge walls in the distance, the smooth featureless single-wide tractor swath, and the opaque white cab glass."
+        }
+      ],
+      "specificQuestions": [
+        {
+          "question": "Flattened tractor swath & wheel-rut realism: Does the tractor leave realistic twin lugged tire ruts and crushed stalk piles rather than a single smooth trench?",
+          "score": 1.5,
+          "answer": "No. `corn-shared.ts` uses a single centered interactor (`TRACTOR_RADIUS = 1.4`), carving a uniform 2.8 m wide strip, and `createCanopyMaterial`'s `flatTop` (`~0.22 m`) hides the flattened 3D corn instances (`lying.y ~ 0.05 m`), leaving a smooth featureless brown-green ribbon with faint row striping on the left turn."
+        },
+        {
+          "question": "3D-to-canopy LOD continuity: Do individual 3D stalks transition seamlessly into the distant canopy mesh and neighboring fields?",
+          "score": 1,
+          "answer": "No. An obvious elliptical ring separates the textured foreground 3D stalks from the darker, smooth `CornCanopy` carpet beyond ~60 m, tassels disappear above 24 m, and the distant `young` field (`growth = 0.38`) reads as an elevated flat-topped polygon with a stark black vertical skirt wall."
+        },
+        {
+          "question": "Tractor integration & materials: Do the tractor's glass, paint, wheels, and contact shadow integrate credibly into the mature corn?",
+          "score": 2,
+          "answer": "The tractor silhouette and red paint read well at scale, but `CLEAR_GLASS` renders as opaque milky-white blocks on the cab windows, the wheels are hidden inside a smooth canopy slab without dust/mud weathering, and its shadow barely reads against the stalks."
+        }
+      ],
+      "summary": "The foreground corn rows and tractor silhouette establish clear agricultural structure, but photorealism is heavily undermined by a circular 3D-to-canopy LOD transition behind the tractor, buried flattened 3D stalks beneath an elevated canopy slab, a single 2.8 m trench instead of twin wheel ruts, black perimeter skirt walls around distant field polygons, and opaque milky-white tractor cab glass.",
+      "defectsObserved": [
+        "Sharp elliptical/circular LOD border behind the tractor where 3D corn instances fade into a darker, smooth `CornCanopy` carpet.",
+        "Flattened 3D corn stalks (`y ~ 0.05 m`) are buried beneath `createCanopyMaterial`'s `flatTop` slab (`~0.22 m`), making the tractor track look like a bare smooth brown strip.",
+        "Single wide 2.8 m centered flattening swath instead of twin wheel tracks with crushed/splayed center stalks.",
+        "Distant `young` field (`growth = 0.38`) renders as a raised flat-topped geometric trapezoid bordered by a harsh near-black vertical wall skirt.",
+        "Tractor cab glazing (`CLEAR_GLASS`) renders as bright opaque milky-white panels rather than dark tinted transparent glass.",
+        "Zero tassels visible anywhere in the frame because `createCornMaterial` fades tassels out at `14-24 m` while the camera is 26 m high.",
+        "Abrupt terrain/water edge in the top-right corner and empty, untextured meadows/road with no hedgerows, fence lines, or dust."
+      ]
+    }
+  },
+  "suggestions": [
+    {
+      "id": "sugg-grass-00dd12e231",
+      "shotId": "grass/fg-corn-tractor-track",
+      "title": "Expose flattened 3D stalks above canopy floor and match far canopy brightness & tassel haze",
+      "category": "shader",
+      "targetFiles": [
+        "packages/grass/src/corn-material.ts",
+        "packages/grass/src/corn.ts"
+      ],
+      "description": "In `fg-corn-tractor-track.png`, the tractor swath looks like smooth brown mud because the canopy slab stays ~0.22 m high (`flatTop`) while flattened 3D stalks clamp at 0.05 m, and a stark circular LOD seam appears behind the tractor where 3D plants thin into a much darker smooth `CornCanopy` (`mix(0.66, 0.74)`).",
+      "codebaseChange": "In `createCanopyMaterial` (`packages/grass/src/corn-material.ts`), lower `flatTop` to `mix(top, min(top, 0.025), flat.amount)` and raise `lying.y` in `createCornMaterial` (`0.05 + fract(seed.mul(7.1)).mul(0.08)`) so crushed 3D stalks visibly pile atop the soil; calibrate `createCanopyMaterial` far `lit` multiplier (`0.84-0.94`), add high-frequency leaf-tip/tassel specular sparkle and stronger `tasselColor` upper-canopy tint (`0.15-0.24`), and extend `isTassel` distance fade in `createCornMaterial` from `(14, 24)` to `(28, 56)` so elevated shots retain golden tassel tips across the foreground/midground.",
+      "expectedBenefit": 9,
+      "effort": 3,
+      "proposedByModels": [
+        "gemini-4-neon"
+      ],
+      "firstSeenRound": "round-001",
+      "lastSeenRound": "round-001",
+      "lastUpdated": "2026-12-07T05:25:28.750Z",
+      "seenCount": 1,
+      "status": "open",
+      "rank": 63,
+      "fileGroup": null,
+      "implementedInCommit": null,
+      "mergedIntoId": null
+    },
+    {
+      "id": "sugg-grass-009533e364",
+      "shotId": "grass/fg-corn-tractor-track",
+      "title": "Replace single centered tractor interactor with dual wheel-rut interactors",
+      "category": "physics",
+      "targetFiles": [
+        "example/grass/shared/corn-shared.ts",
+        "packages/grass/src/corn-layout.ts",
+        "packages/vehicles/src/tractor.ts"
+      ],
+      "description": "A single `TRACTOR_RADIUS = 1.4` interactor carves an unnaturally clean 2.8 m canal, whereas real tractors crush two distinct lugged wheel tracks while bending and splaying stalks under the high-clearance chassis.",
+      "codebaseChange": "In `example/grass/shared/corn-shared.ts`, replace the single centered interactor with `WheelInteractors` / `wheelFootprints('tractor', { size: 0.92 })` from `packages/vehicles/src/tractor.ts` (left/right rear and front tire stamps at `~0.42 m` radius) plus a softer partial-crush center pass in `predrive()`, and reduce `DEFAULT_CORN.flattenResolution` / field `flattenResolution` to `0.25 m` so `FlattenMap` resolves crisp dual wheel tracks with splayed center stalks.",
+      "expectedBenefit": 8,
+      "effort": 2,
+      "proposedByModels": [
+        "gemini-4-neon"
+      ],
+      "firstSeenRound": "round-001",
+      "lastSeenRound": "round-001",
+      "lastUpdated": "2026-12-07T05:25:28.750Z",
+      "seenCount": 1,
+      "status": "open",
+      "rank": 137,
+      "fileGroup": null,
+      "implementedInCommit": null,
+      "mergedIntoId": null
+    },
+    {
+      "id": "sugg-grass-d8b75c32f7",
+      "shotId": "grass/fg-corn-tractor-track",
+      "title": "Replace dark canopy perimeter wall skirts with tapered field-edge skirts and closure-scaled canopy lift",
+      "category": "geometry",
+      "targetFiles": [
+        "packages/grass/src/corn-material.ts",
+        "packages/grass/src/corn.ts"
+      ],
+      "description": "The distant `young` cornfield in the upper frame appears as a floating solid box bordered by a thick black vertical strip caused by `createCanopyGeometry`'s `wall` skirt and full canopy `top` lift even on sparse/young fields.",
+      "codebaseChange": "In `createCanopyMaterial` (`packages/grass/src/corn-material.ts`), scale canopy `lift` by `st.closure` (`mix(0.15, 1.0, st.closure)`) so open-row young fields stay near soil height rather than forming raised slabs, brighten `wall` shading with sky-ambient bounce (`mix(0.48, 0.92, pow(aCanopy.w, 0.7))`) and jagged top alpha cutout (`alphaTest`) rather than `0.25` dark strips, and soften `createCanopyGeometry` (`packages/grass/src/corn.ts`) perimeter vertices with a sloped outer shoulder.",
+      "expectedBenefit": 8,
+      "effort": 3,
+      "proposedByModels": [
+        "gemini-4-neon"
+      ],
+      "firstSeenRound": "round-001",
+      "lastSeenRound": "round-001",
+      "lastUpdated": "2026-12-07T05:25:28.750Z",
+      "seenCount": 1,
+      "status": "open",
+      "rank": 140,
+      "fileGroup": null,
+      "implementedInCommit": null,
+      "mergedIntoId": null
+    },
+    {
+      "id": "sugg-grass-f115f99b0b",
+      "shotId": "grass/fg-corn-tractor-track",
+      "title": "Upgrade tractor cab glass material, wheel mud weathering, and agricultural field-margin props",
+      "category": "material",
+      "targetFiles": [
+        "example/grass/shared/corn-shared.ts",
+        "example/grass/vanilla/corn.ts",
+        "packages/vehicles/src/kit.ts",
+        "packages/vehicles/src/material.ts"
+      ],
+      "description": "The tractor's `CLEAR_GLASS` panes look like solid white plastic blocks, and the wider farmland lacks realistic windbreak hedgerows, fence posts, or soil/dust detail along the road and horizon.",
+      "codebaseChange": "In `packages/vehicles/src/kit.ts` and `packages/vehicles/src/material.ts`, darken `CLEAR_GLASS` base tint (`#1c2730`), enable true low-opacity glass (`transparent: true`, `opacityNode` modulated by grazing Fresnel so the interior seat and wheel read cleanly without bright milky reflection), and add subtle lower-wheel soil/dust tinting. In `example/grass/vanilla/corn.ts` and `corn-shared.ts`, add scattered boundary shrubs/trees (`threejs-trees`/`Scatter`) or wooden fence posts along the farm track (`z ~ 98`) and field margins.",
+      "expectedBenefit": 7,
+      "effort": 3,
+      "proposedByModels": [
+        "gemini-4-neon"
+      ],
+      "firstSeenRound": "round-001",
+      "lastSeenRound": "round-001",
+      "lastUpdated": "2026-12-07T05:25:28.750Z",
+      "seenCount": 1,
+      "status": "open",
+      "rank": 223,
+      "fileGroup": null,
+      "implementedInCommit": null,
+      "mergedIntoId": null
+    }
+  ]
+}

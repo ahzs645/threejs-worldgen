@@ -1,4 +1,16 @@
+import { merge } from 'threejs-heightfield'
 import { BIOMES, GROUND_COLORS, GROUND_MATERIALS, type BiomeDef, type GroundMaterial } from './biomes.ts'
+import { coverAt, DEFAULT_COVER, type CoverOptions, type CoverSample, type LandUse } from './cover.ts'
+import {
+  carveCreek,
+  creekAt,
+  DEFAULT_CREEKS,
+  wetlandAt,
+  wetlandAtPoint,
+  type CreekOptions,
+  type CreekSample,
+  type WetlandSample
+} from './creeks.ts'
 import {
   cellular,
   clamp,
@@ -60,6 +72,10 @@ export interface HillOptions {
   octaves: number
   /** Slope damping (0 = plain fBm; higher = smoother valleys, sharper gullies). */
   erosion: number
+  /** Meso-scale eroded ridge/escarpment band height, metres (0 = disabled). */
+  ridgeHeight?: number
+  /** Typical wavelength of meso-scale ridges/escarpments, metres. */
+  ridgeScale?: number
 }
 
 /** A band of fractal detail (used for ground detail and ant-scale micro relief). */
@@ -102,6 +118,11 @@ export interface ClimateOptions {
   equatorTemperature: number
   /** Planets: sea-level temperature at the poles (°C). */
   poleTemperature: number
+  /**
+   * Planets: shape of the equator-to-pole curve, which blends by `|sin latitude| ^ latitudeExponent`. Higher keeps
+   * the tropics and mid-latitudes warm and packs the cold towards the poles (Earth ≈ 2.6).
+   */
+  latitudeExponent: number
   /** Flat worlds: °C lost per km towards −Z (a latitude stand-in). */
   latitudeGradient: number
   /** °C lost per km of altitude (Earth ≈ 6.5). */
@@ -118,6 +139,8 @@ export interface ClimateOptions {
   coastalMoisture: number
   /** Extra moisture along river valleys. */
   riverMoisture: number
+  /** 0…2: Earth-like Hadley/Ferrel latitude moisture belts (planets only; 0 = off). */
+  hadleyBelts: number
 }
 
 /** Rules for the override biomes (ocean, coast, alpine, glacier, wetland, …). */
@@ -170,6 +193,12 @@ export interface GroundOptions {
   sandBand: number
   /** Colours of the ground materials (`#rrggbb`). */
   colors: Record<GroundMaterial, string>
+  /**
+   * How much a biome's grass hides its soil (0…1): the ground mix leans towards the biome's turf (its own
+   * grass/dryGrass share, dry grass if it has none) by `grass.coverage × grassCover`, so grassy land still
+   * reads as grass between sparse blades and past the distance where grass is drawn. 0 = bare biome soil.
+   */
+  grassCover: number
 }
 
 /** Flattens a circular area to a height (e.g. a town square or a building pad). */
@@ -235,6 +264,10 @@ export interface WorldOptions {
   volcanoes: VolcanoOptions
   /** Ground materials. */
   ground: GroundOptions
+  /** Forest cover: how biome cover targets follow the terrain (see {@link World.coverAt}). */
+  cover: CoverOptions
+  /** Creeks routed from the terrain, cut into it and lining it with riparian cover (see {@link World.creekAt}). */
+  creeks: CreekOptions
   /** The biome table. Defaults to the 20 built-in {@link BIOMES}. */
   biomes: BiomeDef[]
   /** Height edits applied last (cities flatten their roads and lots here). */
@@ -282,7 +315,7 @@ export const DEFAULT_WORLD: WorldOptions = {
     threshold: 0.5,
     erosionDamping: 0.75
   },
-  hills: { height: 55, scale: 900, octaves: 6, erosion: 1.5 },
+  hills: { height: 55, scale: 900, octaves: 6, erosion: 1.5, ridgeHeight: 0, ridgeScale: 700 },
   detail: { height: 1.6, scale: 48, octaves: 8 },
   micro: { height: 0.05, scale: 0.8, octaves: 7 },
   rivers: { enabled: true, scale: 3400, width: 0.018, valleyWidth: 0.11, depth: 3, valleyDepth: 0.7, maxHeight: 320 },
@@ -292,6 +325,7 @@ export const DEFAULT_WORLD: WorldOptions = {
     temperatureScale: 9000,
     equatorTemperature: 28,
     poleTemperature: -18,
+    latitudeExponent: 1.3,
     latitudeGradient: 0,
     lapseRate: 6.5,
     moistureScale: 5200,
@@ -299,7 +333,8 @@ export const DEFAULT_WORLD: WorldOptions = {
     rainShadow: 0.35,
     windDirection: [1, 0],
     coastalMoisture: 0.12,
-    riverMoisture: 0.25
+    riverMoisture: 0.25,
+    hadleyBelts: 0
   },
   rules: {
     blend: 0.2,
@@ -315,7 +350,9 @@ export const DEFAULT_WORLD: WorldOptions = {
     mangroveTemperature: 23
   },
   volcanoes: { chance: 0.05, regionSize: 14000, radius: 2200, height: 1100, crater: 0.14 },
-  ground: { rockSlope: 0.85, snowTemperature: -3, sandBand: 1.2, colors: { ...GROUND_COLORS } },
+  ground: { rockSlope: 0.85, snowTemperature: -3, sandBand: 1.2, colors: { ...GROUND_COLORS }, grassCover: 0.8 },
+  cover: { ...DEFAULT_COVER },
+  creeks: structuredClone(DEFAULT_CREEKS),
   biomes: BIOMES.map((b) => structuredClone(b)),
   modifiers: []
 }
@@ -338,6 +375,12 @@ export interface WorldSample {
   valley: number
   /** 0 … 1 strength of the river channel here. */
   river: number
+  /** 0 … 1 wet ground of a creek channel here (1 in the channel, fading over its banks); 0 while creeks are off. */
+  creek: number
+  /** 0 … 1 bed of a dry wash here (1 in the channel, fading over its banks); 0 while creeks are off. */
+  wash: number
+  /** 0 … 1 marsh here (wet hollows, the shores of ponds; see {@link World.wetlandAt}); 0 while creeks are off. */
+  marsh: number
   /** Water surface height (sea or river), or NaN where dry. */
   waterLevel: number
   /** Biome indices into `world.options.biomes`, strongest first (length `count`). */
@@ -359,6 +402,9 @@ export function createSample(maxBiomes = 8): WorldSample {
     moisture: 0,
     valley: 0,
     river: 0,
+    creek: 0,
+    wash: 0,
+    marsh: 0,
     waterLevel: NaN,
     biomes: new Int32Array(maxBiomes),
     weights: new Float32Array(maxBiomes),
@@ -395,12 +441,20 @@ export class World {
   version = 0
   /** Local flat frame used by {@link World.height} on planets (identity on flat worlds). */
   frame!: LocalFrame
+  /**
+   * Corridors and farmland from outside the world (threejs-city's `SettlementLandUse`), read by {@link World.coverAt}
+   * and `farmlandAt`. Not a setting: set it before building cover lattices (a lattice picks a new one up at its next
+   * `request`). Workers rebuild it from `landUse.data`.
+   */
+  landUse: LandUse | null = null
 
   private seed = 0
   private climateIdx: number[] = []
   private overrideIdx: Record<string, number> = {}
   private tints: Float32Array = new Float32Array(0)
   private groundMix: Float32Array = new Float32Array(0)
+  /** Per-biome share of the ground mix that is grass turf (from `ground.grassCover`); not soil-tinted. */
+  private turf: Float32Array = new Float32Array(0)
   private listeners = new Set<(world: World, region?: WorldRegion) => void>()
   private readonly cell: CellSample = { distance: 0, point: [0, 0, 0], random: 0 }
   private readonly w3: Vec3 = [0, 0, 0]
@@ -471,12 +525,24 @@ export class World {
     const m = GROUND_MATERIALS.length
     this.tints = new Float32Array(n * 3)
     this.groundMix = new Float32Array(n * m)
+    this.turf = new Float32Array(n)
     o.biomes.forEach((b, i) => {
       const [r, g, bl] = hexToRgb(b.groundTint)
       this.tints.set([r, g, bl], i * 3)
       let total = 0
       for (const k of GROUND_MATERIALS) total += b.ground[k] ?? 0
       GROUND_MATERIALS.forEach((k, j) => (this.groundMix[i * m + j] = (b.ground[k] ?? 0) / (total || 1)))
+      // Grass cover: blades hide the soil they grow on, so the mix leans towards the biome's turf.
+      const turf = b.grass.preset ? Math.min(1, Math.max(0, b.grass.coverage * o.ground.grassCover)) : 0
+      this.turf[i] = turf
+      if (turf > 0) {
+        const lush = this.groundMix[i * m]
+        const dry = this.groundMix[i * m + 1]
+        const share = lush + dry
+        for (let j = 0; j < m; j++) this.groundMix[i * m + j] *= 1 - turf
+        this.groundMix[i * m] += share > 0 ? (turf * lush) / share : 0
+        this.groundMix[i * m + 1] += share > 0 ? (turf * dry) / share : turf
+      }
     })
     this.frame = new LocalFrame(this)
     this.modifierIndex = new ModifierGrid(buildModifierIndex(o.modifiers))
@@ -490,13 +556,18 @@ export class World {
   /**
    * Samples everything at a base-surface position (see the class docs for what that means).
    * @param minWavelength Skip noise detail smaller than this many metres (pass a LOD's vertex spacing ×2).
+   * @param spacing Vertex spacing of the mesh being sampled, metres: creek channels are averaged across over
+   *   `3 · spacing − width / 2` metres either side (a shallow trough about six spacings wide with the same
+   *   cross-section where the mesh cannot draw the channel), and skipped past four times their widest, so they never
+   *   alias. Default `minWavelength / 2`.
    */
   sampleAt(
     px: number,
     py: number,
     pz: number,
     out: WorldSample = createSample(this.options.rules.maxBiomes),
-    minWavelength = 0
+    minWavelength = 0,
+    spacing = minWavelength / 2
   ): WorldSample {
     const o = this.options
     const sphere = o.surface === 'sphere'
@@ -533,8 +604,10 @@ export class World {
     const rangeField = 0.5 + 0.5 * spread(fbm(seed + 3, x, y, z, frac(1 / m0.rangeScale, 3)))
     const rangeMask =
       smoothstep(m0.threshold, m0.threshold + 0.25, rangeField) * (1 - erosion * m0.erosionDamping) * land
+    // Skip the ridged noise only where the mask is exactly zero: any positive cut-off leaves a straight
+    // `height × cut-off × ridge` cliff (≈0.9 m at the default 950 m) along the range edge.
     const ridge =
-      rangeMask > 0.001 ? ridged(seed + 4, x, y, z, frac(1 / m0.scale, m0.octaves), m0.sharpness, minWavelength) : 0
+      rangeMask > 0 ? ridged(seed + 4, x, y, z, frac(1 / m0.scale, m0.octaves), m0.sharpness, minWavelength) : 0
     const mountainShare = ridge * rangeMask
     const mountains = m0.height * mountainShare
 
@@ -544,6 +617,16 @@ export class World {
       erodedFbm(seed + 5, x, y, z, frac(1 / h0.scale, h0.octaves), h0.erosion, minWavelength) *
       (0.35 + 0.65 * (1 - erosion)) *
       (0.25 + 0.75 * land)
+    const mesoHeight = h0.ridgeHeight ?? 0
+    const mesoScale = Math.max(1, h0.ridgeScale ?? 700)
+    const mesoRidges =
+      mesoHeight > 0
+        ? mesoHeight *
+          (ridged(seed + 16, x, y, z, frac(1 / mesoScale, 4), 1.85, minWavelength) * 0.65 +
+            erodedFbm(seed + 17, x, y, z, frac(1 / (mesoScale * 1.4), 3), 1.45, minWavelength) * 0.35) *
+          smoothstep(-0.04, 0.22, continental) *
+          (0.4 + 0.6 * (1 - erosion * 0.7))
+        : 0
 
     // Volcanoes: at most one per region, a cone with a crater.
     let volcano = 0
@@ -560,7 +643,7 @@ export class World {
       }
     }
 
-    let h = base + mountains + hills + volcano
+    let h = base + mountains + hills + mesoRidges + volcano
 
     // Rivers: valleys where a warped noise field crosses zero, fading out on high ground.
     let valley = 0
@@ -578,7 +661,11 @@ export class World {
       river = smoothstep(r0.width, r0.width * 0.35, rn) * mask
       if (valley > 0) {
         const low = base + hills * 0.35 + mountains * 0.15
-        const surface = sea + Math.max(0.4, (low - sea) * (1 - r0.valleyDepth))
+        // Taper the river water surface smoothly down to sea level near the coast so rivers never sit
+        // perched on a +0.4 m flat ledge across low coastal beaches or shallow estuaries.
+        const coastTaper = smoothstep(sea, sea + 4, Math.min(low, h))
+        const surface =
+          sea + Math.min(Math.max(0, h - sea), Math.max(0.4, (low - sea) * (1 - r0.valleyDepth)) * coastTaper)
         h = lerp(h, Math.min(h, surface + 0.6), valley)
         h = lerp(h, surface - r0.depth, river)
         if (river > 0.02 && h < surface) waterLevel = surface
@@ -590,7 +677,7 @@ export class World {
     const above = Math.max(0, h - sea)
     let temperature: number
     if (sphere) {
-      const t = Math.abs(Math.sin(lat)) ** 1.3
+      const t = Math.abs(Math.sin(lat)) ** cl.latitudeExponent
       temperature =
         lerp(cl.equatorTemperature, cl.poleTemperature, t) +
         cl.temperatureRange * 0.5 * spread(fbm(seed + 8, x, y, z, frac(1 / cl.temperatureScale, 3)))
@@ -603,6 +690,16 @@ export class World {
     temperature -= (cl.lapseRate * above) / 1000
 
     let moisture = 0.5 + 0.55 * spread(fbm(seed + 9, x, y, z, frac(1 / cl.moistureScale, 3))) + cl.moistureBias
+    if (sphere && cl.hadleyBelts > 0) {
+      const absLat = Math.abs(lat)
+      // Hadley/Ferrel circulation: humid ITCZ equator (~0°), arid subtropical belts (~28°),
+      // temperate storm track (~50°), and dry polar caps (>65°).
+      const itcz = Math.exp(-((absLat / 0.22) ** 2)) * 0.24
+      const subtropic = Math.exp(-(((absLat - 0.48) / 0.2) ** 2)) * 0.24
+      const midLat = Math.exp(-(((absLat - 0.87) / 0.22) ** 2)) * 0.14
+      const polarDry = smoothstep(1.05, 1.38, absLat) * 0.16
+      moisture += cl.hadleyBelts * (itcz - subtropic + midLat - polarDry)
+    }
     moisture += cl.coastalMoisture * smoothstep(0.25, -0.02, continental) + cl.riverMoisture * valley
     if (cl.rainShadow > 0 && m0.height > 0) {
       // Upwind ridges dry the air: compare the land upwind with here.
@@ -614,7 +711,7 @@ export class World {
           uz = z - wz * dist
         const rf = 0.5 + 0.5 * spread(fbm(seed + 3, ux, uy, uz, frac(1 / m0.rangeScale, 3)))
         const mask = smoothstep(m0.threshold, m0.threshold + 0.25, rf)
-        if (mask > 0.001)
+        if (mask > 0)
           upwind = Math.max(
             upwind,
             m0.height * mask * ridged(seed + 4, ux, uy, uz, frac(1 / m0.scale, 3), m0.sharpness)
@@ -646,7 +743,12 @@ export class World {
           const len = Math.hypot(wx, wz) || 1
           const phase = (x * wx + z * wz) / len / 70 + 1.8 * fbm(seed + 10, x, y, z, frac(1 / 260, 3))
           const crest = 1 - Math.abs(Math.sin(phase * Math.PI))
-          h += w * a * (crest * crest * (0.6 + 0.4 * fbm(seed + 11, x, y, z, frac(1 / 500, 2))) - 0.3)
+          // Troughs sink up to 0.3 × amount below the unshaped ground, but never by more than 0.3 × the ground's
+          // own height above sea. A fixed offset fades with `w` faster than the beach rises where the coast biome
+          // takes over, and lifted a berm at desert waterlines (biomes #87). With this cap the trough's rate of
+          // change with height stays below 0.3 × (1 + 1.75) < 1 for any `coastHeight`, so the shore keeps rising.
+          const trough = Math.min(0.3 * a, 0.3 * Math.max(0, h - sea))
+          h += w * (a * crest * crest * (0.6 + 0.4 * fbm(seed + 11, x, y, z, frac(1 / 500, 2))) - trough)
           break
         }
         case 'terraces': {
@@ -682,6 +784,32 @@ export class World {
 
     if (this.modifierIndex.length) h = this.applyModifiers(sphere ? x : px, sphere ? y : 0, sphere ? z : pz, h)
 
+    // Creeks: cut the channel (its water joins any river water here) and mark its wet ground or dry bed; marsh and
+    // pond water in hollows.
+    out.creek = 0
+    out.wash = 0
+    out.marsh = 0
+    if (o.creeks.enabled) {
+      const bx = sphere ? x : px
+      const bz = sphere ? z : pz
+      const c = carveCreek(this, bx, sphere ? y : 0, bz, h, spacing)
+      if (c) {
+        h = c.height
+        out.creek = c.wet
+        out.wash = c.wash
+        if (c.surface > h && !(waterLevel >= c.surface)) waterLevel = c.surface
+      }
+      const w = wetlandAtPoint(this, bx, sphere ? y : 0, bz, spacing)
+      if (w) {
+        out.marsh = w.marsh
+        if (w.pond > h) {
+          // A pond's basin is three times as deep as the hollow under it (its shore stays where it is).
+          h = w.pond - 3 * (w.pond - h)
+          if (!(waterLevel >= w.pond)) waterLevel = w.pond
+        }
+      }
+    }
+
     if (h < sea) waterLevel = Number.isNaN(waterLevel) ? sea : Math.max(waterLevel, sea)
     else if (!(waterLevel > h)) waterLevel = NaN
     out.elevation = h
@@ -695,10 +823,11 @@ export class World {
       const l = Math.hypot(wx, wz) || 1
       return [wx / l, 0, wz / l]
     }
-    // Local east on the sphere: up × north-pole axis.
+    // Local east on the sphere: up × north-pole axis. East spins round the poles, so the wind fades to calm
+    // within about a mountain wavelength of them; normalising it there made heights jump at mm scale (#89).
     const ex = -z,
       ez = x
-    const l = Math.hypot(ex, ez) || 1
+    const l = Math.hypot(ex, ez, this.options.mountains.scale)
     return [ex / l, 0, ez / l]
   }
 
@@ -845,11 +974,13 @@ export class World {
     weightsOut.fill(0)
     let tr = 0,
       tg = 0,
-      tb = 0
+      tb = 0,
+      turf = 0
     for (let i = 0; i < sample.count; i++) {
       const b = sample.biomes[i]
       const w = sample.weights[i]
       for (let j = 0; j < m; j++) weightsOut[j] += w * this.groundMix[b * m + j]
+      turf += w * this.turf[b]
       tr += w * this.tints[b * 3]
       tg += w * this.tints[b * 3 + 1]
       tb += w * this.tints[b * 3 + 2]
@@ -857,14 +988,16 @@ export class World {
     const g = o.ground
     // Overrides: steep ground is rock, cold ground is snow, the waterline is sand, river banks are mud.
     const rock = smoothstep(g.rockSlope * 0.7, g.rockSlope, slope)
+    // Steep ground sheds snow: each unit of slope counts as 2.5 °C warmer (as in the terrain shader).
     const snow =
-      smoothstep(g.snowTemperature + 1.5, g.snowTemperature - 1.5, sample.temperature) *
+      smoothstep(g.snowTemperature + 1.5, g.snowTemperature - 1.5, sample.temperature + 2.5 * slope) *
       (1 - smoothstep(1.2, 1.8, slope))
     const sand = smoothstep(g.sandBand, g.sandBand * 0.3, Math.abs(sample.elevation - o.seaLevel)) * (1 - rock)
     const mud = sample.river * 0.8
     const blend = (j: number, t: number) => {
       for (let k = 0; k < m; k++) weightsOut[k] *= 1 - t
       weightsOut[j] += t
+      turf *= 1 - t
     }
     if (overrides) {
       blend(6, mud)
@@ -881,8 +1014,8 @@ export class World {
       gg += weightsOut[j] * cols[j * 3 + 1]
       bb += weightsOut[j] * cols[j * 3 + 2]
     }
-    // Biome tint applies to living/soil materials, not to rock and snow.
-    const tintAmount = 1 - weightsOut[4] - weightsOut[5]
+    // Biome tint applies to soil, not to rock, snow or the grass turf covering it.
+    const tintAmount = Math.max(0, 1 - weightsOut[4] - weightsOut[5] - turf)
     colorOut[0] = r * lerp(1, tr, tintAmount)
     colorOut[1] = gg * lerp(1, tg, tintAmount)
     colorOut[2] = bb * lerp(1, tb, tintAmount)
@@ -906,6 +1039,30 @@ export class World {
   /** Everything about local position (x, z) (flat world, or the `origin` frame on a planet). */
   sample(x: number, z: number, out?: WorldSample): WorldSample {
     return this.frame.sample(x, z, out)
+  }
+
+  /**
+   * Canopy cover (0…1) at local (x, z), with the cover target, moisture, aspect, slope, stand id and treeline factor
+   * behind it. Seeded and pure: the same on every worker and every call. See `coverAt` in the cover module.
+   */
+  coverAt(x: number, z: number, out?: CoverSample): CoverSample {
+    return coverAt(this, x, z, out)
+  }
+
+  /**
+   * The nearest creek to local (x, z): distance, width, depth, bed, water surface, catchment and flow direction
+   * (`distance` is `Infinity` where none is near, or while `creeks.enabled` is off). See `creekAt` in the creeks module.
+   */
+  creekAt(x: number, z: number, out?: CreekSample): CreekSample {
+    return creekAt(this, x, z, out)
+  }
+
+  /**
+   * Marsh (0…1) and pond water level (or NaN) at local (x, z), both 0/NaN while `creeks.enabled` is off. See
+   * `wetlandAt` in the creeks module.
+   */
+  wetlandAt(x: number, z: number, out?: WetlandSample): WetlandSample {
+    return wetlandAt(this, x, z, out)
   }
 
   /** The strongest biome at local (x, z). */
@@ -1099,8 +1256,10 @@ function buildModifierIndex(mods: HeightModifier[]): PreparedModifier[] {
 /**
  * A locally flat frame on a world: `x` east, `z` south (three.js convention: −z is north), `y` up.
  * On a flat world it is the world itself. On a planet it is the tangent plane at a latitude/longitude,
- * accurate for tens of kilometres — enough for grass, forests, rivers and cities. Heights include the
- * planet's curvature drop, so things placed with it sit exactly on the rendered sphere.
+ * used as render space: local (x, y, z) is the point `origin + east·x + up·y − north·z`. Local (x, z) names the
+ * ground straight below that point (along −up), so `height(x, z)` is the rendered surface's y there (curvature
+ * included) and things placed at `(x, height(x, z), z)` sit on the rendered sphere at any distance; (x, z) must stay
+ * within the radius of the origin (the horizon of the tangent plane).
  */
 export class LocalFrame {
   /** Planet-centred position of the frame origin on the base sphere (zero on a flat world). */
@@ -1139,27 +1298,79 @@ export class LocalFrame {
     this.north = north
   }
 
-  /** Base-surface point under local (x, z), planet-centred. */
+  /**
+   * A planet-centred point on the radial through the base sphere straight below local (x, z) (for
+   * `World.sampleAt`, which only reads its direction): that radial meets the tangent plane at (x, z) scaled by
+   * R / √(R² − x² − z²). Common 140: this used to be the tangent-plane point (x, z) itself, whose radial meets the
+   * sphere nearer the origin (190 m nearer at 17.6 km on a 120 km planet), so heights read there and placed at
+   * (x, z) floated above the rendered terrain by about d⁴ / 2R³ (28 m at 17.6 km).
+   */
   basePoint(x: number, z: number, out: Vec3 = [0, 0, 0]): Vec3 {
-    const o = this.origin,
-      e = this.east,
-      n = this.north
-    out[0] = o[0] + e[0] * x - n[0] * z
-    out[1] = o[1] + e[1] * x - n[1] * z
-    out[2] = o[2] + e[2] * x - n[2] * z
+    return this.radial(x, z, this.baseScale(x, z), out)
+  }
+
+  /**
+   * Local (x, z) of the base-sphere point on the radial through planet-centred `p` (any point along it): the
+   * inverse of {@link basePoint}. Identity (x, z) on a flat world.
+   */
+  localOf(p: Vec3, out: [number, number] = [0, 0]): [number, number] {
+    const o = this.origin
+    let k = 1
+    if (this.world.options.surface === 'sphere') k = this.world.options.radius / (Math.hypot(p[0], p[1], p[2]) || 1)
+    const qx = p[0] * k - o[0],
+      qy = p[1] * k - o[1],
+      qz = p[2] * k - o[2]
+    out[0] = qx * this.east[0] + qy * this.east[1] + qz * this.east[2]
+    out[1] = -(qx * this.north[0] + qy * this.north[1] + qz * this.north[2])
     return out
   }
 
-  /** Everything about local (x, z). `elevation` is converted to local y (curvature included). */
+  /**
+   * Everything about the ground at local (x, z), read on the radial through the base sphere straight below it (where
+   * every field keyed by local (x, z) is read: cover, creeks, land use). `elevation` and `waterLevel` are converted to
+   * local y, curvature included (see {@link localHeight}).
+   */
   sample(x: number, z: number, out?: WorldSample, minWavelength = 0): WorldSample {
     const w = this.world
     if (w.options.surface !== 'sphere') return w.sampleAt(x, 0, z, out, minWavelength)
     const p = this.basePoint(x, z, this.p)
     const s = w.sampleAt(p[0], p[1], p[2], out, minWavelength)
-    const drop = this.drop(p)
-    s.elevation = s.elevation * this.cosine(p) - drop
-    if (!Number.isNaN(s.waterLevel)) s.waterLevel = s.waterLevel * this.cosine(p) - drop
+    s.elevation = this.localHeight(x, z, s.elevation)
+    if (!Number.isNaN(s.waterLevel)) s.waterLevel = this.localHeight(x, z, s.waterLevel)
     return s
+  }
+
+  /**
+   * Local y straight below (x, z) of the shell `elevation` above the base surface: exact for sea and lake levels. For
+   * ground read at {@link basePoint}(x, z) it is off by the ground's slope times d·elevation/R, how much further out
+   * than (x, z) that read's point sits once raised (a few cm near the origin; metres only on high, steep ground
+   * kilometres out).
+   *
+   * ponytail: heights and the fields keyed by local (x, z) share that radial, so roads, creeks and cover agree; reading
+   * the ground on the radial through the rendered point instead needs those fields read there too (common 152).
+   */
+  localHeight(x: number, z: number, elevation: number): number {
+    if (this.world.options.surface !== 'sphere') return elevation
+    const R = this.world.options.radius
+    return Math.sqrt(Math.max((R + elevation) ** 2 - x * x - z * z, 0)) - R
+  }
+
+  // R / √(R² − d²): from local (x, z) to the tangent-plane point on the radial through the base sphere below it.
+  // Clamped just inside the horizon of the tangent plane (d → R), where no ground is straight below.
+  private baseScale(x: number, z: number): number {
+    if (this.world.options.surface !== 'sphere') return 1
+    const R = this.world.options.radius
+    return R / Math.sqrt(Math.max(R * R - x * x - z * z, R * R * 1e-6))
+  }
+
+  private radial(x: number, z: number, f: number, out: Vec3): Vec3 {
+    const o = this.origin,
+      e = this.east,
+      n = this.north
+    out[0] = o[0] + (e[0] * x - n[0] * z) * f
+    out[1] = o[1] + (e[1] * x - n[1] * z) * f
+    out[2] = o[2] + (e[2] * x - n[2] * z) * f
+    return out
   }
 
   /** Local height at (x, z): what a `(x, z) => y` height function should return. */
@@ -1185,18 +1396,6 @@ export class LocalFrame {
 
   private p: Vec3 = [0, 0, 0]
   private s = createSample(8)
-
-  // Distance from the tangent plane down to the sphere below a base point, and the radial→local-y factor.
-  private drop(p: Vec3): number {
-    const R = this.world.options.radius
-    const len = Math.hypot(p[0], p[1], p[2])
-    const u = this.up
-    return R - (R * (p[0] * u[0] + p[1] * u[1] + p[2] * u[2])) / len
-  }
-  private cosine(p: Vec3): number {
-    const u = this.up
-    return (p[0] * u[0] + p[1] * u[1] + p[2] * u[2]) / Math.hypot(p[0], p[1], p[2])
-  }
 }
 
 // fBm values cluster around 0 (σ ≈ 0.3); stretch them so climate fields use their whole range.
@@ -1247,25 +1446,138 @@ function sanitize(o: WorldOptions): WorldOptions {
   o.rivers.valleyWidth = positive(o.rivers.valleyWidth, o.rivers.width)
   o.climate.temperatureScale = positive(o.climate.temperatureScale, 1)
   o.climate.moistureScale = positive(o.climate.moistureScale, 1)
+  o.climate.hadleyBelts = positive(o.climate.hadleyBelts, 0)
+  o.climate.latitudeExponent = positive(o.climate.latitudeExponent, 0.1)
   o.volcanoes.regionSize = positive(o.volcanoes.regionSize, 1)
   o.volcanoes.radius = positive(o.volcanoes.radius, 0.01)
   o.rules.blend = positive(o.rules.blend, 0.01)
   o.rules.maxBiomes = Math.min(16, Math.max(1, Math.round(o.rules.maxBiomes)))
+  o.creeks.cellSize = positive(o.creeks.cellSize, 1)
+  o.creeks.tileSize = positive(o.creeks.tileSize, 4 * o.creeks.cellSize)
+  o.creeks.sourceArea = positive(o.creeks.sourceArea, o.creeks.cellSize ** 2)
+  o.creeks.maxArea = positive(o.creeks.maxArea, o.creeks.sourceArea)
+  o.creeks.minWidth = positive(o.creeks.minWidth, 0.01)
+  o.creeks.maxWidth = positive(o.creeks.maxWidth, o.creeks.minWidth)
+  for (const k of ['riparian', 'wash', 'marsh'] as const) {
+    const r = o.creeks[k]
+    if (!(Array.isArray(r) && r.length === 2 && r.every(Number.isFinite))) o.creeks[k] = [...DEFAULT_CREEKS[k]]
+  }
+  // Moisture ramps need some width.
+  for (const k of ['wash', 'marsh'] as const) o.creeks[k][1] = Math.max(o.creeks[k][1], o.creeks[k][0] + 1e-3)
   if (!o.continents.curve?.length) o.continents.curve = structuredClone(DEFAULT_WORLD.continents.curve)
   if (!o.biomes?.length) o.biomes = structuredClone(DEFAULT_WORLD.biomes)
   return o
 }
 
-function merge<T>(target: T, input: unknown): T {
-  if (!input || typeof input !== 'object') return target
-  for (const [k, v] of Object.entries(input as Record<string, unknown>)) {
-    if (v === undefined) continue
-    const cur = (target as Record<string, unknown>)[k]
-    if (v && typeof v === 'object' && !Array.isArray(v) && cur && typeof cur === 'object' && !Array.isArray(cur)) {
-      ;(target as Record<string, unknown>)[k] = merge({ ...(cur as object) }, v)
-    } else {
-      ;(target as Record<string, unknown>)[k] = Array.isArray(v) ? structuredClone(v) : v
+/**
+ * Earth-like spherical planet preset: proportional continental plates (~30% land / ~70% ocean),
+ * deep ocean basins, tectonic mountain belts, Hadley/Ferrel climate belts (rainforests at the equator,
+ * subtropical deserts around 30°, temperate forests around 50°, icy poles), and satellite-calibrated
+ * ground colors. Pass overrides (e.g. a different `radius`, `seed`, or `origin`) and scales adapt.
+ */
+export function earthLike(input: WorldInput = {}): WorldInput {
+  const radius = Math.max(100, input.radius ?? 60_000)
+  const s = radius / 60_000
+  const base: WorldInput = {
+    seed: 7,
+    surface: 'sphere',
+    radius,
+    origin: [28, -15],
+    seaLevel: 0,
+    continents: {
+      scale: Math.round(52_000 * s),
+      octaves: 6,
+      warp: 0.45,
+      landBias: -0.2,
+      curve: [
+        [-1, Math.round(-1800 * s)],
+        [-0.55, Math.round(-1200 * s)],
+        [-0.22, Math.round(-360 * s)],
+        [-0.08, Math.round(-65 * s)],
+        [-0.02, Math.round(-12 * s)],
+        [0.015, Math.round(8 * s)],
+        [0.14, Math.round(90 * s)],
+        [0.45, Math.round(280 * s)],
+        [1, Math.round(620 * s)]
+      ]
+    },
+    erosion: { scale: Math.round(18_000 * s), octaves: 4 },
+    mountains: {
+      height: Math.round(2200 * Math.sqrt(s)),
+      scale: Math.round(7800 * s),
+      octaves: 8,
+      sharpness: 2.3,
+      rangeScale: Math.round(26_000 * s),
+      threshold: 0.45,
+      erosionDamping: 0.68
+    },
+    hills: {
+      height: Math.round(145 * Math.sqrt(s)),
+      scale: Math.round(3200 * s),
+      octaves: 6,
+      erosion: 1.7,
+      ridgeHeight: Math.round(92 * Math.sqrt(s)),
+      ridgeScale: Math.round(640 * Math.sqrt(s))
+    },
+    detail: { height: 2.2, scale: 56, octaves: 8 },
+    rivers: {
+      enabled: true,
+      scale: Math.round(9500 * s),
+      width: 0.016,
+      valleyWidth: 0.1,
+      depth: 4,
+      valleyDepth: 0.72,
+      maxHeight: Math.round(650 * Math.sqrt(s))
+    },
+    climate: {
+      equatorTemperature: 30,
+      poleTemperature: -24,
+      // Earth's zonal means (≈ 25 °C at 20°, 13 °C at 40°, −15 °C at 75°): temperate belts, not taiga at 40°.
+      latitudeExponent: 2.6,
+      temperatureRange: 10,
+      temperatureScale: Math.round(28_000 * s),
+      lapseRate: 6.5,
+      moistureScale: Math.round(22_000 * s),
+      moistureBias: -0.02,
+      hadleyBelts: 1,
+      rainShadow: 0.42,
+      coastalMoisture: 0.16,
+      riverMoisture: 0.25
+    },
+    rules: {
+      blend: 0.28,
+      maxBiomes: 4,
+      coastHeight: 2.2,
+      deepWater: Math.round(28 * s),
+      treelineTemperature: 3,
+      alpineMinHeight: Math.round(900 * Math.sqrt(s)),
+      peakShare: 0.42,
+      glacierTemperature: -14,
+      wetlandMoisture: 0.76,
+      wetlandMaxHeight: Math.round(24 * s),
+      mangroveTemperature: 23
+    },
+    volcanoes: {
+      chance: 0.04,
+      regionSize: Math.round(36_000 * s),
+      radius: Math.round(3600 * s),
+      height: Math.round(1800 * Math.sqrt(s)),
+      crater: 0.14
+    },
+    ground: {
+      rockSlope: 0.85,
+      snowTemperature: -4,
+      sandBand: 1.6,
+      colors: {
+        grass: '#325a27',
+        dryGrass: '#7a7545',
+        dirt: '#5e4b38',
+        sand: '#c9b489',
+        rock: '#635e58',
+        snow: '#edf2f7',
+        mud: '#353226'
+      }
     }
   }
-  return target
+  return merge(base, input)
 }

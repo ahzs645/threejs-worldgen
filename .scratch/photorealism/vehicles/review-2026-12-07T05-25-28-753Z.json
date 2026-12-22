@@ -1,0 +1,231 @@
+{
+  "shotId": "vehicles/fg-gallery-rvs",
+  "pkg": "vehicles",
+  "scene": "vehicles/vanilla/vehicles.html",
+  "url": "vehicles/vanilla/vehicles.html",
+  "kind": "foreground",
+  "subject": "Four Blender GLB recreational vehicles (sand/white motorhomes, travel trailer, Airstream caravan)",
+  "sourceFiles": [
+    "scripts/blender/suburbs.py",
+    "packages/vehicles/src/vehicle.ts",
+    "packages/vehicles/src/meshes.ts",
+    "packages/vehicles/src/exhaust.ts",
+    "example/vehicles/vanilla/vehicles.ts"
+  ],
+  "roundId": "round-001",
+  "timestamp": "2026-12-07T05:25:28.750Z",
+  "reviewTimestamp": "2026-12-07T05-25-28-753Z",
+  "photo": "review-2026-12-07T05-25-28-753Z-photo.jpg",
+  "averageScoreOutOf50": 21.8,
+  "reviewsByModel": {
+    "gemini-4-neon": {
+      "model": "gemini-4-neon",
+      "timestamp": "2026-12-07T05:25:28.750Z",
+      "scoreOutOf50": 21.8,
+      "maxScore": 50,
+      "percent": 43.6,
+      "questions": [
+        {
+          "id": "lighting_contrast_shadow",
+          "factor": "Lighting & Shadow Contrast",
+          "maxScore": 5,
+          "score": 2.8,
+          "rationale": "Warm directional sunlight gives clean key/fill contrast and a crisp ground shadow on the central white travel trailer and specular highlights on the Airstream's curved aluminum body. However, the white motorhome's front face sits largely flat against sky fill with weak recessed grille/windshield shadow depth, and the intruding foreground black boat mast casts a stark unlit silhouette across the frame."
+        },
+        {
+          "id": "grounding_contact_shadows",
+          "factor": "Grounding & Contact AO",
+          "maxScore": 5,
+          "score": 1.8,
+          "rationale": "The central travel trailer's tandem wheels, steps, and A-frame tongue jack sit squarely on the tarmac with a solid cast shadow. Conversely, the silver Airstream on the right has its tires, undercarriage, and tongue submerged in clipping white Voronoi ocean foam, and water pokes under the white motorhome's front-left bumper; subtle tire-contact AO is also absent."
+        },
+        {
+          "id": "material_pbr_response",
+          "factor": "PBR Material Differentiation",
+          "maxScore": 5,
+          "score": 3.2,
+          "rationale": "Clear PBR differentiation across the GLB RVs: the Airstream displays genuine metallic specular reflections across its Alclad shell compared with the coated cream/teal gelcoat on the trailers, matte rubber tires/gaskets, and tinted glass. Up close, however, the motorhome's front gelcoat looks overly uniform white, its flat dark windshield lacks strong sky Fresnel reflections, and the Airstream's nose reflections show slight facet banding."
+        },
+        {
+          "id": "micro_detail_texture_scale",
+          "factor": "Micro-Detail & Texture Scale",
+          "maxScore": 5,
+          "score": 2.5,
+          "rationale": "The RVs carry authentic fine-scale hardware (propane bottles, tongue jack, entry steps, awning arms, roof AC units, vents, marker lights, window mullions), though the Airstream's baked rivet rows largely dissolve at this camera range. Crucially, at ~22 m close-up distance, the tarmac beneath them lacks any normal-mapped asphalt aggregate grain and is marred by giant coarse Voronoi water cells."
+        },
+        {
+          "id": "geometry_silhouette_proportions",
+          "factor": "Geometry & Silhouette Fidelity",
+          "maxScore": 5,
+          "score": 2.5,
+          "rationale": "Individual RV proportions and silhouettes (travel trailer curved stone guard, Airstream bullet fuselage and panoramic end windows, Class A motorhome brow and mirrors) are convincing, though the motorhome's lower front cap reads slightly boxy. Framing is badly compromised because a foreground fishing-boat mast and speedboat bay sit directly in front of the camera while the sand motorhome is cropped off the left edge."
+        },
+        {
+          "id": "anti_tiling_artifact_freedom",
+          "factor": "Anti-Tiling & Artifact Freedom",
+          "maxScore": 5,
+          "score": 1,
+          "rationale": "Marred by three major visual artifacts: (1) bright white Voronoi ocean foam ribbons cutting across dry tarmac around the motorhome and directly through the Airstream undercarriage, (2) a black boat mast, cross-bar, and black/gold circular plinth photobombing the lower foreground center/right, and (3) conspicuously stair-stepped rectangular cloud blocks in the upper sky."
+        },
+        {
+          "id": "atmosphere_sky_depth",
+          "factor": "Atmosphere & Aerial Depth",
+          "maxScore": 5,
+          "score": 2,
+          "rationale": "The sky dome shows a clean blue-to-horizon gradient and faint distant mountain silhouettes, but the low volumetric cloud layer (packages/sky/src/clouds.ts) exhibits harsh voxel-stepped rectangular undersides against the sky, and ultra-low fogDensity leaves the distant brown/green split ridge and spiky stick-trees overly crisp."
+        },
+        {
+          "id": "color_albedo_tonemapping",
+          "factor": "Natural Albedos & Tonemapping",
+          "maxScore": 5,
+          "score": 3,
+          "rationale": "Calibrated RV albedos in scripts/blender/suburbs.py (muted cream/white gelcoat, slate-teal striping, brushed Alclad silver) render naturally under ACES Filmic without clipping. Score is pulled down by the stark white water-foam intrusion on asphalt, the abrupt brown/green background terrain color split, and the black foreground mast clutter."
+        },
+        {
+          "id": "scene_density_composition",
+          "factor": "Scene Detail Density & Transitions",
+          "maxScore": 5,
+          "score": 1.5,
+          "rationale": "The shot fails its stated 4-RV lineup composition: only 3 RVs are visible (rv-motorhome-sand is clipped out of frame to the left) and a foreground boat mast bisects the center. The surrounding tarmac is an empty untextured grey expanse with zero parking stall markings, wheel stops, curbs, or RV pad context."
+        },
+        {
+          "id": "photographic_plausibility",
+          "factor": "Overall Photographic Plausibility",
+          "maxScore": 5,
+          "score": 1.5,
+          "rationale": "Despite solid travel trailer and Airstream modeling, the intruding black boat mast across the center, glowing white Voronoi ocean foam cutting under the Airstream on dry tarmac, and blocky stepped clouds overhead immediately break photographic plausibility."
+        }
+      ],
+      "specificQuestions": [
+        {
+          "question": "Does the camera framing showcase all four Blender GLB RVs cleanly without foreground obstructions?",
+          "score": 1,
+          "answer": "No. In scripts/photorealism/catalog.mjs, fg-gallery-rvs places the camera at [-8, 5.2, -24] looking toward [0, 2, -46], directly behind the z = -28 boat bays (fishing-boat at x = -8, speedboat at x = 3). Its mast and rigging cut right through the frame center while rv-motorhome-sand (x = -24, z = -46) is completely cropped off the left edge."
+        },
+        {
+          "question": "Are the RV materials (glossy gelcoat, brushed riveted aluminum, tinted glass, EPDM rubber) convincingly differentiated and artifact-free?",
+          "score": 3.2,
+          "answer": "Mostly yes on the trailers themselves: metallic Alclad sheen on the Airstream contrasts clearly with the travel trailer's coated cream/teal gelcoat and matte rubber gaskets/tires. However, the motorhome front fascia reads boxy and flat, its windshield needs stronger sky reflection, the Airstream nose exhibits slight shading banding, and ocean foam clips over its lower skirt."
+        },
+        {
+          "question": "Do the volumetric clouds and distant horizon integrate naturally at this low eye-level viewing angle?",
+          "score": 1.5,
+          "answer": "No. At low grazing angles, the cloud raymarch in packages/sky/src/clouds.ts (steps: 32, CLOUD_NOISE_SIZE = 64) exhibits blocky, stair-stepped rectangular bottom silhouettes, and the distant terrain ridge shows an abrupt brown-to-green transition with crisp dark stick trees."
+        }
+      ],
+      "summary": "Total 21.8/50. The Blender GLB travel trailer and Airstream showcase solid geometry, hardware detail, and clear gelcoat-vs-Alclad material separation, but the shot is heavily undermined by poor framing (a foreground fishing-boat mast bisects the frame and the sand motorhome is cropped out), Ocean Voronoi foam slicing across the tarmac under the Airstream, blocky stair-stepped cloud undersides, and featureless close-up asphalt.",
+      "defectsObserved": [
+        "Foreground fishing-boat mast, rigging, and speedboat plinth (from z = -28 gallery bays) photobomb the lower half and bisect the center of the RV lineup.",
+        "Only 3 of 4 RVs are in frame; rv-motorhome-sand at x = -24 is completely cropped off the left edge.",
+        "Ocean water and bright white Voronoi foam lace clip through the tarmac right beside the white motorhome and across the Airstream's wheels and undercarriage.",
+        "Volumetric clouds in the upper sky display blocky, stair-stepped rectangular undersides at low horizon angles.",
+        "Close-up tarmac lacks asphalt aggregate normal bump or RV pad markings, and the Class A motorhome front fascia looks boxy with flat windshield response."
+      ]
+    }
+  },
+  "suggestions": [
+    {
+      "id": "sugg-vehicles-0a3c2fdc04",
+      "shotId": "vehicles/fg-gallery-rvs",
+      "title": "Reframe fg-gallery-rvs camera and RV bay placement clear of foreground boat masts",
+      "category": "scene-detail",
+      "targetFiles": [
+        "example/vehicles/vanilla/vehicles.ts",
+        "scripts/photorealism/catalog.mjs"
+      ],
+      "description": "At camera [-8, 5.2, -24] targeting [0, 2, -46], the fishing-boat at [-8, 0, -28] puts a black mast dead center in frame and crops out rv-motorhome-sand at x = -24.",
+      "codebaseChange": "In example/vehicles/vanilla/vehicles.ts, move blenderRvs further back onto a clear north RV apron (e.g. z = -64, spacing x = -21 + i * 14) or shift the z = -28 boat row clear of the RV corridor; update fg-gallery-rvs in scripts/photorealism/catalog.mjs to a wider 3/4 view in front of the boat row (e.g. camera: [-24, 4.4, -36], target: [-2, 1.8, -56]) so all four RVs fit cleanly inside the frame with zero mast overlap.",
+      "expectedBenefit": 9,
+      "effort": 1,
+      "proposedByModels": [
+        "gemini-4-neon"
+      ],
+      "firstSeenRound": "round-001",
+      "lastSeenRound": "round-001",
+      "lastUpdated": "2026-12-07T05:25:28.750Z",
+      "seenCount": 1,
+      "status": "open",
+      "rank": 73,
+      "fileGroup": null,
+      "implementedInCommit": null,
+      "mergedIntoId": null
+    },
+    {
+      "id": "sugg-vehicles-2ec92e201e",
+      "shotId": "vehicles/fg-gallery-rvs",
+      "title": "Remove ocean wave intrusion on the RV apron and add close-up asphalt normal & stall markings",
+      "category": "material",
+      "targetFiles": [
+        "example/vehicles/vanilla/vehicles.ts"
+      ],
+      "description": "Ocean waves clip through the tarmac under the Airstream and motorhome, while dry tarmac reads completely flat and featureless at 20 m camera distance.",
+      "codebaseChange": "In gallery() (example/vehicles/vanilla/vehicles.ts), disable Ocean/Rivers in createDemoWorld (water: { ocean: false, rivers: false }) and drop flatPad.elevation to -0.6; in createStudioTarmac(), add TSL aggregate micro-normal perturbation via mat.normalNode (mx_noise_vec3 at 0.04 m and 1.2 m scales), roughness breakup, and painted RV stall stripes/wheel-stop curbs along the RV lineup.",
+      "expectedBenefit": 8,
+      "effort": 2,
+      "proposedByModels": [
+        "gemini-4-neon"
+      ],
+      "firstSeenRound": "round-001",
+      "lastSeenRound": "round-001",
+      "lastUpdated": "2026-12-07T05:25:28.750Z",
+      "seenCount": 1,
+      "status": "open",
+      "rank": 163,
+      "fileGroup": null,
+      "implementedInCommit": null,
+      "mergedIntoId": null
+    },
+    {
+      "id": "sugg-vehicles-66d5f7d708",
+      "shotId": "vehicles/fg-gallery-rvs",
+      "title": "Smooth grazing-angle cloud base stair-stepping in cloudColorNode",
+      "category": "shader",
+      "targetFiles": [
+        "example/shared/globe.ts",
+        "packages/sky/src/clouds.ts"
+      ],
+      "description": "Volumetric clouds show obvious blocky, stair-stepped rectangular bottoms in low-angle sky shots.",
+      "codebaseChange": "In packages/sky/src/clouds.ts, increase DEFAULT_CLOUDS.steps (and DEMO_GLOBE_CLOUDS in example/shared/globe.ts) from 32 to 48-64, soften the hard flat-base height clamp shape(hb) using Perlin-Worley base height perturbation before smoothstep(0, 0.08, hb), and reduce exponential step stretch (uSample.pow(1.2) with clamped max slab ray length) so grazing horizon clouds eliminate voxel slicing.",
+      "expectedBenefit": 7,
+      "effort": 3,
+      "proposedByModels": [
+        "gemini-4-neon"
+      ],
+      "firstSeenRound": "round-001",
+      "lastSeenRound": "round-001",
+      "lastUpdated": "2026-12-07T07:20:46.951Z",
+      "seenCount": 1,
+      "status": "done",
+      "rank": 264,
+      "fileGroup": null,
+      "implementedInCommit": null,
+      "mergedIntoId": null,
+      "implementedInRound": "round-002"
+    },
+    {
+      "id": "sugg-vehicles-d8ae7e7378",
+      "shotId": "vehicles/fg-gallery-rvs",
+      "title": "Refine Airstream loft ring density and sculpt the Class A motorhome lower front cap",
+      "category": "geometry",
+      "targetFiles": [
+        "scripts/blender/suburbs.py"
+      ],
+      "description": "The Airstream's curved Alclad nose exhibits mild polygon/band transitions in specular reflections, while the white motorhome's lower front fascia (lower_stations) looks slightly slab-sided around the grille.",
+      "codebaseChange": "In scripts/blender/suburbs.py (rv_models), raise _airstream_yz(n_arch=48) and increase bullet nose/tail cap_ts steps from 10 to 18 for smoother Alclad reflections; replace the 4-vertex lower_stations rectangle on the Class A motorhomes with an 8-vertex crowned/chamfered cross-section and slightly higher-gloss dark reflection tint on rv_windshield so the front cap reads sculpted rather than boxy.",
+      "expectedBenefit": 5,
+      "effort": 2,
+      "proposedByModels": [
+        "gemini-4-neon"
+      ],
+      "firstSeenRound": "round-001",
+      "lastSeenRound": "round-001",
+      "lastUpdated": "2026-12-07T05:25:28.750Z",
+      "seenCount": 1,
+      "status": "open",
+      "rank": 297,
+      "fileGroup": null,
+      "implementedInCommit": null,
+      "mergedIntoId": null
+    }
+  ]
+}

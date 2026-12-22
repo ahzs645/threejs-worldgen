@@ -1,0 +1,10 @@
+const s = window.getState().surface; const site = s.sites.river;
+const [px,,pz] = site.position, [tx,ty,tz] = site.target;
+let dx = tx-px, dz = tz-pz; const L = Math.hypot(dx,dz)||1; dx/=L; dz/=L;
+const a = 0*Math.PI/180, ca=Math.cos(a), sa=Math.sin(a); [dx,dz] = [dx*ca-dz*sa, dx*sa+dz*ca];
+const w = s.world; const gx = tx + dx*250, gz = tz + dz*250;
+const cx = tx - dx*700, cz = tz - dz*700;
+const cy = Math.max(w.height(cx,cz), ty) + 420;
+window.__DEMO_SHOT__.setCamera([cx,cy,cz],[gx, Math.max(ty, w.height(gx,gz)), gz]);
+s.camera.far = Math.max(s.camera.far, 60000); s.camera.updateProjectionMatrix();
+return { cam:[cx,cy,cz], far: s.camera.far, near: s.camera.near };

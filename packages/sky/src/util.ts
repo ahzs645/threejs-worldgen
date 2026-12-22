@@ -46,20 +46,6 @@ export type DeepPartial<T> = {
       : T[K]
 }
 
-const isPlain = (v: unknown): v is Record<string, unknown> =>
-  !!v && typeof v === 'object' && Object.getPrototypeOf(v) === Object.prototype
-
-/** Deep-merges plain-data `input` into `target` (mutating it): objects merge, arrays and values replace, `undefined` is skipped. */
-export function merge<T>(target: T, input: unknown): T {
-  if (!isPlain(input)) return target
-  const t = target as Record<string, unknown>
-  for (const [k, v] of Object.entries(input)) {
-    if (v === undefined) continue
-    t[k] = isPlain(v) && isPlain(t[k]) ? merge(t[k], v) : isPlain(v) ? merge({}, v) : v
-  }
-  return target
-}
-
 /** Clamps `x` to [lo, hi]. */
 export const clamp = (x: number, lo: number, hi: number) => (x < lo ? lo : x > hi ? hi : x)
 /** Hermite smoothstep from `a` to `b` (a > b reverses it). */

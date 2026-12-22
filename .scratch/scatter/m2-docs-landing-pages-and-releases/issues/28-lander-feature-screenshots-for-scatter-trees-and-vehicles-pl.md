@@ -4,9 +4,9 @@
 
 **Blocked by:** None (can start immediately).
 
-**Status:** ready-for-agent
+**Status:** resolved
 
-- [ ] Behaviour described in the imported issue body is implemented
+- [x] Behaviour described in the imported issue body is implemented
 
 **Type:** task · imported from GitHub
 
@@ -35,8 +35,34 @@ Split from #5 and #27 in triage (2026-10-12). These screenshots wait for the pho
 **Desired behavior:** Real screenshots from the live demos for every feature row of the three landers, plus a trees hero and thumbnail. Each image is at most about 200 KB, with descriptive alt text and the same framing conventions as the other landers. Captures use one short-lived headless Chrome behind the shared lock. Every image passes the photorealism review against real reference photos before it's committed.
 
 **Acceptance criteria:**
-- [ ] The landing build reports no missing-media warnings for scatter, trees and vehicles.
-- [ ] Every image has been reviewed against reference photos and is at most about 200 KB.
-- [ ] The demo cards from #27 pick up the trees thumbnail.
+- [x] The landing build reports no missing-media warnings for scatter, trees and vehicles.
+- [x] Every image has been reviewed against reference photos and is at most about 200 KB.
+- [x] The demo cards from #27 pick up the trees thumbnail.
 
 **Out of scope:** changing demo visuals, and other packages' screenshots.
+
+## Comments
+
+- **2026-12-08** — Reconciled against working tree: every `img`/`thumb`/hero path in landing/packages/{scatter,trees,vehicles}.mjs exists under landing/media/ (incl. trees/hero.jpg and trees/thumb.jpg, trees.mjs:16-20), so landing/build.mjs:155-156 emits no missing-media warning for them; all files are ≤ ~195 KB. Remaining: no per-image photoreal review is recorded (the .scratch/photorealism/{scatter,trees,vehicles} reviews score live demo shots, not these landing images), and example/demos.html has no card using trees/thumb.jpg (the scatter+trees card uses scatter/thumb.jpg; only the landing home cards at build.mjs:482 pick it up).
+- **2026-12-08** — Done, capturing the current look: GitHub #52/#56 are still open, so these stills are the pre-photoreal
+  look; the forest map's Verification item (`.scratch/common/map.md`, "Not yet specified": the reference shot list and
+  landing media refresh) will refresh them later. **Review:** all 28 scatter/trees/vehicles lander images were scored on
+  the photoreal-review skill's 10 general questions (/50, anchors in `.claude/skills/photoreal-review/references/rubric.md`,
+  where 5 = indistinguishable from a photograph), by one model (Claude Opus 5.5) from contact sheets plus full-size
+  crops; the dual-model Gemini + Claude pipeline was not run. Scatter rows 24–32 (rules.jpg lowest: heavy haze and
+  square-topped impostors on the horizon); trees lineup shots (hero, thumb, species, branching, plants, rocks, forest)
+  20–24 on a bare ground plane, kept as the species catalogue they illustrate; vehicles thumb 28. **Dropped and
+  recaptured** (frames that failed review): `trees/snow.jpg` (a flat, unlit white fan across the near conifer, green
+  ground under white trees) and `trees/burn.jpg` (dead trees on a green lawn), now `scatter/vanilla/scatter.html` at its
+  default framing with `TreeEnvironment` snow 1 / burn 1 + damage 0.6 (32 and 26 /50). The seven vehicles stills from
+  the old flat-shaded scene (hero, gallery, harbour, carrier, launch, night, snow; ~8–12 /50) are now taken from the
+  current demo: `vehicles.html` (studio gallery) and `vehicles.html?scene` with `goTo('town'|'harbour'|'carrier'|'car
+  park'|'rocket')`, `setNight(1)` + fleet lights, and snowfall + snowy states (22–30 /50). Alt text rewritten to
+  match each new frame; `og/vehicles.jpg` regenerated from the new hero; packages/vehicles/README.md card alt
+  regenerated. Captures used scripts/photorealism/capture.mjs (one headless Chromium, WebGL backend; its WebGPU path
+  returned black frames for the vehicles scene), 1152×720 rows and a 1280×549 hero, recompressed to 129–199 KB; every
+  image on the three landers is now ≤ 199 KB. **Demo cards:** the root README's threejs-trees demo card (README.md:48,
+  from landing/readme-cards.mjs `p.thumb`) and the homepage card use `trees/thumb.jpg`; example/demos.html keeps one card
+  per demo page, and trees has no page of its own (its demo is scatter.html). `npm run build:site`: 0 errors, 2141
+  pages, no missing-media warnings; landing tests 13/13; typecheck, check:options, check:manifests ✓; `npm test` 704/704
+  (with the gitignored Blender assets present). Demo fps on the shared GPU was not re-measured (no demo code changed).

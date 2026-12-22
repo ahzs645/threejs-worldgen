@@ -1,6 +1,6 @@
 // Lander data for threejs-heightfield. Schema and conventions: see landing/build.mjs and landing/packages/grass.mjs.
-// Its own demo is the sandbox (example/heightfield.html); the feature screenshots come from the demos of the packages
-// built on it, where it does its work.
+// Its own demos are the heightfield sandboxes (example/heightfield/vanilla/heightfield.html and
+// example/heightfield/react/heightfield-r3f.html); every image below is a capture of them under landing/media/heightfield/.
 export default {
   short: 'heightfield',
   name: 'threejs-heightfield',
@@ -16,13 +16,16 @@ export default {
   headline: 'Know where <em>the ground</em> is.',
   lede: 'Bake any mesh or group into a heightfield once, then look up the height, measure the slope and ray-march the ground anywhere, with no per-object raycasts. A height function works the same way, so a modelled island and an endless procedural world look alike to everything built on top.',
   hero: {
-    img: 'terrain.jpg',
-    alt: 'Grass covering a rolling hill mesh, every blade placed on its baked heightfield in the threejs-grass demo'
+    img: 'heightfield/hero.jpg',
+    alt: 'Sunlit highland valley in the threejs-heightfield sandbox showing a weathered stone masonry arch bridge, stratified rock outcrop, elevation contours and slope heatmap'
   },
   thumb: 'heightfield/thumb.jpg',
   thumbAlt:
-    'Grass growing over a smooth rolling hill, each blade set on the baked heightfield, hills fading into haze behind',
-  demos: [{ label: 'Sandbox', href: 'heightfield.html' }],
+    'Sunlit highland valley with a weathered stone masonry arch bridge, rock outcrop, terrain-projected elevation contours and slope survey overlay',
+  demos: [
+    { label: 'Sandbox', href: 'heightfield/vanilla/heightfield.html' },
+    { label: 'React Three Fiber sandbox', href: 'heightfield/react/heightfield-r3f.html' }
+  ],
   stats: [
     ['4', 'functions, one peer dependency'],
     ['1024', 'samples per side by default'],
@@ -84,16 +87,16 @@ function Island() {
   features: {
     heading: 'Small, and <em>underneath everything.</em>',
     intro:
-      'Four functions and two types. The sandbox puts all four on a height function and on baked meshes side by side; <a href="../grass/">threejs-grass</a> and <a href="../scatter/">threejs-scatter</a> sample their terrain through it, so these shots come from their demos.',
+      'Four functions and two types. The sandbox puts all four on a procedural highland valley and on baked meshes — a weathered stone arch bridge and a stratified rock outcrop — side by side with projected elevation contours and a slope heatmap.',
     rows: [
       {
         title: 'Bake any mesh',
         sub: 'Triangles in, heights out.',
         body: '<code>bakeHeightfield()</code> rasterises every triangle under a mesh or group on the CPU, world transforms included, into a grid of about <code>maxResolution</code> samples along the longer side (1024 by default). Where surfaces overlap the highest one wins, so things land on the bridge, not under it.',
         media: {
-          img: 'grass-map.jpg',
-          alt: 'Grass hugging a hill mesh beside a dirt path, each blade set on the baked heightfield',
-          tag: 'threejs-grass demo'
+          img: 'heightfield/bake.jpg',
+          alt: 'Weathered stone masonry arch bridge and stratified rock outcrop baked into the heightfield, where the highest surface wins',
+          tag: 'mesh source'
         }
       },
       {
@@ -101,9 +104,9 @@ function Island() {
         sub: 'Bilinear inside, NaN outside.',
         body: "The baked sampler blends the four nearest samples, so heights are continuous across the grid and objects don't step. Off the edge of the terrain it returns <code>NaN</code> instead of a made-up zero, and callers simply skip those points.",
         media: {
-          img: 'hero.jpg',
-          alt: 'Tall grass following a hillside, with a dirt path cut across it',
-          tag: 'threejs-grass demo'
+          img: 'heightfield/contours.jpg',
+          alt: 'Terrain-projected elevation contours tracing continuous bilinear heights up the valley ridge to the baked patch boundary',
+          tag: 'bilinear lookup'
         }
       },
       {
@@ -111,9 +114,9 @@ function Island() {
         sub: 'Endless worlds, same API.',
         body: '<code>createHeightSampler()</code> takes a mesh, an <code>(x, z) =&gt; y</code> function or nothing at all (flat ground at y = 0) and always hands back a <code>HeightFn</code>. Procedural terrain, such as the height of a <a href="../biomes/">threejs-biomes</a> world, is never baked, so it can go on forever.',
         media: {
-          img: 'biomes/mountains.jpg',
-          alt: 'Procedural mountains and winding rivers from a height function, seen from the air',
-          tag: 'threejs-biomes demo'
+          img: 'heightfield/function.jpg',
+          alt: 'Procedural ridged-fBm highland terrain extending smoothly to the valley horizon skirt in function source mode',
+          tag: 'function source'
         }
       },
       {
@@ -121,20 +124,19 @@ function Island() {
         sub: 'Keep trees off cliffs.',
         body: '<code>slopeAt()</code> measures rise over run by central differences, 25 cm either side by default. Grass uses it to skip ground steeper than <code>maxSlope</code>; use it the same way to keep trees off cliffs and buildings off hillsides.',
         media: {
-          img: 'terrain.jpg',
-          alt: 'Grass running up and over a rolling hill to the horizon',
-          tag: 'threejs-grass demo'
+          img: 'heightfield/slope.jpg',
+          alt: 'Translucent slope heatmap shading flat meadows emerald, mid-slopes amber and the steep cliff crest at x = 30 crimson',
+          tag: 'slopeAt heatmap'
         }
       },
       {
         title: 'Ray-march the ground',
         sub: 'Brushes, picking, camera collision.',
-        body: '<code>raycastHeight()</code> marches a ray in half-metre steps, then bisects twelve times to the surface. It works on baked meshes and procedural terrain alike, so nothing needs a triangle raycast. The threejs-grass terrain painter runs on it.',
+        body: '<code>raycastHeight()</code> marches a ray in half-metre steps, then bisects twelve times to the surface. It works on baked meshes and procedural terrain alike, so nothing needs a triangle raycast.',
         media: {
-          video: 'painter.mp4',
-          poster: 'painter.jpg',
-          alt: 'Painting grass onto terrain with a brush that follows the ground',
-          tag: 'threejs-grass painter'
+          img: 'heightfield/raycast.jpg',
+          alt: 'Surface-aligned ray-hit reticle locked onto the stone masonry arch bridge deck with live coordinates and slope readout',
+          tag: 'raycastHeight reticle'
         }
       },
       {
@@ -142,9 +144,9 @@ function Island() {
         sub: 'Nothing new to learn.',
         body: 'There is no component: bake in a <code>useMemo</code> and pass the sampler to <code>&lt;Grass&gt;</code>, <code>&lt;Scatter&gt;</code> or your own meshes. Those components also take a mesh ref as <code>terrain</code> and bake it for you.',
         media: {
-          img: 'r3f-demo.jpg',
-          alt: 'The threejs-grass React Three Fiber demo, its grass sampled from a terrain mesh ref',
-          tag: 'React Three Fiber demo'
+          img: 'heightfield/r3f.jpg',
+          alt: 'The threejs-heightfield React Three Fiber sandbox running useHeightSampler with live leva controls',
+          tag: 'React Three Fiber sandbox'
         }
       }
     ]

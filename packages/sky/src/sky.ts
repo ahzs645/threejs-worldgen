@@ -4,12 +4,37 @@
  * exposure, `night`).
  */
 import { Group, Vector3, type Camera, type Scene, type Texture, type WebGPURenderer } from 'three/webgpu'
-import { applyAtmosphere, applySkyState, createSkyDome, createSkyUniforms, type SkyUniforms } from './atmosphere.ts'
+
+const viewDir = new Vector3()
+/**
+ * Where a sun's shadow box should be centred: half a box ahead of the camera along its view ray, so the box covers
+ * what the camera sees rather than what is behind it. Depends only on the camera, never an orbit target (common 105).
+ */
+export function shadowFocus(
+  camera: Camera,
+  shadowCamera: { left: number; right: number },
+  out: Vector3 = new Vector3()
+): Vector3 {
+  camera.updateMatrixWorld()
+  const e = camera.matrixWorld.elements
+  viewDir.set(-e[8], -e[9], -e[10]).normalize() // a camera looks down its local -Z
+  out.setFromMatrixPosition(camera.matrixWorld)
+  return out.addScaledVector(viewDir, (shadowCamera.right - shadowCamera.left) / 2)
+}
+import {
+  applyAtmosphere,
+  applySkyState,
+  blankGroundMap,
+  createSkyDome,
+  createSkyUniforms,
+  type SkyUniforms
+} from './atmosphere.ts'
 import { StarSystem, type SystemInput } from './bodies.ts'
 import { DEFAULT_LIGHTING, DayNight, computeLighting, type Lighting, type LightingOptions } from './day-night.ts'
 import {
   DEFAULT_OBSERVER,
   defaultSkyState,
+  localToBody,
   observe,
   sunTimes,
   type ObserverOptions,
@@ -18,6 +43,7 @@ import {
 } from './observer.ts'
 import { DEFAULT_ATMOSPHERE, type AtmosphereOptions } from './scattering.ts'
 import { Clouds, DEFAULT_CLOUDS, type CloudOptions } from './clouds.ts'
+import { CLOUD_NOISE_SIZE, ensureCloudVolumeAsync } from './cloud-noise.ts'
 import {
   altitudeScale,
   clipPlanes,
@@ -38,7 +64,8 @@ import { DEFAULT_SHOOTING_STARS, ShootingStars, type ShootingStarsOptions } from
 import { AltitudeShells, DEFAULT_SHELLS, resolveShells, type ResolvedShell, type ShellsOptions } from './shells.ts'
 import { DEFAULT_STARS, Stars, type StarsOptions } from './stars.ts'
 import { DEFAULT_CLOCK, SkyClock, toDate, type ClockOptions } from './time.ts'
-import { kelvinToRgb, merge, type DeepPartial, type Vec3 } from './util.ts'
+import { merge } from 'threejs-heightfield'
+import { kelvinToRgb, seedOf, type DeepPartial, type Vec3 } from './util.ts'
 
 /** Sun disc settings. Plain JSON. */
 export interface SunDiscOptions {
@@ -104,7 +131,7 @@ export const DEFAULT_SKY: SkySettings = {
   observer: DEFAULT_OBSERVER,
   atmosphere: DEFAULT_ATMOSPHERE,
   sun: { discIntensity: 60, discScale: 1 },
-  moon: { brightness: 1, discScale: 1, earthshine: 0.3, skyGlow: 0.02 },
+  moon: { brightness: 1, discScale: 1, earthshine: 0.004, skyGlow: 0.02 },
   stars: DEFAULT_STARS,
   shootingStars: DEFAULT_SHOOTING_STARS,
   lighting: DEFAULT_LIGHTING,
@@ -141,6 +168,8 @@ export interface SkyOptions extends SkyInput {
   camera?: Camera
   /** A `threejs-biomes` World (or anything shaped like {@link WorldLike}). */
   world?: WorldLike
+  /** Optional progress callback invoked during asynchronous cloud noise pre-baking. */
+  onProgress?: (fraction: number, detail: string) => void
 }
 
 /**
@@ -182,7 +211,7 @@ export class Sky {
   /** Lights, environment, fog and exposure. */
   readonly dayNight: DayNight
   /** Sparse Gaussian clouds. */
-  readonly clouds = new Clouds()
+  readonly clouds: Clouds
   /** Labelled altitude shells around the home planet. */
   readonly shells = new AltitudeShells()
   /** The atmosphere as used for the home planet (altitudes scaled to its radius when `scaleWithRadius`). */
@@ -191,8 +220,6 @@ export class Sky {
   settings: SkySettings = structuredClone(DEFAULT_SKY)
   /** Camera the observer follows. Can be swapped at any time. */
   camera: Camera | undefined
-  /** Point the lights centre their shadows on; `null` = the camera position. */
-  followTarget: Vector3 | null = null
 
   private input: SkyInput = {}
   private world?: WorldLike
@@ -202,6 +229,8 @@ export class Sky {
   private clockKey = ''
   private lastCamera: Vec3 = [0, 0, 0]
   private lightsTexture: Texture | null = null
+  /** Render → World body frame when it differs from the observer's (a sphere World seen in a local frame). */
+  private groundFrame: number[] | null = null
   private resolvedShells: ResolvedShell[] = []
   private unsubscribe = () => {}
 
@@ -210,22 +239,34 @@ export class Sky {
    * @throws If `renderer` is not a WebGPURenderer.
    */
   static async create(options: SkyOptions = {}): Promise<Sky> {
-    const { renderer } = options
+    const { renderer, onProgress, ...rest } = options
     if (renderer && !(renderer as any).isWebGPURenderer)
       throw new Error('Sky requires WebGPURenderer from "three/webgpu".')
+    // The cloud noise bakes in workers while the renderer initialises.
+    const cloudVolume =
+      rest.clouds?.enabled !== false
+        ? ensureCloudVolumeAsync(CLOUD_NOISE_SIZE, seedOf(rest.clouds?.seed ?? rest.seed ?? DEFAULT_SKY.seed), {
+            budgetMs: 12,
+            onProgress: (f) => onProgress?.(f, `Baking volumetric cloud noise (${Math.round(f * 100)}%)…`)
+          })
+        : null
     if (renderer && (renderer as any).hasInitialized?.() === false) await renderer.init()
-    const sky = new Sky(options)
+    await cloudVolume
+    const sky = new Sky({ ...rest, renderer })
     sky.update(0)
     return sky
   }
 
   /** Prefer {@link Sky.create}, which also initialises the renderer. Call {@link Sky.update} every frame. */
-  constructor({ renderer, scene, camera, world, ...input }: SkyOptions = {}) {
+  constructor({ renderer, scene, camera, world, onProgress: _onProgress, ...input }: SkyOptions = {}) {
     this.camera = camera
     this.world = world
     this.object.name = 'Sky'
+    const cloudSeedInput = input.clouds?.seed ?? input.seed ?? DEFAULT_CLOUDS.seed
+    const initialCloudSeed = seedOf(cloudSeedInput)
     this.stars = new Stars({}, this.uniforms)
-    this.dayNight = new DayNight(this.uniforms, renderer, scene)
+    this.clouds = new Clouds({ seed: cloudSeedInput })
+    this.dayNight = new DayNight(this.uniforms, renderer, scene, initialCloudSeed)
     this.object.add(this.dome, this.stars.object, this.shootingStars.object, this.clouds.object, this.shells.object)
     this.dayNight.addTo(this.object)
     if (world?.onChange) this.unsubscribe = world.onChange(() => this.apply())
@@ -287,6 +328,9 @@ export class Sky {
       this.marchKey = marchKey
       this.rebuildDome()
     }
+    // The ground map belongs to the World: in a local frame its tangent point (not the observer's
+    // latitude/longitude, which only places the sun) is the render origin.
+    this.groundFrame = planet && s.observer.frame === 'local' ? localToBody(w.origin[0], w.origin[1]) : null
     u.sunColor.value.setRGB(...kelvinToRgb(this.system.star.temperature))
     u.sunDiscIntensity.value = s.sun.discIntensity
     u.moonBrightness.value = s.moon.brightness
@@ -358,7 +402,7 @@ export class Sky {
       cam[2] = e[14]
     }
     const s = this.settings
-    observe(this.system, this.clock.time, s.observer, cam, this.state)
+    observe(this.system, this.clock.time, s.observer, cam, this.state, this.world?.options.surface === 'sphere')
     const lighting = computeLighting(this.state, this.atmosphere, s.lighting, {
       starTemperature: this.system.star.temperature,
       moonSkyIntensity: s.moon.skyGlow
@@ -369,6 +413,12 @@ export class Sky {
     this.state.layer = layerAt(this.state.altitude, this.atmosphere.layers)
     const u = this.uniforms
     applySkyState(u, this.state)
+    // The OrbitalAtmosphere overlay discards every fragment below 0.22 × the atmosphere height (`altBlend` in
+    // atmosphere.ts), yet drawing it still costs a scene-depth copy and a full-screen pass. That copy also fails
+    // under reversed depth inside a RenderPipeline (float pass depth vs three's depth24plus copy), so skip it (common 83).
+    this.dome.children[0].visible =
+      Math.hypot(...this.state.cameraToPlanet) - this.state.planetRadius > 0.22 * u.atmosphereHeight.value
+    u.groundMatrix.value.fromArray(this.groundFrame ?? this.state.bodyMatrix)
     u.sunAngularRadius.value *= s.sun.discScale
     u.moonAngularRadius.value *= s.moon.discScale
     this.stars.update(this.state)
@@ -402,7 +452,8 @@ export class Sky {
         this.resolvedShells
       )
     }
-    this.dayNight.target.copy(this.followTarget ?? new Vector3(...cam))
+    if (this.camera) shadowFocus(this.camera, this.dayNight.sun.shadow.camera, this.dayNight.target)
+    else this.dayNight.target.set(...cam)
     this.dayNight.update(this.state, lighting, realDt)
   }
 
@@ -426,9 +477,12 @@ export class Sky {
     return layerAt(altitude, this.atmosphere.layers)
   }
 
-  /** Cloud cover 0..1 at a render-space position right now (the same field the clouds are placed from). */
-  cloudCover(x: number, y: number, z: number): number {
-    return this.clouds.coverAt(x, y, z)
+  /**
+   * Cloud cover 0..1 at a render-space position (the same field the clouds are placed from), right now
+   * or at clock time `time` (seconds, {@link SkyState.time}).
+   */
+  cloudCover(x: number, y: number, z: number, time?: number): number {
+    return this.clouds.coverAt(x, y, z, time)
   }
 
   /**
@@ -447,10 +501,26 @@ export class Sky {
     return this
   }
 
-  /** Centres the lights' shadow cameras on `target` (e.g. your orbit-controls target); `null` follows the camera. */
-  follow(target: Vector3 | null): void {
-    this.followTarget = target
+  /**
+   * Sets the ground albedo the atmosphere shows where no terrain is drawn (beyond the terrain's reach, in
+   * streaming holes, from orbit without a terrain mesh): an equirectangular texture in the World's body
+   * frame (longitude 0 at the centre on +Z, south at the bottom row), e.g. `threejs-biomes`
+   * `createPlanetTextures(bakePlanetMaps(world)).albedoMap`, so the far planet matches the near terrain.
+   * `null` goes back to the flat `atmosphere.groundColor`.
+   */
+  setGroundMap(map: Texture | null): this {
+    const u = this.uniforms
+    u.groundMap.value = map ?? blankGroundMap
+    u.useGroundMap.value = map ? 1 : 0
+    u.groundMapWidth.value = (map?.image as { width?: number } | undefined)?.width ?? 1
+    return this
   }
+
+  /**
+   * @deprecated Shadow cameras always centre on the camera: shadow detail belongs where the camera is, and an orbit
+   * target can be far from it (common 105). Kept so existing callers compile; the target is ignored.
+   */
+  follow(_target?: Vector3 | null): void {}
 
   /** Jumps to a local apparent solar time (hours, 12 = noon) on the current day, at the observer. */
   setTimeOfDay(hours: number): this {

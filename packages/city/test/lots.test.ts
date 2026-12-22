@@ -5,7 +5,9 @@ import {
   extractBlocks,
   insetPolygon,
   isSimplePolygon,
+  offsetPolygonEdges,
   orientedBox,
+  plazaApron,
   polygonArea,
   polygonsOverlap,
   RoadGraph,
@@ -99,4 +101,53 @@ test('roadside lots line open roads without overlapping each other or the road',
     assert.equal(lots[i].front, 0)
     for (let j = i + 1; j < lots.length; j++) assert.ok(!polygonsOverlap(lots[i].polygon, lots[j].polygon))
   }
+})
+
+test('plazaApron extends only street-facing edges and never intrudes across neighbor lot lines', () => {
+  const lotA = {
+    polygon: [
+      [0, 0],
+      [20, 0],
+      [20, 25],
+      [0, 25]
+    ] as Vec2[],
+    street: [true, false, false, false],
+    front: 0
+  }
+  const lotB = {
+    polygon: [
+      [20, 0],
+      [40, 0],
+      [40, 25],
+      [20, 25]
+    ] as Vec2[],
+    street: [true, false, false, false],
+    front: 0
+  }
+  const apronA = plazaApron(lotA, { streetExtension: 0.6 })
+  const apronB = plazaApron(lotB, { streetExtension: 0.6 })
+  assert.ok(apronA && apronB)
+  assert.ok(isSimplePolygon(apronA) && polygonArea(apronA) > polygonArea(lotA.polygon))
+  // Edge 0 (z = 0, outward normal (0, -1)) shifts outward to z = -0.6 while side/back edges stay at x=0, 20 and z=25.
+  assert.ok(Math.abs(apronA[0][1] - -0.6) < 1e-6 && Math.abs(apronA[1][1] - -0.6) < 1e-6)
+  assert.ok(Math.abs(apronA[1][0] - 20) < 1e-6 && Math.abs(apronA[2][0] - 20) < 1e-6)
+  assert.ok(Math.abs(apronA[2][1] - 25) < 1e-6 && Math.abs(apronA[3][1] - 25) < 1e-6)
+  // Neighboring downtown aprons meet cleanly at x = 20 without overlapping.
+  const insetA = insetPolygon(apronA, 0.01)
+  const insetB = insetPolygon(apronB, 0.01)
+  assert.ok(insetA && insetB)
+  assert.ok(!polygonsOverlap(insetA, insetB))
+  // Interior lot without street access returns null.
+  assert.equal(plazaApron({ polygon: lotA.polygon, street: [false, false, false, false], front: -1 }), null)
+  // offsetPolygonEdges returns null on degenerate inputs.
+  assert.equal(
+    offsetPolygonEdges(
+      [
+        [0, 0],
+        [1, 0]
+      ],
+      [0.5, 0.5]
+    ),
+    null
+  )
 })

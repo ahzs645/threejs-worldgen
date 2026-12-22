@@ -17,8 +17,8 @@ export default {
   thumb: 'city/thumb.jpg',
   thumbAlt: 'Downtown towers rising from a street grid of houses beside a river',
   demos: [
-    { label: 'three.js demo', href: 'city.html' },
-    { label: 'React Three Fiber demo', href: 'city-r3f.html' }
+    { label: 'three.js demo', href: 'city/vanilla/city.html' },
+    { label: 'React Three Fiber demo', href: 'city/react/city-r3f.html' }
   ],
   stats: [
     ['~3,600', 'buildings in a 1.5 km city'],

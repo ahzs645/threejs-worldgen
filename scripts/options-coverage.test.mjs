@@ -1,7 +1,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { coverage, levaTarget, paramDefaults, UnparsedDefault } from './options-coverage.mjs'
-import * as leva from '../example/leva-options.ts'
+import * as leva from '../example/shared/leva-options.ts'
 
 test('every primitive option editable: nothing to report', () => {
   const defaults = { a: 1, b: 'x', c: true, d: { e: 2, f: '#ffffff' } }

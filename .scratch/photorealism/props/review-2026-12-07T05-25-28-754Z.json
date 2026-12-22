@@ -1,0 +1,230 @@
+{
+  "shotId": "props/fg-street-junction",
+  "pkg": "props",
+  "scene": "props/vanilla/props.html",
+  "url": "props/vanilla/props.html",
+  "kind": "foreground",
+  "subject": "Decorated urban street junction with curbs, crosswalks, streetlights, signals, hydrants, and bus stop",
+  "sourceFiles": [
+    "packages/props/src/props.ts",
+    "packages/props/src/roads.ts",
+    "packages/props/src/geometry.ts",
+    "example/props/vanilla/props.ts"
+  ],
+  "roundId": "round-001",
+  "timestamp": "2026-12-07T05:25:28.750Z",
+  "reviewTimestamp": "2026-12-07T05-25-28-754Z",
+  "photo": "review-2026-12-07T05-25-28-754Z-photo.jpg",
+  "averageScoreOutOf50": 21,
+  "reviewsByModel": {
+    "gemini-4-neon": {
+      "model": "gemini-4-neon",
+      "timestamp": "2026-12-07T05:25:28.750Z",
+      "scoreOutOf50": 21,
+      "maxScore": 50,
+      "percent": 42,
+      "questions": [
+        {
+          "id": "lighting_contrast_shadow",
+          "factor": "Lighting & Shadow Contrast",
+          "maxScore": 5,
+          "score": 2.5,
+          "rationale": "Directional sun shadows from the roadside trees fall softly across the grassy slopes and upper avenue, establishing a coherent key direction. However, lighting contrast on the flat concrete curb walls and foreground sidewalk pads is washed out and flat, and thin street-furniture poles cast weak shadows with negligible base shadow occlusion."
+        },
+        {
+          "id": "grounding_contact_shadows",
+          "factor": "Grounding & Contact AO",
+          "maxScore": 5,
+          "score": 1.5,
+          "rationale": "Road and sidewalk ribbons ride on tall, vertical concrete retaining-wall skirts that cut awkwardly across sloped terrain, forming a bizarre raised sidewalk loop over grass in the bottom-center foreground. Grass blades clip through the inner face of the foreground sidewalk loop, a green terrain/grass sliver pokes directly through the asphalt just behind the west crosswalk, the NW black mast traffic pole stands in sloped grass outside the sidewalk edge, and pole flanges sit on concrete slabs without crevice AO."
+        },
+        {
+          "id": "material_pbr_response",
+          "factor": "PBR Material Differentiation",
+          "maxScore": 5,
+          "score": 2.5,
+          "rationale": "Asphalt shows modest roughness differentiation between matte aggregate (0.92) and worn tyre tracks (0.72), and metallic poles read distinct from painted signal housings and natural tree foliage. However, the large concrete curb walls, sidewalk slabs, and traffic signal housings look uniformly matte/synthetic CG with flat specular response and no weathering variation or damp curb grime."
+        },
+        {
+          "id": "micro_detail_texture_scale",
+          "factor": "Micro-Detail & Texture Scale",
+          "maxScore": 5,
+          "score": 2,
+          "rationale": "Close-up grass blades, bark, and 1 m sidewalk joints read at reasonable metric scale, yet the huge vertical retaining skirts are essentially untextured flat grey bands with no formwork lines or joint relief. Asphalt aggregate detail vanishes quickly into flat grey mid-distance, the 4 m grid-quantized asphalt patching looks blocky, and the blue street-name blade sign text appears aliased and illegible."
+        },
+        {
+          "id": "geometry_silhouette_proportions",
+          "factor": "Geometry & Silhouette Fidelity",
+          "maxScore": 5,
+          "score": 2,
+          "rationale": "Individual props (tapered mast poles, cutaway tunnel visors, curved cobra luminaires) have solid sub-part modeling, but macro junction geometry breaks plausibility: the east and south roads drop abruptly right outside the intersection box so crosswalk stripes kink over steep faceted crests, JunctionCornerSidewalks terminate as abrupt sharp-edged shelves over sloping turf, and both mast-arm traffic lights sit on the wrong (left) side of their roads with arms cantilevering outward over grass/corners instead of across their lanes."
+        },
+        {
+          "id": "anti_tiling_artifact_freedom",
+          "factor": "Anti-Tiling & Artifact Freedom",
+          "maxScore": 5,
+          "score": 1.5,
+          "rationale": "Multiple obvious procedural artifacts break the frame: axis-aligned 4 m x 4 m rectangular dark asphalt patch blocks cut sharply across both lanes of the west and north roads; foreground crosswalk stripes bend and kink over sharp grade transitions; terrain/grass pokes through the asphalt behind the west crosswalk and through the foreground sidewalk loop; and uniform 1 m sidewalk grids meet awkwardly at un-blended corner seams."
+        },
+        {
+          "id": "atmosphere_sky_depth",
+          "factor": "Atmosphere & Aerial Depth",
+          "maxScore": 5,
+          "score": 2.5,
+          "rationale": "Only a tiny triangle of blue sky appears in the upper-right frame due to the downward-pitched bird's-eye angle. Rolling hills and trees show subtle sunlit aerial depth falloff, but the lack of visible horizon/sky context and weak foreground-to-midground atmospheric separation keep the junction feeling stage-like."
+        },
+        {
+          "id": "color_albedo_tonemapping",
+          "factor": "Natural Albedos & Tonemapping",
+          "maxScore": 5,
+          "score": 2.5,
+          "rationale": "AgX tonemapping keeps exposure balanced without clipped whites or crushed shadows, and vegetation hues sit in believable olive-sage greens rather than neon tones. Still, the uniform light-grey concrete walls (#8f8c86) and bright saturated yellow signal housings read distinctly synthetic next to the natural hillside."
+        },
+        {
+          "id": "scene_density_composition",
+          "factor": "Scene Detail Density & Transitions",
+          "maxScore": 5,
+          "score": 2,
+          "rationale": "Trees and roadside grass give reasonable natural backdrop density, and the junction features 4 traffic lights, streetlights, a speed-limit sign, and a street-name sign. However, hydrants (spaced 80 m) and bus stops (spaced 280 m) fall completely outside the intersection view, storm drains and manholes are absent, and there are zero buildings, parked/moving cars, or curb shoulders, leaving the junction looking like isolated highway geometry dropped on bare meadow hills."
+        },
+        {
+          "id": "photographic_plausibility",
+          "factor": "Overall Photographic Plausibility",
+          "maxScore": 5,
+          "score": 2,
+          "rationale": "Reads unmistakably as a procedural WebGL geometry test scene rather than a real street intersection: towering concrete causeway embankments, kinked crosswalk crests, inverted mast-arm orientations, 4 m rectangular asphalt patch seams, and missing urban surroundings prevent suspension of disbelief."
+        }
+      ],
+      "specificQuestions": [
+        {
+          "question": "Do traffic signal poles sit on the correct approaching side of the roadway with mast arms cantilevering cleanly over their target lanes?",
+          "score": 1,
+          "answer": "No. In decorateRoads, rx = dz, rz = -dx computes the approaching driver's left rather than right (-dz, dx), placing both mast-arm signals on the wrong corner and causing the NW black mast arm to cantilever outward over the grassy slope and the SE silver mast arm to hang over the corner sidewalk instead of over eastCtrl's lanes."
+        },
+        {
+          "question": "Are the intersection apron, crosswalks, and sidewalks graded smoothly into the surrounding hillside without retaining-wall cliffs or terrain poke-through?",
+          "score": 1.5,
+          "answer": "No. urbanH transitions over only 8 m outside the junction box while eastCtrl has only 2 endpoints and roadRibbon drops a 0.2 m-wide curb skirt straight to ground, creating steep concrete viaduct walls, kinked crosswalks, a raised foreground sidewalk loop over grass, and coarse 11.25 m terrain triangles poking through the asphalt."
+        },
+        {
+          "question": "Do the urban intersection props (hydrants, bus stops, drains, manholes, signs) establish authentic lived-in street clutter near the corners?",
+          "score": 2,
+          "answer": "No. Hydrants (80 m) and bus stops (280 m) are spaced too far from the junction to appear in frame, storm-drain and manhole props are never placed by decorateRoads despite existing in catalog.ts, and the street-name blade sign lettering is tiny and aliased from the camera."
+        }
+      ],
+      "summary": "A promising prop-modeling and meadow backdrop foundation undermined by severe road-terrain grading seams, inverted traffic-signal handedness, axis-aligned rectangular asphalt patch artifacts, and sparse urban intersection context. Fixing junction grading, terrain mesh density under roads, mast-arm handedness, and organic asphalt patching would raise this from a procedural prototype to a credible urban street showcase.",
+      "defectsObserved": [
+        "Mast-arm traffic lights placed on driver's left (packages/props/src/placement.ts rx = dz, rz = -dx), pointing the NW black mast arm out over grass and the SE silver mast arm away from eastCtrl lanes.",
+        "Abrupt 8 m urbanH falloff and 2-point eastCtrl ribbon bend sharply right through the foreground crosswalks, kinking zebra stripes and leaving JunctionCornerSidewalks forming a raised concrete arch over grass.",
+        "Steep untextured ROAD_PART.curb retaining-wall skirts (roadRibbon 0.25 * verge width) drop like viaduct walls along westPts, northPts, and southPts with grass clipping through the inner walls.",
+        "Coarse 11.25 m worldGround mesh (3600 / 320) + lawnBerm + grassMap minClear=-0.35 lets grass blades and a terrain triangle poke right through the asphalt near the NW crosswalk.",
+        "Axis-aligned floor(p.mul(0.25)) quantization in RoadSurface.build creates sharp 4 m rectangular dark patch blocks across westPts and northPts.",
+        "Hydrants, bus stops, storm drains, and manholes are absent from the junction view; pole bases lack contact AO on concrete pads."
+      ]
+    }
+  },
+  "suggestions": [
+    {
+      "id": "sugg-props-c22ec02deb",
+      "shotId": "props/fg-street-junction",
+      "title": "Fix traffic signal right-hand corner placement and junction clearance",
+      "category": "geometry",
+      "targetFiles": [
+        "packages/props/src/placement.ts"
+      ],
+      "description": "Both mast-arm signals sit on the oncoming left corner with arms reaching away from the carriageway into grass/sidewalks, while hydrants/bus stops never appear near the junction and storm-drain/manhole props are unused.",
+      "codebaseChange": "In decorateRoads (packages/props/src/placement.ts line 438), fix driver-right normal to `const rx = -dz, rz = dx` so poles mount on the approaching right curb and mast arms (`-reach` along local -X) cantilever directly over incoming lanes. Clamp `lat` inside `e.width / 2 + Math.min(0.6, e.sidewalk * 0.3)` and use `ground(x, z)` blended with `node.y` so poles sit flush on sidewalks. Also place `'storm-drain'` (curb variant) just upstream of junction crosswalk corners and `'manhole'` covers along urban carriageways, and allow a near-junction `'hydrant'` / `'bus-stop'` placement past `c0 + 2`.",
+      "expectedBenefit": 8,
+      "effort": 1,
+      "proposedByModels": [
+        "gemini-4-neon"
+      ],
+      "firstSeenRound": "round-001",
+      "lastSeenRound": "round-001",
+      "lastUpdated": "2026-12-07T05:25:28.750Z",
+      "seenCount": 1,
+      "status": "open",
+      "rank": 147,
+      "fileGroup": null,
+      "implementedInCommit": null,
+      "mergedIntoId": null
+    },
+    {
+      "id": "sugg-props-583f60ca55",
+      "shotId": "props/fg-street-junction",
+      "title": "Smooth urban approach grading and eliminate concrete viaduct skirts",
+      "category": "geometry",
+      "targetFiles": [
+        "example/props/vanilla/props.ts",
+        "packages/props/src/roads.ts"
+      ],
+      "description": "Crosswalk stripes kink abruptly over steep hill crests right outside the junction, JunctionCornerSidewalks project out as raised concrete loops over grass, coarse 11.25 m terrain triangles poke through the asphalt, and roadRibbon's narrow 0.2 m curb drop forms stark grey retaining walls.",
+      "codebaseChange": "In example/props/vanilla/props.ts, extend `urbanH` plateau smoothing to `smooth01(0, 34, ...)` along a blended corridor distance (`urbanSidewalkDist`) instead of an 8 m box around `C`, subdivide `eastCtrl` near `C[0] + jx..C[0] + 45` so grade transitions occur gradually past the crosswalk (`along > 6 m`), refine terrain grid resolution or add a denser local road-corridor skirt/seat drop (`drop = 0.25` out to `distFromEdge <= 0.4` with `grassMap` `minClear = isUrban ? 0.35 : 0.25`), and in `packages/props/src/roads.ts` (`roadRibbon`) widen the outer sidewalk-to-ground embankment or render a sloped turf/gravel shoulder (`verge`) instead of a 0.2 m vertical `ROAD_PART.curb` wall.",
+      "expectedBenefit": 9,
+      "effort": 4,
+      "proposedByModels": [
+        "gemini-4-neon"
+      ],
+      "firstSeenRound": "round-001",
+      "lastSeenRound": "round-001",
+      "lastUpdated": "2026-12-07T05:25:28.750Z",
+      "seenCount": 1,
+      "status": "open",
+      "rank": 68,
+      "fileGroup": null,
+      "implementedInCommit": null,
+      "mergedIntoId": null
+    },
+    {
+      "id": "sugg-props-cd4f6906a5",
+      "shotId": "props/fg-street-junction",
+      "title": "Replace grid-quantized asphalt patches with organic domain-warped patches and curb weathering",
+      "category": "shader",
+      "targetFiles": [
+        "packages/props/src/roads.ts"
+      ],
+      "description": "RoadSurface.build produces blatant 4 m x 4 m axis-aligned rectangular dark rectangles across straight roads, while sidewalk curbs and retaining faces are uniform untextured grey with no gutter dirt or concrete contact AO.",
+      "codebaseChange": "In `RoadSurface.build` (packages/props/src/roads.ts lines 357-366), replace `floor(p.mul(0.25))` with domain-warped Worley/FBM patch islands (`mx_worley_noise_vec2(p.mul(0.18).add(mx_noise_float(p.mul(0.4)).mul(0.35)))`) thresholded softly around `u.patches` so patches have irregular repaired-tarmac silhouettes rather than square grid blocks. Add curb/gutter contact AO darkening along `abs(lat) ≈ hw` (using `smoothstep(hw - 0.55, hw, alat)`) and vertical formwork/stain streaks on `eq(part, 2)`.",
+      "expectedBenefit": 7,
+      "effort": 2,
+      "proposedByModels": [
+        "gemini-4-neon"
+      ],
+      "firstSeenRound": "round-001",
+      "lastSeenRound": "round-001",
+      "lastUpdated": "2026-12-07T05:25:28.750Z",
+      "seenCount": 1,
+      "status": "open",
+      "rank": 225,
+      "fileGroup": null,
+      "implementedInCommit": null,
+      "mergedIntoId": null
+    },
+    {
+      "id": "sugg-props-2f4b290586",
+      "shotId": "props/fg-street-junction",
+      "title": "Add contact AO skirts and grounded concrete pads to street-furniture props",
+      "category": "material",
+      "targetFiles": [
+        "packages/props/src/catalog.ts",
+        "packages/props/src/materials.ts"
+      ],
+      "description": "Traffic signal poles, signposts, and streetlamp bases meet the bright sidewalk slabs cleanly with almost no ambient occlusion shadow ring or base grime, making them look placed on top of the surface.",
+      "codebaseChange": "In `createPropMaterial` (packages/props/src/materials.ts), attenuate base albedo near `y ≈ 0` using local or world height / vertex-Y or add a subtle dark grout/ambient-occlusion collar ring in `catalog.ts` (`'traffic-light'`, `'street-light'`, `'street-name-sign'`) around `[0, 0.002, 0]` plus slightly darkened lower shaft splash grime (`shade(..., 0.72)`) on the bottom 0.2 m of poles.",
+      "expectedBenefit": 6,
+      "effort": 2,
+      "proposedByModels": [
+        "gemini-4-neon"
+      ],
+      "firstSeenRound": "round-001",
+      "lastSeenRound": "round-001",
+      "lastUpdated": "2026-12-07T05:25:28.750Z",
+      "seenCount": 1,
+      "status": "open",
+      "rank": 273,
+      "fileGroup": null,
+      "implementedInCommit": null,
+      "mergedIntoId": null
+    }
+  ]
+}

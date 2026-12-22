@@ -75,3 +75,7 @@ Related: #40, #54, #15
 ---
 <sub>Migrated from Linear ASK-261 · created 2026-10-11 by Alice Knag · </sub>
 <!-- linear-id: ASK-261 -->
+
+## Comments
+
+- **2026-12-08** — Reconciled against working tree: not started — there is no `packages/photoreal` and no `createPhotorealPipeline` anywhere, nothing uses AgX tone mapping, and 10 package/example files still set ACES Filmic; demos still wire their own post-processing (e.g. `example/shared/shared.ts`, `example/sky/vanilla/sky.ts`).

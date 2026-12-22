@@ -1,9 +1,10 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { Frustum, Matrix4, PerspectiveCamera, Sphere } from 'three/webgpu'
-import { World } from 'threejs-biomes'
-import { isPlausible } from '../../worldgen/src/assets.ts'
-import { MeshBuilder, paint, rgb, type MeshData } from '../src/mesh.ts'
+import { Frustum, type InstancedMesh, Matrix4, type Mesh, PerspectiveCamera, Sphere } from 'three/webgpu'
+import { World, isPlausible } from 'threejs-biomes'
+import { FINISH, MeshBuilder, paint, rgb, type MeshData } from '../src/mesh.ts'
+import { CAR_GLASS, CLEAR_GLASS, GLASS, HEAD_LENS, TAIL_LENS } from '../src/kit.ts'
+import { createVehicleMaterial, createVehicleUniforms } from '../src/material.ts'
 import {
   buildVehicle,
   defaultParams,
@@ -509,7 +510,7 @@ test('placement: plausible routes for boats, planes, roads and pads', () => {
       assert.ok(isPlausible(world, frame, x, z, VEHICLE_PLACEMENT.car, 2))
       assert.ok(Math.abs(y - frame.height(x, z)) < 0.2)
     }
-  // Every rule is a valid threejs-worldgen PlacementRule.
+  // Every rule is a valid threejs-biomes PlacementRule (re-exported by threejs-worldgen).
   for (const type of VEHICLE_TYPES)
     assert.equal(typeof isPlausible(world, frame, 0, 0, VEHICLE_PLACEMENT[type]), 'boolean')
 })
@@ -1465,4 +1466,532 @@ test('every kind resolves missing parameters to its declared defaults', () => {
     )
     assert.equal(missing, JSON.stringify(buildVehicle(type, defaultParams(type))), `${type}: defaultParams matches`)
   }
+})
+
+test('rocket FX: 1-stage rocket at t = 0.5 s emits pad spill plumes and main plume above y = 1.0 without overflow', () => {
+  const fleet = new Fleet({
+    groups: [
+      {
+        type: 'rocket',
+        count: 1,
+        params: { stages: 1, pad: true },
+        route: { kind: 'pad', position: [0, 0, 0], heading: 0, period: 120, countdown: 0 }
+      }
+    ]
+  })
+  fleet.update(0.5)
+  const fx = fleet.object.getObjectByName('vehicle-fx') as InstancedMesh
+  assert.ok(fx, 'vehicle-fx mesh exists')
+  assert.ok(fx.instanceMatrix.count >= 4, `expected fx capacity >= 4, got ${fx.instanceMatrix.count}`)
+  assert.ok(fx.count >= 3, `expected fx.count >= 3 at t = 0.5 s, got ${fx.count}`)
+  const arr = fx.instanceMatrix.array as Float32Array
+  for (let i = 0; i < fx.count; i++) {
+    const py = arr[i * 16 + 13]
+    assert.ok(py > 1.0, `FX instance ${i} y=${py.toFixed(3)} buried inside launchpad`)
+  }
+  fleet.dispose()
+})
+
+test('legacy MIXED_CARS (sedan, hatchback, suv, van, bus): smooth lofted bodies, smoothWheel arches, bounds', () => {
+  for (const style of ['sedan', 'hatchback', 'suv', 'van', 'bus']) {
+    for (const seed of [1, 2, 3, 4, 5]) {
+      const m = buildVehicle('car', { style }, seed)
+      assert.equal(m.style, style)
+      for (const part of m.parts) checkMesh(part.mesh, `${style}/${part.name}`)
+      SIZES.car.forEach(([lo, hi], k) =>
+        assert.ok(
+          m.size[k] >= lo && m.size[k] <= hi,
+          `${style} seed ${seed}: size[${k}] = ${m.size[k].toFixed(2)} not in ${lo}..${hi}`
+        )
+      )
+      const wheels = m.parts.find((p) => p.name === 'wheel')!
+      assert.equal(wheels.mounts.length, 4)
+      assert.equal(wheels.mounts.filter((t) => t.steer).length, 2)
+      const b = m.parts[0].mesh
+      const seen = new Map<string, number[]>()
+      for (let i = 0; i < b.position.length / 3; i++) {
+        const key = [0, 1, 2].map((k) => b.position[i * 3 + k].toFixed(4)).join()
+        const list = seen.get(key) ?? []
+        list.push(i)
+        seen.set(key, list)
+      }
+      let shared = 0,
+        smooth = 0
+      for (const list of seen.values())
+        for (let a = 1; a < list.length; a++) {
+          shared++
+          const i = list[0],
+            j = list[a]
+          if (
+            b.normal[i * 3] * b.normal[j * 3] +
+              b.normal[i * 3 + 1] * b.normal[j * 3 + 1] +
+              b.normal[i * 3 + 2] * b.normal[j * 3 + 2] >
+            0.999
+          )
+            smooth++
+        }
+      assert.ok(smooth / shared > 0.6, `${style}: only ${((smooth / shared) * 100).toFixed(0)} % smooth vertices`)
+    }
+  }
+})
+
+test('land vehicles project headlight and taillight road pools when uniforms.lights > 0; wakes pitch on waves', () => {
+  const fleet = new Fleet({
+    groups: [
+      {
+        type: 'car',
+        count: 2,
+        params: { style: 'sedan' },
+        speed: [8, 8],
+        route: { kind: 'circle', center: [0, 0, 0], radius: 40 }
+      },
+      { type: 'speedboat', count: 1, speed: [14, 14], route: { kind: 'circle', center: [100, 0, 0], radius: 60 } }
+    ],
+    waves: {
+      count: 6,
+      seed: 2,
+      amplitude: 0.8,
+      wavelength: [8, 40],
+      direction: [1, 0.3],
+      spread: 0.5,
+      choppiness: 0.6,
+      speed: 1
+    }
+  })
+  fleet.update(0.1)
+  const pools = fleet.object.getObjectByName('vehicle-light-pools') as InstancedMesh
+  assert.ok(pools, 'vehicle-light-pools mesh exists')
+  assert.equal(pools.count, 0, 'lights off during day')
+  fleet.set({ lights: 1 })
+  fleet.update(0.1)
+  assert.equal(pools.count, 4, '2 cars emit 2 headlight + 2 taillight pools')
+  const wakes = fleet.object.getObjectByName('vehicle-wakes') as InstancedMesh
+  assert.ok(wakes && wakes.count === 1)
+  // Wake matrix y-axis (elements 4, 5, 6) tilts away from pure [0, 1, 0] on waves.
+  const wa = wakes.instanceMatrix.array as Float32Array
+  const upTilt = Math.hypot(wa[4], wa[6])
+  assert.ok(upTilt > 1e-4, `wake normal tilts with wave slope (${upTilt})`)
+  fleet.dispose()
+})
+
+test('traffic collision avoidance: zero overlapping vehicles after 30 s on a town grid', () => {
+  const roads = gridRoads(7, 75, (r, c) => (r === 3 || c === 3 ? 12 : 8))
+  const traffic = new Traffic(
+    { seed: 1, max: 140, innerRadius: 5, outerRadius: 1000, spawnRate: 180, population: 0.85, parked: 0.12 },
+    { roads }
+  )
+  const warmup = new PerspectiveCamera(50, 16 / 9, 0.1, 3000)
+  warmup.position.set(-400, 60, -400)
+  warmup.lookAt(-900, 20, -900)
+  for (let f = 0; f < 120; f++) traffic.update(1 / 30, warmup)
+  traffic.set({ innerRadius: 40, outerRadius: 2000, spawnRate: 40 })
+
+  const cam = new PerspectiveCamera(50, 16 / 9, 0.1, 3000)
+  cam.position.set(225, 110, 480)
+  cam.lookAt(225, 0, 225)
+  for (let f = 0; f < 900; f++) traffic.update(1 / 30, cam) // 30 s
+
+  const sim = traffic.fleet.sim
+  assert.ok(traffic.count > 20, `expected busy town traffic, got ${traffic.count}`)
+  const overlapsOBB = (a: number, b: number): boolean => {
+    const ma = sim.models[sim.model[a]],
+      mb = sim.models[sim.model[b]]
+    const ax = sim.pose[a * 8],
+      az = sim.pose[a * 8 + 2],
+      ay = sim.pose[a * 8 + 3]
+    const bx = sim.pose[b * 8],
+      bz = sim.pose[b * 8 + 2],
+      by = sim.pose[b * 8 + 3]
+    const dx = bx - ax,
+      dz = bz - az
+    const hwA = ma.size[0] * 0.48,
+      hlA = ma.size[2] * 0.48
+    const hwB = mb.size[0] * 0.48,
+      hlB = mb.size[2] * 0.48
+    if (Math.hypot(dx, dz) >= Math.hypot(hwA, hlA) + Math.hypot(hwB, hlB)) return false
+    const axes: [number, number][] = [
+      [Math.sin(ay), Math.cos(ay)],
+      [Math.cos(ay), -Math.sin(ay)],
+      [Math.sin(by), Math.cos(by)],
+      [Math.cos(by), -Math.sin(by)]
+    ]
+    for (const [ux, uz] of axes) {
+      const dist = Math.abs(dx * ux + dz * uz)
+      const projA =
+        Math.abs(Math.sin(ay) * ux + Math.cos(ay) * uz) * hlA + Math.abs(Math.cos(ay) * ux - Math.sin(ay) * uz) * hwA
+      const projB =
+        Math.abs(Math.sin(by) * ux + Math.cos(by) * uz) * hlB + Math.abs(Math.cos(by) * ux - Math.sin(by) * uz) * hwB
+      if (dist >= projA + projB) return false
+    }
+    return true
+  }
+  const active: number[] = []
+  for (let v = 0; v < sim.count; v++) if (sim.active[v]) active.push(v)
+  let overlaps = 0
+  for (let i = 0; i < active.length; i++)
+    for (let j = i + 1; j < active.length; j++) {
+      const a = active[i],
+        b = active[j]
+      if (sim.unit[a] === sim.unit[b]) continue
+      if (overlapsOBB(a, b)) overlaps++
+    }
+  assert.equal(overlaps, 0, `found ${overlaps} overlapping vehicle pairs after 30 s`)
+  traffic.dispose()
+})
+
+test('aircraftCarrier and rocket pad: enriched structural parts stay within bounds and have valid geometry', () => {
+  const carrier = buildVehicle('aircraft-carrier', { angledDeck: true, spots: 8 }, 1)
+  for (const part of carrier.parts) checkMesh(part.mesh, `carrier/${part.name}`)
+  assert.ok(carrier.parts[0].mesh.position.length / 3 > 400, 'carrier deck/catapult/wire/island detail present')
+  assert.equal(carrier.hosts.length, 8)
+  const rocket = buildVehicle('rocket', { stages: 2, pad: true }, 1)
+  for (const part of rocket.parts) checkMesh(part.mesh, `rocket/${part.name}`)
+  const pad = rocket.parts.find((p) => p.name === 'pad')!
+  assert.ok(pad && pad.mesh.position.length / 3 > 400, '4-sided tower, flame trench & lightning masts present')
+  SIZES.rocket.forEach(([lo, hi], k) =>
+    assert.ok(rocket.size[k] >= lo && rocket.size[k] <= hi, `rocket size[${k}] = ${rocket.size[k]}`)
+  )
+})
+
+test('photoreal cars and tractors: smooth sculpted bodies, glass lenses, cab interiors, plough and hay trailer', () => {
+  const smoothRatio = (b: MeshData) => {
+    const seen = new Map<string, number[]>()
+    for (let i = 0; i < b.position.length / 3; i++) {
+      const key = [0, 1, 2].map((k) => b.position[i * 3 + k].toFixed(4)).join()
+      const list = seen.get(key) ?? []
+      list.push(i)
+      seen.set(key, list)
+    }
+    let shared = 0,
+      smooth = 0
+    for (const list of seen.values())
+      for (let a = 1; a < list.length; a++) {
+        shared++
+        const i = list[0],
+          j = list[a]
+        if (
+          b.normal[i * 3] * b.normal[j * 3] +
+            b.normal[i * 3 + 1] * b.normal[j * 3 + 1] +
+            b.normal[i * 3 + 2] * b.normal[j * 3 + 2] >
+          0.999
+        )
+          smooth++
+      }
+    return shared ? smooth / shared : 0
+  }
+  const hasFinish = (b: MeshData, f: number) => {
+    for (let i = 2; i < b.style.length; i += 3) if (Math.round(b.style[i]) === f) return true
+    return false
+  }
+  const maxGlow = (b: MeshData) => {
+    let g = 0
+    for (let i = 1; i < b.style.length; i += 3) g = Math.max(g, b.style[i])
+    return g
+  }
+
+  for (const style of ['sedan', 'hatchback', 'suv', 'van'] as const) {
+    const m = buildVehicle('car', { style }, 5)
+    const bodyMesh = m.parts[0].mesh
+    const wheelMesh = m.parts.find((p) => p.name === 'wheel')!.mesh
+    assert.ok(bodyMesh.index.length / 3 > 10000, `${style}: sculpted body`)
+    assert.ok(wheelMesh.index.length / 3 > 1000, `${style}: smooth tyres and rims`)
+    assert.ok(smoothRatio(bodyMesh) > 0.6, `${style}: smooth normals`)
+    assert.ok(hasFinish(bodyMesh, FINISH.glass), `${style}: glass finish`)
+    assert.ok(hasFinish(bodyMesh, FINISH.chrome), `${style}: chrome reflectors/trim`)
+    assert.ok(hasFinish(wheelMesh, FINISH.rubber), `${style}: rubber tyres`)
+    assert.ok(maxGlow(bodyMesh) <= 0.5, `${style}: lenses use glass finish, not daytime glow`)
+    // Deterministic per seed, different seeds vary.
+    assert.deepEqual(bodyMesh.position, buildVehicle('car', { style }, 5).parts[0].mesh.position)
+    assert.notDeepEqual(bodyMesh.position, buildVehicle('car', { style }, 12).parts[0].mesh.position)
+  }
+
+  for (const style of ['compact', 'retroWagon', 'vintage'] as const) {
+    const m = buildVehicle('car', { style }, 6)
+    const bodyMesh = m.parts[0].mesh
+    assert.ok(hasFinish(bodyMesh, FINISH.glass), `${style}: glass finish`)
+    assert.ok(maxGlow(bodyMesh) <= 0.5, `${style}: non-glowing daytime lenses`)
+  }
+
+  // Tractor: cab has interior geometry inside the cabin, plough adds substantial multi-bottom geometry, hay trailer loads hay.
+  const cab = buildVehicle('tractor', { cab: 'cab', implement: 'none' }, 3)
+  const ploughT = buildVehicle('tractor', { cab: 'cab', implement: 'plough' }, 7)
+  const hayTrailer = buildVehicle('tractor', { piece: 'trailer', load: 'hay' } as VehicleParams, 11)
+  const emptyTrailer = buildVehicle('tractor', { piece: 'trailer', load: 'none' } as VehicleParams, 11)
+  assert.ok(hasFinish(cab.parts[0].mesh, FINISH.glass), 'tractor cab glass finish')
+  assert.ok(maxGlow(cab.parts[0].mesh) <= 0.5, 'tractor lenses use glass finish')
+  assert.ok(
+    ploughT.parts[0].mesh.index.length / 3 - cab.parts[0].mesh.index.length / 3 > 2500,
+    'multi-bottom mouldboard plough geometry'
+  )
+  assert.ok(hayTrailer.hitch?.kingpin !== undefined && hayTrailer.hitch.kingpin > 0, 'hay trailer kingpin')
+  assert.ok(
+    hayTrailer.parts[0].mesh.index.length / 3 > emptyTrailer.parts[0].mesh.index.length / 3,
+    'hay trailer carries hay bales'
+  )
+})
+
+test('car silhouettes and proportions: distinct envelopes, sedan trunk step, tall raised SUV, short hatch and compact', () => {
+  type Envelope = {
+    length: [number, number]
+    height: [number, number]
+    roof: [number, number]
+    ride: [number, number]
+    maxOverhang?: number
+    minWheelRadius?: number
+  }
+  const envelopes: Record<'sedan' | 'hatchback' | 'suv' | 'van' | 'compact', Envelope> = {
+    sedan: { length: [4.5, 4.82], height: [1.4, 1.49], roof: [1.4, 1.49], ride: [0.13, 0.18] },
+    hatchback: { length: [3.85, 4.12], height: [1.44, 1.54], roof: [1.44, 1.54], ride: [0.13, 0.18] },
+    suv: {
+      length: [4.55, 4.92],
+      height: [1.74, 1.88],
+      roof: [1.72, 1.82],
+      ride: [0.2, 0.28],
+      minWheelRadius: 0.38
+    },
+    van: { length: [5.15, 5.55], height: [2.25, 2.42], roof: [2.25, 2.42], ride: [0.18, 0.25] },
+    compact: {
+      length: [3.65, 3.92],
+      height: [1.38, 1.49],
+      roof: [1.38, 1.49],
+      ride: [0.13, 0.18],
+      maxOverhang: 0.72
+    }
+  }
+  const probe = (style: keyof typeof envelopes, seed: number) => {
+    const m = buildVehicle('car', { style }, seed)
+    const bm = m.parts[0].mesh
+    const wm = m.parts.find((p) => p.name === 'wheel')!
+    const wheelRadius = (wm.mesh.bounds[4] - wm.mesh.bounds[1]) / 2
+    const wheelWidth = wm.mesh.bounds[3] - wm.mesh.bounds[0]
+    const zf = Math.max(...wm.mounts.map((mt) => mt.position[2]))
+    const zr = Math.min(...wm.mounts.map((mt) => mt.position[2]))
+    const zMin = bm.bounds[2],
+      zMax = bm.bounds[5],
+      L = zMax - zMin
+    let ride = Infinity,
+      roof = -Infinity,
+      rearDeck = -Infinity
+    for (let i = 0; i < bm.position.length; i += 3) {
+      const x = bm.position[i],
+        y = bm.position[i + 1],
+        z = bm.position[i + 2]
+      if (z > zr + wheelRadius * 1.25 && z < zf - wheelRadius * 1.25) ride = Math.min(ride, y)
+      if (Math.abs(x) < 0.2) roof = Math.max(roof, y)
+      const u = (z - zMin) / L
+      if (u > 0.05 && u < 0.16 && Math.abs(x) < 0.4) rearDeck = Math.max(rearDeck, y)
+    }
+    return {
+      model: m,
+      length: m.size[2],
+      height: m.size[1],
+      roof,
+      ride,
+      trunkStep: roof - rearDeck,
+      frontOverhang: zMax - zf,
+      rearOverhang: zr - zMin,
+      wheelRadius,
+      wheelWidth
+    }
+  }
+
+  const seeds = [1, 3, 5, 8, 12, 19]
+  const inRange = (val: number, [lo, hi]: [number, number], label: string) =>
+    assert.ok(val >= lo && val <= hi, `${label}: ${val.toFixed(3)} not in ${lo}..${hi}`)
+
+  let maxSedanRoof = -Infinity,
+    maxSedanRide = -Infinity,
+    minSuvRoof = Infinity,
+    minSuvRide = Infinity
+  for (const [style, env] of Object.entries(envelopes) as [keyof typeof envelopes, Envelope][]) {
+    for (const seed of seeds) {
+      const p = probe(style, seed)
+      inRange(p.length, env.length, `${style} seed ${seed} length`)
+      inRange(p.height, env.height, `${style} seed ${seed} height`)
+      inRange(p.roof, env.roof, `${style} seed ${seed} roof`)
+      inRange(p.ride, env.ride, `${style} seed ${seed} ride`)
+      if (env.maxOverhang !== undefined) {
+        assert.ok(p.frontOverhang <= env.maxOverhang, `${style} front overhang ${p.frontOverhang.toFixed(2)}`)
+        assert.ok(p.rearOverhang <= env.maxOverhang, `${style} rear overhang ${p.rearOverhang.toFixed(2)}`)
+      }
+      if (env.minWheelRadius !== undefined)
+        assert.ok(p.wheelRadius >= env.minWheelRadius, `${style} wheel radius ${p.wheelRadius.toFixed(3)}`)
+      if (style === 'sedan') {
+        assert.ok(p.trunkStep >= 0.38, `sedan seed ${seed} visible trunk step ${p.trunkStep.toFixed(3)}`)
+        maxSedanRoof = Math.max(maxSedanRoof, p.roof)
+        maxSedanRide = Math.max(maxSedanRide, p.ride)
+      }
+      if (style === 'hatchback') {
+        assert.ok(p.trunkStep <= 0.12, `hatchback seed ${seed} steep tailgate (step ${p.trunkStep.toFixed(3)})`)
+      }
+      if (style === 'suv') {
+        minSuvRoof = Math.min(minSuvRoof, p.roof)
+        minSuvRide = Math.min(minSuvRide, p.ride)
+      }
+    }
+    // Deterministic per seed.
+    assert.deepEqual(
+      buildVehicle('car', { style }, 7).parts[0].mesh.position,
+      buildVehicle('car', { style }, 7).parts[0].mesh.position,
+      `${style} deterministic`
+    )
+  }
+  // SUV roofline sits at least 0.25 m above sedan's across all seeds, with higher ground clearance and chunkier tyres.
+  assert.ok(
+    minSuvRoof - maxSedanRoof >= 0.25,
+    `SUV roof (${minSuvRoof.toFixed(3)}) must be >= 0.25 m above sedan (${maxSedanRoof.toFixed(3)})`
+  )
+  assert.ok(
+    minSuvRide - maxSedanRide >= 0.06,
+    `SUV ride (${minSuvRide.toFixed(3)}) must be clearly higher than sedan (${maxSedanRide.toFixed(3)})`
+  )
+  assert.ok(probe('suv', 5).wheelWidth > probe('sedan', 3).wheelWidth + 0.03, 'SUV tyres wider than sedan tyres')
+  // Hatchback is clearly shorter than sedan; compact overhangs are shorter than sedan overhangs.
+  assert.ok(probe('sedan', 3).length - probe('hatchback', 8).length >= 0.45, 'hatchback clearly shorter than sedan')
+  assert.ok(
+    probe('compact', 6).frontOverhang < probe('sedan', 3).frontOverhang - 0.15 &&
+      probe('compact', 6).rearOverhang < probe('sedan', 3).rearOverhang - 0.2,
+    'compact has shorter overhangs than sedan'
+  )
+})
+
+test('glazing paints use dark glass base without opaque chalk white while preserving lamp lenses', () => {
+  const lum = (c: readonly [number, number, number]) => 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]
+  for (const [label, p] of [
+    ['CLEAR_GLASS', CLEAR_GLASS],
+    ['CAR_GLASS', CAR_GLASS],
+    ['GLASS', GLASS]
+  ] as const) {
+    assert.equal(p.finish, FINISH.glass, `${label}: FINISH.glass`)
+    assert.ok(lum(p.color) < 0.05, `${label}: linear luminance ${lum(p.color).toFixed(4)} must be dark glass`)
+  }
+  assert.equal(HEAD_LENS.finish, FINISH.glass)
+  assert.ok(HEAD_LENS.color[0] > 0.5, 'HEAD_LENS preserves clear lens brightness')
+  assert.equal(TAIL_LENS.finish, FINISH.glass)
+  assert.ok(TAIL_LENS.color[0] > 0.25 && TAIL_LENS.color[2] < 0.05, 'TAIL_LENS preserves ruby red lens color')
+})
+
+test('createVehicleMaterial wires glass Fresnel color, specular AA roughness, micro-relief normal, and contact AO', () => {
+  const mat = createVehicleMaterial(createVehicleUniforms())
+  assert.ok(mat.colorNode !== null, 'colorNode populated')
+  assert.ok(mat.roughnessNode !== null, 'roughnessNode populated')
+  assert.ok(mat.normalNode !== null, 'normalNode populated')
+  assert.ok(mat.aoNode !== null, 'aoNode populated')
+  mat.dispose()
+})
+
+test('Fleet contactShadow option attaches and updates ContactShadowDecal meshes for land vehicles', () => {
+  const plainFleet = new Fleet({
+    groups: [{ type: 'car', count: 2, route: { kind: 'static', position: [0, 0, 0] } }]
+  })
+  assert.equal(
+    plainFleet.object.children.filter((o) => o.name === 'ContactShadowDecal').length,
+    0,
+    'default Fleet creates no contact shadow decals'
+  )
+  plainFleet.dispose()
+
+  const shadowedFleet = new Fleet(
+    {
+      groups: [
+        {
+          type: 'truck',
+          count: 1,
+          params: { trailers: 2, trailer: 'box' },
+          speed: [8, 8],
+          route: { kind: 'circle', center: [0, 0, 0], radius: 40 }
+        },
+        {
+          type: 'speedboat',
+          count: 1,
+          route: { kind: 'circle', center: [100, 0, 0], radius: 40 }
+        }
+      ]
+    },
+    { contactShadow: true }
+  )
+  const decals = shadowedFleet.object.children.filter((o) => o.name === 'ContactShadowDecal') as Mesh[]
+  assert.equal(decals.length, 3, 'creates 1 tractor + 2 trailer decals, skipping sea vessels')
+  for (const d of decals) {
+    assert.equal(d.castShadow, false)
+    assert.equal(d.receiveShadow, false)
+  }
+  assert.ok(shadowedFleet.drawCalls >= 3, 'drawCalls includes contact shadow decals')
+  shadowedFleet.update(0.5)
+  for (let v = 0; v < 3; v++) {
+    const info = shadowedFleet.vehicle(v)
+    assert.ok(Math.abs(decals[v].position.x - info.position[0]) < 1e-4)
+    assert.ok(Math.abs(decals[v].position.z - info.position[2]) < 1e-4)
+    assert.ok(Math.abs(decals[v].rotation.y - info.heading) < 1e-4)
+  }
+  shadowedFleet.dispose()
+  assert.equal(shadowedFleet.object.children.length, 0, 'dispose removes contact shadow decals')
+})
+
+test('painted front fender panels around wheel arches shade smoothly on all lofted cars', () => {
+  for (const [style, seed] of [
+    ['sedan', 3],
+    ['sedan', 12],
+    ['hatchback', 8],
+    ['suv', 5],
+    ['van', 2],
+    ['compact', 6]
+  ] as const) {
+    const m = buildVehicle('car', { style }, seed)
+    const { position: pos, normal: nor, style: st, index: idx } = m.parts[0].mesh
+    const wm = m.parts.find((p) => p.name === 'wheel')!
+    const wheelR = (wm.mesh.bounds[4] - wm.mesh.bounds[1]) / 2
+    const zFront = Math.max(...wm.mounts.map((mt) => mt.position[2]))
+    const halfW = m.size[0] * 0.5
+    let archSmeared = 0
+    for (let t = 0; t < idx.length; t += 3) {
+      const i0 = idx[t],
+        i1 = idx[t + 1],
+        i2 = idx[t + 2]
+      if (st[i0 * 3] < 0.5) continue
+      const x = (pos[i0 * 3] + pos[i1 * 3] + pos[i2 * 3]) / 3
+      const y = (pos[i0 * 3 + 1] + pos[i1 * 3 + 1] + pos[i2 * 3 + 1]) / 3
+      const z = (pos[i0 * 3 + 2] + pos[i1 * 3 + 2] + pos[i2 * 3 + 2]) / 3
+      // Painted flank around front wheel arch (outside nose fillet and below beltline shoulder).
+      if (Math.abs(x) > halfW * 0.8 && Math.abs(z - zFront) < wheelR * 1.35 && y > wheelR * 0.9 && y < wheelR * 2.3) {
+        const nx = (nor[i0 * 3] + nor[i1 * 3] + nor[i2 * 3]) / 3
+        const nz = (nor[i0 * 3 + 2] + nor[i1 * 3 + 2] + nor[i2 * 3 + 2]) / 3
+        if (Math.abs(nz) > 0.45 || (y > wheelR * 1.15 && Math.sign(x) * nx < 0.6)) archSmeared++
+      }
+    }
+    assert.equal(
+      archSmeared,
+      0,
+      `${style} seed ${seed}: found ${archSmeared} smeared painted triangles near front wheel arch`
+    )
+  }
+})
+
+test('fleet reuses one pose per active vehicle across parts and leaves empty effects clean', () => {
+  const fleet = new Fleet({
+    groups: [{ type: 'car', count: 3, params: { style: 'sedan' }, route: { kind: 'static', position: [0, 0, 0] } }],
+    exhaust: false
+  })
+  const fx = fleet.object.getObjectByName('vehicle-fx') as InstancedMesh
+  const version = fx.instanceMatrix.version
+  const parts = fleet.object.children.filter((m) => m.name.startsWith('car:')) as InstancedMesh[]
+  assert.ok(parts.length > 1)
+  const before = parts.map((m) => m.instanceMatrix.getX(0))
+  const poses = fleet['poses'].slice()
+  fleet.update(1 / 60)
+  for (let i = 0; i < poses.length; i++) assert.equal(fleet['poses'][i], poses[i])
+  assert.deepEqual(
+    parts.map((m) => m.instanceMatrix.getX(0)),
+    before
+  )
+  assert.equal(fx.count, 0)
+  assert.equal(fx.instanceMatrix.version, version)
+  fleet.dispose()
+})
+
+test('a __proto__ key in options leaves the resolved prototype alone', () => {
+  const fleet = new Fleet(JSON.parse('{"__proto__": {"polluted": 1}}'))
+  assert.equal(Object.getPrototypeOf(fleet.settings), Object.prototype)
+  assert.equal(({} as Record<string, unknown>).polluted, undefined)
+  fleet.dispose()
 })

@@ -1,0 +1,151 @@
+{
+  "pkg": "grass",
+  "updatedAt": "2026-12-07T07:20:47.027Z",
+  "screenshots": [
+    {
+      "shotId": "grass/env-golden-savanna",
+      "latestRoundId": "round-001",
+      "latestReviewFile": "review-2026-12-07T05-25-28-750Z.json",
+      "latestPhotoFile": "review-2026-12-07T05-25-28-750Z-photo.jpg",
+      "latestScoreOutOf50": 25.2,
+      "openSuggestions": 4
+    },
+    {
+      "shotId": "grass/fg-corn-closeup",
+      "latestRoundId": "round-001",
+      "latestReviewFile": "review-2026-12-07T05-25-28-751Z.json",
+      "latestPhotoFile": "review-2026-12-07T05-25-28-751Z-photo.jpg",
+      "latestScoreOutOf50": 20.5,
+      "openSuggestions": 3
+    },
+    {
+      "shotId": "grass/fg-corn-overview",
+      "latestRoundId": "round-001",
+      "latestReviewFile": "review-2026-12-07T05-25-28-752Z.json",
+      "latestPhotoFile": "review-2026-12-07T05-25-28-752Z-photo.jpg",
+      "latestScoreOutOf50": 19.6,
+      "openSuggestions": 4
+    },
+    {
+      "shotId": "grass/fg-corn-tractor-track",
+      "latestRoundId": "round-001",
+      "latestReviewFile": "review-2026-12-07T05-25-28-753Z.json",
+      "latestPhotoFile": "review-2026-12-07T05-25-28-753Z-photo.jpg",
+      "latestScoreOutOf50": 20.5,
+      "openSuggestions": 4
+    },
+    {
+      "shotId": "grass/fg-meadow-closeup",
+      "latestRoundId": "round-001",
+      "latestReviewFile": "review-2026-12-07T05-25-28-754Z.json",
+      "latestPhotoFile": "review-2026-12-07T05-25-28-754Z-photo.jpg",
+      "latestScoreOutOf50": 22.3,
+      "openSuggestions": 3
+    },
+    {
+      "shotId": "grass/fg-meadow-hero",
+      "latestRoundId": "round-001",
+      "latestReviewFile": "review-2026-12-07T05-25-28-755Z.json",
+      "latestPhotoFile": "review-2026-12-07T05-25-28-755Z-photo.jpg",
+      "latestScoreOutOf50": 23.2,
+      "openSuggestions": 3
+    }
+  ],
+  "reviews": [
+    {
+      "shotId": "grass/env-golden-savanna",
+      "roundId": "round-001",
+      "timestamp": "2026-12-07T05:25:28.750Z",
+      "reviewFile": "review-2026-12-07T05-25-28-750Z.json",
+      "photoFile": "review-2026-12-07T05-25-28-750Z-photo.jpg",
+      "scoreOutOf50": 25.2,
+      "models": [
+        "gemini-4-neon"
+      ],
+      "openSuggestions": 4,
+      "doneSuggestions": 0
+    },
+    {
+      "shotId": "grass/fg-corn-closeup",
+      "roundId": "round-001",
+      "timestamp": "2026-12-07T05:25:28.750Z",
+      "reviewFile": "review-2026-12-07T05-25-28-751Z.json",
+      "photoFile": "review-2026-12-07T05-25-28-751Z-photo.jpg",
+      "scoreOutOf50": 20.5,
+      "models": [
+        "gemini-4-neon"
+      ],
+      "openSuggestions": 3,
+      "doneSuggestions": 1
+    },
+    {
+      "shotId": "grass/fg-corn-overview",
+      "roundId": "round-001",
+      "timestamp": "2026-12-07T05:25:28.750Z",
+      "reviewFile": "review-2026-12-07T05-25-28-752Z.json",
+      "photoFile": "review-2026-12-07T05-25-28-752Z-photo.jpg",
+      "scoreOutOf50": 19.6,
+      "models": [
+        "gemini-4-neon"
+      ],
+      "openSuggestions": 4,
+      "doneSuggestions": 0
+    },
+    {
+      "shotId": "grass/fg-corn-tractor-track",
+      "roundId": "round-001",
+      "timestamp": "2026-12-07T05:25:28.750Z",
+      "reviewFile": "review-2026-12-07T05-25-28-753Z.json",
+      "photoFile": "review-2026-12-07T05-25-28-753Z-photo.jpg",
+      "scoreOutOf50": 20.5,
+      "models": [
+        "gemini-4-neon"
+      ],
+      "openSuggestions": 4,
+      "doneSuggestions": 0
+    },
+    {
+      "shotId": "grass/fg-meadow-closeup",
+      "roundId": "round-001",
+      "timestamp": "2026-12-07T05:25:28.750Z",
+      "reviewFile": "review-2026-12-07T05-25-28-754Z.json",
+      "photoFile": "review-2026-12-07T05-25-28-754Z-photo.jpg",
+      "scoreOutOf50": 22.3,
+      "models": [
+        "gemini-4-neon"
+      ],
+      "openSuggestions": 3,
+      "doneSuggestions": 1
+    },
+    {
+      "shotId": "grass/fg-meadow-hero",
+      "roundId": "round-001",
+      "timestamp": "2026-12-07T05:25:28.750Z",
+      "reviewFile": "review-2026-12-07T05-25-28-755Z.json",
+      "photoFile": "review-2026-12-07T05-25-28-755Z-photo.jpg",
+      "scoreOutOf50": 23.2,
+      "models": [
+        "gemini-4-neon"
+      ],
+      "openSuggestions": 3,
+      "doneSuggestions": 1
+    }
+  ],
+  "rounds": [
+    {
+      "roundId": "round-001",
+      "timestamp": "2026-12-07T05:25:28.750Z",
+      "shotCount": 6,
+      "averageScoreOutOf50": 21.9,
+      "averageSpecificOutOf10": 3.5,
+      "averageTotalOutOf60": 25.4,
+      "averageByModel": {
+        "gemini-4-neon": 21.9
+      }
+    }
+  ],
+  "totals": {
+    "openSuggestions": 21,
+    "doneSuggestions": 3
+  }
+}

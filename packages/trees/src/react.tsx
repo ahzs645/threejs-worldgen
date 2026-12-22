@@ -4,12 +4,12 @@
  *
  * @module threejs-trees/react
  */
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useFrame, useThree, type ThreeElements } from '@react-three/fiber'
 import type { DirectionalLight, Renderer } from 'three/webgpu'
 import { disposeLayers, type ScatterLayer } from 'threejs-scatter'
 import { Scatter, type ScatterProps } from 'threejs-scatter/react'
-import { createVegetationLayers, type VegetationOptions } from './layers.ts'
+import { bakeVegetationImpostors, createVegetationLayers, type VegetationOptions } from './layers.ts'
 import {
   createBarkMaterial,
   createFruitMaterial,
@@ -58,29 +58,36 @@ export function Tree({
   receiveShadow = true,
   weather,
   ...group
-}: TreeProps): React.JSX.Element {
+}: TreeProps): React.JSX.Element | null {
   const key = JSON.stringify([species, params, seed, detail])
-  const built = useMemo(() => {
-    const p = { ...presets[species], ...params }
-    const o = { weather }
+  const latest = useRef({ species, params, seed, detail, weather })
+  latest.current = { species, params, seed, detail, weather }
+  const [built, setBuilt] = useState<{
+    parts: { geometry: ReturnType<typeof generateTree>['trunk']; material: ReturnType<typeof createBarkMaterial> }[]
+    materials: ReturnType<typeof createBarkMaterial>[]
+  } | null>(null)
+  useEffect(() => {
+    const { species: sp, params: pa, seed: sd, detail: dt, weather: w } = latest.current
+    const p = { ...presets[sp], ...pa }
+    const o = { weather: w }
     // One single-material mesh per part (bark / leaves / fruit). Not one mesh with a material array: three.js shadow
     // passes key render objects by object, so the parts would share one and rebuild its GPU bindings every frame.
-    const tree = generateTree(p, seed, { detail })
+    const tree = generateTree(p, sd, { detail: dt })
     const materials = [createBarkMaterial(p, o), createLeafMaterial(p, o), createFruitMaterial(p, o)]
-    return {
+    const made = {
       parts: [tree.trunk, tree.leaves, tree.fruit].flatMap((geometry, i) =>
         geometry ? [{ geometry, material: materials[i] }] : []
       ),
       materials
     }
+    setBuilt(made)
+    return () => {
+      for (const part of made.parts) part.geometry.dispose()
+      for (const m of made.materials) m.dispose()
+      setBuilt(null)
+    }
   }, [key])
-  useEffect(
-    () => () => {
-      for (const part of built.parts) part.geometry.dispose()
-      for (const m of built.materials) m.dispose()
-    },
-    [built]
-  )
+  if (!built) return null
   return (
     <group {...group}>
       {built.parts.map((part, i) => (
@@ -99,7 +106,7 @@ export function Tree({
 /** Props of `<Forest>`: the vegetation set plus every `<Scatter>` prop except `layers`. */
 export type ForestProps = Omit<ScatterProps, 'layers'> &
   Omit<VegetationOptions, 'renderer'> & {
-    /** Bake octahedral impostors for far levels with the R3F renderer (needs a WebGPURenderer). */
+    /** Octahedral impostors for far levels, baked with the R3F renderer once the forest has drawn (WebGPURenderer). */
     impostors?: boolean
     /** Wind for all tree materials. The sun defaults to the first DirectionalLight in the scene. */
     environment?: TreeEnvironment
@@ -120,6 +127,8 @@ export function Forest({
   seed,
   density,
   lodDistances,
+  farTriangles,
+  crossfade,
   simplifiedDetail,
   impostor,
   castShadow,
@@ -138,6 +147,8 @@ export function Forest({
     variants,
     seed,
     lodDistances,
+    farTriangles,
+    crossfade,
     simplifiedDetail,
     impostor,
     castShadow,
@@ -149,24 +160,37 @@ export function Forest({
     let cancelled = false
     let made: ScatterLayer[] | null = null
     const userDensity = latest.current.density
+    const bakeWith =
+      impostors && (gl as unknown as { isWebGPURenderer?: boolean }).isWebGPURenderer
+        ? (gl as unknown as Renderer)
+        : null
     createVegetationLayers({
       species: latest.current.species,
       variants,
       seed,
-      density: userDensity ? (name, x, z) => (latest.current.density ?? userDensity)(name, x, z) : null,
-      renderer:
-        impostors && (gl as unknown as { isWebGPURenderer?: boolean }).isWebGPURenderer
-          ? (gl as unknown as Renderer)
-          : null,
+      // A function is read through `latest`, so a new one applies without rebuilding; a rule spec is data.
+      density:
+        typeof userDensity === 'function'
+          ? (name, x, z) => {
+              const d = latest.current.density
+              return (typeof d === 'function' ? d : userDensity)(name, x, z)
+            }
+          : (userDensity ?? null),
       lodDistances,
+      farTriangles,
+      crossfade,
       simplifiedDetail,
       impostor,
       castShadow,
       weather
-    }).then((l) => {
+    }).then(async (l) => {
       if (cancelled) return disposeLayers(l)
       made = l
       setLayers(l)
+      if (!bakeWith) return
+      // Impostors are baked once the forest has drawn, so they never delay it (common 105).
+      await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)))
+      if (!cancelled && (await bakeVegetationImpostors(l, bakeWith, () => cancelled)) && !cancelled) setLayers([...l])
     })
     return () => {
       cancelled = true

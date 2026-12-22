@@ -1,0 +1,463 @@
+{
+  "shotId": "city/fg-farmstead",
+  "pkg": "city",
+  "scene": "city/vanilla/city.html",
+  "url": "city/vanilla/city.html#JTdCJTIydGhyZWVqcy1jaXR5JTJGQ2l0eSUyMiUzQSU3QiUyMnNpemUlMjIlM0ElMjJmYXJtc3RlYWQlMjIlN0QlN0Q=",
+  "kind": "foreground",
+  "subject": "Rural farmstead buildings, crop fields, silos/RVs/livestock props, and gravel access lanes",
+  "sourceFiles": [
+    "packages/city/src/city.ts",
+    "packages/city/src/buildings.ts",
+    "packages/city/src/wfc-buildings.ts",
+    "packages/city/src/blender-assets.ts",
+    "packages/city/src/materials.ts",
+    "packages/city/src/roads.ts",
+    "example/city/vanilla/city.ts"
+  ],
+  "roundId": "round-002",
+  "timestamp": "2026-12-07T06:56:46.939Z",
+  "reviewTimestamp": "2026-12-07T06-45-17-652Z",
+  "photo": "review-2026-12-07T06-45-17-652Z-photo.jpg",
+  "averageScoreOutOf50": 24.5,
+  "averageSpecificOutOf10": 3.7,
+  "averageTotalOutOf60": 28.2,
+  "reviewsByModel": {
+    "claude-opus-5-5": {
+      "model": "claude-opus-5-5",
+      "timestamp": "2026-12-07T06:56:46.939Z",
+      "scoreOutOf50": 26,
+      "specificScoreOutOf10": 4.3,
+      "totalScoreOutOf60": 30.3,
+      "maxScore": 50,
+      "maxSpecificScore": 10,
+      "maxTotalScore": 60,
+      "percent": 52,
+      "totalPercent": 50.5,
+      "questions": [
+        {
+          "id": "lighting_contrast_shadow",
+          "factor": "Lighting & Shadow Contrast",
+          "maxScore": 5,
+          "score": 2.5,
+          "rationale": "Clear sun direction with tree cast shadows, but fields and grass are flat-lit with no terrain self-shadowing; mountains have some shading."
+        },
+        {
+          "id": "grounding_contact_shadows",
+          "factor": "Grounding & Contact AO",
+          "maxScore": 5,
+          "score": 2.5,
+          "rationale": "Trees have shadows, but several blob shadows sit far from any tree (e.g. lower centre ~x=620-700,y=575-600) suggesting shadows of culled/missing trees or offset. Farm buildings sit OK but small."
+        },
+        {
+          "id": "material_pbr_response",
+          "factor": "PBR Material Differentiation",
+          "maxScore": 5,
+          "score": 2,
+          "rationale": "Fields are flat colour panels with little roughness/sheen difference; no crop height or anisotropy. Cars and buildings unreadable materially."
+        },
+        {
+          "id": "micro_detail_texture_scale",
+          "factor": "Micro-Detail & Texture Scale",
+          "maxScore": 5,
+          "score": 2,
+          "rationale": "Field row/tramline texture barely visible at this distance; grass is uniform green fill. Mountain strata bands look painted."
+        },
+        {
+          "id": "geometry_silhouette_proportions",
+          "factor": "Geometry & Silhouette Fidelity",
+          "maxScore": 5,
+          "score": 2.5,
+          "rationale": "Trees are decent mesh silhouettes, mountains have plausible profiles. Fields are perfectly flat rectangles with sharp edges; farmstead is tiny vs field sizes."
+        },
+        {
+          "id": "anti_tiling_artifact_freedom",
+          "factor": "Anti-Tiling & Artifact Freedom",
+          "maxScore": 5,
+          "score": 3,
+          "rationale": "Few artifacts; tree placement looks uniformly random; field edges show hard aliasing. Distant road band on hillside fine."
+        },
+        {
+          "id": "atmosphere_sky_depth",
+          "factor": "Atmosphere & Aerial Depth",
+          "maxScore": 5,
+          "score": 3,
+          "rationale": "Reasonable haze on far plain and mountains, cumulus clouds present. Clouds look 2D-ish but integrate."
+        },
+        {
+          "id": "color_albedo_tonemapping",
+          "factor": "Natural Albedos & Tonemapping",
+          "maxScore": 5,
+          "score": 3,
+          "rationale": "Mostly natural palette; grass slightly saturated, fields too uniform in tone. Pale tree crowns (whitish) look frosted."
+        },
+        {
+          "id": "scene_density_composition",
+          "factor": "Scene Detail Density & Transitions",
+          "maxScore": 5,
+          "score": 3,
+          "rationale": "Road with traffic, many trees, fields, silos, pond. Missing hedgerows, fences, field margins, tracks to buildings, livestock clearly visible."
+        },
+        {
+          "id": "photographic_plausibility",
+          "factor": "Overall Photographic Plausibility",
+          "maxScore": 5,
+          "score": 2.5,
+          "rationale": "Reads as a nice sim/strategy-game aerial, not a drone photo: flat-colour fields and uniform grass betray it."
+        }
+      ],
+      "specificQuestions": [
+        {
+          "question": "Do crop fields show believable row structure, colour variation and edge transitions?",
+          "maxScore": 5,
+          "score": 2,
+          "answer": "Fields are flat rectangles with near-uniform colour; rows/tramlines barely visible, no headland wear, no soft margins into grass."
+        },
+        {
+          "question": "Are tree shadows anchored to their trees?",
+          "maxScore": 5,
+          "score": 2,
+          "answer": "Mostly, but several dark shadow blobs in the lower-centre field have no visible caster, indicating LOD/culling mismatch between tree and shadow pass."
+        },
+        {
+          "question": "Is the farmstead legible as a working farm at this scale?",
+          "maxScore": 5,
+          "score": 2.5,
+          "answer": "Silos and a couple of buildings visible but tiny and isolated; no yard gravel, sheds, fences or machinery clustering."
+        }
+      ],
+      "summary": "Solid strategy-game style aerial with roads, traffic, trees and clouds, but fields are flat colour slabs, grass is uniform, orphan shadows appear and the farmstead lacks yard clutter.",
+      "defectsObserved": [
+        "Orphan tree shadows without visible casters in lower-centre field",
+        "Fields are flat uniform colour rectangles with hard edges",
+        "Pale/whitish tree crowns look frosted",
+        "Farmstead lacks yard, fences, outbuildings"
+      ]
+    },
+    "gemini-4-neon": {
+      "model": "gemini-4-neon",
+      "timestamp": "2026-12-07T07:01:18.310Z",
+      "scoreOutOf50": 23,
+      "specificScoreOutOf10": 3,
+      "totalScoreOutOf60": 26,
+      "maxScore": 50,
+      "maxSpecificScore": 10,
+      "maxTotalScore": 60,
+      "percent": 46,
+      "totalPercent": 43.3,
+      "questions": [
+        {
+          "id": "lighting_contrast_shadow",
+          "factor": "Lighting & Shadow Contrast",
+          "maxScore": 5,
+          "score": 2.5,
+          "rationale": "Directional sunlight produces legible dark shadows under trees and buildings, but the high-angle illumination leaves broad crop fields flatly lit and background mountains weakly modeled."
+        },
+        {
+          "id": "grounding_contact_shadows",
+          "factor": "Grounding & Contact AO",
+          "maxScore": 5,
+          "score": 2.5,
+          "rationale": "Barns, silos, and trees sit on the terrain without floating gaps, yet the farmyard gravel pad and sharp-edged rectangular field quads look pasted onto the green base terrain without ditches, soil shoulders, or crevice AO."
+        },
+        {
+          "id": "material_pbr_response",
+          "factor": "PBR Material Differentiation",
+          "maxScore": 5,
+          "score": 2,
+          "rationale": "Crop fields use a flat uniform roughness (0.95) with zero normal/bump relief or directional sheen; background mountains look waxy and smooth rather than rocky matte earth."
+        },
+        {
+          "id": "micro_detail_texture_scale",
+          "factor": "Micro-Detail & Texture Scale",
+          "maxScore": 5,
+          "score": 1.5,
+          "rationale": "At the aerial viewing distance, fwidth attenuation in field-material.ts wipes out plowed furrows, drill rows, and tramlines, reducing every field to a smooth solid-color polygon; distant hills look smeared."
+        },
+        {
+          "id": "geometry_silhouette_proportions",
+          "factor": "Geometry & Silhouette Fidelity",
+          "maxScore": 5,
+          "score": 2.5,
+          "rationale": "The barn, twin silos, and sheds have credible rural silhouettes, but they occupy a tiny fraction of the frame while rigid razor-sharp rectangular fields and blobby low-frequency background hills dominate."
+        },
+        {
+          "id": "anti_tiling_artifact_freedom",
+          "factor": "Anti-Tiling & Artifact Freedom",
+          "maxScore": 5,
+          "score": 3,
+          "rationale": "No obvious Z-fighting or texture UV seams, though the rigid checkerboard quilt of solid-colored field rectangles and jagged turquoise pond strip on the right look overtly procedural."
+        },
+        {
+          "id": "atmosphere_sky_depth",
+          "factor": "Atmosphere & Aerial Depth",
+          "maxScore": 5,
+          "score": 2.5,
+          "rationale": "Daytime blue sky and puffy clouds provide basic context, but the clouds read as soft low-res blobs behind the ridge and aerial perspective haze separating foreground fields from distant mountains is weak."
+        },
+        {
+          "id": "color_albedo_tonemapping",
+          "factor": "Natural Albedos & Tonemapping",
+          "maxScore": 5,
+          "score": 2.5,
+          "rationale": "Tan, brown, and olive-green field albedos are plausible but toy-like in flatness; bright candy-colored vehicles and pale chalky highlights on tree canopies clash with the rustic palette."
+        },
+        {
+          "id": "scene_density_composition",
+          "factor": "Scene Detail Density & Transitions",
+          "maxScore": 5,
+          "score": 2,
+          "rationale": "A bizarre bumper-to-bumper convoy of cars/trucks queues down both the rural road and the narrow farm driveway, severely hurting realism; field margins lack hedgerows, windbreaks, standing 3D crops, and farmyard clutter."
+        },
+        {
+          "id": "photographic_plausibility",
+          "factor": "Overall Photographic Plausibility",
+          "maxScore": 5,
+          "score": 2,
+          "rationale": "Reads unmistakably like an isometric city-builder or farming game map overview rather than a real rural foreground or aerial photograph."
+        }
+      ],
+      "specificQuestions": [
+        {
+          "question": "Do the crop fields read as cultivated agricultural land with believable plowed furrows, crop rows, headlands, and organic field borders?",
+          "maxScore": 5,
+          "score": 1.5,
+          "answer": "No—every field renders as an almost completely flat, untextured single-color rectangle with razor-sharp straight borders because furrows fade out at this distance and lack normal-map relief or hedgerows."
+        },
+        {
+          "question": "Is rural vehicle density and placement appropriate for an isolated farmstead and its dirt driveway?",
+          "maxScore": 5,
+          "score": 1,
+          "answer": "No—syncTraffic() populates a dense bumper-to-bumper line of colorful cars along both the country road and the private farm driveway, looking like a toy traffic jam."
+        },
+        {
+          "question": "Does the framing showcase the hero farmstead buildings, silos, livestock, and props at foreground scale?",
+          "maxScore": 5,
+          "score": 2,
+          "answer": "No—place() positions the camera at ~1.5x the entire farm radius, shrinking the barn, silos, and livestock to tiny specks in the middle of flat patchwork quads."
+        }
+      ],
+      "summary": "An overly distant SimCity-like aerial overview of flat solid-color crop rectangles, a tiny central farmstead, blobby background hills, and an implausible bumper-to-bumper car convoy queuing down a dirt farm driveway.",
+      "defectsObserved": [
+        "Crop fields lack normal-map furrow relief and lose their row/tramline contrast via fwidth fade at aerial distance, reading as flat uniform-color rectangles.",
+        "Dense bumper-to-bumper queue of brightly colored vehicles populates both the rural road and the narrow private farmstead driveway.",
+        "Camera framing (`r * 0.9, y + r * 0.7, r * 1.1`) pulls far too high and wide for a foreground farmstead hero shot.",
+        "Field borders are knife-sharp geometric polygons lacking hedgerows, drainage ditches, grassy margins, or perimeter fencing.",
+        "Background mountains look smooth, waxy, and low-detail with soft blobby clouds and a stark turquoise pond cutout on the right."
+      ]
+    }
+  },
+  "suggestions": [
+    {
+      "id": "sugg-city-021d7314fe",
+      "shotId": "city/fg-farmstead",
+      "title": "Strengthen field row/streak contrast with distance-aware macro variation",
+      "category": "material",
+      "targetFiles": [
+        "packages/city/src/field-material.ts"
+      ],
+      "description": "From altitude, real fields show strong row striping, tramlines, moisture patches and drift; here they are flat colour.",
+      "codebaseChange": "In createFieldMaterial, keep the row/streak term visible at distance by using fwidth-aware anti-aliased stripes (fade to mean, not zero contrast), add a low-frequency (40-80 m) moisture/yield noise multiplying albedo 0.85-1.1, and a 3-6 m headland band with distinct tone; vary roughness by crop (wheat 0.7 sheen, ploughed 0.95).",
+      "expectedBenefit": 6,
+      "effort": 2,
+      "proposedByModels": [
+        "claude-opus-5-5"
+      ],
+      "firstSeenRound": "round-002",
+      "lastSeenRound": "round-002",
+      "lastUpdated": "2026-12-07T06:56:46.939Z",
+      "seenCount": 1,
+      "status": "open",
+      "rank": 281,
+      "fileGroup": null,
+      "mergedIntoId": null,
+      "implementedInCommit": null,
+      "implementedInRound": null
+    },
+    {
+      "id": "sugg-city-1b75844755",
+      "shotId": "city/fg-farmstead",
+      "title": "Soften field-to-grass borders with hedgerow / margin strips",
+      "category": "scene-detail",
+      "targetFiles": [
+        "packages/city/src/farm.ts",
+        "packages/city/src/field-mesh.ts"
+      ],
+      "description": "Field polygons cut straight into lawn green with no margin, fence or hedge.",
+      "codebaseChange": "In planFarm, emit boundary polylines per field; in field-mesh.ts extrude a 2-3 m grass/weed margin with scatter, and place hedge or fence instances along shared field boundaries (reuse props fence/hedge catalog).",
+      "expectedBenefit": 5,
+      "effort": 3,
+      "proposedByModels": [
+        "claude-opus-5-5"
+      ],
+      "firstSeenRound": "round-002",
+      "lastSeenRound": "round-002",
+      "lastUpdated": "2026-12-07T06:56:46.939Z",
+      "seenCount": 1,
+      "status": "open",
+      "rank": 298,
+      "fileGroup": null,
+      "mergedIntoId": null,
+      "implementedInCommit": null,
+      "implementedInRound": null
+    },
+    {
+      "id": "sugg-city-d31a5057b6",
+      "shotId": "city/fg-farmstead",
+      "title": "Fix orphan shadows from tree LOD/shadow mismatch",
+      "category": "lighting",
+      "targetFiles": [
+        "example/city/vanilla/city.ts"
+      ],
+      "description": "Shadows appear with no visible tree, breaking grounding.",
+      "codebaseChange": "Ensure the shadow-casting instanced tree set uses the same visibility/LOD mask as the color pass (same instance count and culling distance), or disable castShadow on impostor LOD that's not drawn in the main pass.",
+      "expectedBenefit": 4,
+      "effort": 2,
+      "proposedByModels": [
+        "claude-opus-5-5"
+      ],
+      "firstSeenRound": "round-002",
+      "lastSeenRound": "round-002",
+      "lastUpdated": "2026-12-07T06:56:46.939Z",
+      "seenCount": 1,
+      "status": "open",
+      "rank": 306,
+      "fileGroup": null,
+      "mergedIntoId": null,
+      "implementedInCommit": null,
+      "implementedInRound": null
+    },
+    {
+      "id": "sugg-city-70554076d5",
+      "shotId": "city/fg-farmstead",
+      "title": "Add farmyard clutter: gravel yard, sheds, fences, machinery",
+      "category": "scene-detail",
+      "targetFiles": [
+        "packages/city/src/farm.ts"
+      ],
+      "description": "Farmstead is three tiny objects on grass; real farms have a yard apron, multiple outbuildings and equipment.",
+      "codebaseChange": "In planFarm, add a yard polygon (gravel surface) around the farmhouse/silo cluster, place 2-4 outbuildings of varied footprint and 3-6 machinery/bale props, and link with a gravel track to the main road via nearestOnPolyline.",
+      "expectedBenefit": 5,
+      "effort": 3,
+      "proposedByModels": [
+        "claude-opus-5-5"
+      ],
+      "firstSeenRound": "round-002",
+      "lastSeenRound": "round-002",
+      "lastUpdated": "2026-12-07T06:56:46.939Z",
+      "seenCount": 1,
+      "status": "open",
+      "rank": 299,
+      "fileGroup": null,
+      "mergedIntoId": null,
+      "implementedInCommit": null,
+      "implementedInRound": null
+    },
+    {
+      "id": "sugg-city-819a405382",
+      "shotId": "city/fg-farmstead",
+      "title": "Add multi-scale furrow normal/bump relief, macro cultivation bands, and feathered verge edges to field-material.ts",
+      "category": "material",
+      "targetFiles": [
+        "packages/city/src/farm.ts",
+        "packages/city/src/field-material.ts"
+      ],
+      "description": "Fields currently look like flat matte rectangles because `createFieldMaterial` has no `normalNode`, constant roughness `0.95`, and fades out `rows`/`tracks`/`streak` via `fwidth` before aerial camera distances.",
+      "codebaseChange": "In `packages/city/src/field-material.ts` (`createFieldMaterial`), add a `normalNode` driven by `bump(normalView, ...)` from anisotropic cultivation rows, coarser macro-swath bands (8–18 m harvester passes that survive aerial `fwidth`), and soil clod noise; modulate roughness between `0.78` (sunlit dry stalks/sheen) and `0.97` (plowed dark loam); and soften hard polygon borders using the `edge` attribute (`smoothstep(0, 2.2, edge)`) to blend grassy/weedy field margins into the surrounding terrain.",
+      "expectedBenefit": 9,
+      "effort": 2,
+      "proposedByModels": [
+        "gemini-4-neon"
+      ],
+      "firstSeenRound": "round-002",
+      "lastSeenRound": "round-002",
+      "lastUpdated": "2026-12-07T07:01:18.310Z",
+      "seenCount": 1,
+      "status": "open",
+      "rank": 94,
+      "fileGroup": null,
+      "mergedIntoId": null,
+      "implementedInCommit": null,
+      "implementedInRound": null
+    },
+    {
+      "id": "sugg-city-ffa299621b",
+      "shotId": "city/fg-farmstead",
+      "title": "Restrict farmstead traffic density and exclude private driveways from through-traffic spawning",
+      "category": "physics",
+      "targetFiles": [
+        "example/city/vanilla/city.ts",
+        "packages/city/src/roads.ts"
+      ],
+      "description": "`syncTraffic()` spawns a comical bumper-to-bumper convoy along the rural highway and right up the narrow farmstead driveway during the 35-tick warm start (`spawnRate: 120`).",
+      "codebaseChange": "In `example/city/vanilla/city.ts` (`syncTraffic`), lower `sizePop.farmstead` from `0.12` to `0.025`, lower warm-start `spawnRate` for `farmstead`/`hamlet` to `8`, filter out driveway/dead-end rural access edges from dynamic traffic spawning (keeping only 1–2 parked pickup trucks or tractors in `farm.vehicleSpots`), and desaturate/ground rural vehicle palette probabilities toward work trucks and muted tones.",
+      "expectedBenefit": 8,
+      "effort": 2,
+      "proposedByModels": [
+        "gemini-4-neon"
+      ],
+      "firstSeenRound": "round-002",
+      "lastSeenRound": "round-002",
+      "lastUpdated": "2026-12-07T07:01:18.310Z",
+      "seenCount": 1,
+      "status": "open",
+      "rank": 182,
+      "fileGroup": null,
+      "mergedIntoId": null,
+      "implementedInCommit": null,
+      "implementedInRound": null
+    },
+    {
+      "id": "sugg-city-3c33c75af6",
+      "shotId": "city/fg-farmstead",
+      "title": "Frame farmstead at low-oblique hero foreground angle with hedgerows and 3D standing crop strips",
+      "category": "scene-detail",
+      "targetFiles": [
+        "example/city/vanilla/city.ts",
+        "packages/city/src/farm.ts"
+      ],
+      "description": "The default camera sits far above the entire parcel radius, hiding the barn, silos, livestock, and farm props while exposing bare field boundaries.",
+      "codebaseChange": "In `example/city/vanilla/city.ts` (`place`), add a size-aware camera offset for `size === 'farmstead'` (e.g. `camera.position.set(site.x + 58, y + 22, site.z + 68)` targeting the barn/silo yard at `y + 4`) so the buildings, silos, fences, and nearest fields fill the foreground; in `syncTrees()` and `packages/city/src/farm.ts`, cluster hedgerow shrubs, windbreak trees, and wooden post-and-rail fences along field margin gaps (`farm.fields` shared edges) instead of uniform radial scatter.",
+      "expectedBenefit": 8,
+      "effort": 3,
+      "proposedByModels": [
+        "gemini-4-neon"
+      ],
+      "firstSeenRound": "round-002",
+      "lastSeenRound": "round-002",
+      "lastUpdated": "2026-12-07T07:01:18.310Z",
+      "seenCount": 1,
+      "status": "open",
+      "rank": 183,
+      "fileGroup": null,
+      "mergedIntoId": null,
+      "implementedInCommit": null,
+      "implementedInRound": null
+    },
+    {
+      "id": "sugg-city-941d091c1e",
+      "shotId": "city/fg-farmstead",
+      "title": "Fix pale/chalky canopy shading on scattered trees and add distant atmospheric haze",
+      "category": "lighting",
+      "targetFiles": [
+        "example/city/vanilla/city.ts"
+      ],
+      "description": "Scattered countryside trees show bright chalky-blue highlights on upper leaves and dark detached blob shadows, while distant mountains lack aerial perspective against the horizon.",
+      "codebaseChange": "In `example/city/vanilla/city.ts`, tune `treeProtos` leaf material roughness/envMapIntensity (raise roughness to `0.85`, reduce `envMapIntensity` to `0.35`, and warm leaf subsurface tint) so canopies do not reflect pale sky speculars, and slightly raise sky `fogDensity` (`0.00035`) with aerial haze blending so distant hills recede naturally.",
+      "expectedBenefit": 6,
+      "effort": 2,
+      "proposedByModels": [
+        "gemini-4-neon"
+      ],
+      "firstSeenRound": "round-002",
+      "lastSeenRound": "round-002",
+      "lastUpdated": "2026-12-07T07:01:18.310Z",
+      "seenCount": 1,
+      "status": "open",
+      "rank": 282,
+      "fileGroup": null,
+      "mergedIntoId": null,
+      "implementedInCommit": null,
+      "implementedInRound": null
+    }
+  ]
+}

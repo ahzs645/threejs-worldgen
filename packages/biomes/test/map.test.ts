@@ -1,7 +1,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { GROUND_MATERIALS } from '../src/biomes.ts'
-import { renderWorldMap } from '../src/map.ts'
+import { renderWorldMap, renderWorldMapAsync } from '../src/map.ts'
 import { World } from '../src/world.ts'
 
 const flat = (landBias: number) =>
@@ -39,4 +39,20 @@ test('biome map land matches the 3D ground palette', () => {
 test('biome map water uses the ocean sea colour', () => {
   const px = renderWorldMap(flat(-1), { mode: 'biomes', center: [0, 0], size: 2000, resolution: 8, shade: false })
   for (let k = 0; k < 8 * 8; k++) assert.deepEqual([...px.slice(k * 4, k * 4 + 3)], [11, 50, 71])
+})
+
+test('renderWorldMapAsync matches renderWorldMap byte-for-byte', async () => {
+  const world = new World({ seed: 11 })
+  for (const mode of ['biomes', 'height'] as const) {
+    const sync = renderWorldMap(world, { mode, center: [0, 0], size: 12_000, resolution: 48, shade: true })
+    const progress: number[] = []
+    const asyncPx = await renderWorldMapAsync(
+      world,
+      { mode, center: [0, 0], size: 12_000, resolution: 48, shade: true },
+      world.frame,
+      { budgetMs: 4, onProgress: (f) => progress.push(f) }
+    )
+    assert.deepEqual([...asyncPx], [...sync])
+    assert.equal(progress[progress.length - 1], 1)
+  }
 })

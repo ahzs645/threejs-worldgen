@@ -1,0 +1,413 @@
+{
+  "shotId": "particles/fg-bonfire-hero",
+  "pkg": "particles",
+  "scene": "particles/vanilla/particles.html",
+  "url": "particles/vanilla/particles.html",
+  "kind": "foreground",
+  "subject": "Dusk bonfire with charred logs, glowing ember coals, flames, sparks, and lit volumetric smoke",
+  "sourceFiles": [
+    "packages/particles/src/system.ts",
+    "packages/particles/src/fluid-surface.ts",
+    "packages/particles/src/mpm-snow.ts",
+    "packages/particles/src/mpm-water.ts",
+    "packages/particles/src/mpm-lava.ts",
+    "example/particles/shared/mpm-scene.ts",
+    "example/particles/shared/mpm-snow-scene.ts",
+    "example/particles/shared/mpm-water-scene.ts",
+    "example/particles/shared/mpm-lava-scene.ts",
+    "example/particles/vanilla/particles.ts"
+  ],
+  "roundId": "round-002",
+  "timestamp": "2026-12-07T06:56:46.939Z",
+  "reviewTimestamp": "2026-12-07T06-48-24-312Z",
+  "photo": "review-2026-12-07T06-48-24-312Z-photo.jpg",
+  "averageScoreOutOf50": 19.4,
+  "averageSpecificOutOf10": 2.7,
+  "averageTotalOutOf60": 22.1,
+  "reviewsByModel": {
+    "claude-opus-5-5": {
+      "model": "claude-opus-5-5",
+      "timestamp": "2026-12-07T06:56:46.939Z",
+      "scoreOutOf50": 20,
+      "specificScoreOutOf10": 2.7,
+      "totalScoreOutOf60": 22.7,
+      "maxScore": 50,
+      "maxSpecificScore": 10,
+      "maxTotalScore": 60,
+      "percent": 40,
+      "totalPercent": 37.8,
+      "questions": [
+        {
+          "id": "lighting_contrast_shadow",
+          "factor": "Lighting & Shadow Contrast",
+          "maxScore": 5,
+          "score": 2.5,
+          "rationale": "Low warm sun plus fire point light produce long radiating stone shadows — dramatic, but fire shadows are overly long/dark for a tiny flame and the sun key is weak."
+        },
+        {
+          "id": "grounding_contact_shadows",
+          "factor": "Grounding & Contact AO",
+          "maxScore": 5,
+          "score": 2,
+          "rationale": "Stone ring sits reasonably; but the scorched pad floats as a slab with a visible vertical edge at left; background bushes float on grass."
+        },
+        {
+          "id": "material_pbr_response",
+          "factor": "PBR Material Differentiation",
+          "maxScore": 5,
+          "score": 2,
+          "rationale": "Stones are pale grey and uniformly lit; ground is uniform reddish with no ash/char variation; no ember glow on stones' inner faces."
+        },
+        {
+          "id": "micro_detail_texture_scale",
+          "factor": "Micro-Detail & Texture Scale",
+          "maxScore": 5,
+          "score": 1.5,
+          "rationale": "Ground texture is a large blotchy stretched pattern; pale sand area is smeared; grass carpet reads as repeated blades."
+        },
+        {
+          "id": "geometry_silhouette_proportions",
+          "factor": "Geometry & Silhouette Fidelity",
+          "maxScore": 5,
+          "score": 2,
+          "rationale": "Bonfire is tiny in frame; logs barely visible; stones are blobs. Background trees are fine."
+        },
+        {
+          "id": "anti_tiling_artifact_freedom",
+          "factor": "Anti-Tiling & Artifact Freedom",
+          "maxScore": 5,
+          "score": 1,
+          "rationale": "Hard rectangular stage-pad edge with vertical skirt face at left foreground; sharp seam between pad and sand area; banding in shadow ring."
+        },
+        {
+          "id": "atmosphere_sky_depth",
+          "factor": "Atmosphere & Aerial Depth",
+          "maxScore": 5,
+          "score": 3,
+          "rationale": "Hazy mountain and soft gradient sky give good depth; sun glow is believable."
+        },
+        {
+          "id": "color_albedo_tonemapping",
+          "factor": "Natural Albedos & Tonemapping",
+          "maxScore": 5,
+          "score": 2.5,
+          "rationale": "Warm dusk palette is coherent; foreground ground is oversaturated orange-brown; grass slightly too dark/green."
+        },
+        {
+          "id": "scene_density_composition",
+          "factor": "Scene Detail Density & Transitions",
+          "maxScore": 5,
+          "score": 2,
+          "rationale": "Smoke plume and sparks barely visible; empty foreground; no firewood pile, ash scatter or footprints."
+        },
+        {
+          "id": "photographic_plausibility",
+          "factor": "Overall Photographic Plausibility",
+          "maxScore": 5,
+          "score": 1.5,
+          "rationale": "Pad seam and tiny fire make it read as a sandbox test stage, not a hero bonfire."
+        }
+      ],
+      "specificQuestions": [
+        {
+          "question": "Does the flame/ember core read as a hero subject with blackbody rolloff and lit smoke?",
+          "maxScore": 5,
+          "score": 1.5,
+          "answer": "Flame is a small bright blip; no visible flame body, smoke plume or spark streaks at this framing; ember glow does not light surrounding stones."
+        },
+        {
+          "question": "Does the scorched ground pad blend into WorldTerrain?",
+          "maxScore": 5,
+          "score": 0.5,
+          "answer": "No: a hard-edged slab with visible vertical side face and sharp seam to the sand/grass, contradicting BONFIRE_FLAT_PAD's intent."
+        },
+        {
+          "question": "Are fire-cast shadows physically scaled?",
+          "maxScore": 5,
+          "score": 2,
+          "answer": "Stones cast long, dark radial shadows several metres out — too hard and long for a low (0.72 m) point light vs. a dusk sky fill."
+        }
+      ],
+      "summary": "Nice dusk atmosphere, but the bonfire is undersized and dim, smoke is invisible, and a hard-edged ground pad with a vertical skirt breaks the illusion.",
+      "defectsObserved": [
+        "Visible stage-pad slab edge/skirt at left foreground",
+        "Tiny flame, no visible smoke plume",
+        "Over-long hard point-light shadows",
+        "Blotchy stretched ground texture"
+      ]
+    },
+    "gemini-4-neon": {
+      "model": "gemini-4-neon",
+      "timestamp": "2026-12-07T07:01:18.310Z",
+      "scoreOutOf50": 18.7,
+      "specificScoreOutOf10": 2.7,
+      "totalScoreOutOf60": 21.4,
+      "maxScore": 50,
+      "maxSpecificScore": 10,
+      "maxTotalScore": 60,
+      "percent": 37.4,
+      "totalPercent": 35.7,
+      "questions": [
+        {
+          "id": "lighting_contrast_shadow",
+          "factor": "Lighting & Shadow Contrast",
+          "maxScore": 5,
+          "score": 2,
+          "rationale": "Dusk sky and warm firelight establish an appealing color temperature contrast, but the bonfire PointLight casts razor-sharp, hard-edged radial shadow spokes from every gap in the stone ring, while the intruding left ground plane shows harsh serrated shadow striping."
+        },
+        {
+          "id": "grounding_contact_shadows",
+          "factor": "Grounding & Contact AO",
+          "maxScore": 5,
+          "score": 1.4,
+          "rationale": "A severe terrain-mesh intersection sends a huge straight-edged beige slab slicing directly into the left side of the stone ring; behind the pit, the dark scorched dirt terminates in a sharp glossy-looking boundary against smooth pale ground."
+        },
+        {
+          "id": "material_pbr_response",
+          "factor": "PBR Material Differentiation",
+          "maxScore": 5,
+          "score": 2,
+          "rationale": "Charred logs with glowing blackbody cracks and matte fire-ring stones show credible PBR intent, but the foreground scorched soil has exaggerated lumpy normal ripples (`perturbNormal(..., 0.18)`) that catch grazing orange firelight like melted plastic/clay, and the intruding left wedge looks strangely glossy."
+        },
+        {
+          "id": "micro_detail_texture_scale",
+          "factor": "Micro-Detail & Texture Scale",
+          "maxScore": 5,
+          "score": 2,
+          "rationale": "Near-camera dirt bumps read as oversized, soft, blobby ripples rather than fine soil/ash/gravel grit, and the pale beige dirt band between the scorched clearing and the grassy berm looks smooth and untextured."
+        },
+        {
+          "id": "geometry_silhouette_proportions",
+          "factor": "Geometry & Silhouette Fidelity",
+          "maxScore": 5,
+          "score": 2.4,
+          "rationale": "The stone ring, crossed charred logs, and background conifers/deciduous trees have good organic silhouettes, but the distant left mountain is a completely flat untextured silhouette cutout and the straight-edged intersecting ground wedge ruins foreground geometry."
+        },
+        {
+          "id": "anti_tiling_artifact_freedom",
+          "factor": "Anti-Tiling & Artifact Freedom",
+          "maxScore": 5,
+          "score": 1,
+          "rationale": "Major visual artifacts: a giant straight-edged planar terrain/pad wedge with striped shadow acne slices into the left foreground right up to the fire stones, plus an abrupt curved seam separating dark scorched dirt from bright smooth ground."
+        },
+        {
+          "id": "atmosphere_sky_depth",
+          "factor": "Atmosphere & Aerial Depth",
+          "maxScore": 5,
+          "score": 2.3,
+          "rationale": "Warm golden-hour dusk sky gradient and silhouetted ridge trees read nicely, but the flat grey mountain cutout on the upper left lacks atmospheric shading and the rising volumetric smoke plume is virtually invisible except for a faint peach smudge above the ridge."
+        },
+        {
+          "id": "color_albedo_tonemapping",
+          "factor": "Natural Albedos & Tonemapping",
+          "maxScore": 5,
+          "score": 2.4,
+          "rationale": "Dusk sky tones and blackbody ember colors feel natural, though the orange-brown scorched ground appears overly muddy/reddish under the firelight and clashes sharply with the pale beige intersecting wedge."
+        },
+        {
+          "id": "scene_density_composition",
+          "factor": "Scene Detail Density & Transitions",
+          "maxScore": 5,
+          "score": 1.7,
+          "rationale": "The hero bonfire flames, flying spark trails, and billowing volumetric smoke plume are nearly missing—only a tiny ~20 cm pinch of flame peeks over the crossed logs, making the fire look nearly extinguished in a barren clearing."
+        },
+        {
+          "id": "photographic_plausibility",
+          "factor": "Overall Photographic Plausibility",
+          "maxScore": 5,
+          "score": 1.5,
+          "rationale": "Immediately reads as a glitched CG render due to the straight-edged terrain wedge slicing into the stone ring, harsh radial point-light shadow spokes, lumpy clay-like dirt bump, flat mountain cutout, and nearly absent flames and smoke."
+        }
+      ],
+      "specificQuestions": [
+        {
+          "question": "Do the bonfire flames, sparks, and lit volumetric smoke plume read as a lively, multi-layered physical fire with smooth blackbody rolloff?",
+          "maxScore": 5,
+          "score": 1.2,
+          "answer": "No—only a tiny glowing knot of flame sits at the log apex with almost no tall dancing tongues, sparse low sparks, and an essentially invisible smoke plume against the dusk sky."
+        },
+        {
+          "question": "Does the scorched ground patch blend seamlessly into the surrounding WorldTerrain clearing with natural ash, gravel, and stone-ring grounding?",
+          "maxScore": 5,
+          "score": 1,
+          "answer": "No—a giant straight-edged pale beige plane/terrain wedge pokes through the ground right into the left side of the stone ring with striped shadow acne, and the dark scorched dirt ends in a sharp glossy rim."
+        },
+        {
+          "question": "How realistic are the firelight shadow falloff and surface micro-relief on the soil around the stone ring?",
+          "maxScore": 5,
+          "score": 1.8,
+          "answer": "Poor—the PointLight at y=0.72 casts harsh, knife-edged radial black shadow wedges outward from the stone gaps across overly lumpy, plastic-looking normal-bumped soil."
+        }
+      ],
+      "summary": "While the charred logs, glowing ember coals, stone ring, and dusk tree skyline establish a good foundation, this hero bonfire shot suffers from two major failures: a huge straight-edged beige terrain/ground wedge slices directly into the left side of the stone ring with striped shadow acne, and the namesake bonfire flames, sparks, and volumetric smoke plume are barely visible—reduced to a tiny pinch of fire surrounded by harsh radial shadow spokes on overly lumpy soil.",
+      "defectsObserved": [
+        "Giant straight-edged glossy beige planar wedge (WorldTerrain/ScorchedGround intersection) cutting directly into the left edge of the stone ring with striped shadow acne.",
+        "Bonfire flames are tiny and barely rise above the crossed logs; volumetric smoke plume and rising spark trails are nearly invisible.",
+        "Harsh, razor-sharp radial black shadow spokes cast outward from the stone ring by the PointLight.",
+        "Exaggerated lumpy normal bump on foreground scorched soil catching grazing orange firelight like wet clay/plastic.",
+        "Flat, untextured pale-grey mountain polygon cutout on the upper-left horizon."
+      ]
+    }
+  },
+  "suggestions": [
+    {
+      "id": "sugg-particles-c957332a41",
+      "shotId": "particles/fg-bonfire-hero",
+      "title": "Feather the scorched ground patch into terrain instead of a raised slab",
+      "category": "geometry",
+      "targetFiles": [
+        "example/particles/shared/particles.panel.ts"
+      ],
+      "description": "BONFIRE_FLAT_PAD/ground patch shows a vertical edge and hard seam.",
+      "codebaseChange": "Drape the ground patch onto WorldTerrain heights (sample terrain per vertex, offset +0.01) instead of a flat mesh, and fade its scorch albedo/opacity with a radial smoothstep(radius*0.6, radius) + noise mask into the base terrain material; drop the skirt geometry.",
+      "expectedBenefit": 8,
+      "effort": 2,
+      "proposedByModels": [
+        "claude-opus-5-5"
+      ],
+      "firstSeenRound": "round-002",
+      "lastSeenRound": "round-002",
+      "lastUpdated": "2026-12-07T06:56:46.939Z",
+      "seenCount": 1,
+      "status": "open",
+      "rank": 121,
+      "fileGroup": null,
+      "mergedIntoId": null,
+      "implementedInCommit": null,
+      "implementedInRound": null
+    },
+    {
+      "id": "sugg-particles-9b6b2f1653",
+      "shotId": "particles/fg-bonfire-hero",
+      "title": "Soften and shorten fire point-light shadows; boost fire scale",
+      "category": "lighting",
+      "targetFiles": [
+        "example/particles/shared/particles.panel.ts",
+        "example/particles/vanilla/particles.ts"
+      ],
+      "description": "createFireLight casts crisp, long radial shadows from a weak flame.",
+      "codebaseChange": "Raise light.position.y to ~1.0, shadow.radius 6 with PCFSoft/VSM, decay 2 with distance 12; scale FLAMES emitter rate/size ~1.6x so the flame volume justifies intensity; move BONFIRE_VIEW closer (position ~[3.5,1.6,4.5]).",
+      "expectedBenefit": 6,
+      "effort": 1,
+      "proposedByModels": [
+        "claude-opus-5-5"
+      ],
+      "firstSeenRound": "round-002",
+      "lastSeenRound": "round-002",
+      "lastUpdated": "2026-12-07T06:56:46.939Z",
+      "seenCount": 1,
+      "status": "open",
+      "rank": 265,
+      "fileGroup": null,
+      "mergedIntoId": null,
+      "implementedInCommit": null,
+      "implementedInRound": null
+    },
+    {
+      "id": "sugg-particles-6be2cb0cf4",
+      "shotId": "particles/fg-bonfire-hero",
+      "title": "Add ash/char ring and ember-lit stone inner faces",
+      "category": "material",
+      "targetFiles": [
+        "example/particles/shared/particles.panel.ts"
+      ],
+      "description": "Ground around fire is uniform orange-brown; stones lack soot and ember underglow.",
+      "codebaseChange": "In the bonfire props builder, darken ground albedo near r<1.2 m with grey ash noise, add soot gradient on stones by dot(normal, dirToFire) and an emissive term from blackbody(temperature) attenuated by distance to ember bed.",
+      "expectedBenefit": 5,
+      "effort": 2,
+      "proposedByModels": [
+        "claude-opus-5-5"
+      ],
+      "firstSeenRound": "round-002",
+      "lastSeenRound": "round-002",
+      "lastUpdated": "2026-12-07T06:56:46.939Z",
+      "seenCount": 1,
+      "status": "open",
+      "rank": 296,
+      "fileGroup": null,
+      "mergedIntoId": null,
+      "implementedInCommit": null,
+      "implementedInRound": null
+    },
+    {
+      "id": "sugg-particles-687a834a02",
+      "shotId": "particles/fg-bonfire-hero",
+      "title": "Eliminate ScorchedGround vs WorldTerrain intersection and tame soil bump amplitude",
+      "category": "geometry",
+      "targetFiles": [
+        "example/particles/shared/particles.panel.ts",
+        "example/shared/shared.ts"
+      ],
+      "description": "A coarse WorldTerrain triangle / flat-pad surface pokes straight through the 52×52 m ScorchedGround plane right beside the stone ring with striped shadow acne, and `perturbNormal(height, 0.18)` creates oversized lumpy ripples on the dirt.",
+      "codebaseChange": "In `example/particles/shared/particles.panel.ts`, either sample `world.height(x, z)` when displacing `groundGeo` vertices (keeping the inner `r <= 6` clearing cleanly above `BONFIRE_FLAT_PAD.elevation` by lowering `BONFIRE_FLAT_PAD.elevation` to `-0.45` with `radius: 24` so WorldTerrain never pokes above `ScorchedGround`, and softly alpha-fading `groundGeo` perimeter into `WorldTerrain`), or apply the scorched burn shader directly onto `WorldTerrain`; in `example/shared/shared.ts` (`createGroundMaterial` line 672), reduce `perturbNormal` strength from `0.18` to `0.035–0.05` (and clamp gradient magnitude relative to `det`) so soil reads as fine matte earth/ash rather than glossy clay lumps.",
+      "expectedBenefit": 9,
+      "effort": 2,
+      "proposedByModels": [
+        "gemini-4-neon"
+      ],
+      "firstSeenRound": "round-002",
+      "lastSeenRound": "round-002",
+      "lastUpdated": "2026-12-07T07:01:18.310Z",
+      "seenCount": 1,
+      "status": "open",
+      "rank": 52,
+      "fileGroup": null,
+      "mergedIntoId": null,
+      "implementedInCommit": null,
+      "implementedInRound": null
+    },
+    {
+      "id": "sugg-particles-28f5c549d1",
+      "shotId": "particles/fg-bonfire-hero",
+      "title": "Boost bonfire flame height/volume, fix soft-particle depth fading, and strengthen lit smoke plume",
+      "category": "physics",
+      "targetFiles": [
+        "example/particles/shared/particles.panel.ts",
+        "packages/particles/src/system.ts"
+      ],
+      "description": "High drag (2.5) and low initial vertical velocity (1.35 m/s) keep flames tiny and trapped inside the crossed logs, while smoke is barely visible and logarithmic/reversed depth in `sceneViewZ` risks over-fading particles.",
+      "codebaseChange": "In `example/particles/shared/particles.panel.ts`, increase `FLAMES` vertical `velocity` to `[0, 2.4, 0]`, `buoyancy` to `0.42`, lower `drag` to `1.35`, raise `size` to `0.95`, `rate` to `220`, `life` to `[0.7, 1.25]`, and `intensity` to `2.2` so lively flame tongues rise 1.5–2.2 m above the crib; for `SMOKE`, lower emitter `position` to `[0, 0.95, 0]`, increase `rate` to `95`, reduce `wind` to `[0.65, 0, 0]` so the lit plume rises cleanly inside the hero frame, and increase `SPARKS` `size` to `0.045` and `intensity` to `7.5`. In `packages/particles/src/system.ts` (`sceneViewZ`, lines 922-932), properly handle `reversedDepthBuffer` (`1 - d`) and verify `logarithmicDepthToViewZ` sign against `positionView.z` so `soft` never prematurely zeroes out flame/smoke opacity.",
+      "expectedBenefit": 9,
+      "effort": 2,
+      "proposedByModels": [
+        "gemini-4-neon"
+      ],
+      "firstSeenRound": "round-002",
+      "lastSeenRound": "round-002",
+      "lastUpdated": "2026-12-07T07:01:18.310Z",
+      "seenCount": 1,
+      "status": "open",
+      "rank": 53,
+      "fileGroup": null,
+      "mergedIntoId": null,
+      "implementedInCommit": null,
+      "implementedInRound": null
+    },
+    {
+      "id": "sugg-particles-a24da071d2",
+      "shotId": "particles/fg-bonfire-hero",
+      "title": "Soften fire PointLight shadows and raise light center slightly above stone-ring rim",
+      "category": "lighting",
+      "targetFiles": [
+        "example/particles/shared/particles.panel.ts"
+      ],
+      "description": "The fire PointLight casts harsh knife-edged radial shadow wedges outward from every gap between the 16 ring stones.",
+      "codebaseChange": "In `example/particles/shared/particles.panel.ts` (`createFireLight` / `updateFireLight`), raise baseline firelight height from `0.72` to `0.95–1.15` (matching the raised flame volume), increase `shadow.radius` to `5–6` (or pair the shadow-casting core light with a soft non-shadow-casting warm bounce `PointLight` at `y = 0.55` at ~35% intensity) so the stone-ring shadows have realistic soft penumbras and warm firelight wraps around the outer boulders instead of cutting pitch-black spokes.",
+      "expectedBenefit": 7,
+      "effort": 1,
+      "proposedByModels": [
+        "gemini-4-neon"
+      ],
+      "firstSeenRound": "round-002",
+      "lastSeenRound": "round-002",
+      "lastUpdated": "2026-12-07T07:01:18.310Z",
+      "seenCount": 1,
+      "status": "open",
+      "rank": 214,
+      "fileGroup": null,
+      "mergedIntoId": null,
+      "implementedInCommit": null,
+      "implementedInRound": null
+    }
+  ]
+}

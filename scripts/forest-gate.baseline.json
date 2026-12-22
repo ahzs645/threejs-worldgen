@@ -1,0 +1,296 @@
+{
+  "recorded": "2026-12-13",
+  "commit": "0972df4a",
+  "views": {
+    "scatter|ground|webgpu": {
+      "fps": 60,
+      "mainMs": 4.38,
+      "uploadKB": 6.6,
+      "gpuMB": 441,
+      "errors": 0
+    },
+    "scatter|treetop|webgpu": {
+      "fps": 60,
+      "mainMs": 4.15,
+      "uploadKB": 4.6,
+      "gpuMB": 445,
+      "errors": 0
+    },
+    "scatter|500m|webgpu": {
+      "fps": 60,
+      "mainMs": 3.01,
+      "uploadKB": 1,
+      "gpuMB": 445,
+      "errors": 0
+    },
+    "scatter|5km|webgpu": {
+      "fps": 60,
+      "mainMs": 2.61,
+      "uploadKB": 80.7,
+      "gpuMB": 481,
+      "errors": 0
+    },
+    "scatter|30km|webgpu": {
+      "fps": 60,
+      "mainMs": 1.56,
+      "uploadKB": 9.5,
+      "gpuMB": 481,
+      "errors": 0
+    },
+    "scatter|orbit|webgpu": {
+      "fps": 60,
+      "mainMs": 1.25,
+      "uploadKB": 1,
+      "gpuMB": 481,
+      "errors": 0
+    },
+    "scatter|ground|webgl": {
+      "fps": 60,
+      "mainMs": 6.94,
+      "uploadKB": 6.7,
+      "gpuMB": 391,
+      "errors": 0
+    },
+    "scatter|treetop|webgl": {
+      "fps": 60,
+      "mainMs": 5.47,
+      "uploadKB": 4.7,
+      "gpuMB": 391,
+      "errors": 0
+    },
+    "scatter|500m|webgl": {
+      "fps": 60,
+      "mainMs": 4.74,
+      "uploadKB": 8.9,
+      "gpuMB": 399,
+      "errors": 0
+    },
+    "scatter|5km|webgl": {
+      "fps": 60,
+      "mainMs": 3.73,
+      "uploadKB": 94.5,
+      "gpuMB": 415,
+      "errors": 0
+    },
+    "scatter|30km|webgl": {
+      "fps": 60,
+      "mainMs": 1.97,
+      "uploadKB": 9.5,
+      "gpuMB": 415,
+      "errors": 0
+    },
+    "scatter|orbit|webgl": {
+      "fps": 60,
+      "mainMs": 1.37,
+      "uploadKB": 1,
+      "gpuMB": 415,
+      "errors": 0
+    },
+    "scatter-r3f|ground|webgpu": {
+      "fps": 60,
+      "mainMs": 5.02,
+      "uploadKB": 6.7,
+      "gpuMB": 445,
+      "errors": 0
+    },
+    "scatter-r3f|treetop|webgpu": {
+      "fps": 60,
+      "mainMs": 4.83,
+      "uploadKB": 17.1,
+      "gpuMB": 451,
+      "errors": 0
+    },
+    "scatter-r3f|500m|webgpu": {
+      "fps": 60,
+      "mainMs": 3.37,
+      "uploadKB": 1,
+      "gpuMB": 451,
+      "errors": 0
+    },
+    "scatter-r3f|5km|webgpu": {
+      "fps": 60,
+      "mainMs": 2.6,
+      "uploadKB": 72.2,
+      "gpuMB": 485,
+      "errors": 0
+    },
+    "scatter-r3f|30km|webgpu": {
+      "fps": 60,
+      "mainMs": 1.46,
+      "uploadKB": 5.3,
+      "gpuMB": 485,
+      "errors": 0
+    },
+    "scatter-r3f|orbit|webgpu": {
+      "fps": 60,
+      "mainMs": 1.25,
+      "uploadKB": 1,
+      "gpuMB": 485,
+      "errors": 0
+    },
+    "scatter-r3f|ground|webgl": {
+      "fps": 60,
+      "mainMs": 7.21,
+      "uploadKB": 6.7,
+      "gpuMB": 367,
+      "errors": 0
+    },
+    "scatter-r3f|treetop|webgl": {
+      "fps": 60,
+      "mainMs": 6.19,
+      "uploadKB": 4.7,
+      "gpuMB": 367,
+      "errors": 0
+    },
+    "scatter-r3f|500m|webgl": {
+      "fps": 60,
+      "mainMs": 4.92,
+      "uploadKB": 1,
+      "gpuMB": 375,
+      "errors": 0
+    },
+    "scatter-r3f|5km|webgl": {
+      "fps": 60,
+      "mainMs": 3.12,
+      "uploadKB": 53.7,
+      "gpuMB": 383,
+      "errors": 0
+    },
+    "scatter-r3f|30km|webgl": {
+      "fps": 60,
+      "mainMs": 1.94,
+      "uploadKB": 9.5,
+      "gpuMB": 391,
+      "errors": 0
+    },
+    "scatter-r3f|orbit|webgl": {
+      "fps": 60,
+      "mainMs": 1.52,
+      "uploadKB": 5.3,
+      "gpuMB": 391,
+      "errors": 0
+    },
+    "gallery|overview|webgpu": {
+      "fps": 60,
+      "mainMs": 7.04,
+      "uploadKB": 27.1,
+      "gpuMB": 783,
+      "errors": 0
+    },
+    "gallery|hills|webgpu": {
+      "fps": 60,
+      "mainMs": 5.51,
+      "uploadKB": 20.5,
+      "gpuMB": 803,
+      "errors": 0
+    },
+    "gallery|1km|webgpu": {
+      "fps": 60,
+      "mainMs": 4.58,
+      "uploadKB": 12.6,
+      "gpuMB": 803,
+      "errors": 0
+    },
+    "gallery|focus|webgpu": {
+      "fps": 60,
+      "mainMs": 7.86,
+      "uploadKB": 15.8,
+      "gpuMB": 811,
+      "errors": 0
+    },
+    "gallery|overview|webgl": {
+      "fps": 48.7,
+      "mainMs": 16.18,
+      "uploadKB": 31.5,
+      "gpuMB": 671,
+      "errors": 0
+    },
+    "gallery|hills|webgl": {
+      "fps": 60,
+      "mainMs": 8.32,
+      "uploadKB": 20.5,
+      "gpuMB": 727,
+      "errors": 0
+    },
+    "gallery|1km|webgl": {
+      "fps": 60,
+      "mainMs": 6.55,
+      "uploadKB": 12.6,
+      "gpuMB": 735,
+      "errors": 0
+    },
+    "gallery|focus|webgl": {
+      "fps": 60,
+      "mainMs": 9.25,
+      "uploadKB": 15.9,
+      "gpuMB": 759,
+      "errors": 0
+    },
+    "gallery-r3f|overview|webgpu": {
+      "fps": 60,
+      "mainMs": 7.23,
+      "uploadKB": 27.2,
+      "gpuMB": 671,
+      "errors": 0
+    },
+    "gallery-r3f|hills|webgpu": {
+      "fps": 60,
+      "mainMs": 6.04,
+      "uploadKB": 20.5,
+      "gpuMB": 778,
+      "errors": 0
+    },
+    "gallery-r3f|1km|webgpu": {
+      "fps": 60,
+      "mainMs": 5.18,
+      "uploadKB": 12.6,
+      "gpuMB": 778,
+      "errors": 0
+    },
+    "gallery-r3f|focus|webgpu": {
+      "fps": 60,
+      "mainMs": 6.28,
+      "uploadKB": 15.8,
+      "gpuMB": 778,
+      "errors": 0
+    },
+    "gallery-r3f|overview|webgl": {
+      "fps": 43.8,
+      "mainMs": 23.04,
+      "uploadKB": 32.1,
+      "gpuMB": 595,
+      "errors": 0
+    },
+    "gallery-r3f|hills|webgl": {
+      "fps": 60,
+      "mainMs": 8.88,
+      "uploadKB": 20.5,
+      "gpuMB": 723,
+      "errors": 0
+    },
+    "gallery-r3f|1km|webgl": {
+      "fps": 60,
+      "mainMs": 7.33,
+      "uploadKB": 12.6,
+      "gpuMB": 731,
+      "errors": 0
+    },
+    "gallery-r3f|focus|webgl": {
+      "fps": 60,
+      "mainMs": 9.78,
+      "uploadKB": 15.9,
+      "gpuMB": 763,
+      "errors": 0
+    }
+  },
+  "knownErrors": {
+    "scatter|webgpu": [],
+    "scatter|webgl": [],
+    "scatter-r3f|webgpu": [],
+    "scatter-r3f|webgl": [],
+    "gallery|webgpu": [],
+    "gallery|webgl": [],
+    "gallery-r3f|webgpu": [],
+    "gallery-r3f|webgl": []
+  }
+}

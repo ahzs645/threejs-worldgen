@@ -131,6 +131,8 @@ export interface TubeOptions {
   shape?: (ring: number, theta: number, point: Vec3) => number
   /** Per-ring brightness multiplier (e.g. darker near the ground). */
   shade?: (ring: number, point: Vec3) => number
+  /** Per-vertex brightness multiplier by ring and angle (e.g. root-flare crevice AO). */
+  vertexShade?: (ring: number, theta: number, point: Vec3) => number
   /** Collapse the last ring to a point (closed tip). */
   closeEnd?: boolean
   /** Value written to `cards` for every vertex (default -1: never removed). */
@@ -172,6 +174,7 @@ export function addTube(out: MeshArrays, points: Vec3[], radii: number[], o: Tub
       const dy = nrm[1] * c + bin[1] * si
       const dz = nrm[2] * c + bin[2] * si
       const rr = r * (o.shape ? o.shape(k, theta, p) : 1)
+      const vShade = shade * (o.vertexShade ? o.vertexShade(k, theta, p) : 1)
       pushVertex(
         out,
         p[0] + dx * rr,
@@ -182,14 +185,50 @@ export function addTube(out: MeshArrays, points: Vec3[], radii: number[], o: Tub
         dz,
         s / segs,
         length * vScale,
-        o.color[0] * shade,
-        o.color[1] * shade,
-        o.color[2] * shade,
+        o.color[0] * vShade,
+        o.color[1] * vShade,
+        o.color[2] * vShade,
         card
       )
     }
   }
   const row = segs + 1
+  if (o.shape) {
+    // Recompute smooth surface normals from finite differences along the ring and spine so flared / buttressed
+    // trunks shade smoothly with zero seam crease.
+    const pos = out.positions.data
+    const nrmOut = out.normals.data
+    for (let k = 0; k < n; k++) {
+      if (o.closeEnd && k === n - 1) continue
+      const kPrev = Math.max(0, k - 1)
+      const kNext = Math.min(n - 1, k + 1)
+      for (let s = 0; s <= segs; s++) {
+        const sMod = s % segs
+        const sPrev = (sMod - 1 + segs) % segs
+        const sNext = (sMod + 1) % segs
+        const iL = (base + k * row + sPrev) * 3
+        const iR = (base + k * row + sNext) * 3
+        const iD = (base + kPrev * row + sMod) * 3
+        const iU = (base + kNext * row + sMod) * 3
+        const dtx = pos[iR] - pos[iL]
+        const dty = pos[iR + 1] - pos[iL + 1]
+        const dtz = pos[iR + 2] - pos[iL + 2]
+        const dkx = pos[iU] - pos[iD]
+        const dky = pos[iU + 1] - pos[iD + 1]
+        const dkz = pos[iU + 2] - pos[iD + 2]
+        const nx = dty * dkz - dtz * dky
+        const ny = dtz * dkx - dtx * dkz
+        const nz = dtx * dky - dty * dkx
+        const len = Math.hypot(nx, ny, nz)
+        if (len > 1e-8) {
+          const io = (base + k * row + s) * 3
+          nrmOut[io] = nx / len
+          nrmOut[io + 1] = ny / len
+          nrmOut[io + 2] = nz / len
+        }
+      }
+    }
+  }
   for (let k = 0; k < n - 1; k++) {
     for (let s = 0; s < segs; s++) {
       const a = base + k * row + s

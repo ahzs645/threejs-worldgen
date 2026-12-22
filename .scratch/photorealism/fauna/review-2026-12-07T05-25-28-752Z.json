@@ -1,0 +1,230 @@
+{
+  "shotId": "fauna/fg-fish-gallery",
+  "pkg": "fauna",
+  "scene": "fauna/vanilla/fauna.html",
+  "url": "fauna/vanilla/fauna.html",
+  "kind": "foreground",
+  "subject": "All 12 procedural fish species underwater with caustic seabed, sunbeams, and marine snow",
+  "sourceFiles": [
+    "packages/fauna/src/fish.ts",
+    "packages/fauna/src/birds.ts",
+    "packages/fauna/src/fauna.ts",
+    "example/fauna/vanilla/fauna.ts"
+  ],
+  "roundId": "round-001",
+  "timestamp": "2026-12-07T05:25:28.750Z",
+  "reviewTimestamp": "2026-12-07T05-25-28-752Z",
+  "photo": "review-2026-12-07T05-25-28-752Z-photo.jpg",
+  "averageScoreOutOf50": 21,
+  "reviewsByModel": {
+    "gemini-4-neon": {
+      "model": "gemini-4-neon",
+      "timestamp": "2026-12-07T05:25:28.750Z",
+      "scoreOutOf50": 21,
+      "maxScore": 50,
+      "percent": 42,
+      "questions": [
+        {
+          "id": "lighting_contrast_shadow",
+          "factor": "Lighting & Shadow Contrast",
+          "maxScore": 5,
+          "score": 2.5,
+          "rationale": "Top-down directional key light (#d8f8ff at 3.4) casts crisp soft-edged fish shadow silhouettes onto the seabed and clearcoat specular highlights on dorsal ridges, but high HemisphereLight (1.15) and environmentIntensity (1.15) flatten ventral self-shadowing, dorsal fish caustics (u.caustics.x = 0.32) barely register compared to the sand below, and volumetric sunbeams are essentially invisible."
+        },
+        {
+          "id": "grounding_contact_shadows",
+          "factor": "Grounding & Contact AO",
+          "maxScore": 5,
+          "score": 2.5,
+          "rationale": "All 12 specimens float in a 4x3 mid-water showcase grid above y = -0.72; seabed shadows help anchor the bottom row spatially, though the upper two rows appear detached against the flat teal backdrop. On the fish themselves, thin planar fin sheets intersect body hulls abruptly without fleshy root collars or crevice contact AO, and there are no grounded seabed props."
+        },
+        {
+          "id": "material_pbr_response",
+          "factor": "PBR Material Differentiation",
+          "maxScore": 5,
+          "score": 2.2,
+          "rationale": "Wet mucus clearcoat creates credible specular ridges on pelagic species (Herring, Mackerel, Tuna) and some metalness differentiation vs. matte Clownfish/Shark, yet fins read as solid opaque painted plastic (u.detail.y drives subtle emissiveNode glow rather than true alpha/transmission), eyes read as flat glossy decals, and coarse scale normal bumps look like quilted armor rather than translucent scales."
+        },
+        {
+          "id": "micro_detail_texture_scale",
+          "factor": "Micro-Detail & Texture Scale",
+          "maxScore": 5,
+          "score": 2,
+          "rationale": "Seabed sand grain (mx_noise_float at frequency 7) appears soft and low-resolution at foreground distance with broad airbrushed caustics rather than crisp refractive filaments. On mid-sized gallery fish (Carp, Clownfish, Blue Tang, Perch), imbricated scales are oversized and coarse while heads ahead of gillCurveS are completely smooth, untextured plastic."
+        },
+        {
+          "id": "geometry_silhouette_proportions",
+          "factor": "Geometry & Silhouette Fidelity",
+          "maxScore": 5,
+          "score": 2.5,
+          "rationale": "Macro species silhouettes are well differentiated across all 12 fish (disc Tang, slender Pike, humped Carp, 3-dorsal Cod, lunate Tuna, asymmetric Shark tail), but median/paired/caudal fins are razor-thin planar sheets (FIN_ROWS = 4, finColumns = 10) with visible straight polygon segments along curved edges, and the Pike snout pinches to a single sharp loft tip."
+        },
+        {
+          "id": "anti_tiling_artifact_freedom",
+          "factor": "Anti-Tiling & Artifact Freedom",
+          "maxScore": 5,
+          "score": 1.8,
+          "rationale": "A severe dark horizontal seam divides the frame where the 64x64 seabed plane fades to FogExp2 ('#0b4861') against the brighter fog-disabled UnderwaterDome. On individual fish, an abrupt vertical seam separates smooth heads from coarse body scales at gillCurveS, and discontinuous per-cell scaleRand jitter creates jagged stripe edges and mottled specular blocks on Clownfish and Blue Tang."
+        },
+        {
+          "id": "atmosphere_sky_depth",
+          "factor": "Atmosphere & Aerial Depth",
+          "maxScore": 5,
+          "score": 1.5,
+          "rationale": "Because UnderwaterDome (fog: false) renders bright pastel cyan at horizontal view angles (up ~ 0) while seabed fog drops to dark '#0b4861', the upper half reads as a daytime sky above an ocean horizon rather than a submerged water volume. Snell's window sits above the camera FOV, sunbeam shafts are washed out, marine snow (320 tiny flecks) is nearly invisible, and z = 0 placement provides zero distance attenuation across fish."
+        },
+        {
+          "id": "color_albedo_tonemapping",
+          "factor": "Natural Albedos & Tonemapping",
+          "maxScore": 5,
+          "score": 2.5,
+          "rationale": "AgX tonemapping prevents harsh highlight clipping and temperate species (Trout, Carp, Herring, Mackerel, Tuna, Shark) have believable hues, but Clownfish (#ff6a10) and Parrotfish (#20a080 / #f070b0) look toy-saturated without underwater red absorption, the seabed reads flat olive-grey rather than sunlit marine sand, and the cyan dome clashes with the dark horizon band."
+        },
+        {
+          "id": "scene_density_composition",
+          "factor": "Scene Detail Density & Transitions",
+          "maxScore": 5,
+          "score": 1.5,
+          "rationale": "The scene is a rigid 4x3 museum grid facing identically right at z = 0 above a bare sinusoidal sand plane with zero seabed rocks, coral, seagrass, pebbles, shells, bubbles, or visible particulate matter, reading as a sterile procedural test stage."
+        },
+        {
+          "id": "photographic_plausibility",
+          "factor": "Overall Photographic Plausibility",
+          "maxScore": 5,
+          "score": 2,
+          "rationale": "Reads unmistakably as a synthetic WebGL showcase rather than an underwater photograph due to the sky-like dome seam, sterile seabed, grid-pinned specimens, opaque plastic fins, and coarse scale patterns."
+        }
+      ],
+      "specificQuestions": [
+        {
+          "question": "How convincing is the underwater water column, Snell's window, volumetric sunbeams, and marine snow in selling submersion?",
+          "score": 1.5,
+          "answer": "Poor: the mismatch between fogged dark '#0b4861' seabed edges and the brighter fog-disabled UnderwaterDome creates an ocean-horizon illusion where upper fish appear suspended in sky; Snell's window is out of frame, shafts are imperceptible, and the 320 sub-centimeter snow quads barely register."
+        },
+        {
+          "question": "How physically believable are the caustic filaments on the seabed and fish dorsal surfaces relative to cast shadows?",
+          "score": 2.5,
+          "answer": "Cast fish shadows cleanly darken the caustic sand below, giving helpful spatial grounding, but seabed caustics look overly broad/soft without fine chromatic focus and fish dorsal caustics (u.caustics.x = 0.32) are far too faint to tie the fish into the same light field."
+        },
+        {
+          "question": "How well do the 12 species differentiate anatomically without revealing flat-card or low-poly lofting artifacts?",
+          "score": 2.8,
+          "answer": "Species silhouettes (Pike, Tang, Cod, Tuna, Shark, Carp) are clearly distinct and readable, but fin sheets show polygonal straight-line chords on rounded/curved margins, zero fin thickness or root collars, and pinched nose/peduncle caps."
+        }
+      ],
+      "summary": "All 12 procedural fish species exhibit strong macro silhouette variety and cast clean seabed shadows under AgX tonemapping, but the gallery is severely undermined by a dark horizontal fog seam between the bare seabed and fog-disabled UnderwaterDome that breaks underwater immersion, near-invisible sunbeams and marine snow, a sterile prop-free sand floor, opaque planar card fins, and overly coarse body scales with abrupt head seams.",
+      "defectsObserved": [
+        "Sharp dark #0b4861 horizon seam across mid-frame where GallerySeabed fog meets bright fog:false UnderwaterDome, making upper rows look airborne",
+        "Invisible volumetric sunbeams and virtually invisible marine snow (320 tiny particles) leaving the upper backdrop flat pastel cyan",
+        "Completely bare sinusoidal seabed plane lacking rocks, coral, seagrass, shell grit, or sand-ripple micro-normals",
+        "Rigid 4x3 z=0 museum layout with identical rightward orientation and zero depth-based Beer-Lambert color attenuation",
+        "Abrupt head-to-body transition at gillCurveS from smooth plastic heads to oversized diamond/mosaic scales",
+        "Clownfish exhibits a white stripe artifact right on the tip of its snout/mouth (cos(0) = 1) and opaque orange paddle fins",
+        "Flat two-sided fin sheets with visible polygonal outline segments (Clownfish dorsal/tail, Tang dorsal/anal, Carp tail)"
+      ]
+    }
+  },
+  "suggestions": [
+    {
+      "id": "sugg-fauna-7d19a6f2d7",
+      "shotId": "fauna/fg-fish-gallery",
+      "title": "Eliminate underwater horizon seam and amplify sunbeams and marine snow",
+      "category": "lighting",
+      "targetFiles": [
+        "example/fauna/vanilla/fauna.ts"
+      ],
+      "description": "GallerySeabed fades into dark #0b4861 FogExp2 at 32 m while createUnderwaterDome has fog: false and bright cyan baseColumn at up = 0, creating a harsh artificial horizon seam. Sunbeam shafts and 320 subpixel marine snow flecks are barely visible.",
+      "codebaseChange": "In createUnderwaterDome (example/fauna/vanilla/fauna.ts), pass the scene fog color and smoothly blend baseColumn toward it for up <= 0.18 so the seabed fog dissolves invisibly into the water column; shift volumetric shafts higher in contrast with caustic-modulated diagonal ray curtains across up in [-0.1, 0.55]. In gallery(), raise marine snow count in createMarineSnow from 320 to ~1200 with size range [0.008, 0.032] and raise fishes[i].uniforms.caustics.value.x from 0.32 to 0.7 so fish share the seabed's sunlit caustic intensity.",
+      "expectedBenefit": 9,
+      "effort": 2,
+      "proposedByModels": [
+        "gemini-4-neon"
+      ],
+      "firstSeenRound": "round-001",
+      "lastSeenRound": "round-001",
+      "lastUpdated": "2026-12-07T05:25:28.750Z",
+      "seenCount": 1,
+      "status": "open",
+      "rank": 66,
+      "fileGroup": null,
+      "implementedInCommit": null,
+      "mergedIntoId": null
+    },
+    {
+      "id": "sugg-fauna-725eebe436",
+      "shotId": "fauna/fg-fish-gallery",
+      "title": "Dress gallery seabed with reef rocks, seagrass, micro-ripples, and depth stagger",
+      "category": "scene-detail",
+      "targetFiles": [
+        "example/fauna/vanilla/fauna.ts"
+      ],
+      "description": "GallerySeabed is a bare sinusoidal plane with low-contrast sand noise, and all 12 fish sit in a flat z = 0 plane, making the scene look like an empty test stage.",
+      "codebaseChange": "In gallery() (example/fauna/vanilla/fauna.ts), enrich bedMat with analytical high-frequency sand-ripple normal perturbation (normalNode) and fine carbonate grit albedo, scatter procedural seabed props (instanced limestone/coral outcrops, smooth pebbles, and swaying vertex-animated seagrass/kelp tufts along the outer seabed perimeter and lower midground) with ambient base darkening, and add subtle per-fish z stagger (+/-0.28 m) and slight yaw/pitch variation so Beer-Lambert fog gives natural aerial depth separation.",
+      "expectedBenefit": 8,
+      "effort": 3,
+      "proposedByModels": [
+        "gemini-4-neon"
+      ],
+      "firstSeenRound": "round-001",
+      "lastSeenRound": "round-001",
+      "lastUpdated": "2026-12-07T05:25:28.750Z",
+      "seenCount": 1,
+      "status": "open",
+      "rank": 149,
+      "fileGroup": null,
+      "implementedInCommit": null,
+      "mergedIntoId": null
+    },
+    {
+      "id": "sugg-fauna-839cb882b9",
+      "shotId": "fauna/fg-fish-gallery",
+      "title": "Fix scale seam, stripe pixelation, snout bar bug, and add translucent fins",
+      "category": "shader",
+      "targetFiles": [
+        "packages/fauna/src/fish-material.ts",
+        "packages/fauna/src/fish-species.ts"
+      ],
+      "description": "Fish flanks show coarse armor-like scales ending abruptly at gillCurveS, discontinuous scaleRand causes jagged stripe borders (and white nose bars on Clownfish), and fins read as opaque plastic cards.",
+      "codebaseChange": "In createFishMaterial (packages/fauna/src/fish-material.ts), replace sqrt-based domeA/domeB and hard aFront/activeCell step transitions with C1-smooth polynomial scale domes and analytic tangent-space normal gradients; drive stripe wobble sMark/hMark via continuous noise rather than discontinuous scaleRand; blend fine micro-scales softly across behindGill onto the operculum; add a phase offset / snout mask to vertical stripe wave01 (and optional stripe phase in FishPattern in packages/fauna/src/fish-species.ts) so Clownfish bars do not hit s = 0; and give fin membranes (isFin) true alpha/opacity falloff between bony rays toward outer margin w.",
+      "expectedBenefit": 8,
+      "effort": 3,
+      "proposedByModels": [
+        "gemini-4-neon"
+      ],
+      "firstSeenRound": "round-001",
+      "lastSeenRound": "round-001",
+      "lastUpdated": "2026-12-07T05:25:28.750Z",
+      "seenCount": 1,
+      "status": "open",
+      "rank": 150,
+      "fileGroup": null,
+      "implementedInCommit": null,
+      "mergedIntoId": null
+    },
+    {
+      "id": "sugg-fauna-dcb0119660",
+      "shotId": "fauna/fg-fish-gallery",
+      "title": "Increase default fish tessellation and add fleshy fin-root collars",
+      "category": "geometry",
+      "targetFiles": [
+        "packages/fauna/src/fish-geometry.ts"
+      ],
+      "description": "Curved dorsal/caudal fins show faceted polyline chords (finColumns: 10, FIN_ROWS = 4), Pike snouts pinch to a single sharp tip vertex, and fins poke abruptly from smooth body sides.",
+      "codebaseChange": "In packages/fauna/src/fish-geometry.ts, bump DEFAULT_FISH_DETAIL to { rings: 42, sides: 24, finColumns: 18 } with FIN_ROWS = 6, add a minimum snout tip radius rounding in fishSection so pointed presets avoid needle pinch, soften the caudal peduncle cap transition into the tail fin root, and flare fin root vertices (r = 0..1) into tapered collars that merge smoothly into the body flank.",
+      "expectedBenefit": 6,
+      "effort": 2,
+      "proposedByModels": [
+        "gemini-4-neon"
+      ],
+      "firstSeenRound": "round-001",
+      "lastSeenRound": "round-001",
+      "lastUpdated": "2026-12-07T05:25:28.750Z",
+      "seenCount": 1,
+      "status": "open",
+      "rank": 272,
+      "fileGroup": null,
+      "implementedInCommit": null,
+      "mergedIntoId": null
+    }
+  ]
+}

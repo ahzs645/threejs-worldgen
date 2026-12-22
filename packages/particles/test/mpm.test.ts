@@ -1,6 +1,8 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { existsSync, readFileSync } from 'node:fs'
+import { MeshStandardNodeMaterial } from 'three/webgpu'
+import { resolveFluidSurfaceOptions } from '../src/fluid-surface.ts'
 import {
   DEFAULT_MPM,
   MPMReference,
@@ -225,4 +227,113 @@ test('CPU reference matches a recorded GPU step', { skip: !existsSync(fixture) &
     check('affine', r.data.affine, run.affine, one ? 5e-4 : 2e-3)
     check('deformation', r.data.deformation, run.deformation, one ? 1e-6 : 5e-5)
   }
+})
+
+test('MPMSolver raw debug object configures depth-writing analytical lit sphere impostor material', () => {
+  const s = new MPMSolver({} as any, { ...small, capacity: 16 })
+  const mat = s.object.material as unknown as MeshStandardNodeMaterial
+  assert.ok(mat instanceof MeshStandardNodeMaterial)
+  assert.equal(mat.depthWrite, true)
+  assert.equal(mat.depthTest, true)
+  assert.equal(mat.transparent, false)
+  assert.equal(s.object.castShadow, true)
+  assert.equal(s.object.receiveShadow, true)
+  assert.ok(mat.positionNode && mat.normalNode && mat.depthNode && mat.maskNode && mat.colorNode)
+  assert.ok(mat.receivedShadowPositionNode)
+
+  s.set({ render: { size: 2.2, opacity: 0.5 } })
+  assert.equal(s.particles.uniforms.size.value, (2.2 * small.cellSize) / 2)
+  assert.equal(mat.alphaHash, true)
+  s.set({ render: { opacity: 1 } })
+  assert.equal(mat.alphaHash, false)
+
+  // WebGL2 fallback: unsupported backend hides the particles safely without throwing.
+  s.step(1 / 60)
+  assert.equal(s.object.visible, false)
+  s.dispose()
+})
+
+test('FluidSurface gelatin options resolve cleanly without foam or mist', () => {
+  const o = resolveFluidSurfaceOptions({
+    ior: 1.38,
+    absorption: [0.22, 1.85, 1.65],
+    turbidity: 0.22,
+    scatterColor: '#b81d38',
+    foam: 0,
+    foamDensity: 0,
+    streaks: 0,
+    spray: [0, 0.0001],
+    mist: 0,
+    refraction: 0.11,
+    roughness: 0.07
+  })
+  assert.equal(o.ior, 1.38)
+  assert.equal(o.foam, 0)
+  assert.equal(o.mist, 0)
+  assert.deepEqual(o.absorption, [0.22, 1.85, 1.65])
+})
+
+test('MPMSolver clear and emit upload full buffer slices cleanly before partial ring ranges', () => {
+  const gpuMock = { backend: { isWebGPUBackend: true }, compute: () => {} } as any
+  const s = new MPMSolver(gpuMock, { ...small, capacity: 8 })
+  s.clear()
+  assert.equal(s.count, 0)
+  assert.equal(s.writeHead, 0)
+
+  // Full-capacity emit after clear leaves updateRanges empty for clean full buffer upload and initializes F=I, Jp=1, v.w=1.
+  const k = s.emit({ positions: new Array(24).fill(1) })
+  assert.equal(k, 8)
+  assert.equal(s.count, 8)
+  for (const node of [
+    s.buffers.position,
+    s.buffers.velocity,
+    s.buffers.props,
+    s.buffers.affine,
+    s.buffers.deformation,
+    s.buffers.state
+  ]) {
+    assert.equal(node.value.updateRanges.length, 0)
+    assert.ok(node.value.version > 0)
+  }
+  assert.equal(s.buffers.velocity.value.array[3], 1)
+  assert.equal(s.buffers.state.value.array[1], 1)
+  assert.equal(s.buffers.deformation.value.array[0], 1)
+  assert.equal(s.buffers.deformation.value.array[5], 1)
+  assert.equal(s.buffers.deformation.value.array[10], 1)
+
+  // Clearing zeroes CPU velocity and clears partial update ranges even before a GPU step.
+  s.clear()
+  assert.equal(s.count, 0)
+  assert.equal(s.writeHead, 0)
+  assert.equal(
+    (s.buffers.velocity.value.array as Float32Array).every((v) => v === 0),
+    true
+  )
+
+  // Partial emit before the first GPU compute step still forces a full buffer upload (no stale partial ranges).
+  s.emit({ positions: [1, 1, 1, 2, 2, 2] })
+  assert.equal(s.buffers.position.value.updateRanges.length, 0)
+  assert.equal(s.buffers.velocity.value.updateRanges.length, 0)
+
+  // Once prepare() produces compute nodes (first GPU upload), subsequent partial emits use ring updateRanges.
+  const nodes = s.prepare(1 / 60)
+  assert.ok(nodes.length > 0)
+  for (const node of [
+    s.buffers.position,
+    s.buffers.velocity,
+    s.buffers.props,
+    s.buffers.affine,
+    s.buffers.deformation,
+    s.buffers.state
+  ]) {
+    node.value.clearUpdateRanges()
+  }
+  s.emit({ positions: [3, 3, 3] })
+  assert.deepEqual(s.buffers.position.value.updateRanges, [{ start: 8, count: 4 }])
+  assert.deepEqual(s.buffers.deformation.value.updateRanges, [{ start: 24, count: 12 }])
+
+  s.setColliders([{ a: [1, 2, 3], radius: 0.25 }])
+  assert.equal(s.colliders.length, 1)
+  assert.deepEqual(s.colliders[0].a, [1, 2, 3])
+  s.dispose()
 })

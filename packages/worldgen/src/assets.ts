@@ -11,10 +11,26 @@ import {
   type World,
   type WorldSample
 } from 'threejs-biomes'
+import {
+  BLENDER_ASSET_CATALOG,
+  BLENDER_ASSET_IDS,
+  blenderAssetDefs,
+  loadBlenderAssetObject,
+  loadBlenderAssets,
+  loadBlenderCatalog
+} from 'threejs-city'
 
 // Placement rules and plausibility live in threejs-biomes (every package depends on it, so props and
 // vehicles can share them); re-exported here for existing consumers.
 export { isPlausible, type AssetDef, type AssetParam, type PlacementRule } from 'threejs-biomes'
+export {
+  BLENDER_ASSET_CATALOG,
+  BLENDER_ASSET_IDS,
+  blenderAssetDefs as blenderAssets,
+  loadBlenderAssetObject,
+  loadBlenderAssets,
+  loadBlenderCatalog
+}
 
 /** A search hit. */
 export interface AssetMatch {
@@ -154,7 +170,10 @@ export function fuzzyScore(word: string, text: string): number {
   if (word.length >= 3) {
     const allowed = word.length <= 4 ? 1 : 2
     let bestD = Infinity
-    for (const w of words) bestD = Math.min(bestD, editDistance(word, w.slice(0, word.length + allowed)))
+    for (const w of words) {
+      if (w.length + allowed < word.length) continue
+      bestD = Math.min(bestD, editDistance(word, w.slice(0, word.length + allowed)))
+    }
     if (bestD <= allowed) return 0.5 - bestD * 0.12
   }
   return 0
@@ -162,16 +181,30 @@ export function fuzzyScore(word: string, text: string): number {
 
 /** Optimal-string-alignment (Damerau-Levenshtein) distance. */
 export function editDistance(a: string, b: string): number {
-  const d: number[][] = Array.from({ length: a.length + 1 }, (_, i) => [i, ...new Array(b.length).fill(0)])
-  for (let j = 1; j <= b.length; j++) d[0][j] = j
-  for (let i = 1; i <= a.length; i++)
-    for (let j = 1; j <= b.length; j++) {
+  if (b.length > a.length) return editDistance(b, a)
+  if (!b.length) return a.length
+  // Transpositions reach back two rows. Keep only those rows and the one being computed.
+  const width = b.length + 1
+  const d = new Uint32Array(3 * width)
+  for (let j = 0; j < width; j++) d[j] = j
+  let prev = 0,
+    older = width,
+    row = 2 * width
+  for (let i = 1; i <= a.length; i++) {
+    d[row] = i
+    for (let j = 1; j < width; j++) {
       const cost = a[i - 1] === b[j - 1] ? 0 : 1
-      d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + cost)
+      let value = Math.min(d[prev + j] + 1, d[row + j - 1] + 1, d[prev + j - 1] + cost)
       if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1])
-        d[i][j] = Math.min(d[i][j], d[i - 2][j - 2] + 1)
+        value = Math.min(value, d[older + j - 2] + 1)
+      d[row + j] = value
     }
-  return d[a.length][b.length]
+    const spare = older
+    older = prev
+    prev = row
+    row = spare
+  }
+  return d[prev + b.length]
 }
 
 /** One planned instance from {@link planSpawns}. */

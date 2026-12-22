@@ -1,0 +1,230 @@
+{
+  "shotId": "props/fg-props-gallery",
+  "pkg": "props",
+  "scene": "props/vanilla/props.html",
+  "url": "props/vanilla/props.html",
+  "kind": "foreground",
+  "subject": "Side-by-side lineup of all 21 procedural street/countryside props plus 12 Blender GLB showcase props",
+  "sourceFiles": [
+    "packages/props/src/props.ts",
+    "packages/props/src/roads.ts",
+    "packages/props/src/geometry.ts",
+    "example/props/vanilla/props.ts"
+  ],
+  "roundId": "round-001",
+  "timestamp": "2026-12-07T05:25:28.750Z",
+  "reviewTimestamp": "2026-12-07T05-25-28-753Z",
+  "photo": "review-2026-12-07T05-25-28-753Z-photo.jpg",
+  "averageScoreOutOf50": 22,
+  "reviewsByModel": {
+    "gemini-4-neon": {
+      "model": "gemini-4-neon",
+      "timestamp": "2026-12-07T05:25:28.750Z",
+      "scoreOutOf50": 22,
+      "maxScore": 50,
+      "percent": 44,
+      "questions": [
+        {
+          "id": "lighting_contrast_shadow",
+          "factor": "Lighting & Shadow Contrast",
+          "maxScore": 5,
+          "score": 3,
+          "rationale": "Directional afternoon sunlight (elevation 34, azimuth 140) casts clean, properly oriented long shadows across the grassy hillside from the bus stops, traffic-light masts, wells, and silos. However, grass does not cast shadows (`castShadow: false` in `example/props/vanilla/props.ts`), contact shadows beneath the hay bales and well bases are weak, and the dark-painted traffic-light poles read nearly flat charcoal-black with minimal specular rim separation."
+        },
+        {
+          "id": "grounding_contact_shadows",
+          "factor": "Grounding & Contact AO",
+          "maxScore": 5,
+          "score": 1.5,
+          "rationale": "Severe grounding failures across the foreground and midground. Because `hillOffset` in `example/props/vanilla/props.ts` only removes procedural hills inside `inGallery` while `world.height(x, z)` slopes steeply, wide props placed at a single `H(x, z)` center bury their uphill edges and hover/cantilever downhill—most visibly on the middle and right `bus-stop` concrete slabs. Dense meadow grass (`cov = 0.96, h = 0.72` inside `inGallery`) spears directly through the concrete shelter pads, benches, square hay bales, and well skirts with zero crevice AO."
+        },
+        {
+          "id": "material_pbr_response",
+          "factor": "PBR Material Differentiation",
+          "maxScore": 5,
+          "score": 2.5,
+          "rationale": "Surface differentiation exists between semi-transparent bus-stop `glass` (`roughness: 0.05`), brushed/painted `steel` on the silos and traffic masts, and high-roughness `stone`/`hay`/`adobe` (`0.92-0.95`). However, `adobe` wells read like smooth peach plastic/clay, `hay` cylinders lack fibrous anisotropic sheen, `stone` mortar and stone blocks share the exact same `roughness: 0.92`, and `glass` shelter panels look flat/dithered without crisp sky Fresnel reflections."
+        },
+        {
+          "id": "micro_detail_texture_scale",
+          "factor": "Micro-Detail & Texture Scale",
+          "maxScore": 5,
+          "score": 2,
+          "rationale": "At close foreground viewing distance, the three adobe wells are virtually featureless smooth cylinders (`n(3.5)*0.012` bump is imperceptible), the stone wells display oversized uniform Voronoi cells (`mx_worley_noise_vec2(p.mul(3.5))` in `packages/props/src/materials.ts`) with harsh dark outlines and smooth interiors, the well roofs have flat featureless brown slabs without shingle/grain detail, and the round/square hay bales fade out straw relief (`microFade`) leaving smooth ochre geometry."
+        },
+        {
+          "id": "geometry_silhouette_proportions",
+          "factor": "Geometry & Silhouette Fidelity",
+          "maxScore": 5,
+          "score": 2.5,
+          "rationale": "`bus-stop` shelters and `traffic-light` mast arms have strong structural craft (columns, glazing mullions, roof fascia, route-map vitrines, bolted base flanges, visors). By contrast, the prominent foreground `well` props use visibly faceted 24-sided `ring` geometry (`cylinder(24, true, 0.4)` in `packages/props/src/geometry.ts`) with razor-sharp inner/outer edges, slab `bevel-box` roof panels without a ridge cap or rafters, and a crude cylinder bucket; round `hay-bale` drums are unchamfered flat-ended cylinders lacking twine wraps or straw tuft silhouette breakup."
+        },
+        {
+          "id": "anti_tiling_artifact_freedom",
+          "factor": "Anti-Tiling & Artifact Freedom",
+          "maxScore": 5,
+          "score": 1.5,
+          "rationale": "Marred by a glaring volumetric cloud artifact in the upper-right sky—huge sharp-edged rectangular pixel/voxel blocks with stippled borders (likely UV precision quantization in `packages/sky/src/clouds.ts` where `u.offset` reaches `512` before `texture3D` sampling on `RepeatWrapping` 64^3 volume). In the foreground, dense grass clips directly through solid concrete bus-stop floors and props clip unevenly into the sloping hill."
+        },
+        {
+          "id": "atmosphere_sky_depth",
+          "factor": "Atmosphere & Aerial Depth",
+          "maxScore": 5,
+          "score": 2,
+          "rationale": "The sky gradient and mild horizon haze (`fogDensity: 0.00045` with `skyFog: true`) separate the distant trees and farm silos cleanly from the foreground. However, the giant blocky rectangular cloud artifacts in the upper-right sky break atmospheric realism immediately."
+        },
+        {
+          "id": "color_albedo_tonemapping",
+          "factor": "Natural Albedos & Tonemapping",
+          "maxScore": 5,
+          "score": 3,
+          "rationale": "AgX tonemapping prevents highlight blowout on white transit signs and sunlit hills, and the meadow greens are reasonably restrained rather than neon. Weaknesses include the overly uniform salmon-peach `adobe` well tint, overly stark dark Voronoi joints (`mix(0.45, 1, joint)`) on the stone wells, and near-black crushed tones on the traffic-light poles and housings."
+        },
+        {
+          "id": "scene_density_composition",
+          "factor": "Scene Detail Density & Transitions",
+          "maxScore": 5,
+          "score": 2,
+          "rationale": "Laying out a technical prop gallery in rows across an unflattened grassy hillside with tall meadow grass swallowing every prop base looks unintended rather than like a showcase or realistic scene. The camera angle (`spots.gallery`) clips the adobe wells at the bottom-right corner, leaves most of the 21 procedural prop kinds tiny/obscured in the distance, jams two farm silos awkwardly at the far-right road edge, and lacks paved/gravel display pads or secondary ground scatter."
+        },
+        {
+          "id": "photographic_plausibility",
+          "factor": "Overall Photographic Plausibility",
+          "maxScore": 5,
+          "score": 2,
+          "rationale": "Unmistakably reads as a synthetic CG test scene: blocky voxelized clouds in the sky, concrete bus-stop pads jutting off a steep grassy hillside while grass blades pierce their floors, faceted clay/Voronoi-cracked wells, and smooth yellow cylinder hay bales."
+        }
+      ],
+      "specificQuestions": [
+        {
+          "question": "Do the gallery terrain and grass exclusion provide level, realistic ground seating for wide multi-part props like `bus-stop` shelters and `well` rings?",
+          "score": 1,
+          "answer": "No. `hillOffset` leaves `world.height(x, z)` sloping steeply inside `inGallery`, causing `bus-stop` concrete aprons to sink uphill and float downhill, while `grassMap` keeps dense `0.72 * 0.48 m` grass across the gallery that pierces straight through concrete pads and benches."
+        },
+        {
+          "question": "Do the prominent foreground `well` and `hay-bale` props hold up in silhouette, surface relief, and PBR shading at close camera distance?",
+          "score": 2,
+          "answer": "No. Wells show 24-gon faceting on razor-sharp `ring` rims, flat slab roofs with no ridge cap, smooth plastic-like `adobe` cylinders, and oversized harsh Voronoi outlines on `stone`, while `hay-bale` drums are smooth flat-ended cylinders with minimal straw relief."
+        },
+        {
+          "question": "Is the sky backdrop behind the tall `traffic-light` and `bus-stop` silhouettes free of volumetric rendering artifacts?",
+          "score": 1,
+          "answer": "No. The upper-right sky displays large rectangular voxel-like cloud blocks with grainy stippled edges."
+        }
+      ],
+      "summary": "While individual urban assets like `bus-stop` and `traffic-light` show solid multi-part engineering detail and AgX lighting/shadows are coherent, the shot suffers from severe grounding and lookdev issues: an unflattened `world.height` hillside causes bus stops and wells to clip/float while dense gallery grass pierces concrete pads, foreground stone/adobe wells and hay bales look crude and synthetic at close range, and giant blocky cloud artifacts dominate the upper-right sky.",
+      "defectsObserved": [
+        "Volumetric clouds in the upper-right sky render as giant sharp-edged rectangular blocks with stippled edges.",
+        "Gallery terrain slopes steeply because `hillOffset` only flattens procedural hills, not `world.height(x, z)`, leaving `bus-stop` concrete aprons buried uphill and floating downhill.",
+        "Dense gallery grass (`cov = 0.96, h = 0.72`) pokes directly through bus-stop concrete pads, benches, square hay bales, and well walls.",
+        "Foreground `adobe` wells look like smooth featureless peach cylinders, and `stone` wells exhibit uniform oversized Worley Voronoi cells with overly dark black mortar lines.",
+        "Well rims show visible 24-segment polygon faceting with unchamfered inner/outer edges and flat roof slabs missing a ridge cap; round hay bales look like smooth flat-ended ochre drums without twine or straw tufts.",
+        "Camera framing (`spots.gallery`) clips foreground wells at bottom-right and relegates most of the 21 prop kinds to tiny distant shapes."
+      ]
+    }
+  },
+  "suggestions": [
+    {
+      "id": "sugg-props-42776433f4",
+      "shotId": "props/fg-props-gallery",
+      "title": "Flatten gallery terrace over `world.height` and clear grass beneath gallery props",
+      "category": "scene-detail",
+      "targetFiles": [
+        "example/props/vanilla/props.ts"
+      ],
+      "description": "Props in `fg-props-gallery` sit on a steep slope from `world.height(x, z)` causing `bus-stop` concrete pads and `well` rings to sink uphill and hover downhill while tall meadow grass pokes through concrete slabs.",
+      "codebaseChange": "In `example/props/vanilla/props.ts`, sample a reference `galGround = rawH(G[0] + 45, G[1] + 45)` and blend `H(x, z)` smoothly toward `galGround` inside `inGallery` (matching how `urbanH` levels `juncGround`), and update the `grassMap` loop (`inGallery` branch) to clear grass (`cov = 0, h = 0.12`) within `nearProp(x, z, 2.2)` and along gallery walkways.",
+      "expectedBenefit": 9,
+      "effort": 2,
+      "proposedByModels": [
+        "gemini-4-neon"
+      ],
+      "firstSeenRound": "round-001",
+      "lastSeenRound": "round-001",
+      "lastUpdated": "2026-12-07T05:25:28.750Z",
+      "seenCount": 1,
+      "status": "open",
+      "rank": 74,
+      "fileGroup": null,
+      "implementedInCommit": null,
+      "mergedIntoId": null
+    },
+    {
+      "id": "sugg-props-a885bd63e0",
+      "shotId": "props/fg-props-gallery",
+      "title": "Upgrade `stone`, `adobe`, and `hay` procedural shaders with per-block variation and tri-axial straw relief",
+      "category": "shader",
+      "targetFiles": [
+        "packages/props/src/materials.ts"
+      ],
+      "description": "Foreground stone wells show uniform cartoon Voronoi cracks, adobe wells read like smooth matte plastic, and hay bales lose straw relief and use world-Y stretching misaligned with horizontal round bales.",
+      "codebaseChange": "In `createPropMaterial` (`packages/props/src/materials.ts`): for `'stone'`, add per-stone albedo/value jitter (quantized noise or dual-scale Worley at `3.5` and `8.5`), soften `joint` darkness (`0.65` instead of `0.45`) with warm grey mortar color, and drive `roughness` higher in mortar (`0.98`) vs stone faces (`0.84`); for `'adobe'`, add horizontal mudbrick/plaster mottling (`p.y.mul(8)`) and stronger `bumpHeight` (`0.024`); for `'hay'`, use isotropic/tri-planar straw fiber noise (`n(28)` + `n(64)`) and widen `bumpFade` (`smoothstep(0.65, 0.04, footprint)`) so bales retain fibrous texture in midground.",
+      "expectedBenefit": 8,
+      "effort": 3,
+      "proposedByModels": [
+        "gemini-4-neon"
+      ],
+      "firstSeenRound": "round-001",
+      "lastSeenRound": "round-001",
+      "lastUpdated": "2026-12-07T05:25:28.750Z",
+      "seenCount": 1,
+      "status": "open",
+      "rank": 164,
+      "fileGroup": null,
+      "implementedInCommit": null,
+      "mergedIntoId": null
+    },
+    {
+      "id": "sugg-props-532da79c1a",
+      "shotId": "props/fg-props-gallery",
+      "title": "Refine `well` and `hay-bale` silhouette craft with coping rims, ridge caps, and twine wraps",
+      "category": "geometry",
+      "targetFiles": [
+        "packages/props/src/catalog.ts",
+        "packages/props/src/geometry.ts"
+      ],
+      "description": "Wells show faceted 24-sided razor-sharp `ring` rims and plain floating roof slabs, while round hay bales read as bare geometric cylinders.",
+      "codebaseChange": "In `packages/props/src/geometry.ts`, increase `ring` segment count to `32` with a bevelled/chamfered top annulus lip so stone/adobe parapets avoid sharp polygon rims. In `packages/props/src/catalog.ts`, add a wider chamfered stone coping ring (`ring`), wooden roof ridge beam (`lying`) and gable trim to `well`, and wrap `'hay-bale'` round bales with dark sisal twine bands (`ring`/`cylinder` sleeves) plus subtle inset straw end-caps.",
+      "expectedBenefit": 7,
+      "effort": 3,
+      "proposedByModels": [
+        "gemini-4-neon"
+      ],
+      "firstSeenRound": "round-001",
+      "lastSeenRound": "round-001",
+      "lastUpdated": "2026-12-07T05:25:28.750Z",
+      "seenCount": 1,
+      "status": "open",
+      "rank": 230,
+      "fileGroup": null,
+      "implementedInCommit": null,
+      "mergedIntoId": null
+    },
+    {
+      "id": "sugg-props-e8cf4b9696",
+      "shotId": "props/fg-props-gallery",
+      "title": "Eliminate coarse rectangular cloud block artifacts in `Clouds` UV offset precision",
+      "category": "shader",
+      "targetFiles": [
+        "packages/sky/src/clouds.ts"
+      ],
+      "description": "The upper-right sky in `fg-props-gallery` contains glaring rectangular grid blocks in the volumetric clouds.",
+      "codebaseChange": "In `packages/sky/src/clouds.ts` (`Clouds.apply` and `createCloudNoiseTexture`), keep `u.offset` wrapped inside `[0, 1)` instead of `rand() * 512` (so 3D texture coordinates do not suffer half-float/mediump mantissa quantization across the 64^3 `RepeatWrapping` volume) and explicitly set `tex.generateMipmaps = false` alongside `LinearFilter` on `Data3DTexture`.",
+      "expectedBenefit": 9,
+      "effort": 2,
+      "proposedByModels": [
+        "gemini-4-neon"
+      ],
+      "firstSeenRound": "round-001",
+      "lastSeenRound": "round-001",
+      "lastUpdated": "2026-12-07T07:20:46.945Z",
+      "seenCount": 1,
+      "status": "done",
+      "rank": 90,
+      "fileGroup": null,
+      "implementedInCommit": null,
+      "mergedIntoId": null,
+      "implementedInRound": "round-002"
+    }
+  ]
+}

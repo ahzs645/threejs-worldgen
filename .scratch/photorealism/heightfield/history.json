@@ -1,0 +1,88 @@
+{
+  "pkg": "heightfield",
+  "updatedAt": "2026-12-07T07:20:47.027Z",
+  "screenshots": [
+    {
+      "shotId": "heightfield/env-valley-overview",
+      "latestRoundId": "round-001",
+      "latestReviewFile": "review-2026-12-07T05-25-28-750Z.json",
+      "latestPhotoFile": "review-2026-12-07T05-25-28-750Z-photo.jpg",
+      "latestScoreOutOf50": 16,
+      "openSuggestions": 2
+    },
+    {
+      "shotId": "heightfield/fg-rock-outcrop",
+      "latestRoundId": "round-001",
+      "latestReviewFile": "review-2026-12-07T05-25-28-751Z.json",
+      "latestPhotoFile": "review-2026-12-07T05-25-28-751Z-photo.jpg",
+      "latestScoreOutOf50": 17,
+      "openSuggestions": 3
+    },
+    {
+      "shotId": "heightfield/fg-stone-bridge",
+      "latestRoundId": "round-001",
+      "latestReviewFile": "review-2026-12-07T05-25-28-752Z.json",
+      "latestPhotoFile": "review-2026-12-07T05-25-28-752Z-photo.jpg",
+      "latestScoreOutOf50": 18.5,
+      "openSuggestions": 3
+    }
+  ],
+  "reviews": [
+    {
+      "shotId": "heightfield/env-valley-overview",
+      "roundId": "round-001",
+      "timestamp": "2026-12-07T05:25:28.750Z",
+      "reviewFile": "review-2026-12-07T05-25-28-750Z.json",
+      "photoFile": "review-2026-12-07T05-25-28-750Z-photo.jpg",
+      "scoreOutOf50": 16,
+      "models": [
+        "gemini-4-neon"
+      ],
+      "openSuggestions": 2,
+      "doneSuggestions": 2
+    },
+    {
+      "shotId": "heightfield/fg-rock-outcrop",
+      "roundId": "round-001",
+      "timestamp": "2026-12-07T05:25:28.750Z",
+      "reviewFile": "review-2026-12-07T05-25-28-751Z.json",
+      "photoFile": "review-2026-12-07T05-25-28-751Z-photo.jpg",
+      "scoreOutOf50": 17,
+      "models": [
+        "gemini-4-neon"
+      ],
+      "openSuggestions": 3,
+      "doneSuggestions": 1
+    },
+    {
+      "shotId": "heightfield/fg-stone-bridge",
+      "roundId": "round-001",
+      "timestamp": "2026-12-07T05:25:28.750Z",
+      "reviewFile": "review-2026-12-07T05-25-28-752Z.json",
+      "photoFile": "review-2026-12-07T05-25-28-752Z-photo.jpg",
+      "scoreOutOf50": 18.5,
+      "models": [
+        "gemini-4-neon"
+      ],
+      "openSuggestions": 3,
+      "doneSuggestions": 1
+    }
+  ],
+  "rounds": [
+    {
+      "roundId": "round-001",
+      "timestamp": "2026-12-07T05:25:28.750Z",
+      "shotCount": 3,
+      "averageScoreOutOf50": 17.2,
+      "averageSpecificOutOf10": 2.6,
+      "averageTotalOutOf60": 19.7,
+      "averageByModel": {
+        "gemini-4-neon": 17.2
+      }
+    }
+  ],
+  "totals": {
+    "openSuggestions": 8,
+    "doneSuggestions": 4
+  }
+}

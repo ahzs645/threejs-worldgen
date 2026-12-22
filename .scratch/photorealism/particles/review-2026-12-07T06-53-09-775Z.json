@@ -1,0 +1,470 @@
+{
+  "shotId": "particles/fg-mpm-lava-day",
+  "pkg": "particles",
+  "scene": "particles/vanilla/mpm-lava.html",
+  "url": "particles/vanilla/mpm-lava.html?preset=pahoehoe",
+  "kind": "foreground",
+  "subject": "Volcanic flank basalt lava fissure with cooling ropy pahoehoe crust, blackbody cracks, and fume",
+  "sourceFiles": [
+    "packages/particles/src/system.ts",
+    "packages/particles/src/fluid-surface.ts",
+    "packages/particles/src/mpm-snow.ts",
+    "packages/particles/src/mpm-water.ts",
+    "packages/particles/src/mpm-lava.ts",
+    "example/particles/shared/mpm-scene.ts",
+    "example/particles/shared/mpm-snow-scene.ts",
+    "example/particles/shared/mpm-water-scene.ts",
+    "example/particles/shared/mpm-lava-scene.ts",
+    "example/particles/vanilla/particles.ts"
+  ],
+  "roundId": "round-002",
+  "timestamp": "2026-12-07T06:56:46.939Z",
+  "reviewTimestamp": "2026-12-07T06-53-09-775Z",
+  "photo": "review-2026-12-07T06-53-09-775Z-photo.jpg",
+  "averageScoreOutOf50": 12.5,
+  "averageSpecificOutOf10": 1.4,
+  "averageTotalOutOf60": 13.9,
+  "reviewsByModel": {
+    "claude-opus-5-5": {
+      "model": "claude-opus-5-5",
+      "timestamp": "2026-12-07T06:56:46.939Z",
+      "scoreOutOf50": 15,
+      "specificScoreOutOf10": 1.7,
+      "totalScoreOutOf60": 16.7,
+      "maxScore": 50,
+      "maxSpecificScore": 10,
+      "maxTotalScore": 60,
+      "percent": 30,
+      "totalPercent": 27.8,
+      "questions": [
+        {
+          "id": "lighting_contrast_shadow",
+          "factor": "Lighting & Shadow Contrast",
+          "maxScore": 5,
+          "score": 1.5,
+          "rationale": "Hazy flat key light; no readable cast shadow from the lava lobes onto the ground plane and no self-shadowing in the crust fold valleys. Direct:ambient ratio near 1:1, reads as overcast CG fill rather than a 32° late-morning sun."
+        },
+        {
+          "id": "grounding_contact_shadows",
+          "factor": "Grounding & Contact AO",
+          "maxScore": 5,
+          "score": 1.5,
+          "rationale": "Lava lobes sit on a perfectly flat plane with no contact AO, no inflation toe, no levee/ooze margin; the right lobe toe looks pasted on. No vent fissure/breakout geometry visible to anchor the flow."
+        },
+        {
+          "id": "material_pbr_response",
+          "factor": "PBR Material Differentiation",
+          "maxScore": 5,
+          "score": 1.5,
+          "rationale": "Whole flow is a uniform matte milk-chocolate brown with faint orange streaks. No glassy pāhoehoe sheen (roughness ~0.5 should give silvery specular rims), no incandescent crack emission in daylight, no basalt vs. crust differentiation."
+        },
+        {
+          "id": "micro_detail_texture_scale",
+          "factor": "Micro-Detail & Texture Scale",
+          "maxScore": 5,
+          "score": 1.5,
+          "rationale": "Large faceted triangles of the fluid surface mesh are plainly visible; crack network is a coarse ~0.5–1 m Voronoi cell with thin dark seams. No ropy folds, no vesicle/bubble pitting, no ground texture beyond white splotches."
+        },
+        {
+          "id": "geometry_silhouette_proportions",
+          "factor": "Geometry & Silhouette Fidelity",
+          "maxScore": 5,
+          "score": 1.5,
+          "rationale": "Silhouette reads as lumpy polygonal blobs (low-res marching surface) with angular facets on the toe; lacks the smooth inflated lobate toes and ropy coils of real pāhoehoe."
+        },
+        {
+          "id": "anti_tiling_artifact_freedom",
+          "factor": "Anti-Tiling & Artifact Freedom",
+          "maxScore": 5,
+          "score": 2,
+          "rationale": "Hard faceting and shading discontinuities across surface triangles; dark crack lines double up along some facet edges. Ground white blobs show a uniform stamp-like distribution. Hard terrain edge visible against sky at top-left."
+        },
+        {
+          "id": "atmosphere_sky_depth",
+          "factor": "Atmosphere & Aerial Depth",
+          "maxScore": 5,
+          "score": 1.5,
+          "rationale": "Sky is a flat pale grey-blue card; ground plane ends in a hard straight horizon edge with no haze gradient. No volcanic fume/plume or heat shimmer visible despite the fume ParticleSystem."
+        },
+        {
+          "id": "color_albedo_tonemapping",
+          "factor": "Natural Albedos & Tonemapping",
+          "maxScore": 5,
+          "score": 2,
+          "rationale": "Ground is an implausible sage/teal green with pure-white blobs (looks like snow patches or foam on a pond), clashing with a volcanic flank. Lava brown is too warm and too light for fresh basalt (should be near-black 0.03–0.06 albedo with silver-grey sheen)."
+        },
+        {
+          "id": "scene_density_composition",
+          "factor": "Scene Detail Density & Transitions",
+          "maxScore": 5,
+          "score": 1,
+          "rationale": "Sterile: no spatter ramparts, tumuli, cinders, older flows, scorched vegetation, or fume. Just blobs on a speckled plane."
+        },
+        {
+          "id": "photographic_plausibility",
+          "factor": "Overall Photographic Plausibility",
+          "maxScore": 5,
+          "score": 1,
+          "rationale": "Reads as an early-stage procedural simulation test, not a photograph; the subject would not be identified as lava without the caption."
+        }
+      ],
+      "specificQuestions": [
+        {
+          "question": "Does the cooled pāhoehoe skin show ropy fold ridges and glassy silvery specular sheen?",
+          "maxScore": 5,
+          "score": 1,
+          "answer": "No. Surface is matte brown with facet shading and polygonal crack seams; no rope corrugations, no low-roughness glassy highlights."
+        },
+        {
+          "question": "Do crust cracks show blackbody incandescence (orange–yellow core falling to dark red) at daylight exposure?",
+          "maxScore": 5,
+          "score": 1,
+          "answer": "Only faint rust-orange smears under a few plates; cracks are dark lines. Day exposure fully swamps emission; no visible glow gradient across crack width."
+        },
+        {
+          "question": "Is the substrate a believable basaltic volcanic flank?",
+          "maxScore": 5,
+          "score": 0.5,
+          "answer": "No. Green plane with white patches reads as a grassy/snowy field or algae pond; no black basalt, ash, older flow texture or relief."
+        }
+      ],
+      "summary": "Weak foreground. Lava renders as low-poly brown faceted blobs with coarse Voronoi seams on a flat green/white-speckled plane under a flat sky. Missing pāhoehoe ropes, glassy sheen, daylight-visible incandescence, volcanic substrate, fume and contact grounding. Reads as a sim debug view.",
+      "defectsObserved": [
+        "Visible triangle facets on fluid surface mesh",
+        "Uniform matte brown crust, too light and too warm",
+        "No visible incandescent cracks at day exposure",
+        "Green ground with white snow-like splotches — wrong biome for volcanic flank",
+        "Hard terrain edge against flat sky; no haze",
+        "No fume/plume, no vent fissure in frame",
+        "No contact shadow/AO at flow margins"
+      ]
+    },
+    "gemini-4-neon": {
+      "model": "gemini-4-neon",
+      "timestamp": "2026-12-07T07:01:18.310Z",
+      "scoreOutOf50": 10,
+      "specificScoreOutOf10": 1,
+      "totalScoreOutOf60": 11,
+      "maxScore": 50,
+      "maxSpecificScore": 10,
+      "maxTotalScore": 60,
+      "percent": 20,
+      "totalPercent": 18.3,
+      "questions": [
+        {
+          "id": "lighting_contrast_shadow",
+          "factor": "Lighting & Shadow Contrast",
+          "maxScore": 5,
+          "score": 1.5,
+          "rationale": "The basalt fissure rocks in the lower-left show basic soft directional shading and crevice darkening, but there is no ground surface to receive cast shadows, no warm radiant light bounce from molten lava, and the flat greenish-grey background plane shows zero relief or directional shadow contrast."
+        },
+        {
+          "id": "grounding_contact_shadows",
+          "factor": "Grounding & Contact AO",
+          "maxScore": 5,
+          "score": 0.5,
+          "rationale": "Severe grounding failure: the sculpted basalt fissure cluster visibly floats in mid-air with open space and white blotches visible directly between and beneath the rock arms, completely detached from any terrain surface and lacking contact AO or slope skirts."
+        },
+        {
+          "id": "material_pbr_response",
+          "factor": "PBR Material Differentiation",
+          "maxScore": 5,
+          "score": 1.5,
+          "rationale": "The rock cluster renders with a uniform dull brown-grey matte response lacking believable vesicular basalt specular breakup or glassy tachylite crust; the intended molten lava and glossy pahoehoe surface are completely absent."
+        },
+        {
+          "id": "micro_detail_texture_scale",
+          "factor": "Micro-Detail & Texture Scale",
+          "maxScore": 5,
+          "score": 1,
+          "rationale": "Rock surfaces are dominated by coarse, uniform dark hexagonal/Voronoi cell grooves (~40 cm polygons) with no crisp fine volcanic grain or vesicular micro-relief, while the background consists of blurry low-resolution white blobs over a smooth green-grey plane."
+        },
+        {
+          "id": "geometry_silhouette_proportions",
+          "factor": "Geometry & Silhouette Fidelity",
+          "maxScore": 5,
+          "score": 1,
+          "rationale": "Obvious low-poly triangular faceting from IcosahedronGeometry(1, 2) is clearly visible across every boulder in the fissure, giving blocky faceted finger-like outlines rather than sharp, organically fractured volcanic basalt outcrops."
+        },
+        {
+          "id": "anti_tiling_artifact_freedom",
+          "factor": "Anti-Tiling & Artifact Freedom",
+          "maxScore": 5,
+          "score": 1,
+          "rationale": "Multiple severe rendering artifacts: the entire MPM lava surface is missing/discarded, the missing terrain beneath the vent exposes a razor-sharp 90-degree straight corner in the upper-left and a slanted horizon cutout, and unwarped 3D Worley noise draws an artificial wireframe grid across the rocks."
+        },
+        {
+          "id": "atmosphere_sky_depth",
+          "factor": "Atmosphere & Aerial Depth",
+          "maxScore": 5,
+          "score": 1,
+          "rationale": "A flat pale grey-blue sky meets a harsh tilted straight horizon edge above a blurry spotted greenish-grey plane; there is no convincing volcanic landscape depth, no midground ridge separation, and zero volcanic fume or heat haze."
+        },
+        {
+          "id": "color_albedo_tonemapping",
+          "factor": "Natural Albedos & Tonemapping",
+          "maxScore": 5,
+          "score": 1.5,
+          "rationale": "Muted muddy brown-grey rock albedos and flat desaturated green-grey background avoid neon clipping, but the complete absence of blackbody incandescent magma leaves a washed-out, lifeless low-contrast palette."
+        },
+        {
+          "id": "scene_density_composition",
+          "factor": "Scene Detail Density & Transitions",
+          "maxScore": 5,
+          "score": 0.5,
+          "rationale": "Roughly 70% of the frame is empty featureless background plane while the basalt fissure sits crowded into the bottom-left corner with zero flowing lava, zero volcanic scoria/ash terrain, zero rising fume plume, and zero environmental storytelling."
+        },
+        {
+          "id": "photographic_plausibility",
+          "factor": "Overall Photographic Plausibility",
+          "maxScore": 5,
+          "score": 0.5,
+          "rationale": "Fails suspension of disbelief completely: reads immediately as a broken procedural WebGL scene with low-poly floating rocks over a missing terrain void and no lava flow at all."
+        }
+      ],
+      "specificQuestions": [
+        {
+          "question": "Is the MPM molten lava flow visible emerging from the basalt fissure with ropy pahoehoe folds and glowing blackbody cracks?",
+          "maxScore": 5,
+          "score": 0,
+          "answer": "No lava surface is rendered anywhere in the frame—only a faint muddy rust-orange tint on the inner rock faces of the cleft—indicating either depth-test discarding in MPMLava.compositeMaterial against unpopulated background depth or insufficient simulation pre-warm before capture."
+        },
+        {
+          "question": "Does the volcanic flank terrain seamlessly support and ground the basalt vent fissure without floating gaps or LOD dropouts?",
+          "maxScore": 5,
+          "score": 0.5,
+          "answer": "No—the streaming WorldTerrain flank is completely absent beneath the fissure at the chosen volcanic site, leaving the rock formation floating over a flat greenish-grey cloud/background plane with a sharp straight geometric corner in the upper-left."
+        },
+        {
+          "question": "Do the sculpted fissure rocks read as naturally fractured vesicular basalt rather than low-poly procedural primitives?",
+          "maxScore": 5,
+          "score": 1,
+          "answer": "No—the rocks exhibit glaring flat triangular facets from IcosahedronGeometry(1, 2) and heavy uniform dark Worley Voronoi cell seams that read like a naive procedural shader rather than real volcanic rock."
+        }
+      ],
+      "summary": "Broken daytime lava shot (10.0/50): both the MPM lava flow (including pahoehoe crust, blackbody cracks, and volcanic fume) and the underlying volcanic flank terrain are completely missing from the render. Only the low-poly faceted basalt fissure boulders appear in the lower-left corner, floating over a blurry spotted greenish-grey plane with a harsh straight corner and tilted horizon cutout.",
+      "defectsObserved": [
+        "Complete absence of rendered MPM lava flow, ropy pahoehoe crust, glowing blackbody cracks, and rising volcanic fume plume.",
+        "Complete absence of volcanic flank terrain underneath LavaVentFissure, leaving the rocks visibly floating in mid-air.",
+        "Sharp 90-degree straight corner in upper-left and slanted harsh horizon edge separating a flat pale grey-blue sky from a blurry spotted greenish-grey plane.",
+        "Glaring low-poly triangular faceting across all sculpted fissure rocks (IcosahedronGeometry detail 2).",
+        "Heavy, uniform dark polygonal Worley Voronoi crack lines painted across the rock cluster."
+      ]
+    }
+  },
+  "suggestions": [
+    {
+      "id": "sugg-particles-f404e00e5a",
+      "shotId": "particles/fg-mpm-lava-day",
+      "title": "Force a basaltic volcanic substrate under the lava sandbox",
+      "category": "material",
+      "targetFiles": [
+        "example/particles/shared/mpm-lava-scene.ts",
+        "example/particles/shared/mpm-scene.ts",
+        "example/particles/vanilla/mpm-lava.ts"
+      ],
+      "description": "Terrain from createGlobeTerrain resolves to a green grass/snow-speckled biome, so the lava sits on what looks like a snowy meadow. This alone kills plausibility.",
+      "codebaseChange": "Pass a volcanic biome override (or a stage world config with moisture=0, temperature high, rock/ash dominant) when the lava sandbox builds its stage world; alternatively overlay a TSL basalt/ash ground material within ~25 m of the vent reusing the VentBasalt colorNode (darkBasalt/weatheredBasalt mix + mx_worley fracture) with older-flow ropy normal noise, and disable snow coverage for this scene.",
+      "expectedBenefit": 7,
+      "effort": 2,
+      "proposedByModels": [
+        "claude-opus-5-5"
+      ],
+      "firstSeenRound": "round-002",
+      "lastSeenRound": "round-002",
+      "lastUpdated": "2026-12-07T06:56:46.939Z",
+      "seenCount": 1,
+      "status": "open",
+      "rank": 151,
+      "fileGroup": null,
+      "mergedIntoId": null,
+      "implementedInCommit": null,
+      "implementedInRound": null
+    },
+    {
+      "id": "sugg-particles-587973a765",
+      "shotId": "particles/fg-mpm-lava-day",
+      "title": "Smooth and subdivide the lava fluid surface and add ropy fold normals",
+      "category": "shader",
+      "targetFiles": [
+        "packages/particles/src/fluid-surface.ts",
+        "packages/particles/src/mpm-lava.ts"
+      ],
+      "description": "Fluid surface triangles are large and flat-shaded, giving a low-poly rock look instead of inflated lobes with ropy skin.",
+      "codebaseChange": "In fluid-surface.ts increase surface grid resolution near camera and compute smooth vertex normals from the density field gradient (central differences) instead of face normals. In mpm-lava.ts colorNode/normalNode block (~L1600) add a ropy-fold normal term: sin(dot(wp.xz, flowDirPerp)*k + noise) ridges oriented perpendicular to local flow velocity, amplitude gated by crustNode(T) and skin age, plus small vesicle pits via mx_worley at 40–60 /m.",
+      "expectedBenefit": 7,
+      "effort": 3,
+      "proposedByModels": [
+        "claude-opus-5-5"
+      ],
+      "firstSeenRound": "round-002",
+      "lastSeenRound": "round-002",
+      "lastUpdated": "2026-12-07T06:56:46.939Z",
+      "seenCount": 1,
+      "status": "open",
+      "rank": 155,
+      "fileGroup": null,
+      "mergedIntoId": null,
+      "implementedInCommit": null,
+      "implementedInRound": null
+    },
+    {
+      "id": "sugg-particles-97d2bfbdea",
+      "shotId": "particles/fg-mpm-lava-day",
+      "title": "Darken crust albedo and give pāhoehoe a glassy silver specular",
+      "category": "material",
+      "targetFiles": [
+        "packages/particles/src/mpm-lava.ts"
+      ],
+      "description": "Crust is light warm brown and matte; fresh pāhoehoe is near-black with silvery-blue glassy sheen.",
+      "codebaseChange": "In the lava colorNode, clamp cooled crust albedo to ~vec3(0.035,0.032,0.03)–vec3(0.06,0.055,0.05); for the pahoehoe preset lower crust roughness to ~0.25–0.35 for young skin (lavaSkin(age) < 0.5) with a slight bluish specular tint (via specularColorNode on MeshPhysicalNodeMaterial), rising to 0.6 as it ages.",
+      "expectedBenefit": 5,
+      "effort": 1,
+      "proposedByModels": [
+        "claude-opus-5-5"
+      ],
+      "firstSeenRound": "round-002",
+      "lastSeenRound": "round-002",
+      "lastUpdated": "2026-12-07T06:56:46.939Z",
+      "seenCount": 1,
+      "status": "open",
+      "rank": 278,
+      "fileGroup": null,
+      "mergedIntoId": null,
+      "implementedInCommit": null,
+      "implementedInRound": null
+    },
+    {
+      "id": "sugg-particles-24acaf196c",
+      "shotId": "particles/fg-mpm-lava-day",
+      "title": "Keep crack incandescence visible in daylight with a blackbody crack-width profile",
+      "category": "shader",
+      "targetFiles": [
+        "packages/particles/src/mpm-lava.ts"
+      ],
+      "description": "At day exposure, crack emission is swamped; real daylight pāhoehoe toes show bright orange breakouts and glowing crack cores.",
+      "codebaseChange": "Compute crack distance from the Voronoi F2-F1 used for plates; drive emissive = blackbody(T_core) * exp(-crackDist/width) where T_core is interior T (not surface T) for cracks and fresh toes; scale emission by inverse of current autoExposure so luminance stays ≥ ~3x scene mid-grey in day.",
+      "expectedBenefit": 5,
+      "effort": 2,
+      "proposedByModels": [
+        "claude-opus-5-5"
+      ],
+      "firstSeenRound": "round-002",
+      "lastSeenRound": "round-002",
+      "lastUpdated": "2026-12-07T06:56:46.939Z",
+      "seenCount": 1,
+      "status": "open",
+      "rank": 279,
+      "fileGroup": null,
+      "mergedIntoId": null,
+      "implementedInCommit": null,
+      "implementedInRound": null
+    },
+    {
+      "id": "sugg-particles-6e57b1c545",
+      "shotId": "particles/fg-mpm-lava-day",
+      "title": "Guard empty sky depth and handle reversedDepthBuffer in MPMLava.compositeMaterial",
+      "category": "shader",
+      "targetFiles": [
+        "packages/particles/src/mpm-lava.ts"
+      ],
+      "description": "Zero lava pixels appear in the shot. In MPMLava.compositeMaterial, sceneZ reads viewportDepthTexture().x without guarding unpopulated/sky depth (0 or 1) and without handling reversedDepthBuffer; when dSample is 0 under logarithmicDepthBuffer, logarithmicDepthToViewZ(0) evaluates to cameraNear (0.05 m), causing the occlusion check at line 1490 to Discard() every single lava fragment.",
+      "codebaseChange": "Update sceneZ in MPMLava.compositeMaterial (packages/particles/src/mpm-lava.ts lines 1446-1451) to match sceneViewZ() in packages/particles/src/system.ts: guard dSample.lessThanEqual(1e-6).or(dSample.greaterThanEqual(1 - 1e-6)) to return cameraFar, and add a reversedDepthBuffer branch (sampling a FloatType depth texture on WebGPU when reversedDepthBuffer is active) so lava in front of empty/distant depth is never falsely discarded.",
+      "expectedBenefit": 10,
+      "effort": 2,
+      "proposedByModels": [
+        "gemini-4-neon"
+      ],
+      "firstSeenRound": "round-002",
+      "lastSeenRound": "round-002",
+      "lastUpdated": "2026-12-07T07:01:18.310Z",
+      "seenCount": 1,
+      "status": "open",
+      "rank": 2,
+      "fileGroup": "group-01-particles-668e49",
+      "mergedIntoId": null,
+      "implementedInCommit": null,
+      "implementedInRound": null
+    },
+    {
+      "id": "sugg-particles-68462d57f9",
+      "shotId": "particles/fg-mpm-lava-day",
+      "title": "Mount a synchronous local high-resolution volcanic basalt terrain patch beneath the MPM domain",
+      "category": "geometry",
+      "targetFiles": [
+        "example/particles/shared/mpm-lava-scene.ts",
+        "example/particles/vanilla/mpm-lava.ts"
+      ],
+      "description": "The LavaVentFissure rock group floats over a flat spotted plane with a visible straight corner because async worker-streamed WorldTerrain chunks at [-2217, 918] have not refined under the camera and no local ground mesh anchors the 16 m solver domain.",
+      "codebaseChange": "Add a synchronous local terrain patch builder in example/particles/shared/mpm-lava-scene.ts (modeled on createGlobePatchGeometry, e.g. a 64x64 m PlaneGeometry subdivided to ~0.35 m sampling world.height(x, z) centered on the vent with perimeter edge taper) shaded with a dark volcanic basalt/scoria PBR MeshStandardNodeMaterial (receiveShadow = true), mount it in example/particles/vanilla/mpm-lava.ts, and run extra synchronous terrain.update() ticks around v.at before first render.",
+      "expectedBenefit": 10,
+      "effort": 3,
+      "proposedByModels": [
+        "gemini-4-neon"
+      ],
+      "firstSeenRound": "round-002",
+      "lastSeenRound": "round-002",
+      "lastUpdated": "2026-12-07T07:01:18.310Z",
+      "seenCount": 1,
+      "status": "open",
+      "rank": 3,
+      "fileGroup": "group-01-particles-668e49",
+      "mergedIntoId": null,
+      "implementedInCommit": null,
+      "implementedInRound": null
+    },
+    {
+      "id": "sugg-particles-cf853eedfe",
+      "shotId": "particles/fg-mpm-lava-day",
+      "title": "Pre-warm the MPM lava outflow and volcanic fume before the first presented frame",
+      "category": "physics",
+      "targetFiles": [
+        "example/particles/shared/mpm-lava-scene.ts",
+        "example/particles/vanilla/mpm-lava.ts"
+      ],
+      "description": "The simulation starts with 0 particles and steps at a fixed 1/60 s per animation frame, while lavaStats.measure() waits until mpm.time > 0.5 and 1500 ms elapsed; under slow WebGPU captures or initial page load, almost no lava has exited the fissure mouth and haze/sparks/glow lights remain uninitialized.",
+      "codebaseChange": "In example/particles/vanilla/mpm-lava.ts sandbox(), run an initial deterministic pre-warm pass (emitting layers via emitLayer and dispatching ~120-180 fixed lava.prepare(1/60) + fume.prepare steps, or seeding an initial molten lobe down v.dir) followed by an immediate measure() call before starting the animation loop so an active cooling pahoehoe tongue and backlit fume plume are present immediately.",
+      "expectedBenefit": 9,
+      "effort": 2,
+      "proposedByModels": [
+        "gemini-4-neon"
+      ],
+      "firstSeenRound": "round-002",
+      "lastSeenRound": "round-002",
+      "lastUpdated": "2026-12-07T07:01:18.310Z",
+      "seenCount": 1,
+      "status": "open",
+      "rank": 13,
+      "fileGroup": "group-01-particles-668e49",
+      "mergedIntoId": null,
+      "implementedInCommit": null,
+      "implementedInRound": null
+    },
+    {
+      "id": "sugg-particles-2d57e4adec",
+      "shotId": "particles/fg-mpm-lava-day",
+      "title": "Increase basalt fissure geometry resolution and domain-warp Voronoi fracture shading",
+      "category": "geometry",
+      "targetFiles": [
+        "example/particles/shared/mpm-lava-scene.ts"
+      ],
+      "description": "Every rock in createVentFissure shows stark flat triangular faceting from IcosahedronGeometry(1, 2) and an artificial dark polygonal honeycomb pattern from unwarped mx_worley_noise_vec2(wp.mul(2.4)) with a wide 0.12 smoothstep band.",
+      "codebaseChange": "Raise sculptBasaltRock() in example/particles/shared/mpm-lava-scene.ts from new THREE.IcosahedronGeometry(1, 2) to detail 4 with multi-octave ridged fracture displacement and deeper base skirts; in createVentFissure(), warp wp with low-frequency mx_noise_float before mx_worley_noise_vec2, narrow fracture to smoothstep(0.0, 0.04, cells.y.sub(cells.x)), and layer high-frequency vesicular pitting (wp.mul(36.0)) into roughnessNode and perturbRockNormal.",
+      "expectedBenefit": 7,
+      "effort": 2,
+      "proposedByModels": [
+        "gemini-4-neon"
+      ],
+      "firstSeenRound": "round-002",
+      "lastSeenRound": "round-002",
+      "lastUpdated": "2026-12-07T07:01:18.310Z",
+      "seenCount": 1,
+      "status": "open",
+      "rank": 152,
+      "fileGroup": null,
+      "mergedIntoId": null,
+      "implementedInCommit": null,
+      "implementedInRound": null
+    }
+  ]
+}

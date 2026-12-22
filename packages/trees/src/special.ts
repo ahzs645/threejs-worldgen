@@ -1,5 +1,6 @@
 import type { TreeParams } from './species.ts'
 import { icosphere } from './rock.ts'
+import { mulberry32 } from 'threejs-scatter'
 import {
   addStrip,
   addTube,
@@ -27,7 +28,7 @@ export function bezier(a: Vec3, b: Vec3, c: Vec3, steps: number): Vec3[] {
 }
 
 /** A drooping curve from `start` in direction `dir`: each step bends down by `droop`. */
-function arch(start: Vec3, dir: Vec3, length: number, droop: number, steps: number): Vec3[] {
+export function arch(start: Vec3, dir: Vec3, length: number, droop: number, steps: number): Vec3[] {
   const pts: Vec3[] = [start]
   let d = normalize(dir)
   const step = length / steps
@@ -41,8 +42,12 @@ function arch(start: Vec3, dir: Vec3, length: number, droop: number, steps: numb
 
 const GOLDEN = Math.PI * (3 - Math.sqrt(5))
 
-/** Detail-scaled segment count, at least `min`. */
-const segs = (n: number, detail: number, min = 3) => Math.max(min, Math.round(n * (0.4 + 0.6 * detail)))
+/**
+ * Detail-scaled segment count, at least `min`. The generators below take `detail` for sides and segments and `counts`
+ * (default `detail`) for how many fronds, stalks, blades or culms grow; far meshes keep `counts` at 1 so the outline
+ * stays the same.
+ */
+export const segs = (n: number, detail: number, min = 3) => Math.max(min, Math.round(n * (0.4 + 0.6 * detail)))
 
 /** Palm: a curved, ringed trunk and a crown of arching pinnate fronds. */
 export function generatePalm(
@@ -50,7 +55,8 @@ export function generatePalm(
   rand: () => number,
   detail: number,
   trunk: MeshArrays,
-  leaves: MeshArrays
+  leaves: MeshArrays,
+  counts = detail
 ): void {
   const lean = p.trunkLean * (0.4 + 0.6 * rand())
   const az = rand() * Math.PI * 2
@@ -72,7 +78,7 @@ export function generatePalm(
     shade: (k) => 0.75 + 0.25 * (k / steps)
   })
 
-  const fronds = Math.max(3, Math.round(p.leafDensity * (0.5 + 0.5 * detail)))
+  const fronds = Math.max(3, Math.round(p.leafDensity * (0.5 + 0.5 * counts)))
   const color = linearColor(p.leafColor)
   for (let f = 0; f < fronds; f++) {
     const a = f * GOLDEN + rand() * 0.3
@@ -144,7 +150,8 @@ export function generateFern(
   rand: () => number,
   detail: number,
   trunk: MeshArrays,
-  leaves: MeshArrays
+  leaves: MeshArrays,
+  counts = detail
 ): void {
   addTube(
     trunk,
@@ -155,7 +162,7 @@ export function generateFern(
     [p.baseRadius * 4, p.baseRadius * 2],
     { segments: 4, color: linearColor(p.barkColor), closeEnd: true }
   )
-  const fronds = Math.max(3, Math.round(p.leafDensity * (0.5 + 0.5 * detail)))
+  const fronds = Math.max(3, Math.round(p.leafDensity * (0.5 + 0.5 * counts)))
   const color = linearColor(p.leafColor)
   for (let f = 0; f < fronds; f++) {
     const a = f * GOLDEN + rand() * 0.4
@@ -178,12 +185,13 @@ export function generateReed(
   rand: () => number,
   detail: number,
   trunk: MeshArrays,
-  leaves: MeshArrays
+  leaves: MeshArrays,
+  counts = detail
 ): void {
   const stem = linearColor(p.barkColor)
   const head = linearColor('#4a3222')
   const color = linearColor(p.leafColor)
-  const stalks = Math.max(1, Math.round(p.stems * (0.5 + 0.5 * detail)))
+  const stalks = Math.max(1, Math.round(p.stems * (0.5 + 0.5 * counts)))
   for (let s = 0; s < stalks; s++) {
     const a = rand() * Math.PI * 2
     const r = Math.sqrt(rand()) * 0.35
@@ -224,11 +232,13 @@ export function generateReed(
 }
 
 const FRUIT_SPHERE = icosphere(1)
+const FRUIT_SPHERE_FAR = icosphere(0)
 
-/** Appends a small low-poly sphere (an apple, a berry). */
-export function addFruit(out: MeshArrays, center: Vec3, radius: number, color: Vec3, card: number): void {
+/** Appends a small low-poly sphere (an apple, a berry); `far` uses 20 triangles instead of 80. */
+export function addFruit(out: MeshArrays, center: Vec3, radius: number, color: Vec3, card: number, far = false): void {
   const base = out.positions.length / 3
-  const p = FRUIT_SPHERE.positions
+  const sphere = far ? FRUIT_SPHERE_FAR : FRUIT_SPHERE
+  const p = sphere.positions
   for (let i = 0; i < p.length; i += 3) {
     // Slightly squashed, like most fruit.
     const shade = 0.75 + 0.25 * Math.max(0, p[i + 1]) // lighter on top
@@ -248,7 +258,7 @@ export function addFruit(out: MeshArrays, center: Vec3, radius: number, color: V
       card
     )
   }
-  const idx = FRUIT_SPHERE.indices
+  const idx = sphere.indices
   for (let i = 0; i < idx.length; i += 3) out.indices.push3(base + idx[i], base + idx[i + 1], base + idx[i + 2])
 }
 
@@ -301,7 +311,7 @@ export function addFlowerHead(
 }
 
 /** Picks a palette colour (linear) with a little brightness variation. */
-function pick(colors: string[], rand: () => number): Vec3 {
+export function pick(colors: string[], rand: () => number): Vec3 {
   const c = linearColor(colors[Math.floor(rand() * colors.length) % colors.length] ?? '#ffffff')
   const v = 0.9 + 0.2 * rand()
   return [c[0] * v, c[1] * v, c[2] * v]
@@ -314,11 +324,12 @@ export function generateFlowers(
   detail: number,
   trunk: MeshArrays,
   leaves: MeshArrays,
-  fruit: MeshArrays
+  fruit: MeshArrays,
+  counts = detail
 ): void {
   const stem = linearColor(p.barkColor)
   const leaf = linearColor(p.leafColor)
-  const stalks = Math.max(1, Math.round(p.stems * (0.5 + 0.5 * detail)))
+  const stalks = Math.max(1, Math.round(p.stems * (0.5 + 0.5 * counts)))
   for (let s = 0; s < stalks; s++) {
     const a = rand() * Math.PI * 2
     const r = Math.sqrt(rand()) * 0.12
@@ -364,7 +375,8 @@ export function generateTuft(
   rand: () => number,
   detail: number,
   trunk: MeshArrays,
-  leaves: MeshArrays
+  leaves: MeshArrays,
+  counts = detail
 ): void {
   addTube(
     trunk,
@@ -376,7 +388,7 @@ export function generateTuft(
     { segments: 4, color: linearColor(p.barkColor), closeEnd: true }
   )
   const color = linearColor(p.leafColor)
-  const blades = Math.max(3, Math.round(p.leafDensity * (0.4 + 0.6 * detail)))
+  const blades = Math.max(3, Math.round(p.leafDensity * (0.4 + 0.6 * counts)))
   for (let b = 0; b < blades; b++) {
     const a = rand() * Math.PI * 2
     const spread = 0.15 + rand() * 0.5
@@ -403,9 +415,15 @@ export function generateTuft(
 }
 
 /** A succulent rosette (echeveria / agave): thick pointed leaves spiralling out from the centre. */
-export function generateSucculent(p: TreeParams, rand: () => number, detail: number, trunk: MeshArrays): void {
+export function generateSucculent(
+  p: TreeParams,
+  rand: () => number,
+  detail: number,
+  trunk: MeshArrays,
+  counts = detail
+): void {
   const color = linearColor(p.barkColor)
-  const count = Math.max(5, Math.round(p.leafDensity * (0.5 + 0.5 * detail)))
+  const count = Math.max(5, Math.round(p.leafDensity * (0.5 + 0.5 * counts)))
   for (let k = 0; k < count; k++) {
     const age = 1 - k / count // outer leaves are older: longer and flatter
     const a = k * GOLDEN
@@ -433,18 +451,25 @@ export function generateBamboo(
   rand: () => number,
   detail: number,
   trunk: MeshArrays,
-  leaves: MeshArrays
+  leaves: MeshArrays,
+  counts = detail
 ): void {
   const culm = linearColor(p.barkColor)
   const leaf = linearColor(p.leafColor)
-  const culms = Math.max(1, Math.round(p.stems * (0.5 + 0.5 * detail)))
+  // Leaves draw from their own stream, so their count (detail) never moves the culms.
+  const leafRand = mulberry32(Math.floor(rand() * 4294967296))
+  // Fewer leaves at lower detail, each wider, so the clump keeps its leaf area.
+  const leafWiden = 1 / (0.4 + 0.6 * detail)
+  const culms = Math.max(1, Math.round(p.stems * (0.5 + 0.5 * counts)))
   for (let c = 0; c < culms; c++) {
     const a = rand() * Math.PI * 2
     const r = Math.sqrt(rand()) * 0.9
     const base: Vec3 = [Math.cos(a) * r, -0.2, Math.sin(a) * r]
     const h = p.height * (0.6 + 0.4 * rand())
     const lean: Vec3 = [Math.cos(a) * 0.08 + (rand() - 0.5) * 0.06, 1, Math.sin(a) * 0.08 + (rand() - 0.5) * 0.06]
-    const pts = arch(base, lean, h, 0.25, Math.max(8, Math.round((h / 0.3) * detail)))
+    // Leaf sprays sit on the full-detail culm line, so fewer tube rings do not mean fewer sprays.
+    const sites = arch(base, lean, h, 0.25, Math.max(8, Math.round(h / 0.3)))
+    const pts = detail < 1 ? arch(base, lean, h, 0.25, Math.max(8, Math.round((h / 0.3) * detail))) : sites
     const nodeEvery = 0.35 + rand() * 0.15
     const radius = p.baseRadius * (0.7 + 0.5 * rand())
     let along = 0
@@ -461,16 +486,17 @@ export function generateBamboo(
       card: rand()
     })
     // Leaf sprays along the upper half.
-    for (let i = Math.floor(pts.length * 0.45); i < pts.length; i++) {
+    for (let i = Math.floor(sites.length * 0.45); i < sites.length; i++) {
       for (let k = 0; k < Math.round(p.leafDensity * (0.4 + 0.6 * detail)); k++) {
-        if (rand() > 0.5) continue
-        const la = rand() * Math.PI * 2
-        const length = p.leafSize * (0.7 + 0.5 * rand())
-        addStrip(leaves, arch(pts[i], [Math.cos(la), 0.3 + rand() * 0.4, Math.sin(la)], length, 1.2, 3), {
-          width: (v) => length * 0.16 * Math.sin(Math.PI * Math.min(1, v * 0.85 + 0.15)),
+        if (leafRand() > 0.5) continue
+        const la = leafRand() * Math.PI * 2
+        const length = p.leafSize * (0.7 + 0.5 * leafRand())
+        const dir: Vec3 = [Math.cos(la), 0.3 + leafRand() * 0.4, Math.sin(la)]
+        addStrip(leaves, arch(sites[i], dir, length, 1.2, detail < 0.5 ? 2 : 3), {
+          width: (v) => length * 0.16 * leafWiden * Math.sin(Math.PI * Math.min(1, v * 0.85 + 0.15)),
           color: leaf,
           fold: 0.3,
-          card: rand()
+          card: leafRand()
         })
       }
     }

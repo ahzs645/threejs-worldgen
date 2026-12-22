@@ -1,0 +1,233 @@
+{
+  "shotId": "biomes/env-coast",
+  "pkg": "biomes",
+  "scene": "biomes/vanilla/terrain.html",
+  "url": "biomes/vanilla/terrain.html?view=coast",
+  "kind": "environment",
+  "subject": "Sunlit spherical biome coastline with streaming WorldTerrain, ocean, river, and alpine ridges",
+  "sourceFiles": [
+    "packages/biomes/src/world.ts",
+    "packages/biomes/src/terrain.ts",
+    "packages/biomes/src/terrain-material.ts",
+    "packages/biomes/src/planet-maps.ts",
+    "example/biomes/vanilla/terrain.ts"
+  ],
+  "roundId": "round-001",
+  "timestamp": "2026-12-07T05:25:28.750Z",
+  "reviewTimestamp": "2026-12-07T05-25-28-751Z",
+  "photo": "review-2026-12-07T05-25-28-751Z-photo.jpg",
+  "averageScoreOutOf50": 13.5,
+  "reviewsByModel": {
+    "gemini-4-neon": {
+      "model": "gemini-4-neon",
+      "timestamp": "2026-12-07T05:25:28.750Z",
+      "scoreOutOf50": 13.5,
+      "maxScore": 50,
+      "percent": 27,
+      "questions": [
+        {
+          "id": "lighting_contrast_shadow",
+          "factor": "Lighting & Shadow Contrast",
+          "maxScore": 5,
+          "score": 1.5,
+          "rationale": "Although described as sunlit, the frame shows no cast shadows, no directional sun specular track across the water, and minimal directional shading across the right-hand slope—the light-to-dark boundary down the middle is merely the material transition from tan sand to brown dirt."
+        },
+        {
+          "id": "grounding_contact_shadows",
+          "factor": "Grounding & Contact AO",
+          "maxScore": 5,
+          "score": 1.5,
+          "rationale": "The water's shoreFoam and alpha coverage meet the sandy beach cleanly without floating seams, but there are zero rocks, cliffs, trees, grass tufts, or surface relief on the beach or slope to anchor contact shadows or crevice AO."
+        },
+        {
+          "id": "material_pbr_response",
+          "factor": "PBR Material Differentiation",
+          "maxScore": 5,
+          "score": 1.5,
+          "rationale": "Beer-Lambert depth absorption and shoreline AA work physically, yet oversized bright seabed caustics overpower Fresnel sky reflections and wave speculars on the cove, while over half the screen (sand and brown dirt) has a uniform matte clay appearance with zero roughness or specular differentiation."
+        },
+        {
+          "id": "micro_detail_texture_scale",
+          "factor": "Micro-Detail & Texture Scale",
+          "maxScore": 5,
+          "score": 1,
+          "rationale": "Broken scale on both water and land: in packages/water/src/material.ts, targetCScale = max(baseCScale, footprint * 8.5) inflates seabed Voronoi caustic cells to 10-25 m wide swimming-pool polygons at 550 m distance; on land, DEFAULT_TERRAIN_MATERIAL.detailDistance = 220 m sets fade = 0 across the 550 m view and perturbNormal(..., 0.05) leaves mid noise completely flat."
+        },
+        {
+          "id": "geometry_silhouette_proportions",
+          "factor": "Geometry & Silhouette Fidelity",
+          "maxScore": 5,
+          "score": 1.5,
+          "rationale": "The curved sand spit and far bay shoreline have smooth organic shape, but the entire right half is a featureless gently sloped dome with zero coastal cliffs, rock outcrops, incised river channels, or alpine ridge silhouettes."
+        },
+        {
+          "id": "anti_tiling_artifact_freedom",
+          "factor": "Anti-Tiling & Artifact Freedom",
+          "maxScore": 5,
+          "score": 1.5,
+          "rationale": "The shoreline edge itself is cleanly anti-aliased, yet the massive high-contrast white Voronoi caustic web across the entire bay looks glaringly procedural, the top-left water reveals blurry white seabed patches beneath the net, and the sand-to-dirt transition reads as a soft airbrushed gradient."
+        },
+        {
+          "id": "atmosphere_sky_depth",
+          "factor": "Atmosphere & Aerial Depth",
+          "maxScore": 5,
+          "score": 1.5,
+          "rationale": "The sky is a completely empty, cloudless pale blue-grey gradient, and because WeatherAtmosphere.aerialVeil fades out below H * 0.55 (2.42 km), low-altitude FogExp2 washes the distant bay and headland into a muddy grey-brown smudge without crisp aerial separation."
+        },
+        {
+          "id": "color_albedo_tonemapping",
+          "factor": "Natural Albedos & Tonemapping",
+          "maxScore": 5,
+          "score": 1.5,
+          "rationale": "No harsh clipping under AgX, but the palette—neon cyan pool-caustic water next to flat creamy sand and dull muddy brown dirt fading into taupe haze—looks synthetic and lifeless rather than a sunlit natural coast."
+        },
+        {
+          "id": "scene_density_composition",
+          "factor": "Scene Detail Density & Transitions",
+          "maxScore": 5,
+          "score": 1,
+          "rationale": "Compositionally empty: over 50% of the viewport is a blank smooth brown hillside, with zero grass, trees, boulders, cliff faces, rivers, or sky clouds despite the subject promising alpine ridges, river, and sunlit biome coastline."
+        },
+        {
+          "id": "photographic_plausibility",
+          "factor": "Overall Photographic Plausibility",
+          "maxScore": 5,
+          "score": 1,
+          "rationale": "Reads immediately as an untextured WebGL heightfield slope beside a giant procedural Voronoi shader test rather than a photograph of a coastline."
+        }
+      ],
+      "specificQuestions": [
+        {
+          "question": "Coastal Caustics Scale & Water Surface Realism: Are underwater Voronoi caustics plausibly scaled and balanced against Fresnel reflections and ocean waves?",
+          "score": 1,
+          "answer": "No. In createWaterMaterial(), targetCScale = max(baseCScale, footprint * 8.5) enlarges Voronoi caustic cells to 10-25 m across from 550 m away, and causticEnv (fading at footprint 14 m/px and exp(-depth * 0.13)) with * u.sunColor * 1.25 turns the cove into a glowing pool net that drowns out reflections and waves."
+        },
+        {
+          "question": "Terrain Micro-Detail & Surface Relief at 550 m: Does the coastal hillside exhibit rock grain, strata, sand ripples, vegetation cues, and crisp normal bump at the coast camera range?",
+          "score": 1,
+          "answer": "No. DEFAULT_TERRAIN_MATERIAL.detailDistance = 220 m disables near detail (fade = 0) across almost the entire 550 m frame, perturbNormal(..., u.bump.mul(0.05)) yields near-zero normal perturbation on mid (7-33 m) noise, and example/biomes/vanilla/terrain.ts renders no grass or rock/tree scatter."
+        },
+        {
+          "question": "Coastal Subject Composition (Alpine Ridges, River & Sky): Does the viewpoint frame a river, mountain backdrop, biome diversity, and realistic sky depth?",
+          "score": 1.5,
+          "answer": "No. findCoast() lands on low-continentalness (< 0.08) subtropical brown savanna/dryForest land with cloud avoidance, default azimuth aims into a flat featureless brown slope, and flat FogExp2 blurs the distant shoreline into an empty cloudless sky."
+        }
+      ],
+      "summary": "This 550 m coastal overlook exposes two severe visual breakdowns: on the left, footprint-scaled Voronoi caustics (footprint * 8.5) stretch into a glaring 10-25 m swimming-pool lattice over the cove, overpowering waves and sky reflections; on the right, over half the frame is a completely smooth, untextured brown slope because detailDistance (220 m) turns off near detail, mid bump (* 0.05) is invisible, no grass/rocks/trees are placed, and findCoast() chooses flat cloudless brown scrubland instead of alpine coastal ridges and rivers.",
+      "defectsObserved": [
+        "Giant, over-bright white Voronoi caustic lattice (10-25 m cell width) filling the entire coastal bay due to targetCScale = max(baseCScale, footprint * 8.5) and strong additive causticEnv in packages/water/src/material.ts.",
+        "Over 50% of the viewport is a featureless, clay-smooth brown slope with zero normal bump, rock strata, vegetation, or micro-grain because fade vanishes past detailDistance (220 m) and perturbNormal(..., u.bump.mul(0.05)) is negligible at 550 m.",
+        "Blurry soft-airbrushed transition between beige sand and brown mud with no pebbles, cliff edges, or organic shoreline breakup.",
+        "Blurry white seabed patches visible under the giant Voronoi web in the upper-left bay.",
+        "Completely empty, cloudless sky and muddy grey-brown distant bay haze from low-altitude FogExp2.",
+        "Missing alpine ridges, river channel, grass/shrubs, and coastal rock outcrops."
+      ]
+    }
+  },
+  "suggestions": [
+    {
+      "id": "sugg-biomes-515f0ee812",
+      "shotId": "biomes/env-coast",
+      "title": "Keep ocean caustics at physical sub-metre scale and fade cleanly with distance and depth",
+      "category": "shader",
+      "targetFiles": [
+        "packages/water/src/material.ts"
+      ],
+      "description": "At 550 m coastal views, footprint-adaptive scaling (footprint * 8.5) blows underwater Voronoi caustics up into giant 10-25 m glowing spiderwebs across the entire bay.",
+      "codebaseChange": "In createWaterMaterial() (packages/water/src/material.ts), lock caustic UV scales near physical shallow-water optics (0.4-1.6 m instead of targetCScale = max(baseCScale, footprint * 8.5)), tighten causticEnv distance cutoff from smoothstep(14, 2.5, footprint) to smoothstep(0.6, 0.12, footprint), steepen depth decay from exp(-depth * 0.13) to exp(-depth * 0.8), and reduce the additive multiplier from 1.25 to ~0.35 so distant coastal water relies on wave normals, Fresnel reflection, and Beer-Lambert scattering.",
+      "expectedBenefit": 10,
+      "effort": 1,
+      "proposedByModels": [
+        "gemini-4-neon"
+      ],
+      "firstSeenRound": "round-001",
+      "lastSeenRound": "round-001",
+      "lastUpdated": "2026-12-07T07:20:46.921Z",
+      "seenCount": 1,
+      "status": "done",
+      "rank": 3,
+      "fileGroup": "group-02-biomes-bcafa0",
+      "implementedInCommit": null,
+      "mergedIntoId": null,
+      "implementedInRound": "round-002"
+    },
+    {
+      "id": "sugg-biomes-652bfdc657",
+      "shotId": "biomes/env-coast",
+      "title": "Extend terrain micro/mid relief, albedo breakup, and bump visibility to 500-1500 m camera ranges",
+      "category": "shader",
+      "targetFiles": [
+        "example/biomes/vanilla/terrain.ts",
+        "packages/biomes/src/terrain-material.ts"
+      ],
+      "description": "At distance = 550 m, detailDistance = 220 m disables near detail and perturbNormal(..., 0.05) renders the mid band (7-33 m) as smooth clay.",
+      "codebaseChange": "In packages/biomes/src/terrain-material.ts, increase mid-band albedo/roughness variation (adding multi-octave soil/rock/vegetation mottling and roughness modulation to mid) and scale perturbNormal height/slope sensitivity properly by feature wavelength (or increase mid bump contribution ~8-12x relative to the 0.05 multiplier) so 7-33 m ridges, gullies, and rock outcrops catch crisp raking sunlight at 300-1500 m; also break up the smooth sand boundary with rocky pebble/wet-band noise in the mid range and raise terrain material detailDistance/detailScale in example/biomes/vanilla/terrain.ts.",
+      "expectedBenefit": 9,
+      "effort": 2,
+      "proposedByModels": [
+        "gemini-4-neon"
+      ],
+      "firstSeenRound": "round-001",
+      "lastSeenRound": "round-001",
+      "lastUpdated": "2026-12-07T07:20:46.921Z",
+      "seenCount": 1,
+      "status": "done",
+      "rank": 14,
+      "fileGroup": "group-02-biomes-bcafa0",
+      "implementedInCommit": null,
+      "mergedIntoId": "sugg-biomes-048b4444ec",
+      "implementedInRound": "round-002"
+    },
+    {
+      "id": "sugg-biomes-917b9ff1aa",
+      "shotId": "biomes/env-coast",
+      "title": "Add coastal meso-relief and foreground grass/rock/tree grounding around coast focus",
+      "category": "scene-detail",
+      "targetFiles": [
+        "example/biomes/vanilla/terrain.ts",
+        "packages/biomes/src/world.ts"
+      ],
+      "description": "The coastal slope has zero cliffs, outcrops, grass, or trees, leaving >50% of the shot as bare mud with no shadows or scale cues.",
+      "codebaseChange": "In packages/biomes/src/world.ts earthLike(), add coastal bluff/headland meso-relief (~150-600 m wavelength) so shorelines include steep rocky outcrops and talus instead of uniform 3.5-degree slopes; in example/biomes/vanilla/terrain.ts, scatter near-camera threejs-grass tufts and rock/tree instances (using World.sample / BIOMES scatter rules within ~500 m of focus in coast view) so the shoreline and hillside exhibit real silhouette, grounding AO, and cast shadows.",
+      "expectedBenefit": 9,
+      "effort": 3,
+      "proposedByModels": [
+        "gemini-4-neon"
+      ],
+      "firstSeenRound": "round-001",
+      "lastSeenRound": "round-001",
+      "lastUpdated": "2026-12-07T05:25:28.750Z",
+      "seenCount": 1,
+      "status": "open",
+      "rank": 27,
+      "fileGroup": null,
+      "implementedInCommit": null,
+      "mergedIntoId": null
+    },
+    {
+      "id": "sugg-biomes-5e179819cc",
+      "shotId": "biomes/env-coast",
+      "title": "Frame coast view toward river valleys, mountain backdrops, grazing sunlight, and scattered clouds",
+      "category": "lighting",
+      "targetFiles": [
+        "example/biomes/vanilla/terrain.ts"
+      ],
+      "description": "findCoast() picks flat cloudless brown savanna and aims the default camera azimuth straight into a blank hillside under empty sky and muddy FogExp2.",
+      "codebaseChange": "In example/biomes/vanilla/terrain.ts, update findCoast() to select a lush/temperate coastline with an adjacent river mouth and high mountain relief within 2 km, orient controls.azimuth/elevation across the water toward the alpine coast (instead of staring at a near slope), allow partial clouds overhead, and replace muddy grey-brown FogExp2 tinting with cool Rayleigh sky-matched distance haze.",
+      "expectedBenefit": 8,
+      "effort": 2,
+      "proposedByModels": [
+        "gemini-4-neon"
+      ],
+      "firstSeenRound": "round-001",
+      "lastSeenRound": "round-001",
+      "lastUpdated": "2026-12-07T05:25:28.750Z",
+      "seenCount": 1,
+      "status": "open",
+      "rank": 67,
+      "fileGroup": null,
+      "implementedInCommit": null,
+      "mergedIntoId": null
+    }
+  ]
+}

@@ -43,12 +43,14 @@ function linear(hex: string): [number, number, number] {
  * Ground-hugging geometry for a farm's fields and yard apron, relative to `origin`: each (convex) outline is cut by a
  * world-aligned grid of `step` metres, so the mesh follows the terrain (`ground`, in frame-local metres) and cells
  * of one field share their edges exactly. Rows, tramlines and colours go into vertex attributes for the field shader.
+ * Normals come from `slope` (defaults to `ground`; pass a cheaper smooth height when `ground` is costly to sample).
  */
 export function fieldGeometry(
-  farm: Farm,
+  farm: Pick<Farm, 'fields' | 'apron'>,
   origin: Vec2,
   ground: (x: number, z: number) => number,
-  look: FieldLook
+  look: FieldLook,
+  slope: (x: number, z: number) => number = ground
 ): MeshData {
   const m = new MeshBuilder(FIELD_VERTEX)
   const [ox, oz] = origin
@@ -92,8 +94,8 @@ export function fieldGeometry(
         const first = m.count
         for (const [x, z] of piece) {
           const h = ground(x, z)
-          const nx = (ground(x - 1, z) - ground(x + 1, z)) / 2,
-            nz = (ground(x, z - 1) - ground(x, z + 1)) / 2,
+          const nx = (slope(x - 1, z) - slope(x + 1, z)) / 2,
+            nz = (slope(x, z - 1) - slope(x, z + 1)) / 2,
             l = Math.hypot(nx, 1, nz)
           let edge = Infinity
           for (let k = 0; k < poly.length; k++)

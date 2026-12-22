@@ -21,7 +21,7 @@ import {
   type LavaParams
 } from '../src/mpm-lava.ts'
 import { MPMSolver } from '../src/mpm.ts'
-import type { Renderer } from 'three/webgpu'
+import { Fog, FogExp2, Scene, Vector3, type Camera, type Renderer, type Texture } from 'three/webgpu'
 
 const P: LavaParams = { ...LAVA_DEFAULTS }
 const zero = new Array(9).fill(0)
@@ -396,6 +396,111 @@ test('set and reset on the lava surface: every drawing option is live, reset reb
   assert.throws(() => lava.set({ material: 'hot' }), /'material' is fixed at construction/)
   assert.throws(() => lava.reset({ material: 'hot' }), /'material' is fixed at construction/)
   assert.equal(lava.options.material, 'lava')
+  lava.dispose()
+})
+
+test('MPMLava advected coordinate origin, aerial haze sync (Fog / FogExp2), env rebuild, WebGL2 fallback, and singularity-free tangent frame', () => {
+  const solver = new MPMSolver({} as Renderer, {
+    resolution: [8, 8, 8],
+    cellSize: 0.5,
+    origin: [-4, 12, 30],
+    materials: { lava: {} }
+  })
+  const lava = new MPMLava(solver, LAVA_PRESETS.pahoehoe.lava)
+  const u = (
+    lava as unknown as {
+      uniforms: {
+        origin: { value: Vector3 }
+        refOrigin: { value: Vector3 }
+        fogColor: { value: { r: number; g: number; b: number } }
+        fogDensity: { value: number }
+        fogRange: { value: { x: number; y: number } }
+      }
+    }
+  ).uniforms
+  assert.deepEqual(u.refOrigin.value.toArray(), [-4, 12, 30])
+  assert.deepEqual(u.origin.value.toArray(), [-4, 12, 30])
+
+  // Shifting solver origin updates `origin` on prepare while keeping `refOrigin` anchored.
+  solver.set({ origin: [-2, 12, 30] })
+  lava.prepare(1 / 60)
+  assert.equal(lava.object.visible, false, 'unsupported WebGL2 backend hides lava surface cleanly')
+  assert.deepEqual(u.origin.value.toArray(), [-2, 12, 30])
+  assert.deepEqual(u.refOrigin.value.toArray(), [-4, 12, 30])
+  lava.render({} as Renderer, {} as Camera)
+  assert.equal(lava.object.visible, false)
+
+  // Automatic scene.fog sync via onBeforeRender for FogExp2 and linear Fog.
+  const scene = new Scene()
+  const mockRender = (s: Scene) =>
+    lava.object.onBeforeRender(
+      {} as Parameters<typeof lava.object.onBeforeRender>[0],
+      s,
+      {} as Camera,
+      lava.object.geometry,
+      lava.object.material as Parameters<typeof lava.object.onBeforeRender>[4],
+      {} as Parameters<typeof lava.object.onBeforeRender>[5]
+    )
+  scene.fog = new FogExp2('#6688aa', 0.003)
+  mockRender(scene)
+  assert.equal(u.fogDensity.value, 0.003)
+  assert.deepEqual([u.fogRange.value.x, u.fogRange.value.y], [-1, -1])
+
+  scene.fog = new Fog('#334455', 20, 300)
+  mockRender(scene)
+  assert.equal(u.fogDensity.value, 0)
+  assert.deepEqual([u.fogRange.value.x, u.fogRange.value.y], [20, 300])
+
+  // Manual setFog overrides scene.fog until cleared with setFog(null).
+  lava.setFog(new FogExp2('#99aabb', 0.005))
+  scene.fog = new FogExp2('#112233', 0.001)
+  mockRender(scene)
+  assert.equal(u.fogDensity.value, 0.005)
+  lava.setFog(null)
+  mockRender(scene)
+  assert.equal(u.fogDensity.value, 0.001)
+  scene.fog = null
+  mockRender(scene)
+  assert.equal(u.fogDensity.value, 0)
+
+  // Environment switch rebuilds compositeMaterial cleanly with both envMap and null fallback.
+  const prevMat = lava.object.material
+  lava.setEnvironment({} as Texture)
+  assert.notEqual(lava.object.material, prevMat)
+  lava.setEnvironment(null)
+  assert.equal(lava.options.render.roughness, LAVA_PRESETS.pahoehoe.lava.render?.roughness)
+
+  // Verify the |N.x| > 0.9 tangent-frame axis switch produces finite unit orthogonal basis across all extreme normals.
+  const normals = [
+    new Vector3(1, 0, 0),
+    new Vector3(-1, 0, 0),
+    new Vector3(0.999, 0.03, -0.03).normalize(),
+    new Vector3(0, 1, 0),
+    new Vector3(0, 0, 1),
+    new Vector3(0.6, 0.6, 0.5).normalize()
+  ]
+  for (const n of normals) {
+    const refAxis = Math.abs(n.x) > 0.9 ? new Vector3(0, 0, 1) : new Vector3(1, 0, 0)
+    const tZ = new Vector3().crossVectors(refAxis, n).normalize()
+    const tX = new Vector3().crossVectors(n, tZ).normalize()
+    assert.ok(Math.abs(tZ.length() - 1) < 1e-6 && Math.abs(tX.length() - 1) < 1e-6)
+    assert.ok(Math.abs(tZ.dot(n)) < 1e-6 && Math.abs(tX.dot(n)) < 1e-6 && Math.abs(tX.dot(tZ)) < 1e-6)
+  }
+
+  lava.dispose()
+
+  // With WebGPU backend flag, prepare() also queues the thermal/advection compute passes cleanly.
+  const gpuSolver = new MPMSolver({ backend: { isWebGPUBackend: true } } as unknown as Renderer, {
+    resolution: [8, 8, 8],
+    cellSize: 0.5,
+    origin: [-4, 12, 30],
+    materials: { lava: {} }
+  })
+  const gpuLava = new MPMLava(gpuSolver)
+  gpuLava.emit({ center: [-2, 14, 32], size: [0.5, 0.5, 0.5] })
+  const passes = gpuLava.prepare(1 / 60)
+  assert.ok(passes.length >= 4, `expected solver + scatter/node/gather passes, got ${passes.length}`)
+  gpuLava.dispose()
 })
 
 // GPU check: example/mpm-lava.html?check runs a tiny lava block (inside the crust band, cooling fast) on the GPU, 1 and 24

@@ -1,0 +1,412 @@
+{
+  "shotId": "water/env-plane-lakes",
+  "pkg": "water",
+  "scene": "water/vanilla/water.html",
+  "url": "water/vanilla/water.html?surface=plane",
+  "kind": "environment",
+  "subject": "Flat terrain coastal watershed with drainage-basin carved rivers and highland lakes",
+  "sourceFiles": [
+    "packages/water/src/ocean.ts",
+    "packages/water/src/rivers.ts",
+    "packages/water/src/lakes.ts",
+    "packages/water/src/prepass.ts",
+    "example/water/vanilla/water.ts"
+  ],
+  "roundId": "round-002",
+  "timestamp": "2026-12-07T06:56:46.939Z",
+  "reviewTimestamp": "2026-12-07T06-46-54-818Z",
+  "photo": "review-2026-12-07T06-46-54-818Z-photo.jpg",
+  "averageScoreOutOf50": 24.3,
+  "averageSpecificOutOf10": 3.2,
+  "averageTotalOutOf60": 27.5,
+  "reviewsByModel": {
+    "claude-opus-5-5": {
+      "model": "claude-opus-5-5",
+      "timestamp": "2026-12-07T06:56:46.939Z",
+      "scoreOutOf50": 26.5,
+      "specificScoreOutOf10": 3.3,
+      "totalScoreOutOf60": 29.8,
+      "maxScore": 50,
+      "maxSpecificScore": 10,
+      "maxTotalScore": 60,
+      "percent": 53,
+      "totalPercent": 49.7,
+      "questions": [
+        {
+          "id": "lighting_contrast_shadow",
+          "factor": "Lighting & Shadow Contrast",
+          "maxScore": 5,
+          "score": 3,
+          "rationale": "Directional sun shades the mountain slopes and gentle terrain undulations credibly; contrast is soft but believable for hazy daylight."
+        },
+        {
+          "id": "grounding_contact_shadows",
+          "factor": "Grounding & Contact AO",
+          "maxScore": 5,
+          "score": 2.5,
+          "rationale": "River banks have sandy shoulders, but water edges show thin dark contour outlines and the boat is oversized for the river; no bank AO or vegetation overhang."
+        },
+        {
+          "id": "material_pbr_response",
+          "factor": "PBR Material Differentiation",
+          "maxScore": 5,
+          "score": 2.5,
+          "rationale": "Water reflects sky/clouds, but reflections are blown into flat white patches; grassland reads as uniform matte with no grass sheen variation."
+        },
+        {
+          "id": "micro_detail_texture_scale",
+          "factor": "Micro-Detail & Texture Scale",
+          "maxScore": 5,
+          "score": 2.5,
+          "rationale": "Grass terrain noise is reasonably scaled and filtered in the foreground; mountains are soft and low-detail."
+        },
+        {
+          "id": "geometry_silhouette_proportions",
+          "factor": "Geometry & Silhouette Fidelity",
+          "maxScore": 5,
+          "score": 3,
+          "rationale": "Meandering river and ox-bow lakes follow believable drainage; mountain silhouettes are plausible but smooth."
+        },
+        {
+          "id": "anti_tiling_artifact_freedom",
+          "factor": "Anti-Tiling & Artifact Freedom",
+          "maxScore": 5,
+          "score": 2,
+          "rationale": "Dark aliased contour lines trace shallow patches inside the water (left river reach); posterized white reflection blobs; dark dashes at grass/water boundary on the right."
+        },
+        {
+          "id": "atmosphere_sky_depth",
+          "factor": "Atmosphere & Aerial Depth",
+          "maxScore": 5,
+          "score": 3.5,
+          "rationale": "Clouds, aerial perspective on distant mountains and horizon haze give the strongest depth in the batch."
+        },
+        {
+          "id": "color_albedo_tonemapping",
+          "factor": "Natural Albedos & Tonemapping",
+          "maxScore": 5,
+          "score": 3,
+          "rationale": "Olive-green grass and pale sky are natural; water whites clip in places."
+        },
+        {
+          "id": "scene_density_composition",
+          "factor": "Scene Detail Density & Transitions",
+          "maxScore": 5,
+          "score": 2,
+          "rationale": "Vast grassland with no trees, shrubs, rocks, reeds or riparian vegetation; banks are clean sand ribbons."
+        },
+        {
+          "id": "photographic_plausibility",
+          "factor": "Overall Photographic Plausibility",
+          "maxScore": 5,
+          "score": 2.5,
+          "rationale": "Reads like a strong flight-sim landscape; the outlined water and sterile banks keep it from photographic."
+        }
+      ],
+      "specificQuestions": [
+        {
+          "question": "Are lake/river edges free of contour outlines and dashed artifacts?",
+          "maxScore": 5,
+          "score": 1.5,
+          "answer": "No — thin black outlines trace shallow patches inside the water and along some banks, consistent with depth-read thickness steps in the waterline/coverage logic."
+        },
+        {
+          "question": "Do riparian transitions (reeds, wet mud, vegetation) sell the river banks?",
+          "maxScore": 5,
+          "score": 1.5,
+          "answer": "Banks are uniform sand ribbons with no wet mud, reeds or scrub."
+        },
+        {
+          "question": "Are sky reflections on lakes physically scaled (not clipped)?",
+          "maxScore": 5,
+          "score": 2,
+          "answer": "Cloud reflections clip into flat white areas larger than the clouds visible in the sky."
+        }
+      ],
+      "summary": "Strongest landscape of the batch: believable drainage, clouds, aerial perspective. Water shows dark contour-outline artifacts and clipped reflections, and banks/fields lack any vegetation scatter.",
+      "defectsObserved": [
+        "Dark contour outlines in shallow lake/river water",
+        "Clipped white sky reflections on water",
+        "No riparian vegetation or scatter",
+        "Boat oversized relative to river"
+      ]
+    },
+    "gemini-4-neon": {
+      "model": "gemini-4-neon",
+      "timestamp": "2026-12-07T07:01:18.310Z",
+      "scoreOutOf50": 22,
+      "specificScoreOutOf10": 3,
+      "totalScoreOutOf60": 25,
+      "maxScore": 50,
+      "maxSpecificScore": 10,
+      "maxTotalScore": 60,
+      "percent": 44,
+      "totalPercent": 41.7,
+      "questions": [
+        {
+          "id": "lighting_contrast_shadow",
+          "factor": "Lighting & Shadow Contrast",
+          "maxScore": 5,
+          "score": 2.5,
+          "rationale": "Soft daylight and distant aerial illumination over the left mountain range look natural, yet the rolling valley floor has almost no cast shadows or crisp micro-shadow relief, leaving the midground terrain flat and muddy."
+        },
+        {
+          "id": "grounding_contact_shadows",
+          "factor": "Grounding & Contact AO",
+          "maxScore": 5,
+          "score": 2,
+          "rationale": "Sandy bank borders outline the river channels, but severe dark 1-pixel jagged contour outlines inside the foreground river, boxy 90-degree cove corners, and an ungrounded tiny red box-boat undermine physical water-to-land contact."
+        },
+        {
+          "id": "material_pbr_response",
+          "factor": "PBR Material Differentiation",
+          "maxScore": 5,
+          "score": 2.5,
+          "rationale": "Specular contrast separates glossy sky-reflecting water from matte earthy hills, though the river surface looks overly mirror-smooth with blurry white cloud blotches rather than flowing water with depth-tinted turbidity and wet mud/pebble banks."
+        },
+        {
+          "id": "micro_detail_texture_scale",
+          "factor": "Micro-Detail & Texture Scale",
+          "maxScore": 5,
+          "score": 2,
+          "rationale": "Foreground terrain shows generic coarse olive-brown bump noise lacking readable grass, scree, or river cobbles, while the river surface lacks crisp flow-aligned capillary ripples or current foam lines."
+        },
+        {
+          "id": "geometry_silhouette_proportions",
+          "factor": "Geometry & Silhouette Fidelity",
+          "maxScore": 5,
+          "score": 2,
+          "rationale": "Distant mountain ridges on the left have believable macro silhouettes, but river coves and lake edges exhibit unmistakable 90-degree grid-cell stair-stepping, jagged rectangular cutouts, and a primitive box sailboat."
+        },
+        {
+          "id": "anti_tiling_artifact_freedom",
+          "factor": "Anti-Tiling & Artifact Freedom",
+          "maxScore": 5,
+          "score": 1,
+          "rationale": "Major visual artifacts break the image: razor-sharp 1-pixel dark jagged contour/Z-fighting rings crisscross the entire foreground river, a dark-green jagged horizontal seam/zipper cuts across the mid-left plain, and a dotted grid seam runs along the far-right water edge."
+        },
+        {
+          "id": "atmosphere_sky_depth",
+          "factor": "Atmosphere & Aerial Depth",
+          "maxScore": 5,
+          "score": 3.5,
+          "rationale": "Strongest quality in this shot: cohesive Rayleigh daytime sky gradient with believable soft high clouds and atmospheric aerial perspective separating the foreground valley from the hazy distant mountain peaks."
+        },
+        {
+          "id": "color_albedo_tonemapping",
+          "factor": "Natural Albedos & Tonemapping",
+          "maxScore": 5,
+          "score": 2.5,
+          "rationale": "Sky, mountain slopes, and aerial haze have natural filmic tones, but the valley floor is a monotonous drab olive-brown and the harsh black contour artifacts clash starkly against the bright cyan-white water reflections."
+        },
+        {
+          "id": "scene_density_composition",
+          "factor": "Scene Detail Density & Transitions",
+          "maxScore": 5,
+          "score": 2,
+          "rationale": "The meandering river leading toward hazy distant mountains has a pleasant landscape composition, but the entire watershed is completely barren—zero trees, riparian shrubs, reeds, riverbank boulders, or gravel bars."
+        },
+        {
+          "id": "photographic_plausibility",
+          "factor": "Overall Photographic Plausibility",
+          "maxScore": 5,
+          "score": 2,
+          "rationale": "The mountain backdrop and sky atmosphere are promising, but the severe black contour rings inside the river, blocky square shoreline cutouts, terrain chunk seam zippers, and completely treeless olive ground immediately read as a glitchy CG heightfield."
+        }
+      ],
+      "specificQuestions": [
+        {
+          "question": "Are the river/lake water surfaces free of Z-fighting, depth-refraction contour lines, and ocean-river overlap artifacts?",
+          "maxScore": 5,
+          "score": 1,
+          "answer": "No. The foreground river is covered in harsh 1-pixel dark jagged topographic-style contour rings caused by overlapping depthWrite water surfaces (rivers at surfaceOffset: 0.14 intersecting Gerstner ocean waves and/or coarse terrain bed depth steps)."
+        },
+        {
+          "question": "Do the carved riverbanks and highland lake shorelines curve organically without visible grid-cell stair-stepping or terrain LOD seams?",
+          "maxScore": 5,
+          "score": 1.5,
+          "answer": "No. The cove around the sailboat and the right-hand basin show sharp 90-degree blocky grid corners, a jagged green horizontal seam/zipper cuts across the mid-left field, and a dotted seam line appears on the far-right water surface."
+        },
+        {
+          "question": "Does the river surface convey downstream flow direction with realistic flow-mapped ripples and riparian transition?",
+          "maxScore": 5,
+          "score": 2,
+          "answer": "Weakly. The river reflects huge soft cloudy blobs like static chrome with minimal visible downstream capillary streaks, and the banks transition abruptly from flat pale sand to barren olive mud with zero reeds or rocks."
+        }
+      ],
+      "summary": "A flat-terrain coastal watershed with attractive daytime Rayleigh sky, soft clouds, and hazy distant mountains, but marred by severe 1-pixel dark jagged contour/Z-fighting rings across the foreground river, blocky grid-stepped shoreline coves, visible terrain/water chunk seam zippers on the left meadow and right water edge, and a completely treeless barren valley.",
+      "defectsObserved": [
+        "Severe 1-pixel dark jagged contour/Z-fighting outlines across the entire foreground river surface.",
+        "Blocky, grid-aligned 90-degree rectangular shoreline corners around the sailboat cove and right-hand bay.",
+        "Visible dark-green jagged horizontal terrain LOD/skirt seam across the mid-left green plain and dotted grid seam along the far-right water edge.",
+        "River water reflects blurry low-res sky blobs with minimal flow-mapped capillary ripple detail.",
+        "Completely sterile olive-brown watershed terrain with zero trees, riparian reeds, shrubs, or shoreline boulders."
+      ]
+    }
+  },
+  "suggestions": [
+    {
+      "id": "sugg-water-ab95b50c30",
+      "shotId": "water/env-plane-lakes",
+      "title": "Fix shallow-water contour outlines in depth-thickness/coverage masks",
+      "category": "shader",
+      "targetFiles": [
+        "packages/water/src/lakes.ts",
+        "packages/water/src/material.ts"
+      ],
+      "description": "Thin black outlines appear around shallow patches inside the water, a classic screen-space depth-step artifact.",
+      "codebaseChange": "In material.ts, smooth the view-ray thickness term with a soft minimum (e.g. clamp thickness to ≥ foamWidth*0.1 and smoothstep coverage over 2-3 px using antiAlias), and avoid darkening when absorption transmittance jumps between neighbouring pixels; in lakes.ts verify the 'cells past shore' extension keeps the water mesh under the bank so the coverage mask doesn't hit a zero-thickness band.",
+      "expectedBenefit": 6,
+      "effort": 3,
+      "proposedByModels": [
+        "claude-opus-5-5"
+      ],
+      "firstSeenRound": "round-002",
+      "lastSeenRound": "round-002",
+      "lastUpdated": "2026-12-07T06:56:46.939Z",
+      "seenCount": 1,
+      "status": "open",
+      "rank": 280,
+      "fileGroup": null,
+      "mergedIntoId": null,
+      "implementedInCommit": null,
+      "implementedInRound": null
+    },
+    {
+      "id": "sugg-water-3ecfc3a56d",
+      "shotId": "water/env-plane-lakes",
+      "title": "Scatter riparian vegetation and wet-bank material along rivers and lakes",
+      "category": "scene-detail",
+      "targetFiles": [
+        "packages/biomes/src/terrain-material.ts",
+        "packages/water/src/rivers.ts"
+      ],
+      "description": "Banks are clean sand ribbons through empty grassland; real watersheds show reeds, shrubs and dark wet mud.",
+      "codebaseChange": "Export a bank-distance mask from rivers.ts/hydrology for terrain-material.ts to blend a dark wet-mud albedo (roughness ~0.3) within 0-1.5 m of the water edge; feed the same mask to the scatter package to place reeds/shrubs/willows with density falloff from the bank.",
+      "expectedBenefit": 7,
+      "effort": 3,
+      "proposedByModels": [
+        "claude-opus-5-5"
+      ],
+      "firstSeenRound": "round-002",
+      "lastSeenRound": "round-002",
+      "lastUpdated": "2026-12-07T06:56:46.939Z",
+      "seenCount": 1,
+      "status": "open",
+      "rank": 240,
+      "fileGroup": null,
+      "mergedIntoId": null,
+      "implementedInCommit": null,
+      "implementedInRound": null
+    },
+    {
+      "id": "sugg-water-9425c6c8a2",
+      "shotId": "water/env-plane-lakes",
+      "title": "Clamp reflected sky radiance and add roughness-based blur on lakes",
+      "category": "lighting",
+      "targetFiles": [
+        "packages/water/src/material.ts"
+      ],
+      "description": "Cloud reflections clip to flat white blobs.",
+      "codebaseChange": "Apply Fresnel-weighted reflection with physically lower reflectance at steeper view angles and route reflection through the same tonemapping path; increase distance-roughness growth for lakes so cloud reflections soften.",
+      "expectedBenefit": 4,
+      "effort": 2,
+      "proposedByModels": [
+        "claude-opus-5-5"
+      ],
+      "firstSeenRound": "round-002",
+      "lastSeenRound": "round-002",
+      "lastUpdated": "2026-12-07T06:56:46.939Z",
+      "seenCount": 1,
+      "status": "open",
+      "rank": 305,
+      "fileGroup": null,
+      "mergedIntoId": null,
+      "implementedInCommit": null,
+      "implementedInRound": null
+    },
+    {
+      "id": "sugg-water-f24d9f9ad7",
+      "shotId": "water/env-plane-lakes",
+      "title": "Eliminate ocean-vs-river Z-fighting and dark depth-contour outlines in the estuary",
+      "category": "shader",
+      "targetFiles": [
+        "example/water/vanilla/water.ts",
+        "packages/water/src/material.ts",
+        "packages/water/src/rivers.ts"
+      ],
+      "description": "In ?surface=plane, both Ocean (Gerstner waves oscillating +-0.16 m around seaLevel) and Rivers (surfaceOffset: 0.14) render as transparent depthWrite: true meshes overlapping in the coastal estuary, slicing through each other along wave/depth contours and creating razor-sharp 1-pixel dark staircase rings across the foreground river.",
+      "codebaseChange": "In packages/water/src/rivers.ts (buildSurface / tile builder), smoothly cull or blend out river cells whose water level is <= world.options.seaLevel + 0.05 (or render rivers and ocean with a unified estuary level transition and disable depthWrite conflicts / use polygonOffset or single-pass water depth masking). In example/water/vanilla/water.ts, avoid arbitrary surfaceOffset: 0.14 over sea-level tidal mouths, and ensure viewportDepthTexture reads only opaque terrain depth rather than previously drawn transparent water meshes.",
+      "expectedBenefit": 10,
+      "effort": 3,
+      "proposedByModels": [
+        "gemini-4-neon"
+      ],
+      "firstSeenRound": "round-002",
+      "lastSeenRound": "round-002",
+      "lastUpdated": "2026-12-07T07:01:18.310Z",
+      "seenCount": 1,
+      "status": "open",
+      "rank": 35,
+      "fileGroup": null,
+      "mergedIntoId": null,
+      "implementedInCommit": null,
+      "implementedInRound": null
+    },
+    {
+      "id": "sugg-water-cad3ba25da",
+      "shotId": "water/env-plane-lakes",
+      "title": "Smooth river/lake shoreline masks and tighten plane-mode terrain LOD chunk seams",
+      "category": "geometry",
+      "targetFiles": [
+        "example/water/vanilla/water.ts",
+        "packages/water/src/lakes.ts",
+        "packages/water/src/rivers.ts"
+      ],
+      "description": "Coarse grid triangulation in buildLakeGeometry/buildSurface produces 90-degree square shoreline cutouts, while WorldTerrain with minChunkSize: 8 and lodFactor: 3.2 in plane mode leaves visible dark-green horizontal chunk-skirt seams on the left meadow and dotted seams along the right water edge.",
+      "codebaseChange": "In example/water/vanilla/water.ts, tighten plane-mode WorldTerrain settings (minChunkSize: 2, lodFactor: 2.0, skirt: 0.08) and ensure terrain vertex morphing matches adjacent chunk edges cleanly. In packages/water/src/lakes.ts (buildLakeGeometry) and packages/water/src/rivers.ts (buildSurface), increase grid resolution or apply boundary Laplacian smoothing / marching-squares contour vertices along wet-dry edges so lake coves and river bends curve naturally without 90-degree grid steps.",
+      "expectedBenefit": 8,
+      "effort": 3,
+      "proposedByModels": [
+        "gemini-4-neon"
+      ],
+      "firstSeenRound": "round-002",
+      "lastSeenRound": "round-002",
+      "lastUpdated": "2026-12-07T07:01:18.310Z",
+      "seenCount": 1,
+      "status": "open",
+      "rank": 179,
+      "fileGroup": null,
+      "mergedIntoId": null,
+      "implementedInCommit": null,
+      "implementedInRound": null
+    },
+    {
+      "id": "sugg-water-b2188781e2",
+      "shotId": "water/env-plane-lakes",
+      "title": "Add downstream flow-ripple clarity and riparian vegetation/rocks along the watershed banks",
+      "category": "scene-detail",
+      "targetFiles": [
+        "example/water/vanilla/water.ts",
+        "packages/water/src/material.ts"
+      ],
+      "description": "The foreground river looks like a flat sky mirror without directional current micro-ripples, and the surrounding watershed is an empty olive-brown heightfield with no vegetation or bank rocks.",
+      "codebaseChange": "In packages/water/src/material.ts ('flow' branch, lines 834-879), add mid-scale flow-elongated ripple octaves (3-8 m wavelengths) that survive at aerial river footprints so current direction is legible across the entire meander, and dampen mirror-like cloud reflection slightly with flow-driven roughness variation. In example/water/vanilla/water.ts (?surface=plane), populate riparian grass/reeds, scattered river cobbles/boulders along bank slopes, and distant valley trees/shrubs using threejs-scatter/threejs-trees to break up the barren terrain.",
+      "expectedBenefit": 8,
+      "effort": 3,
+      "proposedByModels": [
+        "gemini-4-neon"
+      ],
+      "firstSeenRound": "round-002",
+      "lastSeenRound": "round-002",
+      "lastUpdated": "2026-12-07T07:01:18.310Z",
+      "seenCount": 1,
+      "status": "open",
+      "rank": 180,
+      "fileGroup": null,
+      "mergedIntoId": null,
+      "implementedInCommit": null,
+      "implementedInRound": null
+    }
+  ]
+}

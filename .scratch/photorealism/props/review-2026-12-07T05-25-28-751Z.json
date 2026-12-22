@@ -1,0 +1,234 @@
+{
+  "shotId": "props/env-street-night-wet",
+  "pkg": "props",
+  "scene": "props/vanilla/props.html",
+  "url": "props/vanilla/props.html",
+  "kind": "environment",
+  "subject": "Night rain-wet urban intersection with glowing lamp pools, traffic signals, and wet road reflections",
+  "sourceFiles": [
+    "packages/props/src/props.ts",
+    "packages/props/src/roads.ts",
+    "packages/props/src/geometry.ts",
+    "example/props/vanilla/props.ts"
+  ],
+  "roundId": "round-001",
+  "timestamp": "2026-12-07T05:25:28.750Z",
+  "reviewTimestamp": "2026-12-07T05-25-28-751Z",
+  "photo": "review-2026-12-07T05-25-28-751Z-photo.jpg",
+  "averageScoreOutOf50": 15,
+  "reviewsByModel": {
+    "gemini-4-neon": {
+      "model": "gemini-4-neon",
+      "timestamp": "2026-12-07T05:25:28.750Z",
+      "scoreOutOf50": 15,
+      "maxScore": 50,
+      "percent": 30,
+      "questions": [
+        {
+          "id": "lighting_contrast_shadow",
+          "factor": "Lighting & Shadow Contrast",
+          "maxScore": 5,
+          "score": 1.5,
+          "rationale": "Severe lighting contradiction: despite weather.night = 1, the sun remains high above the horizon casting sharp daytime shadows across the hillside alongside warm orange PointLight pools on the road. Worse, streetlamp emissives are invisible from above behind refractor domes and all traffic signal lenses read black/unlit against sunlit yellow housings."
+        },
+        {
+          "id": "grounding_contact_shadows",
+          "factor": "Grounding & Contact AO",
+          "maxScore": 5,
+          "score": 1.5,
+          "rationale": "Inherits all road-embankment, foreground sidewalk-loop, grass poke-through, and NW mast-pole grounding flaws from fg-street-junction, worsened by hard pitch-black directional shadow bands under the left retaining wall and erratic dark shadow islands inside the blown-out white right hillside."
+        },
+        {
+          "id": "material_pbr_response",
+          "factor": "PBR Material Differentiation",
+          "maxScore": 5,
+          "score": 2,
+          "rationale": "Wet asphalt catches elongated warm specular streaks from the streetlamp PointLights with plausible wet-tarmac sheen. However, enabling terrain puddles (roughness = 0.035) over the grassy right hillside turns the meadow into a bright specular mirror reflecting the daytime sun/sky, and concrete retaining walls exhibit an unnatural uniform glossy sheen."
+        },
+        {
+          "id": "micro_detail_texture_scale",
+          "factor": "Micro-Detail & Texture Scale",
+          "maxScore": 5,
+          "score": 1.5,
+          "rationale": "Combining high-frequency p*22 asphalt bump with low wet roughness (0.26) without roughness variance anti-aliasing creates severe white speckled firefly noise across the bottom-right crosswalk and road crest. Meanwhile, micro-detail across the right hillside is completely washed out by pure white specular clipping."
+        },
+        {
+          "id": "geometry_silhouette_proportions",
+          "factor": "Geometry & Silhouette Fidelity",
+          "maxScore": 5,
+          "score": 2,
+          "rationale": "Identical macro geometry problems to the daytime shot: abrupt retaining-wall embankments, kinked crosswalks on steep approach slopes, foreground floating sidewalk arch, and left-curb mast-arm traffic signals pointing outward away from their roadways."
+        },
+        {
+          "id": "anti_tiling_artifact_freedom",
+          "factor": "Anti-Tiling & Artifact Freedom",
+          "maxScore": 5,
+          "score": 1,
+          "rationale": "Severe visual artifacts dominate the frame: a huge pure-white specular blowout across the right meadow that reads like snowbanks; intense salt-and-pepper specular aliasing sparkles across the bottom-right crosswalk; and stark 4 m rectangular asphalt patch seams cutting straight across wet specular reflections on the upper-left and upper-right roads."
+        },
+        {
+          "id": "atmosphere_sky_depth",
+          "factor": "Atmosphere & Aerial Depth",
+          "maxScore": 5,
+          "score": 1,
+          "rationale": "Complete breakdown of nocturnal atmosphere: the upper-right sky is bright daytime blue, background trees are sunlit, and there is no dark night sky, cool moonlit ambient fill, distance night fog, or soft atmospheric glow/halo around the streetlamps."
+        },
+        {
+          "id": "color_albedo_tonemapping",
+          "factor": "Natural Albedos & Tonemapping",
+          "maxScore": 5,
+          "score": 1,
+          "rationale": "Dynamic range and color harmony fail badly: the right hillside clips solidly to pure white (#ffffff) while the left wall shadow crushes near black, and the jarring clash between bright sunlit blue sky, snow-white specular grass, and orange streetlamp pools breaks photographic color realism."
+        },
+        {
+          "id": "scene_density_composition",
+          "factor": "Scene Detail Density & Transitions",
+          "maxScore": 5,
+          "score": 2,
+          "rationale": "Uses the exact same elevated daytime overview camera as fg-street-junction instead of a lower street-level angle that showcases wet road reflections and glowing signals against the night horizon, and lacks buildings, lit windows, vehicles, or junction curb clutter."
+        },
+        {
+          "id": "photographic_plausibility",
+          "factor": "Overall Photographic Plausibility",
+          "maxScore": 5,
+          "score": 1.5,
+          "rationale": "Reads immediately as a broken night/wet shader state under midday sun: snow-white overexposed grass, harsh white sparkle noise on crosswalks, unlit traffic signal lenses, and rectangular asphalt seam blocks destroy all night-rain realism."
+        }
+      ],
+      "specificQuestions": [
+        {
+          "question": "Does setting weather.night = 1 transition the sky, sun, and ambient lighting into believable nightfall?",
+          "score": 0.5,
+          "answer": "No. example/props/vanilla/props.ts creates a North Pole world (origin [90, 0]) on July 20 (2026-07-20T15:30:00Z), so sky.setTimeOfDay(21.4) keeps the summer circumpolar sun ~20 deg above the horizon, producing bright blue sky, full directional sunlight, and white specular blowout."
+        },
+        {
+          "question": "Do wet road and terrain surfaces render realistic rain-slick reflections without snow-like specular blowout or firefly aliasing?",
+          "score": 1,
+          "answer": "No. Terrain puddles:true drops grassy hillside roughness to 0.035 so it clips pure white under sunlight, while RoadSurface's p*22 asphalt bump + wetRoughness=0.26 lacks normal-variance roughness clamping, causing intense white sparkle noise on the foreground crosswalk crest."
+        },
+        {
+          "question": "Are streetlights and traffic signal lenses visibly glowing and self-consistent with the warm lamp pools on the wet asphalt?",
+          "score": 1,
+          "answer": "No. Cobra streetlights recess their lamp box inside an opaque-tinted glass dome so luminaires look dark from above despite 195-intensity PointLights beneath them, and traffic signal lenses appear completely off/black behind visors against the bright sunlit scene."
+        }
+      ],
+      "summary": "Critically compromised by a circumpolar summer-solstice sun bug that prevents nightfall (leaving blue daytime sky and strong sun), terrain puddles turning the grassy hillside pure blinding white, un-antialiased high-frequency asphalt bump creating crosswalk firefly noise, and dark/invisible signal and luminaire emitters.",
+      "defectsObserved": [
+        "Midnight sun bug: createGlobeWorld({ seed: 7 }) defaults to origin [90, 0] (North Pole) on clock date '2026-07-20', so applyWeather's sky.setTimeOfDay(21.4) never sets the sun below the horizon, leaving daytime blue sky and harsh sun shadows.",
+        "Pure-white specular blowout across the entire right hillside because applyMaterialStatesTo(terrainMat, terrainStates, { puddles: true }) drops flat/gently sloped meadow roughness to 0.035 under bright daylight sun.",
+        "Severe white speckled specular aliasing across the bottom-right crosswalk/road crest from p*22 asphaltBump paired with low wet roughness (0.26) without roughness anti-aliasing.",
+        "Cobra streetlight emitters are hidden above tinted glass refractors (catalog.ts) and traffic signal lenses (lampIntensity=6, tint*0.25) look completely black/off against bright sunlight.",
+        "Sharp 4 m rectangular asphalt patch seams (floor(p*0.25)) visibly slice across wet lamp reflections on the upper-left and upper-right roads.",
+        "env-street-night-wet reuses the exact same elevated daytime camera spot ('street') instead of a street-level night composition."
+      ]
+    }
+  },
+  "suggestions": [
+    {
+      "id": "sugg-props-06d1fe9842",
+      "shotId": "props/env-street-night-wet",
+      "title": "Use a mid-latitude observer/equinox clock so weather.night reaches true astronomical night",
+      "category": "lighting",
+      "targetFiles": [
+        "example/props/vanilla/props.ts"
+      ],
+      "description": "Because createGlobeWorld defaults to [90, 0] (North Pole) and props.ts uses July 20, setTimeOfDay(21.4) keeps the sun high above the horizon in full daylight during the night shot.",
+      "codebaseChange": "In `example/props/vanilla/props.ts` (lines 223-239 & 1111-1120), use an equinox date (`'2026-03-20T15:30:00Z'`) or set mid-latitude observer coordinates on `sky` (`observer: { latitude: 42, longitude: 0 }` or explicit solar elevation drive via `setTimeOfDay(n <= 0 ? 15.5 : 18.0 + n * 5.0)` reaching midnight ~23:00), and pass `nightNode: sky.uniforms.night` to `Props.create` so streetlights, signals, sky dome, and directional sun intensity drop seamlessly together into true night (`sun.intensity -> 0`, cool moonlight/nightAmbient fill).",
+      "expectedBenefit": 10,
+      "effort": 1,
+      "proposedByModels": [
+        "gemini-4-neon"
+      ],
+      "firstSeenRound": "round-001",
+      "lastSeenRound": "round-001",
+      "lastUpdated": "2026-12-07T07:20:46.945Z",
+      "seenCount": 1,
+      "status": "done",
+      "rank": 15,
+      "fileGroup": "group-07-props-af000d",
+      "implementedInCommit": null,
+      "mergedIntoId": null,
+      "implementedInRound": "round-002"
+    },
+    {
+      "id": "sugg-props-fdedd0e636",
+      "shotId": "props/env-street-night-wet",
+      "title": "Disable mirror-like terrain puddles on grassy slopes and add roughness variance AA to wet asphalt",
+      "category": "shader",
+      "targetFiles": [
+        "example/props/vanilla/props.ts",
+        "packages/props/src/roads.ts",
+        "packages/weathering/src/states.ts"
+      ],
+      "description": "Wetness puddles turn the entire right grassy hillside into a blinding white mirror and high-frequency asphalt bump causes severe white sparkle aliasing on the steep foreground crosswalk.",
+      "codebaseChange": "In `example/props/vanilla/props.ts` line 304, set `puddles: false` on grassy `terrainMat` (or mask terrain puddle roughness >= 0.32 where grass coverage is high so turf looks damp rather than mirror-glazed). In `packages/props/src/roads.ts` (`RoadSurface.build`) and `packages/weathering/src/states.ts`, add normal-variance / screen-space-footprint Toksvig roughness widening (`roughness = max(roughness, smoothstep(0.015, 0.08, pxFootprint) * 0.45)`) and clamp `bumpHeight` at grazing angles (`clamp(dot(normalView, normalize(-positionView)), 0.08, 1.0)`) so wet asphalt gleams cleanly without firefly sparkles, while replacing `floor(p.mul(0.25))` patches.",
+      "expectedBenefit": 9,
+      "effort": 3,
+      "proposedByModels": [
+        "gemini-4-neon"
+      ],
+      "firstSeenRound": "round-001",
+      "lastSeenRound": "round-001",
+      "lastUpdated": "2026-12-07T05:25:28.750Z",
+      "seenCount": 1,
+      "status": "open",
+      "rank": 44,
+      "fileGroup": null,
+      "implementedInCommit": null,
+      "mergedIntoId": null
+    },
+    {
+      "id": "sugg-props-a31c2e4b31",
+      "shotId": "props/env-street-night-wet",
+      "title": "Boost luminaire/signal emissive visibility and add warm downward lamp optics",
+      "category": "material",
+      "targetFiles": [
+        "example/props/vanilla/props.ts",
+        "packages/props/src/catalog.ts",
+        "packages/props/src/materials.ts"
+      ],
+      "description": "Streetlight cobra heads appear completely unlit while casting orange pools below, and traffic signal lenses look dead/black instead of glowing red, amber, and green.",
+      "codebaseChange": "In `packages/props/src/catalog.ts` (`'street-light'`), make the refractor dome itself (`ly - 0.058`) carry `'lamp'` glow or keep `'glass'` opacity low (`0.18`) with an internal glowing diffuser visible at oblique angles; on `'traffic-light'`, boost `lamp` emissive response in `packages/props/src/materials.ts` (`lampIntensity: 14` or `emissiveNode = tint.mul(u.lampIntensity).mul(on)` with `color = tint.mul(mix(0.25, 0.9, on))`) and ensure `env.sky` / `Props` render with HDR bloom or crisp emissive lens glow. In `example/props/vanilla/props.ts`, match `PointLight` placement/color (`#ffaa48`, distance 36, decay 2) to subtle downward cone falloff and add `SpotLight`s or slightly higher lamp glow on the traffic signal poles.",
+      "expectedBenefit": 8,
+      "effort": 2,
+      "proposedByModels": [
+        "gemini-4-neon"
+      ],
+      "firstSeenRound": "round-001",
+      "lastSeenRound": "round-001",
+      "lastUpdated": "2026-12-07T05:25:28.750Z",
+      "seenCount": 1,
+      "status": "open",
+      "rank": 73,
+      "fileGroup": null,
+      "implementedInCommit": null,
+      "mergedIntoId": null
+    },
+    {
+      "id": "sugg-props-f564da9b42",
+      "shotId": "props/env-street-night-wet",
+      "title": "Add a dedicated low-angle street-level night camera shot with urban intersection depth",
+      "category": "scene-detail",
+      "targetFiles": [
+        "example/props/vanilla/props.ts",
+        "scripts/photorealism/catalog.mjs"
+      ],
+      "description": "env-street-night-wet reuses the high bird's-eye 'street' spot looking down at hillside grass rather than showcasing glowing signal lenses, streetlight pools, and wet asphalt reflections across the junction.",
+      "codebaseChange": "Add a dedicated `'street-night'` camera spot in `example/props/vanilla/props.ts` (`spots`) positioned near driver/pedestrian eye level (`H + 2.4 m`, looking across the wet asphalt intersection toward the glowing mast-arm signals and receding avenue lamp pools under the night sky) and invoke `window.go?.('street-night')` in `scripts/photorealism/catalog.mjs` for `props/env-street-night-wet`.",
+      "expectedBenefit": 7,
+      "effort": 1,
+      "proposedByModels": [
+        "gemini-4-neon"
+      ],
+      "firstSeenRound": "round-001",
+      "lastSeenRound": "round-001",
+      "lastUpdated": "2026-12-07T05:25:28.750Z",
+      "seenCount": 1,
+      "status": "open",
+      "rank": 130,
+      "fileGroup": null,
+      "implementedInCommit": null,
+      "mergedIntoId": null
+    }
+  ]
+}

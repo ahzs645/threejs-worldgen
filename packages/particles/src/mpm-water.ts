@@ -314,18 +314,42 @@ export class PuddleField {
       k = Math.floor(gz),
       fx = gx - i,
       fz = gz - k
-    for (const [di, dk, w] of [
-      [0, 0, (1 - fx) * (1 - fz)],
-      [1, 0, fx * (1 - fz)],
-      [0, 1, (1 - fx) * fz],
-      [1, 1, fx * fz]
-    ] as const) {
-      const ii = i + di,
-        kk = k + dk
-      if (ii < 0 || kk < 0 || ii >= this.nx || kk >= this.nz) continue
-      out.depth += this.depth[kk * this.nx + ii] * w
-      out.wetness += this.wetness[kk * this.nx + ii] * w
+    const nx = this.nx,
+      nz = this.nz
+    const i0 = i >= 0 && i < nx,
+      i1 = i + 1 >= 0 && i + 1 < nx
+    const k0 = k >= 0 && k < nz,
+      k1 = k + 1 >= 0 && k + 1 < nz
+    let depth = 0,
+      wetness = 0
+    if (k0) {
+      const r0 = k * nx
+      if (i0) {
+        const w = (1 - fx) * (1 - fz)
+        depth += this.depth[r0 + i] * w
+        wetness += this.wetness[r0 + i] * w
+      }
+      if (i1) {
+        const w = fx * (1 - fz)
+        depth += this.depth[r0 + i + 1] * w
+        wetness += this.wetness[r0 + i + 1] * w
+      }
     }
+    if (k1) {
+      const r1 = (k + 1) * nx
+      if (i0) {
+        const w = (1 - fx) * fz
+        depth += this.depth[r1 + i] * w
+        wetness += this.wetness[r1 + i] * w
+      }
+      if (i1) {
+        const w = fx * fz
+        depth += this.depth[r1 + i + 1] * w
+        wetness += this.wetness[r1 + i + 1] * w
+      }
+    }
+    out.depth = depth
+    out.wetness = wetness
     return out
   }
 
@@ -417,6 +441,13 @@ export const DEFAULT_SPLASHES: SplashOptions = {
 /** `buffers.state.z` of splash particles: the retire pass removes them when they land on the ground. */
 export const SPLASH_TAG = 1
 
+const FLUID_RAIN_KEY = Symbol.for('threejs-particles.fluidRain')
+const getFluidRainMap = (): WeakMap<object, number> => {
+  const g = globalThis as Record<PropertyKey, unknown>
+  if (!(g[FLUID_RAIN_KEY] instanceof WeakMap)) g[FLUID_RAIN_KEY] = new WeakMap<object, number>()
+  return g[FLUID_RAIN_KEY] as WeakMap<object, number>
+}
+
 /** Anything particles can be emitted into: an {@link MPMSolver} or an `MPMReference`. */
 export interface SplashTarget {
   /** Emits one particle block; returns how many particles were emitted. */
@@ -485,11 +516,13 @@ export class SplashEmitter {
     this.height = height
     this.puddles = puddles
     this.options = resolveSplashOptions(input)
+    this.syncRain()
   }
 
   /** Merges `input` into the settings. */
   set(input: SplashInput): this {
     this.options = resolveSplashOptions(merge(structuredClone(this.options), input))
+    this.syncRain()
     return this
   }
 
@@ -503,6 +536,7 @@ export class SplashEmitter {
   /** Spawns this frame's splashes into the target and advances the puddles. Returns how many splashes. */
   update(dt: number): number {
     const o = this.options
+    this.syncRain()
     this.puddles?.update(dt, o.rain)
     const area = Math.PI * o.radius * o.radius
     const want = this.carry + Math.max(0, o.rain) * o.splashes * area * Math.max(0, dt)
@@ -559,8 +593,9 @@ export class SplashEmitter {
    * passes: `renderer.compute([...mpm.prepare(dt), ...rain.prepare()])`.
    */
   prepare(): ComputeNode[] {
+    this.syncRain()
     const solver = this.target as MPMSolver
-    if (!solver.buffers?.heights) return []
+    if (!solver.buffers?.heights || !solver.supported) return []
     this.retireOutside.value = this.options.retireOutside ? 1 : 0
     this.soak.value = this.options.soak
     return [(this.retireNode ??= this.buildRetire(solver))]
@@ -568,8 +603,13 @@ export class SplashEmitter {
 
   /** Frees the GPU pass. */
   dispose(): void {
+    getFluidRainMap().delete(this.target)
     this.retireNode?.dispose()
     this.retireNode = null
+  }
+
+  private syncRain(): void {
+    getFluidRainMap().set(this.target, Math.max(0, this.options.rain))
   }
 
   private buildRetire(solver: MPMSolver): ComputeNode {

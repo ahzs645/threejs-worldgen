@@ -477,6 +477,19 @@ export class Traffic {
     return n
   }
 
+  private clearOfTraffic(x: number, z: number, pad: number): boolean {
+    const sim = this.fleet.sim,
+      p = sim.pose
+    for (let u = 0; u < this.lead.length; u++) {
+      if (!this.isActive(u)) continue
+      for (let v = this.lead[u]; v < this.end[u]; v++) {
+        const half = sim.models[sim.model[v]].size[2] / 2
+        if (Math.hypot(p[v * 8] - x, p[v * 8 + 2] - z) < pad + half) return false
+      }
+    }
+    return true
+  }
+
   /** Spawns a vehicle of the pool the edge calls for, if the edge is in the clear and a slot of that model is free. */
   private spawnGround(slot: number, n: number, cx: number, cy: number, cz: number): boolean {
     const roads = this.roads
@@ -491,7 +504,9 @@ export class Traffic {
     // Stay clear of the rounded corners at either end, so the placement is exactly the straight lane pose.
     const r = Math.min(7, len / 2.5)
     const from = (h >>> 8) & 1 ? ed.a : ed.b
-    const u = 2 + ((h >>> 9) / 8388608) * Math.max(0, len - r - 4)
+    const uMin = r + 2
+    const uSpan = Math.max(0, len - r - 2 - uMin)
+    const u = uMin + ((h >>> 9) / 8388608) * uSpan
     const pose = laneAt(roads, e, from, u, this.fleet.settings.leftHand, this.height, tmpPose)
     if (!this.inTheClear(pose.x, pose.y, pose.z, cx, cy, cz)) return false
     const pool = edgePool(ed.width, this.settings.population)
@@ -516,17 +531,21 @@ export class Traffic {
       const slotIndex = this.fleet.sim.navSlot[unit]
       const nav = this.fleet.sim.navigator(this.group[unit])
       if (!nav || slotIndex < 0) return false
-      // The whole rig has to fit on this edge and be in the clear, not just its tractor.
+      // The whole rig has to fit on this edge, be in the clear, and not overlap active traffic.
       const rear = u - this.rig[unit]
-      if (rear < 2) continue
+      if (rear < r + 2) continue
+      if (!this.clearOfTraffic(pose.x, pose.z, this.half[unit] + 4.5)) continue
       const back = laneAt(roads, e, from, rear, this.fleet.settings.leftHand, this.height, tmpPose)
       if (!this.inTheClear(back.x, back.y, back.z, cx, cy, cz)) continue
+      if (!this.clearOfTraffic(back.x, back.z, 4.5)) continue
+      const parked =
+        pool === 'urban' && ed.width < 8 && hash01(this.seed, slot, n, 0x9a3) < this.settings.parked ? 1 : 0
+      if (parked && (u > len - r - 6 || rear < r + 6)) continue
       nav.placeAt(slotIndex, e, from, u)
       this.fill[g] = (this.fill[g] + k + 1) % units.length
       const [lo, hi] = DEFAULT_SPEEDS[entry.type]
       this.cruise[unit] = (lo + (hi - lo) * hash01(this.seed, unit, 0, 0x5eed)) * this.settings.speeds[pool]
-      this.parked[unit] =
-        pool === 'urban' && ed.width < 8 && hash01(this.seed, slot, n, 0x9a3) < this.settings.parked ? 1 : 0
+      this.parked[unit] = parked
       this.setActive(unit, true)
       this.fleet.sim.unitSpeed[unit] = this.cruise[unit] * (this.parked[unit] ? 0 : 1)
       return true
@@ -542,8 +561,10 @@ export class Traffic {
     const d = hash01(this.seed, slot, n, 0x7b1) * path.length
     const ps = path.sample(d)
     if (!this.inTheClear(ps.x, ps.y, ps.z, cx, cy, cz)) return false
+    if (!this.clearOfTraffic(ps.x, ps.z, this.half[unit] + 8)) return false
     const tail = path.sample(d - this.rig[unit], tmpTail)
     if (!this.inTheClear(tail.x, tail.y, tail.z, cx, cy, cz)) return false
+    if (!this.clearOfTraffic(tail.x, tail.z, 8)) return false
     this.fleet.sim.unitS[unit] = d
     const [lo, hi] = DEFAULT_SPEEDS.train
     this.cruise[unit] = lo + (hi - lo) * hash01(this.seed, unit, 0, 0x5eed)
@@ -552,7 +573,7 @@ export class Traffic {
     return true
   }
 
-  /** Per-unit target speeds this frame: car-following headway, junctions, parked cars, then the cruise. */
+  /** Per-unit target speeds this frame: car-following headway, kinematic braking, junctions, parked cars, then cruise. */
   private drive(): void {
     const sim = this.fleet.sim,
       p = sim.pose,
@@ -560,6 +581,8 @@ export class Traffic {
     let live = 0
     for (let u = 0; u < this.lead.length; u++) {
       this.remain[u] = Infinity
+      this.edgeOf[u] = -1
+      this.nextNode[u] = -1
       if (!this.isActive(u)) continue
       t[u] = this.parked[u] ? 0 : this.cruise[u]
       this.live[live++] = u
@@ -577,29 +600,55 @@ export class Traffic {
     }
     const roads = this.roads
     for (let a = 0; a < live; a++) {
-      const u = this.live[a],
-        ao = this.lead[u] * 8
+      const u = this.live[a]
+      if (this.parked[u]) continue
+      const ao = this.lead[u] * 8
       const fx = Math.sin(p[ao + 3]),
         fz = Math.cos(p[ao + 3]),
         ax = p[ao],
         az = p[ao + 2]
-      const node = this.kind[u] === 0 && this.remain[u] < 14 && roads ? roads.nodes[this.nextNode[u]] : null
+      const stopRemain = 8.5 + this.half[u]
+      const node =
+        this.kind[u] === 0 && this.remain[u] < stopRemain + 16 && roads ? roads.nodes[this.nextNode[u]] : null
       for (let b = 0; b < live; b++) {
         if (a === b) continue
-        const ub = this.live[b],
-          bo = this.lead[ub] * 8
-        const dx = p[bo] - ax,
-          dz = p[bo + 2] - az
-        const along = dx * fx + dz * fz
-        // Headway: keep a gap to whatever is directly ahead in this lane.
-        if (along > 0 && along < 60 + this.half[u] && Math.abs(dx * fz - dz * fx) < 3) {
-          const room = along - this.half[u] - this.half[ub] - 3
-          const speed = Math.max(0, room) / Math.max(0.5, this.settings.headway)
-          if (speed < t[u]) t[u] = speed
-        }
-        // Junctions: a crossing vehicle in the one ahead of me makes me wait — lowest edge index first.
-        if (node && this.edgeOf[ub] >= 0 && this.edgeOf[ub] !== this.edgeOf[u] && this.edgeOf[u] > this.edgeOf[ub]) {
-          if (Math.hypot(p[bo] - node.x, p[bo + 2] - node.z) < 12) t[u] = 0
+        const ub = this.live[b]
+        for (let vb = this.lead[ub]; vb < this.end[ub]; vb++) {
+          const bo = vb * 8
+          const dx = p[bo] - ax,
+            dz = p[bo + 2] - az
+          const along = dx * fx + dz * fz
+          const lat = Math.abs(dx * fz - dz * fx)
+          const dotDir = fx * Math.sin(p[bo + 3]) + fz * Math.cos(p[bo + 3])
+          const otherHalf = sim.models[sim.model[vb]].size[2] / 2
+          // Headway & kinematic braking: keep a safe gap to any vehicle (or trailer) directly ahead in our lane.
+          if (along > -0.25 && along < 65 + this.half[u] && ((dotDir > 0.2 && lat < 2.6) || lat < 1.8)) {
+            const gap = along - this.half[u] - otherHalf
+            const room = gap - 2.6
+            const vHead = Math.max(0, room) / Math.max(0.5, this.settings.headway)
+            const vStop = Math.sqrt(Math.max(0, 2 * 5.0 * Math.max(0, room)))
+            const speed = Math.min(vHead, vStop)
+            if (speed < t[u]) t[u] = speed
+            if (gap < 1.4 && (along > 0.1 || u > ub)) {
+              sim.unitSpeed[u] = Math.min(sim.unitSpeed[u], Math.max(0, (gap - 0.5) * 2))
+            }
+          }
+          // Junctions: yield at the stop line before entering the intersection box if another edge's vehicle is in or closer to it.
+          if (node && this.remain[u] > stopRemain - 1.5 && this.edgeOf[ub] >= 0 && this.edgeOf[ub] !== this.edgeOf[u]) {
+            const dNode = Math.hypot(p[bo] - node.x, p[bo + 2] - node.z)
+            const otherClosing =
+              this.nextNode[ub] === this.nextNode[u] &&
+              dNode < 18 + otherHalf &&
+              (this.remain[ub] + 1.0 < this.remain[u] ||
+                (Math.abs(this.remain[ub] - this.remain[u]) <= 1.0 &&
+                  (this.edgeOf[u] > this.edgeOf[ub] || (this.edgeOf[u] === this.edgeOf[ub] && u > ub))))
+            if (dNode < 9.5 + otherHalf || otherClosing) {
+              const distToStop = Math.max(0, this.remain[u] - stopRemain)
+              const vStopLine = Math.sqrt(2 * 5.0 * distToStop)
+              if (vStopLine < t[u]) t[u] = vStopLine
+              if (distToStop < 1.0) sim.unitSpeed[u] = Math.min(sim.unitSpeed[u], Math.max(0, distToStop * 2))
+            }
+          }
         }
       }
     }

@@ -20,6 +20,7 @@ import {
   atomicLoad,
   atomicMax,
   atomicStore,
+  attribute,
   bool,
   clamp,
   determinant,
@@ -58,8 +59,9 @@ import {
   vec4,
   vertexIndex
 } from 'three/tsl'
+import { SOURCE_STRIDE, MOTION_STRIDE } from './emitter.ts'
 import { registerMPMMaterial, type Mat3, type MPMMaterial } from './mpm-materials.ts'
-import { MPM_FIXED } from './mpm-reference.ts'
+import { MPM_FIXED, type MPMCollider, type MPMParticleData } from './mpm-reference.ts'
 import type { MPMSolver } from './mpm.ts'
 import { NODE_OPS, NUMBER_OPS, mat3Scalars, scalarsMat3, svd3Generic, usvGeneric, type MPMOps } from './mpm-svd.ts'
 
@@ -366,11 +368,40 @@ export function setSnowShading(s: SnowShading, o: SnowSurfaceOptions): SnowShadi
 }
 
 /**
- * A lit snow material (three.js `MeshSSSNodeMaterial`): white, rough, faintly translucent, greyer and smoother where
- * compacted. `Jp` is a float node (the plastic volume ratio; 1 = fresh, e.g. a varying from the particles). Use it for
- * static snow cover around a simulated patch so the two match.
+ * Heightfield curvature cavity (0 on flat/tilted planes and convex rims, rising towards 1 inside compressed
+ * footprint walls and avalanche trenches) from column height `h0`, 1/2/4-column neighbour averages (`avg1`, `avg2`,
+ * `avg4`), column spacing `hs`, and snow depth `depth` (fades out below `minDepth`). On any {@link MPMOps}.
  */
-export function snowMaterial(s: SnowShading, Jp: any = float(1), normal: any = normalWorld): MeshSSSNodeMaterial {
+export function snowCavityGeneric<T>(o: MPMOps<T>, h0: T, avg1: T, avg2: T, avg4: T, hs: T, depth: T, minDepth: T): T {
+  const zero = o.num(0),
+    one = o.num(1)
+  const h = o.v(h0)
+  const step = o.v(o.max(hs, o.num(1e-6)))
+  const clamp01 = (x: T) => o.min(o.max(x, zero), one)
+  const smooth = (a: T, b: T, x: T) => {
+    const t = o.v(clamp01(o.div(o.sub(x, a), o.max(o.sub(b, a), o.num(1e-6)))))
+    return o.mul(o.mul(t, t), o.sub(o.num(3), o.mul(o.num(2), t)))
+  }
+  const c1 = o.max(o.div(o.sub(avg1, h), step), zero)
+  const c2 = o.max(o.div(o.sub(avg2, h), o.mul(o.num(2), step)), zero)
+  const c4 = o.max(o.div(o.sub(avg4, h), o.mul(o.num(4), step)), zero)
+  const raw = o.v(o.add(o.add(o.mul(c1, o.num(0.5)), o.mul(c2, o.num(0.45))), o.mul(c4, o.num(0.35))))
+  const mask = smooth(o.mul(minDepth, o.num(0.2)), o.max(minDepth, o.num(1e-4)), depth)
+  return o.mul(smooth(o.num(0.04), o.num(0.85), raw), mask)
+}
+
+/**
+ * A lit snow material (three.js `MeshSSSNodeMaterial`): white, rough, faintly translucent, greyer and smoother where
+ * compacted, with heightfield curvature cavity AO inside compressed footprint walls and avalanche trenches. `Jp` is a
+ * float node (the plastic volume ratio; 1 = fresh, e.g. a varying from the particles), `cavity` is a 0…1 concavity node.
+ * Use it for static snow cover around a simulated patch so the two match.
+ */
+export function snowMaterial(
+  s: SnowShading,
+  Jp: any = float(1),
+  normal: any = normalWorld,
+  cavity: any = float(0)
+): MeshSSSNodeMaterial {
   const m = new MeshSSSNodeMaterial()
   m.name = 'Snow'
   const packed = smoothstep(1, s.packedJp, Jp)
@@ -415,7 +446,7 @@ export function snowMaterial(s: SnowShading, Jp: any = float(1), normal: any = n
     .mul(smoothstep(0.45, 0.2, length(local)))
     .mul(smoothstep(0.6, 0.25, fw.div(cellSize)))
     .toVar()
-  const tilt = vec3(r2.sub(0.5), 0, hash(r2.mul(1048576)).sub(0.5)).mul(0.9)
+  const tilt = vec3(r2.sub(0.5), 0, hash(r2.mul(1048576)).sub(0.5)).mul(1.05)
   const n = normalize(normal).toVar()
   const tangential = (v: any) => v.sub(n.mul(dot(n, v)))
   m.normalNode = transformNormalToView(normalize(n.sub(tangential(grad))))
@@ -423,11 +454,18 @@ export function snowMaterial(s: SnowShading, Jp: any = float(1), normal: any = n
   // the snow's diffuse shading keeps the grain-free normal (a tilt there would darken them into specks).
   m.clearcoat = 1
   m.clearcoatNode = glint
-  m.clearcoatRoughnessNode = float(0.1)
+  m.clearcoatRoughnessNode = float(0.08)
   m.clearcoatNormalNode = transformNormalToView(normalize(n.sub(tangential(grad.sub(tilt)))))
   m.colorNode = mix(s.color, s.packedColor, packed)
   m.roughnessNode = mix(s.roughness, s.packedRoughness, packed)
   m.metalnessNode = float(0)
+  // Cavity AO: heightfield curvature inside concave trenches & footprint floors plus steep compacted wall creases,
+  // darkened subtly in sky-bounce shading while keeping albedo clean.
+  const cav = clamp(cavity, 0, 1)
+  const wallCrease = packed.mul(smoothstep(0.94, 0.6, n.y)).mul(0.38)
+  const occ = clamp(max(cav, cav.mul(0.72).add(wallCrease)), 0, 1)
+  const rippleAO = max(h0.negate(), 0).mul(fresh).mul(s.relief).mul(35)
+  m.aoNode = clamp(float(1).sub(occ.mul(0.58)).sub(rippleAO), 0.38, 1)
   m.thicknessColorNode = s.translucencyColor.mul(s.translucency)
   m.thicknessDistortionNode = float(0.4)
   m.thicknessPowerNode = float(3)
@@ -464,6 +502,21 @@ export class MPMSnowSurface {
   readonly shading: SnowShading
   private readonly renderer: Renderer
   private readonly solver: MPMSolver
+  private readonly useGpu: boolean
+  private readonly detail: number
+  private readonly nx: number
+  private readonly nz: number
+  private readonly hs: number
+  private readonly fallbackDepthData: Float32Array<ArrayBuffer>
+  private readonly fallbackDepth: any
+  private readonly cpuDepth: Float32Array
+  private readonly cpuSmoothDepth: Float32Array
+  private readonly cpuJp: Float32Array
+  private readonly cpuHeights: Float32Array
+  private readonly cpuNormals: Float32Array | null
+  private readonly cpuCavity: Float32Array | null
+  private seedSignature = ''
+  private cpuDirty = true
   private readonly uniforms = {
     edgeDepth: uniform(0),
     edgeStart: uniform(0),
@@ -482,19 +535,32 @@ export class MPMSnowSurface {
   constructor(renderer: Renderer, solver: MPMSolver, input: Partial<SnowSurfaceOptions> = {}) {
     this.renderer = renderer
     this.solver = solver
+    this.useGpu = solver.supported
     this.options = { ...DEFAULT_SNOW_SURFACE, ...input }
     const detail = Math.max(1, Math.round(this.options.detail))
     this.options.detail = detail
+    this.detail = detail
     const [nx, , nz] = solver.resolution
+    this.nx = nx
+    this.nz = nz
     const cx = (nx - 1) * detail + 1,
       cz = (nz - 1) * detail + 1
     this.columns = [cx, cz]
     const cols = cx * cz
     const hs = solver.options.cellSize / detail
+    this.hs = hs
     this.surface = instancedArray(cols, 'vec4')
+    this.fallbackDepthData = new Float32Array(cols)
+    this.fallbackDepth = instancedArray(this.fallbackDepthData, 'float')
+    this.cpuDepth = new Float32Array(cols)
+    this.cpuSmoothDepth = new Float32Array(cols)
+    this.cpuJp = new Float32Array(cols).fill(1)
+    this.cpuHeights = new Float32Array(cols)
+    this.cpuNormals = this.useGpu ? null : new Float32Array(cols * 3)
+    this.cpuCavity = this.useGpu ? null : new Float32Array(cols)
     const raw = instancedArray(cols, 'vec4')
-    // Per column: volume, Σw·Jp, Σw, top (a max), Σw·Jp².
-    const acc = storage(new StorageBufferAttribute(new Int32Array(cols * 5), 1), 'int', cols * 5).toAtomic()
+    // Per column: volume, Σw·Jp, Σw, top (a max), Σw·Jp², plus a trailing slot flagging whether any snow particle splatted.
+    const acc = storage(new StorageBufferAttribute(new Int32Array(cols * 5 + 1), 1), 'int', cols * 5 + 1).toAtomic()
     const b = solver.buffers,
       u = this.uniforms
     const snowId = solver.materials.indexOf('snow')
@@ -535,6 +601,16 @@ export class MPMSnowSurface {
             .max(0)
             .toVar()
           const g = P.div(hs).toVar()
+          If(
+            g.x
+              .greaterThanEqual(-1)
+              .and(g.y.greaterThanEqual(-1))
+              .and(g.x.lessThanEqual(cx))
+              .and(g.y.lessThanEqual(cz)),
+            () => {
+              atomicMax(acc.element(cols * 5), int(1))
+            }
+          )
           const base = floor(g.sub(0.5)).toVar()
           const f = g.sub(base).toVar()
           const w = [
@@ -622,12 +698,29 @@ export class MPMSnowSurface {
       // undisturbed cover and evenly compacted footprints have little spread.
       const spread = sqrt(max(j2w.div(max(wsum, 1e-4)).sub(Jp.mul(Jp)), 0))
       const debris = select(wsum.greaterThan(1e-4), smoothstep(0.05, 0.15, spread), float(0))
-      raw.element(n).assign(vec4(mix(u.edgeDepth, depth, blend), mix(float(1), Jp, blend), debris.mul(blend), blockId))
+      const hasSplats = atomicLoad(acc.element(cols * 5)).greaterThan(0)
+      const activeDepth = select(hasSplats, depth, this.fallbackDepth.element(n))
+      const activeJp = select(hasSplats, Jp, float(1))
+      const activeDebris = select(hasSplats, debris, float(0))
+      const activeBlock = select(hasSplats, blockId, float(-1))
+      raw
+        .element(n)
+        .assign(
+          vec4(
+            mix(u.edgeDepth, activeDepth, blend),
+            mix(float(1), activeJp, blend),
+            activeDebris.mul(blend),
+            activeBlock
+          )
+        )
     })().compute(cols, [64])
 
     // Smooth (3×3, weights 1-4-1 per axis: light, so footprints keep their walls; 5×5 where flat) and add the ground.
     const smooth = Fn(() => {
       const n = int(instanceIndex).toVar()
+      If(n.equal(0), () => {
+        atomicStore(acc.element(cols * 5), int(0))
+      })
       const i = n.mod(cx).toVar(),
         k = n.div(cx).toVar()
       const sum = vec4(0).toVar(),
@@ -644,22 +737,24 @@ export class MPMSnowSurface {
       // millimetre settling ripples of the particles would otherwise mottle low-sun shading. Footprints keep their walls.
       sum.x.assign(mix(wide, sum.x, smoothstep(0.004, 0.012, abs(sum.x.sub(wide)))))
       const ground = groundAt(i, k).toVar()
-      const depth = sum.x.toVar()
-      const sink = smoothstep(0, u.minDepth, depth).oneMinus().mul(u.minDepth.mul(2))
+      const depth = max(sum.x, 0).toVar()
       // Debris below the grid's resolution: each column takes its top particle's block (state.z, e.g. Voronoi clusters
       // of the snowpack at emission), and in debris each block sits at its own height, so the surface breaks into
-      // angular blocks of varied size that travel with the snow. Never deeper than the snow.
+      // angular blocks of varied size that travel with the snow. Never below the ground.
       const id = raw.element(n).w.toVar()
       const lift = hash(id.add(17))
         .sub(0.45)
         .add(hash(id.add(53)).mul(0.5))
         .mul(select(id.greaterThanEqual(0), float(1), float(0)))
-      const lumps = lift.mul(sum.z).mul(u.debris).max(depth.negate())
-      this.surface.element(n).assign(vec4(ground.add(depth).add(lumps).sub(sink), depth, sum.y, sum.z))
+      const thinMask = smoothstep(0, u.minDepth, depth)
+      const lumps = lift.mul(sum.z).mul(u.debris).mul(thinMask).max(depth.negate())
+      const surfaceY = max(ground.add(depth).add(lumps), ground)
+      const Jp = mix(min(sum.y, float(0.62)), sum.y, thinMask)
+      this.surface.element(n).assign(vec4(surfaceY, depth, Jp, sum.z))
     })().compute(cols, [64])
     this.passes = [splat, resolve, smooth]
 
-    // Mesh: one vertex per column, displaced on the GPU; normals from the neighbouring columns.
+    // Mesh: one vertex per column, displaced on the GPU (or CPU attributes on the WebGL2 fallback).
     const pos = new Float32Array(cols * 3)
     for (let k = 0; k < cz; k++) for (let i = 0; i < cx; i++) pos.set([i * hs, 0, k * hs], (k * cx + i) * 3)
     const index = new Uint32Array((cx - 1) * (cz - 1) * 6)
@@ -673,17 +768,45 @@ export class MPMSnowSurface {
     const geo = new BufferGeometry()
     geo.setAttribute('position', new BufferAttribute(pos, 3))
     geo.setIndex(new BufferAttribute(index, 1))
-    const surf = this.surface
-    const vi = int(vertexIndex)
-    const at = (di: number, dk: number) => {
-      const ii = iclamp(vi.mod(cx).add(di), 0, cx - 1),
-        kk = iclamp(vi.div(cx).add(dk), 0, cz - 1)
-      return surf.element(kk.mul(cx).add(ii)).x
-    }
-    const normal = vec3(at(-1, 0).sub(at(1, 0)), 2 * hs, at(0, -1).sub(at(0, 1))).normalize()
     this.shading = snowShading(this.options)
-    const material = snowMaterial(this.shading, varying(surf.element(vi).z), varying(normal))
-    material.positionNode = vec3(positionGeometry.x, surf.element(vi).x, positionGeometry.z)
+    let material: MeshSSSNodeMaterial
+    if (this.useGpu) {
+      const surf = this.surface
+      const vi = int(vertexIndex)
+      const at = (di: number, dk: number) => {
+        const ii = iclamp(vi.mod(cx).add(di), 0, cx - 1),
+          kk = iclamp(vi.div(cx).add(dk), 0, cz - 1)
+        return surf.element(kk.mul(cx).add(ii)).x
+      }
+      const normal = vec3(at(-1, 0).sub(at(1, 0)), 2 * hs, at(0, -1).sub(at(0, 1))).normalize()
+      const h0 = at(0, 0)
+      const avg1 = at(-1, 0).add(at(1, 0)).add(at(0, -1)).add(at(0, 1)).mul(0.25)
+      const avg2 = at(-2, 0).add(at(2, 0)).add(at(0, -2)).add(at(0, 2)).mul(0.25)
+      const avg4 = at(-4, 0).add(at(4, 0)).add(at(0, -4)).add(at(0, 4)).mul(0.25)
+      const cavity = snowCavityGeneric(
+        NODE_OPS,
+        h0,
+        avg1,
+        avg2,
+        avg4,
+        float(hs),
+        surf.element(vi).y,
+        this.uniforms.minDepth
+      )
+      material = snowMaterial(this.shading, varying(surf.element(vi).z), varying(normal), varying(cavity))
+      material.positionNode = vec3(positionGeometry.x, surf.element(vi).x, positionGeometry.z)
+    } else {
+      for (let k = 0; k < cols; k++) this.cpuNormals![k * 3 + 1] = 1
+      geo.setAttribute('snowNormal', new BufferAttribute(this.cpuNormals!, 3))
+      geo.setAttribute('snowJp', new BufferAttribute(this.cpuJp, 1))
+      geo.setAttribute('snowCavity', new BufferAttribute(this.cpuCavity!, 1))
+      material = snowMaterial(
+        this.shading,
+        attribute('snowJp', 'float'),
+        attribute('snowNormal', 'vec3'),
+        attribute('snowCavity', 'float')
+      )
+    }
     this.object = new Mesh(geo, material)
     this.object.name = 'MPM snow surface'
     this.object.frustumCulled = false
@@ -714,20 +837,307 @@ export class MPMSnowSurface {
     this.uniforms.minDepth.value = Math.max(1e-3, o.minDepth)
     this.uniforms.debris.value = o.debris * this.solver.options.cellSize
     setSnowShading(this.shading, o)
+    this.syncFallbackSeed()
+    if (!this.useGpu && this.cpuDirty) this.rebuildCpuMesh()
     return this
+  }
+
+  private groundAtCpu(i: number, k: number): number {
+    const H = this.solver.buffers.heights.value.array as Float32Array
+    const gx = i / this.detail
+    const gz = k / this.detail
+    const i0 = Math.min(Math.floor(gx), this.nx - 2)
+    const k0 = Math.min(Math.floor(gz), this.nz - 2)
+    const fx = gx - i0
+    const fz = gz - k0
+    const h00 = H[k0 * this.nx + i0]
+    const h10 = H[k0 * this.nx + i0 + 1]
+    const h01 = H[(k0 + 1) * this.nx + i0]
+    const h11 = H[(k0 + 1) * this.nx + i0 + 1]
+    const h = (h00 + (h10 - h00) * fx) * (1 - fz) + (h01 + (h11 - h01) * fx) * fz
+    return Number.isFinite(h) && h > -1e20 ? h : 0
+  }
+
+  /**
+   * Seeds fallback snow depth from emitted solver particles (or `edgeDepth` when empty) so both the WebGPU
+   * empty-splat guard and the WebGL2 CPU mesh render valid non-sinking snow cover across `domainRect`.
+   */
+  private syncFallbackSeed(): boolean {
+    const b = this.solver.buffers
+    const sig = `${this.solver.count}|${b.position.value.version}|${b.velocity.value.version}|${b.state.value.version}|${b.heights.value.version}|${this.options.edgeDepth}|${this.options.edgeCells}|${this.options.minDepth}`
+    if (sig === this.seedSignature) return false
+    this.seedSignature = sig
+    const [cx, cz] = this.columns
+    const cols = cx * cz
+    const edgeDepth = Math.max(0, this.options.edgeDepth)
+    const count = this.solver.count
+    if (count > 0) {
+      const hs = this.hs
+      const dx = this.solver.options.cellSize
+      const restVolume = (dx / 2) ** 3
+      const volScale = restVolume / (hs * hs)
+      const radius = dx / 4
+      const snowId = this.solver.materials.indexOf('snow')
+      const P = b.position.value.array as Float32Array
+      const V = b.velocity.value.array as Float32Array
+      const D = b.deformation.value.array as Float32Array
+      const S = b.state.value.array as Float32Array
+      const vol = new Float32Array(cols)
+      const jw = new Float32Array(cols)
+      const wsum = new Float32Array(cols)
+      const topMax = new Float32Array(cols).fill(-1)
+      let splatted = 0
+      for (let p = 0; p < count; p++) {
+        if (V[p * 4 + 3] <= 0) continue
+        if (snowId >= 0 && Math.round(S[p * 4]) !== snowId) continue
+        const px = P[p * 4],
+          py = P[p * 4 + 1],
+          pz = P[p * 4 + 2]
+        const gx = px / hs,
+          gz = pz / hs
+        if (gx < -1 || gz < -1 || gx > cx || gz > cz) continue
+        splatted++
+        const d0 = p * 12
+        const detF =
+          D[d0] * (D[d0 + 5] * D[d0 + 10] - D[d0 + 6] * D[d0 + 9]) -
+          D[d0 + 4] * (D[d0 + 1] * D[d0 + 10] - D[d0 + 2] * D[d0 + 9]) +
+          D[d0 + 8] * (D[d0 + 1] * D[d0 + 6] - D[d0 + 2] * D[d0 + 5])
+        const jp = S[p * 4 + 1]
+        const J = Math.max(0, detF * jp)
+        const bx = Math.floor(gx - 0.5),
+          bz = Math.floor(gz - 0.5)
+        const fx = gx - bx,
+          fz = gz - bz
+        const wx0 = 0.5 * (fx - 1.5) ** 2,
+          wx1 = 0.75 - (fx - 1) ** 2,
+          wx2 = 0.5 * (fx - 0.5) ** 2
+        const wz0 = 0.5 * (fz - 1.5) ** 2,
+          wz1 = 0.75 - (fz - 1) ** 2,
+          wz2 = 0.5 * (fz - 0.5) ** 2
+        const wx = [wx0, wx1, wx2]
+        const wz = [wz0, wz1, wz2]
+        for (let dk = 0; dk < 3; dk++) {
+          const ck = bz + dk
+          if (ck < 0 || ck >= cz) continue
+          for (let dj = 0; dj < 3; dj++) {
+            const ci = bx + dj
+            if (ci < 0 || ci >= cx) continue
+            const w = wx[dj] * wz[dk]
+            const col = ck * cx + ci
+            vol[col] += w * J * volScale
+            jw[col] += w * jp
+            wsum[col] += w
+          }
+        }
+        const lx = Math.floor(gx),
+          lz = Math.floor(gz)
+        const frx = gx - lx,
+          frz = gz - lz
+        const topY = Math.max(py + radius, 0)
+        for (let dk = 0; dk < 2; dk++) {
+          if (!(dk ? frz > 0.25 : frz < 0.75)) continue
+          const ck = lz + dk
+          if (ck < 0 || ck >= cz) continue
+          for (let dj = 0; dj < 2; dj++) {
+            if (!(dj ? frx > 0.25 : frx < 0.75)) continue
+            const ci = lx + dj
+            if (ci < 0 || ci >= cx) continue
+            const col = ck * cx + ci
+            if (topY > topMax[col]) topMax[col] = topY
+          }
+        }
+      }
+      if (splatted > 0) {
+        const edgeStart = this.uniforms.edgeStart.value
+        const edgeWidth = this.uniforms.edgeWidth.value
+        const maxX = (cx - 1) * hs,
+          maxZ = (cz - 1) * hs
+        for (let k = 0; k < cz; k++) {
+          const z = k * hs
+          for (let i = 0; i < cx; i++) {
+            const x = i * hs
+            const n = k * cx + i
+            const g = this.groundAtCpu(i, k)
+            const d = topMax[n] >= 0 ? Math.min(vol[n], Math.max(topMax[n] - g, 0) + radius) : vol[n]
+            const clampedD = Math.max(0, d)
+            this.fallbackDepthData[n] = clampedD
+            const edge = Math.min(x, maxX - x, z, maxZ - z)
+            const t = Math.min(1, Math.max(0, (edge - edgeStart) / edgeWidth))
+            const blend = t * t * (3 - 2 * t)
+            const colJp = wsum[n] > 1e-4 ? jw[n] / wsum[n] : 1
+            this.cpuDepth[n] = edgeDepth + (clampedD - edgeDepth) * blend
+            this.cpuJp[n] = 1 + (colJp - 1) * blend
+          }
+        }
+        this.fallbackDepth.value.needsUpdate = true
+        this.cpuDirty = true
+        return true
+      }
+    }
+    this.fallbackDepthData.fill(edgeDepth)
+    this.cpuDepth.fill(edgeDepth)
+    this.cpuJp.fill(1)
+    this.fallbackDepth.value.needsUpdate = true
+    this.cpuDirty = true
+    return true
+  }
+
+  /** Compresses snow columns under active kinematic colliders and raises displaced perimeter rims on the CPU fallback. */
+  private carveCpuColliders(colliders: readonly MPMCollider[]): boolean {
+    const [cx, cz] = this.columns
+    const hs = this.hs
+    const o = this.solver.options.origin
+    const edgeDepth = Math.max(0, this.options.edgeDepth)
+    const edgeStart = this.uniforms.edgeStart.value
+    const edgeWidth = this.uniforms.edgeWidth.value
+    const maxX = (cx - 1) * hs,
+      maxZ = (cz - 1) * hs
+    const refDepth = Math.max(0.18, edgeDepth || 0.35)
+    let changed = false
+    for (const col of colliders) {
+      const r = col.radius
+      if (!(r > 0)) continue
+      const ax = col.a[0] - o[0],
+        ay = col.a[1] - o[1],
+        az = col.a[2] - o[2]
+      const bPt = col.b ?? col.a
+      const bx = bPt[0] - o[0],
+        by = bPt[1] - o[1],
+        bz = bPt[2] - o[2]
+      const abx = bx - ax,
+        aby = by - ay,
+        abz = bz - az
+      const ab2 = abx * abx + abz * abz
+      const pad = r + 2.5 * hs
+      const i0 = Math.max(0, Math.floor((Math.min(ax, bx) - pad) / hs))
+      const i1 = Math.min(cx - 1, Math.ceil((Math.max(ax, bx) + pad) / hs))
+      const k0 = Math.max(0, Math.floor((Math.min(az, bz) - pad) / hs))
+      const k1 = Math.min(cz - 1, Math.ceil((Math.max(az, bz) + pad) / hs))
+      for (let k = k0; k <= k1; k++) {
+        const z = k * hs
+        for (let i = i0; i <= i1; i++) {
+          const x = i * hs
+          const t = ab2 > 1e-12 ? Math.min(1, Math.max(0, ((x - ax) * abx + (z - az) * abz) / ab2)) : 0
+          const px = ax + abx * t,
+            py = ay + aby * t,
+            pz = az + abz * t
+          const d = Math.hypot(x - px, z - pz)
+          if (d >= r + 2.2 * hs) continue
+          const n = k * cx + i
+          const g = this.groundAtCpu(i, k)
+          if (d < r) {
+            const capBot = py - Math.sqrt(Math.max(0, r * r - d * d))
+            const target = Math.max(0.015, capBot - g)
+            if (target < this.cpuDepth[n]) {
+              const delta = this.cpuDepth[n] - target
+              this.cpuDepth[n] = target
+              const nextJp = Math.max(0.45, 1 - delta / refDepth)
+              if (nextJp < this.cpuJp[n]) this.cpuJp[n] = nextJp
+              changed = true
+            }
+          } else if (py - r < g + this.cpuDepth[n]) {
+            const edge = Math.min(x, maxX - x, z, maxZ - z)
+            const eb = Math.min(1, Math.max(0, (edge - edgeStart) / edgeWidth))
+            const blend = eb * eb * (3 - 2 * eb)
+            const baseD = edgeDepth + (this.fallbackDepthData[n] - edgeDepth) * blend
+            const pen = Math.max(0, baseD - Math.max(0.015, py - r - g))
+            const rimFalloff = 1 - (d - r) / (2.2 * hs)
+            const rimTarget = baseD + Math.min(0.05, pen * 0.25) * rimFalloff * rimFalloff
+            if (rimTarget > this.cpuDepth[n]) {
+              this.cpuDepth[n] = rimTarget
+              changed = true
+            }
+          }
+        }
+      }
+    }
+    return changed
+  }
+
+  private rebuildCpuMesh(): void {
+    const [cx, cz] = this.columns
+    const hs = this.hs
+    const minDepth = this.uniforms.minDepth.value
+    const posAttr = this.object.geometry.getAttribute('position') as BufferAttribute
+    const pos = posAttr.array as Float32Array
+    const surfArr = (this.surface.value as StorageBufferAttribute).array as Float32Array
+    for (let k = 0; k < cz; k++) {
+      for (let i = 0; i < cx; i++) {
+        let sum = 0
+        for (let dk = -1; dk <= 1; dk++) {
+          const kk = Math.min(cz - 1, Math.max(0, k + dk))
+          const wk = dk ? 1 : 4
+          for (let di = -1; di <= 1; di++) {
+            const ii = Math.min(cx - 1, Math.max(0, i + di))
+            sum += this.cpuDepth[kk * cx + ii] * ((di ? 1 : 4) * wk)
+          }
+        }
+        const n = k * cx + i
+        const d = Math.max(0, sum / 36)
+        const h = this.groundAtCpu(i, k) + d
+        this.cpuSmoothDepth[n] = d
+        this.cpuHeights[n] = h
+        pos[n * 3 + 1] = h
+        surfArr[n * 4] = h
+        surfArr[n * 4 + 1] = d
+        surfArr[n * 4 + 2] = this.cpuJp[n]
+        surfArr[n * 4 + 3] = 0
+      }
+    }
+    posAttr.needsUpdate = true
+    if (this.cpuNormals && this.cpuCavity) {
+      const normAttr = this.object.geometry.getAttribute('snowNormal') as BufferAttribute
+      const jpAttr = this.object.geometry.getAttribute('snowJp') as BufferAttribute
+      const cavAttr = this.object.geometry.getAttribute('snowCavity') as BufferAttribute
+      const jpArr = jpAttr.array as Float32Array
+      const at = (i: number, k: number) =>
+        this.cpuHeights[Math.min(cz - 1, Math.max(0, k)) * cx + Math.min(cx - 1, Math.max(0, i))]
+      for (let k = 0; k < cz; k++) {
+        for (let i = 0; i < cx; i++) {
+          const n = k * cx + i
+          const nx = at(i - 1, k) - at(i + 1, k)
+          const ny = 2 * hs
+          const nz = at(i, k - 1) - at(i, k + 1)
+          const invLen = 1 / Math.hypot(nx, ny, nz)
+          this.cpuNormals[n * 3] = nx * invLen
+          this.cpuNormals[n * 3 + 1] = ny * invLen
+          this.cpuNormals[n * 3 + 2] = nz * invLen
+          const d = this.cpuSmoothDepth[n]
+          const t = Math.min(1, Math.max(0, d / minDepth))
+          const thinMask = t * t * (3 - 2 * t)
+          jpArr[n] = Math.min(this.cpuJp[n], 0.62) + (this.cpuJp[n] - Math.min(this.cpuJp[n], 0.62)) * thinMask
+          const h0 = this.cpuHeights[n]
+          const avg1 = (at(i - 1, k) + at(i + 1, k) + at(i, k - 1) + at(i, k + 1)) * 0.25
+          const avg2 = (at(i - 2, k) + at(i + 2, k) + at(i, k - 2) + at(i, k + 2)) * 0.25
+          const avg4 = (at(i - 4, k) + at(i + 4, k) + at(i, k - 4) + at(i, k + 4)) * 0.25
+          this.cpuCavity[n] = snowCavityGeneric(NUMBER_OPS, h0, avg1, avg2, avg4, hs, d, minDepth)
+        }
+      }
+      normAttr.needsUpdate = true
+      jpAttr.needsUpdate = true
+      cavAttr.needsUpdate = true
+    }
+    this.object.geometry.computeBoundingSphere()
+    this.cpuDirty = false
   }
 
   /** The surface's compute passes for this frame (splat, resolve, smooth), to batch in one `renderer.compute([...])`. */
   prepare(): ComputeNode[] {
     this.object.position.fromArray(this.solver.options.origin)
+    this.object.visible = true
+    this.syncFallbackSeed()
+    if (!this.solver.supported) {
+      if (this.solver.colliders.length && this.carveCpuColliders(this.solver.colliders)) this.cpuDirty = true
+      if (this.cpuDirty) this.rebuildCpuMesh()
+      return []
+    }
     return this.passes
   }
 
   /** Rebuilds the surface from the particles (after {@link MPMSolver.step}). */
   update(): this {
-    const backend = (this.renderer as unknown as { backend?: { isWebGPUBackend?: boolean } }).backend
-    if (backend?.isWebGPUBackend) this.renderer.compute(this.prepare())
-    else this.object.visible = false
+    const nodes = this.prepare()
+    if (nodes.length) this.renderer.compute(nodes)
     return this
   }
 
@@ -737,6 +1147,89 @@ export class MPMSnowSurface {
     this.object.geometry.dispose()
     this.object.material.dispose()
   }
+}
+
+/**
+ * Emission sources for airborne avalanche spindrift (`ParticleSystem` with `emitter.shape: 'sources'`) from a
+ * read-back of the solver ({@link MPMSolver.read}): snow particles moving faster than `minSpeed`, weighted by speed
+ * in the `SOURCE_STRIDE` (8-float) layout (`x, y, z, weight, size, lift, tint, temperatureScale`), alongside matching
+ * `MOTION_STRIDE` (4-float) entries (`vx, vy, vz, opacity`) so powder inherits avalanche momentum. At most `max`
+ * sources, evenly thinned.
+ */
+export function snowSpindriftSources(
+  data: MPMParticleData,
+  origin: readonly number[],
+  {
+    material = 0,
+    minSpeed = 1.6,
+    refSpeed = 8,
+    max = 1024,
+    lift = 0.45,
+    inheritVelocity = 0.45,
+    upwardKick = 0.18
+  }: {
+    material?: number
+    minSpeed?: number
+    refSpeed?: number
+    max?: number
+    lift?: number
+    inheritVelocity?: number
+    upwardKick?: number
+  } = {}
+): { sources: Float32Array; motion: Float32Array; count: number; maxSpeed: number } {
+  const fast: number[] = [],
+    speeds: number[] = []
+  let maxSpeed = 0
+  for (let q = 0; q < data.count; q++) {
+    if (data.material[q] !== material) continue
+    const sp = Math.hypot(data.velocity[q * 3], data.velocity[q * 3 + 1], data.velocity[q * 3 + 2])
+    if (sp > maxSpeed) maxSpeed = sp
+    if (sp > minSpeed) {
+      fast.push(q)
+      speeds.push(sp)
+    }
+  }
+  const k = Math.min(max, fast.length),
+    stride = fast.length / Math.max(k, 1)
+  const sources = new Float32Array(k * SOURCE_STRIDE)
+  const motion = new Float32Array(k * MOTION_STRIDE)
+  const span = Math.max(1e-3, refSpeed - minSpeed)
+  for (let s = 0; s < k; s++) {
+    const j = Math.floor(s * stride),
+      q = fast[j],
+      sp = speeds[j]
+    const intensity = Math.min(1, Math.max(0, (sp - minSpeed) / span))
+    const weight = (0.15 + 0.85 * intensity * intensity) * stride
+    const sizeScale = 0.65 + 0.6 * intensity
+    const srcLift = lift * (0.5 + 0.8 * intensity)
+    const tint = Math.max(0, Math.min(0.35, (1 - data.Jp[q]) * 0.4))
+    sources.set(
+      [
+        data.position[q * 3] + origin[0],
+        data.position[q * 3 + 1] + origin[1] + 0.12,
+        data.position[q * 3 + 2] + origin[2],
+        weight,
+        sizeScale,
+        srcLift,
+        tint,
+        1
+      ],
+      s * SOURCE_STRIDE
+    )
+    const vx = data.velocity[q * 3],
+      vy = data.velocity[q * 3 + 1],
+      vz = data.velocity[q * 3 + 2]
+    motion.set(
+      [
+        vx * inheritVelocity,
+        Math.max(0.25, vy * 0.25 + sp * upwardKick),
+        vz * inheritVelocity,
+        0.45 + 0.55 * intensity
+      ],
+      s * MOTION_STRIDE
+    )
+  }
+  return { sources, motion, count: k, maxSpeed }
 }
 
 export * from './mpm-svd.ts'

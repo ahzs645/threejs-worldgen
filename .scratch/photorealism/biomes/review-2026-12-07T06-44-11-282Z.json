@@ -1,0 +1,464 @@
+{
+  "shotId": "biomes/env-coast",
+  "pkg": "biomes",
+  "scene": "biomes/vanilla/terrain.html",
+  "url": "biomes/vanilla/terrain.html?view=coast",
+  "kind": "environment",
+  "subject": "Sunlit spherical biome coastline with streaming WorldTerrain, ocean, river, and alpine ridges",
+  "sourceFiles": [
+    "packages/biomes/src/world.ts",
+    "packages/biomes/src/terrain.ts",
+    "packages/biomes/src/terrain-material.ts",
+    "packages/biomes/src/planet-maps.ts",
+    "example/biomes/vanilla/terrain.ts"
+  ],
+  "roundId": "round-002",
+  "timestamp": "2026-12-07T06:56:46.939Z",
+  "reviewTimestamp": "2026-12-07T06-44-11-282Z",
+  "photo": "review-2026-12-07T06-44-11-282Z-photo.jpg",
+  "averageScoreOutOf50": 17.8,
+  "averageSpecificOutOf10": 2.7,
+  "averageTotalOutOf60": 20.5,
+  "reviewsByModel": {
+    "claude-opus-5-5": {
+      "model": "claude-opus-5-5",
+      "timestamp": "2026-12-07T06:56:46.939Z",
+      "scoreOutOf50": 16.5,
+      "specificScoreOutOf10": 2.7,
+      "totalScoreOutOf60": 19.2,
+      "maxScore": 50,
+      "maxSpecificScore": 10,
+      "maxTotalScore": 60,
+      "percent": 33,
+      "totalPercent": 32,
+      "questions": [
+        {
+          "id": "lighting_contrast_shadow",
+          "factor": "Lighting & Shadow Contrast",
+          "maxScore": 5,
+          "score": 1.5,
+          "rationale": "Ground reads almost unlit: no visible sun direction, no self-shadowing on relief, terrain luminance nearly constant across the whole foreground. Key-to-fill ratio is close to 1:1."
+        },
+        {
+          "id": "grounding_contact_shadows",
+          "factor": "Grounding & Contact AO",
+          "maxScore": 5,
+          "score": 1.5,
+          "rationale": "Nothing in frame to ground; shoreline is a thin painted sand line with no wet-sand darkening, swash or berm, so water and land don't feel physically joined."
+        },
+        {
+          "id": "material_pbr_response",
+          "factor": "PBR Material Differentiation",
+          "maxScore": 5,
+          "score": 1.5,
+          "rationale": "Dirt is a uniform matte brown with no roughness variation. Water shows blotchy white patches that look like a low-frequency noise texture, not Fresnel sky reflection or sun glint."
+        },
+        {
+          "id": "micro_detail_texture_scale",
+          "factor": "Micro-Detail & Texture Scale",
+          "maxScore": 5,
+          "score": 1.5,
+          "rationale": "Foreground is a soft mottled noise with no grain, pebbles, grass tufts or bump relief readable at camera distance; scale is ambiguous (could be 1 m or 1 km)."
+        },
+        {
+          "id": "geometry_silhouette_proportions",
+          "factor": "Geometry & Silhouette Fidelity",
+          "maxScore": 5,
+          "score": 1.5,
+          "rationale": "Terrain is a nearly flat plain plus one smooth hill silhouette at left; no alpine ridges or river visible despite the shot subject. Coastline curve is overly smooth."
+        },
+        {
+          "id": "anti_tiling_artifact_freedom",
+          "factor": "Anti-Tiling & Artifact Freedom",
+          "maxScore": 5,
+          "score": 2.5,
+          "rationale": "No hard seams or Z-fighting, but water shows repeating cloud-like blobs and ground noise has visible uniform frequency."
+        },
+        {
+          "id": "atmosphere_sky_depth",
+          "factor": "Atmosphere & Aerial Depth",
+          "maxScore": 5,
+          "score": 2.5,
+          "rationale": "Some aerial haze toward horizon and planetary curvature, but the sky is a flat pale gradient with no clouds or sun, and haze color doesn't tint the far land meaningfully."
+        },
+        {
+          "id": "color_albedo_tonemapping",
+          "factor": "Natural Albedos & Tonemapping",
+          "maxScore": 5,
+          "score": 2,
+          "rationale": "Olive-brown ground is desaturated and muddy, lacking the green/ochre variance of a real coast; overall image is low-contrast and grey."
+        },
+        {
+          "id": "scene_density_composition",
+          "factor": "Scene Detail Density & Transitions",
+          "maxScore": 5,
+          "score": 0.5,
+          "rationale": "Sterile: no vegetation, rocks, scatter, dunes, river mouth or surf. Shot subject (river, alpine ridges) absent from frame."
+        },
+        {
+          "id": "photographic_plausibility",
+          "factor": "Overall Photographic Plausibility",
+          "maxScore": 5,
+          "score": 1.5,
+          "rationale": "Reads as an empty heightfield test with a placeholder ocean shader; would never pass as a photo."
+        }
+      ],
+      "specificQuestions": [
+        {
+          "question": "Does the shoreline show a believable wet-sand / swash / foam transition?",
+          "maxScore": 5,
+          "score": 1.5,
+          "answer": "Only a 2-4 px light sand ribbon plus a cyan fringe; no wet-dark band, no breaking-wave foam line, no swash lace."
+        },
+        {
+          "question": "Does the ocean surface read as reflective water at grazing angle?",
+          "maxScore": 5,
+          "score": 1.5,
+          "answer": "White blotches look like diffuse albedo noise rather than sky reflection; no horizon-brightening Fresnel or sun glitter path."
+        },
+        {
+          "question": "Is the camera framing showing the advertised river and alpine ridges?",
+          "maxScore": 5,
+          "score": 1,
+          "answer": "No. The coast view lands on a featureless plain; ridges and river are outside the frame or flattened."
+        }
+      ],
+      "summary": "Coast view is a near-empty plain beside a noise-blotched ocean. Flat lighting, no vegetation or shoreline detail, and missing subject features make it read as a placeholder terrain test.",
+      "defectsObserved": [
+        "Ocean shows low-frequency white blotches instead of Fresnel reflections",
+        "No vegetation or scatter on terrain in coast view",
+        "Shoreline has no wet sand / foam band",
+        "Terrain lighting nearly flat, no relief shadows",
+        "River and alpine ridges not in frame"
+      ]
+    },
+    "gemini-4-neon": {
+      "model": "gemini-4-neon",
+      "timestamp": "2026-12-07T07:01:18.310Z",
+      "scoreOutOf50": 19,
+      "specificScoreOutOf10": 2.7,
+      "totalScoreOutOf60": 21.7,
+      "maxScore": 50,
+      "maxSpecificScore": 10,
+      "maxTotalScore": 60,
+      "percent": 38,
+      "totalPercent": 36.2,
+      "questions": [
+        {
+          "id": "lighting_contrast_shadow",
+          "factor": "Lighting & Shadow Contrast",
+          "maxScore": 5,
+          "score": 1.5,
+          "rationale": "The coastal terrain and bay appear flatly and diffusely illuminated with virtually no directional sunlight contrast, shadow relief, or warm-to-cool key/fill separation across the gentle slope."
+        },
+        {
+          "id": "grounding_contact_shadows",
+          "factor": "Grounding & Contact AO",
+          "maxScore": 5,
+          "score": 2,
+          "rationale": "Terrain and ocean meet continuously without floating geometry, but the waterline reads as a thin, uniform beige stripe lacking wet-sand darkening, swash foam grounding, or boulder/cliff contact AO."
+        },
+        {
+          "id": "material_pbr_response",
+          "factor": "PBR Material Differentiation",
+          "maxScore": 5,
+          "score": 2,
+          "rationale": "Land and water separate into matte vs. reflective surfaces, yet the terrain looks uniformly clay-matte across all angles while the ocean exhibits blurry, low-frequency cloudy reflection blotches rather than crisp Fresnel grazing sheen and capillary specular glints."
+        },
+        {
+          "id": "micro_detail_texture_scale",
+          "factor": "Micro-Detail & Texture Scale",
+          "maxScore": 5,
+          "score": 1.5,
+          "rationale": "Because detailDistance (420 m) is shorter than the 550 m coast camera distance, close-range grain, litter, pebbles, and sand ripples fade out to zero, leaving blurry low-frequency fBm mottling across the entire foreground."
+        },
+        {
+          "id": "geometry_silhouette_proportions",
+          "factor": "Geometry & Silhouette Fidelity",
+          "maxScore": 5,
+          "score": 1.5,
+          "rationale": "Only a smooth, featureless dome-like mudflat slopes into a gentle cove; none of the expected coastal cliffs, rock outcrops, alpine ridges, or carved river channels appear in the silhouette."
+        },
+        {
+          "id": "anti_tiling_artifact_freedom",
+          "factor": "Anti-Tiling & Artifact Freedom",
+          "maxScore": 5,
+          "score": 3.5,
+          "rationale": "Terrain chunks and water mesh are seamless with no Z-fighting, UV seams, or hard LOD borders, though the water's broad blurry specular blotches look mildly repetitive."
+        },
+        {
+          "id": "atmosphere_sky_depth",
+          "factor": "Atmosphere & Aerial Depth",
+          "maxScore": 5,
+          "score": 2,
+          "rationale": "Dense milky exponential fog washes out the midground headland and ocean horizon into a flat steel-grey veil against a completely blank sky with no visible clouds or solar scattering gradient."
+        },
+        {
+          "id": "color_albedo_tonemapping",
+          "factor": "Natural Albedos & Tonemapping",
+          "maxScore": 5,
+          "score": 2.5,
+          "rationale": "Muted olive-brown soil and grey-blue sea avoid neon oversaturation, but dynamic range is compressed into midtones with no warm sunlit highlights or deep shadow troughs."
+        },
+        {
+          "id": "scene_density_composition",
+          "factor": "Scene Detail Density & Transitions",
+          "maxScore": 5,
+          "score": 1,
+          "rationale": "The coastline is completely barren—no coastal trees, shrubs, rocky headlands, driftwood, surf foam, or river delta detail to establish scale or visual interest."
+        },
+        {
+          "id": "photographic_plausibility",
+          "factor": "Overall Photographic Plausibility",
+          "maxScore": 5,
+          "score": 1.5,
+          "rationale": "Reads unmistakably as a bare early-stage WebGL heightfield and noise-water test scene rather than a sunlit coastal photograph."
+        }
+      ],
+      "specificQuestions": [
+        {
+          "question": "Does the coastline exhibit convincing terrain relief, exposed rock strata, and alpine ridges in the distance?",
+          "maxScore": 5,
+          "score": 1,
+          "answer": "No—findCoast() selected a flat, low-relief mudflat bay where slope stays below rockSlope, leaving zero visible strata, cliffs, rivers, or mountain ridges."
+        },
+        {
+          "question": "Are close-to-midground terrain micro-details (soil grain, pebbles, sand ripples, wet swash darkening) readable at the coast camera distance?",
+          "maxScore": 5,
+          "score": 1.5,
+          "answer": "No—at 550 m camera distance, fade = smoothstep(420, 105, camDist) collapses to 0, stripping out nearBump, litter, pebbles, and sand ripples and leaving soft clay-like fBm."
+        },
+        {
+          "question": "Does the coastal ocean show crisp wave normals, shallow-to-deep bathymetric absorption, and shoreline surf foam?",
+          "maxScore": 5,
+          "score": 1.5,
+          "answer": "Only a razor-thin cyan edge appears along the beach; the bay surface is dominated by blurry large-scale blue-white specular blotches with no fine wave glints or surf foam."
+        }
+      ],
+      "summary": "A barren, washed-out coastal cove with flat diffuse lighting, zero high-relief ridges/rivers/vegetation, and blurry fBm terrain caused by detailDistance (420 m) fading out before the 550 m coast camera distance, paired with heavy milky fog and blurry low-frequency ocean blotches.",
+      "defectsObserved": [
+        "Terrain close-detail fade (detailDistance: 420) zeroes out at the 550 m coast camera distance, leaving soft clay-like low-frequency noise across the entire foreground.",
+        "findCoast() frames a featureless low-slope mudflat with no alpine ridges, cliffs, rock strata, or rivers in view.",
+        "Heavy FogExp2 density washes out the distant headland and horizon into a blank grey-blue void with no visible sky clouds or sun scattering.",
+        "Bay ocean shows blurry low-frequency reflection blotches with almost no crisp micro-wave glints, bathymetric depth gradient, or shoreline surf foam.",
+        "Zero coastal vegetation, rocks, or scatter props to convey metric scale."
+      ]
+    }
+  },
+  "suggestions": [
+    {
+      "id": "sugg-biomes-3e5ab19331",
+      "shotId": "biomes/env-coast",
+      "title": "Add wet-sand, swash and foam band driven by distance-to-sea-level",
+      "category": "shader",
+      "targetFiles": [
+        "packages/biomes/src/terrain-material.ts",
+        "packages/water/src/ocean.ts"
+      ],
+      "description": "Land meets water with a thin sand line and nothing else; real coasts have a darker, glossier wet band, foam lace and a sharp swash edge.",
+      "codebaseChange": "In createTerrainMaterial, compute h = worldHeight - seaLevel; blend a wetSand albedo (0.6x darker) with roughness 0.25 over smoothstep(1.5, 0.0, h). In ocean.ts, add a shoreline foam term using a depth-to-seabed term (seabed.ts) with animated worley noise masked by smoothstep(0, 1.2, depth), feeding emissive-free white albedo and roughness 0.8.",
+      "expectedBenefit": 7,
+      "effort": 3,
+      "proposedByModels": [
+        "claude-opus-5-5"
+      ],
+      "firstSeenRound": "round-002",
+      "lastSeenRound": "round-002",
+      "lastUpdated": "2026-12-07T06:56:46.939Z",
+      "seenCount": 1,
+      "status": "open",
+      "rank": 201,
+      "fileGroup": null,
+      "mergedIntoId": null,
+      "implementedInCommit": null,
+      "implementedInRound": null
+    },
+    {
+      "id": "sugg-biomes-67eeb55aed",
+      "shotId": "biomes/env-coast",
+      "title": "Replace blotchy ocean albedo with Fresnel sky reflection and sun-glint lobe",
+      "category": "shader",
+      "targetFiles": [
+        "packages/biomes/src/terrain-material.ts",
+        "packages/water/src/ocean.ts"
+      ],
+      "description": "The white patches on the water are low-frequency noise and read as clouds painted on the sea.",
+      "codebaseChange": "Drop the noise-driven whitening in the planet ocean path (oceanSurfaceMask / waterSpecMask block near the wind-wave perturbation, terrain-material.ts ~577-624). Use Schlick Fresnel with F0=0.02 against the sky env, multi-octave Gerstner-normal for micro-normals, and a GGX roughness 0.04-0.08 so the sun produces a glitter path; restrict whitecaps to slope > threshold.",
+      "expectedBenefit": 7,
+      "effort": 3,
+      "proposedByModels": [
+        "claude-opus-5-5"
+      ],
+      "firstSeenRound": "round-002",
+      "lastSeenRound": "round-002",
+      "lastUpdated": "2026-12-07T06:56:46.939Z",
+      "seenCount": 1,
+      "status": "open",
+      "rank": 202,
+      "fileGroup": null,
+      "mergedIntoId": null,
+      "implementedInCommit": null,
+      "implementedInRound": null
+    },
+    {
+      "id": "sugg-biomes-a630351e2a",
+      "shotId": "biomes/env-coast",
+      "title": "Scatter grass, shrubs and rocks on the coast view's streaming chunks",
+      "category": "scene-detail",
+      "targetFiles": [
+        "example/biomes/vanilla/terrain.ts",
+        "packages/biomes/src/detail.ts"
+      ],
+      "description": "Foreground is bare soil; scale and realism collapse without vegetation and rocks.",
+      "codebaseChange": "Enable the detail layer (detail.ts) for view=coast with biome-weighted densities: dune grass on sand (h<4 m), shrub/grass on lowland, rock scatter on slope>25°. Wire threejs-grass tiles near camera (<150 m) for the soil biome.",
+      "expectedBenefit": 6,
+      "effort": 3,
+      "proposedByModels": [
+        "claude-opus-5-5"
+      ],
+      "firstSeenRound": "round-002",
+      "lastSeenRound": "round-002",
+      "lastUpdated": "2026-12-07T06:56:46.939Z",
+      "seenCount": 1,
+      "status": "open",
+      "rank": 253,
+      "fileGroup": null,
+      "mergedIntoId": null,
+      "implementedInCommit": null,
+      "implementedInRound": null
+    },
+    {
+      "id": "sugg-biomes-c6152b7dc1",
+      "shotId": "biomes/env-coast",
+      "title": "Raise terrain micro-relief and sun-key contrast",
+      "category": "lighting",
+      "targetFiles": [
+        "example/biomes/vanilla/terrain.ts",
+        "packages/biomes/src/terrain-material.ts"
+      ],
+      "description": "Ground luminance is uniform: no shading on bumps, no directional key.",
+      "codebaseChange": "Increase DEFAULT_TERRAIN_MATERIAL.bump to ~2 and detailDistance to ~400; add a second fine bump octave at 0.3 m. In the example, lower hemisphere/ambient intensity ~40% and raise sun intensity so key:fill ≈ 4:1; tilt the coast camera to include ridges and river.",
+      "expectedBenefit": 5,
+      "effort": 2,
+      "proposedByModels": [
+        "claude-opus-5-5"
+      ],
+      "firstSeenRound": "round-002",
+      "lastSeenRound": "round-002",
+      "lastUpdated": "2026-12-07T06:56:46.939Z",
+      "seenCount": 1,
+      "status": "open",
+      "rank": 289,
+      "fileGroup": null,
+      "mergedIntoId": null,
+      "implementedInCommit": null,
+      "implementedInRound": null
+    },
+    {
+      "id": "sugg-biomes-a175bf83ba",
+      "shotId": "biomes/env-coast",
+      "title": "Extend pixel-footprint terrain micro/mid detail and strata relief to coast viewing distances",
+      "category": "shader",
+      "targetFiles": [
+        "example/biomes/vanilla/terrain.ts",
+        "packages/biomes/src/terrain-material.ts"
+      ],
+      "description": "In coast view (550 m camera distance), `fade = smoothstep(u.detailDistance, u.detailDistance * 0.25, camDist)` with `detailDistance: 420` completely disables close-range grain, litter, pebbles, sand ripples, and `nearBump`, turning the foreground into blurry mud.",
+      "codebaseChange": "In `packages/biomes/src/terrain-material.ts` (`createTerrainMaterial`), drive `fade` and `midFade` primarily from Nyquist screen-space `pxFootprint` (e.g. `smoothstep(2.2, 0.25, pxFootprint)`) instead of hard-clamping at `camDist > 420`, boost `midBump` and `cavityAO` contrast, widen `wetShore` swash darkening to ~2.5 m with wave-modulated wetness roughness (`0.18`), and in `example/biomes/vanilla/terrain.ts` raise `WorldTerrain` `material.detailDistance` to `1200` and `bump` to `2.2`.",
+      "expectedBenefit": 9,
+      "effort": 2,
+      "proposedByModels": [
+        "gemini-4-neon"
+      ],
+      "firstSeenRound": "round-002",
+      "lastSeenRound": "round-002",
+      "lastUpdated": "2026-12-07T07:01:18.310Z",
+      "seenCount": 1,
+      "status": "open",
+      "rank": 31,
+      "fileGroup": null,
+      "mergedIntoId": null,
+      "implementedInCommit": null,
+      "implementedInRound": null
+    },
+    {
+      "id": "sugg-biomes-8763638347",
+      "shotId": "biomes/env-coast",
+      "title": "Score findCoast() for dramatic coastal cliffs, nearby alpine relief, rivers, and low-angle raking sun",
+      "category": "lighting",
+      "targetFiles": [
+        "example/biomes/vanilla/terrain.ts"
+      ],
+      "description": "The current coast camera lands on a flat mudflat under high diffuse light with heavy fog washing out the horizon, showing none of the biome package's mountains, cliffs, rivers, or dramatic sunlight.",
+      "codebaseChange": "In `example/biomes/vanilla/terrain.ts`, update `findCoast()` to require higher nearby terrain relief (`peakNear > sea + 180`), sample for river presence (`probe.river > 0.15` or steep coastal gradient > 0.35), and position `jumpView('coast')` closer (`distance = 260`, lower camera pitch looking obliquely across the bay toward sunlit cliffs/ridges) with lower sun elevation (~18°–24°) for raking shadows. Reduce `baseFogDensity` cap from `0.0012` to `0.00028` and lift `skyEnv` PMREM resolution from `128` to `256` with sun-side Rayleigh/Mie scattering and visible clouds.",
+      "expectedBenefit": 9,
+      "effort": 2,
+      "proposedByModels": [
+        "gemini-4-neon"
+      ],
+      "firstSeenRound": "round-002",
+      "lastSeenRound": "round-002",
+      "lastUpdated": "2026-12-07T07:01:18.310Z",
+      "seenCount": 1,
+      "status": "open",
+      "rank": 32,
+      "fileGroup": null,
+      "mergedIntoId": null,
+      "implementedInCommit": null,
+      "implementedInRound": null
+    },
+    {
+      "id": "sugg-biomes-416d40acf8",
+      "shotId": "biomes/env-coast",
+      "title": "Add crisp multi-octave capillary wave normals and shoreline surf foam on coastal ocean",
+      "category": "material",
+      "targetFiles": [
+        "example/biomes/vanilla/terrain.ts",
+        "packages/water/src/ocean.ts"
+      ],
+      "description": "The bay water currently shows large blurry cloudy blotches with a razor-thin beach edge and no breaking surf foam or fine sparkle glints.",
+      "codebaseChange": "In `packages/water/src/ocean.ts` (and its wiring in `example/biomes/vanilla/terrain.ts`), increase high-frequency capillary normal detail octaves (0.5 m–4 m wavelengths attenuated by `pxFootprint`) to break up the low-frequency reflection blotches, sharpen Fresnel grazing specular response against the sun direction, and expand shallow-water bathymetric absorption + cellular shoreline surf foam bands across 0–2.5 m water depth.",
+      "expectedBenefit": 8,
+      "effort": 3,
+      "proposedByModels": [
+        "gemini-4-neon"
+      ],
+      "firstSeenRound": "round-002",
+      "lastSeenRound": "round-002",
+      "lastUpdated": "2026-12-07T07:01:18.310Z",
+      "seenCount": 1,
+      "status": "open",
+      "rank": 98,
+      "fileGroup": null,
+      "mergedIntoId": null,
+      "implementedInCommit": null,
+      "implementedInRound": null
+    },
+    {
+      "id": "sugg-biomes-b361279349",
+      "shotId": "biomes/env-coast",
+      "title": "Scatter coastal vegetation and shoreline rocks in the biomes coast demo",
+      "category": "scene-detail",
+      "targetFiles": [
+        "example/biomes/vanilla/terrain.ts"
+      ],
+      "description": "The completely empty mudflat lacks scale cues and ecological richness expected of a biome coastline showcase.",
+      "codebaseChange": "In `example/biomes/vanilla/terrain.ts`, add a lightweight local-origin instanced scatter pass around the coast focus (within 600 m when `controls.distance < 1500`) placing biome-appropriate coastal conifers/shrubs above the sand band and clustered cliff-foot boulders along steep slopes and waterlines.",
+      "expectedBenefit": 7,
+      "effort": 3,
+      "proposedByModels": [
+        "gemini-4-neon"
+      ],
+      "firstSeenRound": "round-002",
+      "lastSeenRound": "round-002",
+      "lastUpdated": "2026-12-07T07:01:18.310Z",
+      "seenCount": 1,
+      "status": "open",
+      "rank": 203,
+      "fileGroup": null,
+      "mergedIntoId": null,
+      "implementedInCommit": null,
+      "implementedInRound": null
+    }
+  ]
+}

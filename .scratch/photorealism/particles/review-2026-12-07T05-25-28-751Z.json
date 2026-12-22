@@ -1,0 +1,238 @@
+{
+  "shotId": "particles/fg-bonfire-hero",
+  "pkg": "particles",
+  "scene": "particles/vanilla/particles.html",
+  "url": "particles/vanilla/particles.html",
+  "kind": "foreground",
+  "subject": "Dusk bonfire with charred logs, glowing ember coals, flames, sparks, and lit volumetric smoke",
+  "sourceFiles": [
+    "packages/particles/src/system.ts",
+    "packages/particles/src/fluid-surface.ts",
+    "packages/particles/src/mpm-snow.ts",
+    "packages/particles/src/mpm-water.ts",
+    "packages/particles/src/mpm-lava.ts",
+    "example/particles/shared/mpm-scene.ts",
+    "example/particles/shared/mpm-snow-scene.ts",
+    "example/particles/shared/mpm-water-scene.ts",
+    "example/particles/shared/mpm-lava-scene.ts",
+    "example/particles/vanilla/particles.ts"
+  ],
+  "roundId": "round-001",
+  "timestamp": "2026-12-07T05:25:28.750Z",
+  "reviewTimestamp": "2026-12-07T05-25-28-751Z",
+  "photo": "review-2026-12-07T05-25-28-751Z-photo.jpg",
+  "averageScoreOutOf50": 17.3,
+  "reviewsByModel": {
+    "gemini-4-neon": {
+      "model": "gemini-4-neon",
+      "timestamp": "2026-12-07T05:25:28.750Z",
+      "scoreOutOf50": 17.3,
+      "maxScore": 50,
+      "percent": 34.6,
+      "questions": [
+        {
+          "id": "lighting_contrast_shadow",
+          "factor": "Lighting & Shadow Contrast",
+          "maxScore": 5,
+          "score": 1.5,
+          "rationale": "The scene is dominated by 6-8 massive, razor-sharp radial shadow triangles and alternating bright orange light fans stretching 25+ m across the entire ground plane, caused by createFireLight() placing a PointLight at y = 0.64-0.72 m directly inside the 4 upper crossed log tips (y ~ 0.70 m) with shadow.radius = 2.5."
+        },
+        {
+          "id": "grounding_contact_shadows",
+          "factor": "Grounding & Contact AO",
+          "maxScore": 5,
+          "score": 2,
+          "rationale": "While the stones and logs sit inside the pit, the colossal pinwheel shadow wedges radiating across the foreground overwhelm local grounding cues, and the outer stone faces lack subtle ambient crevice darkening against the bare scorched earth."
+        },
+        {
+          "id": "material_pbr_response",
+          "factor": "PBR Material Differentiation",
+          "maxScore": 5,
+          "score": 2,
+          "rationale": "Bump-mapped dirt inside the lit wedges shows distinct matte soil roughness, and the stone/wood materials differentiate cleanly, but the exposed smooth pale-grey WorldTerrain pad on both flanks lacks PBR micro-roughness variation and the missing smoke removes the key translucent aerosol scattering showcase."
+        },
+        {
+          "id": "micro_detail_texture_scale",
+          "factor": "Micro-Detail & Texture Scale",
+          "maxScore": 5,
+          "score": 2.1,
+          "rationale": "Foreground soil bump relief (perturbNormal in createGroundMaterial) and background tree needles read well at hero scale, but the glowing Voronoi cells on the bonfire read as coarse procedural speckles and the exposed flat grey ground regions have zero surface grain."
+        },
+        {
+          "id": "geometry_silhouette_proportions",
+          "factor": "Geometry & Silhouette Fidelity",
+          "maxScore": 5,
+          "score": 1.7,
+          "rationale": "Background pines/oaks and the stone ring have credible proportions, yet the defining silhouette of a bonfire—rising flame tongues and a towering volumetric smoke column—is completely absent, while straight diagonal terrain/taper seams slice visibly across the midground."
+        },
+        {
+          "id": "anti_tiling_artifact_freedom",
+          "factor": "Anti-Tiling & Artifact Freedom",
+          "maxScore": 5,
+          "score": 1,
+          "rationale": "Three severe visual/rendering failures break the image: (1) volumetric SMOKE is 100% missing and FLAMES/SPARKS fail to rise above the logs due to WebGPU PassNode depth-buffer format mismatch with viewportDepthTexture and rapid cooling, (2) straight diagonal V-shaped ScorchedGround taper seams expose the pale-grey -0.1 m WorldTerrain flat pad, and (3) giant radial PointLight shadow slices cross the entire foreground."
+        },
+        {
+          "id": "atmosphere_sky_depth",
+          "factor": "Atmosphere & Aerial Depth",
+          "maxScore": 5,
+          "score": 1.8,
+          "rationale": "Low golden-hour sun elevation and dusk sky colors establish evening mood, but the upper-left mountain peak is a flat untextured silhouette cutout, sky clouds look smudged, and the expected lit/self-shadowed volumetric smoke plume bridging foreground fire to dusk sky is completely absent."
+        },
+        {
+          "id": "color_albedo_tonemapping",
+          "factor": "Natural Albedos & Tonemapping",
+          "maxScore": 5,
+          "score": 2.2,
+          "rationale": "AgX tonemapping preserves a pleasant dusk blue vs warm amber color palette in lit areas, but the hard black shadow wedges crush foreground ground detail while the tiny flame core clips to white without mid-tone orange flame body."
+        },
+        {
+          "id": "scene_density_composition",
+          "factor": "Scene Detail Density & Transitions",
+          "maxScore": 5,
+          "score": 1.5,
+          "rationale": "BONFIRE_VIEW aims high at target [0.8, 1.7, 0] to frame a rising smoke plume; with flames and smoke missing, the tiny bonfire sits at the bottom of a vast barren clearing ringed by an abrupt clearRadius = 28 m grass wall with zero transitional props, twigs, or ground clutter."
+        },
+        {
+          "id": "photographic_plausibility",
+          "factor": "Overall Photographic Plausibility",
+          "maxScore": 5,
+          "score": 1.5,
+          "rationale": "Reads unmistakably as a broken/synthetic CG test render due to the combination of giant radial pinwheel shadows, straight diagonal terrain-slab seams cutting through the midground, and the complete absence of flames and smoke above the logs."
+        }
+      ],
+      "specificQuestions": [
+        {
+          "question": "Are the four particle systems (premultiplied blackbody flames, lit/self-shadowed volumetric smoke plume, rising sparks, and heat haze) clearly visible and cohesive in the hero view?",
+          "score": 0.5,
+          "answer": "No — SMOKE is completely invisible above the fire (y = 2 m+), FLAMES is reduced to a tiny white-orange dot at the log apex with no rising tongues, SPARKS are trapped below y = 0.7 m, and heat haze distortion is imperceptible."
+        },
+        {
+          "question": "Does the firelight illuminate the surrounding clearing with believable warm falloff and soft multi-source shadows?",
+          "score": 1,
+          "answer": "No — because createFireLight() puts a PointLight with shadow.radius = 2.5 at y = 0.64-0.72 m right inside the tips of upperSpecs logs (y ~ 0.70 m), the logs and rocks cast huge razor-sharp radial shadow wedges 25+ m across the landscape."
+        },
+        {
+          "question": "Does the ScorchedGround clearing blend seamlessly into the surrounding WorldTerrain and distant grass without geometric seams or material jumps?",
+          "score": 1,
+          "answer": "No — BONFIRE_FLAT_PAD (elevation: -0.1 m) triggers WorldTerrain's smooth grey sand/seabed shader, and ScorchedGround's square Math.max(|x|, |z|) taper plus oscillating hill create straight diagonal seams and pale-grey wedges behind the pit."
+        }
+      ],
+      "summary": "Hero bonfire view has major visual regressions: the volumetric smoke plume is completely invisible, flames and sparks are suppressed/clipped at the log apex, razor-sharp radial PointLight shadow slices stripe 25 m across the clearing, and straight diagonal ScorchedGround-to-WorldTerrain seams expose a smooth pale-grey flat pad behind the fire.",
+      "defectsObserved": [
+        "Volumetric SMOKE (y = 2 m+) is 100% absent from the frame, FLAMES are collapsed to a pinprick hotspot at the crossed-log apex, and SPARKS do not rise above ~0.7 m — leaving the upper two-thirds of BONFIRE_VIEW empty.",
+        "particles.ts uses bloom RenderPipeline (PassNode with FloatType depth under reversedDepthBuffer: true because water is in omit) alongside ParticleSystem's viewportDepthTexture() (UnsignedIntType shared DepthTexture), causing WebGPU depth-copy format mismatch and breaking soft-particle depth fades (sceneViewZ) and/or haze viewportSharedTexture.",
+        "createFireLight() sits at y = 0.64-0.72 m directly inside the 4 upper crossed log tips (y ~ 0.70 m) with shadow.radius = 2.5, creating gigantic hard-edged pinwheel shadow triangles across the entire foreground and midground.",
+        "ScorchedGround's PlaneGeometry(52, 52) square taper (Math.max(|x|, |z|)) and negative hill oscillations intersect BONFIRE_FLAT_PAD (-0.1 m, shaded pale grey below sea level in terrain-material.ts), producing stark straight diagonal slab seams and smooth grey patches behind the bonfire.",
+        "clearRadius: 28 creates a barren, abrupt transition from scorched dirt to distant grass, and the upper-left mountain peak reads as a flat untextured cutout."
+      ]
+    }
+  },
+  "suggestions": [
+    {
+      "id": "sugg-particles-bb7db1f7aa",
+      "shotId": "particles/fg-bonfire-hero",
+      "title": "Fix WebGPU PassNode depth mismatch to restore volumetric smoke, rising flames, and high sparks",
+      "category": "shader",
+      "targetFiles": [
+        "example/particles/shared/particles.panel.ts",
+        "example/particles/vanilla/particles.ts",
+        "example/shared/demo-world-config.ts",
+        "packages/particles/src/system.ts"
+      ],
+      "description": "SMOKE is completely missing above the fire, FLAMES collapses to a tiny core dot, and SPARKS fail to streak upward into the dusk sky.",
+      "codebaseChange": "Update resolveDepthBufferMode in example/shared/demo-world-config.ts (or pass depthBuffer: 'logarithmic' in example/particles/vanilla/particles.ts) so WebGPURenderer uses logarithmic depth whenever RenderPipeline bloom runs with ParticleSystem, and update sceneViewZ() in packages/particles/src/system.ts to ensure depth texture format compatibility and safe sky-depth fallback. Also reduce FLAMES.forces.cooling (~0.45) with soft HDR compression on blackbody T^4 emission, and ensure smoke.sort(renderer) / grid density splats execute cleanly so the billowing lit/self-shadowed smoke plume and 2 m flames fill BONFIRE_VIEW.",
+      "expectedBenefit": 10,
+      "effort": 3,
+      "proposedByModels": [
+        "gemini-4-neon"
+      ],
+      "firstSeenRound": "round-001",
+      "lastSeenRound": "round-001",
+      "lastUpdated": "2026-12-07T07:20:46.937Z",
+      "seenCount": 1,
+      "status": "done",
+      "rank": 9,
+      "fileGroup": "group-05-particles-dac0fd",
+      "implementedInCommit": null,
+      "mergedIntoId": null,
+      "implementedInRound": "round-002"
+    },
+    {
+      "id": "sugg-particles-b7548d384c",
+      "shotId": "particles/fg-bonfire-hero",
+      "title": "Eliminate giant radial PointLight shadow slices by raising firelight above crossed log tips",
+      "category": "lighting",
+      "targetFiles": [
+        "example/particles/shared/particles.panel.ts"
+      ],
+      "description": "Six to eight sharp-edged black shadow triangles and orange wedges cut across 25 m of the ground plane because the point light sits right between the upper log tips.",
+      "codebaseChange": "In createFireLight/updateFireLight (example/particles/shared/particles.panel.ts), position the shadow-casting PointLight higher in the flame column (y = 1.15-1.35 m) with shadow.radius = 6 and smaller flicker sway, disable castShadow on the thin upperSpecs log tips (or keep shadow-casting only on StoneRing and lower base logs), and add a low non-shadowing ember fill PointLight at y = 0.32 m so the clearing receives natural soft campfire illumination.",
+      "expectedBenefit": 9,
+      "effort": 2,
+      "proposedByModels": [
+        "gemini-4-neon"
+      ],
+      "firstSeenRound": "round-001",
+      "lastSeenRound": "round-001",
+      "lastUpdated": "2026-12-07T05:25:28.750Z",
+      "seenCount": 1,
+      "status": "open",
+      "rank": 49,
+      "fileGroup": null,
+      "implementedInCommit": null,
+      "mergedIntoId": null
+    },
+    {
+      "id": "sugg-particles-a7c14d24d0",
+      "shotId": "particles/fg-bonfire-hero",
+      "title": "Replace square ScorchedGround taper and -0.1 m flat pad with seamless radial terrain blend",
+      "category": "geometry",
+      "targetFiles": [
+        "example/particles/shared/particles.panel.ts"
+      ],
+      "description": "Straight diagonal edges and smooth pale-grey flat planes slice behind the bonfire where ScorchedGround intersects WorldTerrain's -0.1 m flat pad.",
+      "codebaseChange": "Set BONFIRE_FLAT_PAD.elevation to +0.25 m (above seaLevel = 0 so terrain-material.ts never activates pale-grey sand/seabed shading inside the clearing), and replace ScorchedGround's PlaneGeometry(52, 52) square taper and negative sin/cos hill waves with a circular radial clearing mesh (or createGlobePatchGeometry) that hugs world.height(x, z) + 0.02 m out to r = 10 m and smoothly dips radially below world.height between r = 10-16 m.",
+      "expectedBenefit": 9,
+      "effort": 2,
+      "proposedByModels": [
+        "gemini-4-neon"
+      ],
+      "firstSeenRound": "round-001",
+      "lastSeenRound": "round-001",
+      "lastUpdated": "2026-12-07T05:25:28.750Z",
+      "seenCount": 1,
+      "status": "open",
+      "rank": 50,
+      "fileGroup": null,
+      "implementedInCommit": null,
+      "mergedIntoId": null
+    },
+    {
+      "id": "sugg-particles-1bbc2cde11",
+      "shotId": "particles/fg-bonfire-hero",
+      "title": "Feather clearRadius vegetation boundary and add campsite ground clutter",
+      "category": "scene-detail",
+      "targetFiles": [
+        "example/particles/shared/particles.panel.ts",
+        "example/particles/vanilla/particles.ts"
+      ],
+      "description": "The clearing between r = 2 m and r = 28 m is completely sterile with an abrupt circular grass cutoff in the background.",
+      "codebaseChange": "Replace the hard clearRadius: 28 exclusion in example/particles/vanilla/particles.ts with a custom radial exclude/density taper from r = 5 m to r = 22 m so sparse low grass clumps, ferns, and rocks encroach naturally toward the fire pit while tall trees remain cleared, and add a split firewood pile, resting log bench, and scattered perimeter stones/twigs inside createBonfireScene.",
+      "expectedBenefit": 7,
+      "effort": 3,
+      "proposedByModels": [
+        "gemini-4-neon"
+      ],
+      "firstSeenRound": "round-001",
+      "lastSeenRound": "round-001",
+      "lastUpdated": "2026-12-07T05:25:28.750Z",
+      "seenCount": 1,
+      "status": "open",
+      "rank": 147,
+      "fileGroup": null,
+      "implementedInCommit": null,
+      "mergedIntoId": null
+    }
+  ]
+}

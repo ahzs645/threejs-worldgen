@@ -5,13 +5,19 @@
 import { Object3D } from 'three/webgpu'
 import { FINISH, MeshBuilder, paint, type MeshData, type Paint, type Vec3 } from './mesh.ts'
 import {
+  AMBER_LENS,
   BODY,
   BRUSHED,
+  CHROME,
+  CLEAR_GLASS,
   DARK,
-  GLASS,
-  HEAD,
+  GRILLE_MESH,
+  GREY,
+  HEAD_LENS,
+  INTERIOR,
   PLASTIC,
-  TAIL,
+  SEAT_DARK,
+  TAIL_LENS,
   TRIM,
   TYRE,
   body,
@@ -22,7 +28,7 @@ import {
   wheelInto,
   type Rand
 } from './kit.ts'
-import { faceY, loftBody, onEnd } from './body.ts'
+import { faceY, grille, loftBody, onEnd } from './body.ts'
 import type { ExhaustVent, ModelPart, PartMount, VehicleModel, VehicleParams } from './models.ts'
 import type { FleetSim, RouteSpec } from './sim.ts'
 import type { Fleet } from './fleet.ts'
@@ -51,19 +57,51 @@ export const TRACTOR_SIZE = {
   track: 1.95
 }
 
-/** An agricultural tyre along x: a lathed carcass with chevron lugs across the tread, and a dished rim. */
+/** An agricultural tyre along x: a lathed carcass with sculpted chevron lugs, dished rim and planetary hub. */
 function lugWheel(r: number, w: number, rim: Paint, lugs: number): MeshData {
   const m = new MeshBuilder()
-  wheelInto(m, r - 0.04, w, { rim: 'dish', spokes: 8, ratio: 0.5, color: rim, hub: rim })
+  wheelInto(m, r - 0.042, w, { rim: 'dish', spokes: 8, ratio: 0.5, color: rim, hub: rim })
   const h = w / 2
+  const rr = (r - 0.042) * 0.5
+  // Heavy cast planetary reduction hub drum + 8 lug bolts on the outer rim face.
+  m.lathe(
+    'x',
+    [0, 0, 0],
+    [
+      [rr * 0.34, h * 0.42],
+      [rr * 0.32, h * 0.72],
+      [rr * 0.24, h * 0.78],
+      [0.001, h * 0.79]
+    ],
+    DARK,
+    18
+  )
+  for (let k = 0; k < 8; k++) {
+    const a = (k / 8) * Math.PI * 2
+    m.lathe(
+      'x',
+      [0, Math.cos(a) * rr * 0.44, Math.sin(a) * rr * 0.44],
+      [
+        [rr * 0.042, h * 0.48],
+        [rr * 0.038, h * 0.68],
+        [0.001, h * 0.69]
+      ],
+      TRIM,
+      8
+    )
+  }
   for (let k = 0; k < lugs; k++) {
     const a = (k / lugs) * Math.PI * 2
     for (const side of [-1, 1]) {
-      // A lug runs from the centre line out to the shoulder, swept back in a chevron.
-      const a1 = a + 0.16
-      const p0: Vec3 = [side * 0.04, Math.cos(a) * (r - 0.02), Math.sin(a) * (r - 0.02)]
-      const p1: Vec3 = [side * h * 0.96, Math.cos(a1) * (r - 0.03), Math.sin(a1) * (r - 0.03)]
-      m.beam(p0, p1, 0.07, TYRE)
+      // Stagger left/right chevron lugs by half a pitch like real agricultural R-1 tread, with tapered shoulder block.
+      const a0 = a + (side > 0 ? Math.PI / lugs : 0)
+      const a1 = a0 + 0.165
+      const a2 = a0 + 0.21
+      const p0: Vec3 = [side * 0.03, Math.cos(a0) * (r - 0.022), Math.sin(a0) * (r - 0.022)]
+      const p1: Vec3 = [side * h * 0.74, Math.cos(a1) * (r - 0.026), Math.sin(a1) * (r - 0.026)]
+      const p2: Vec3 = [side * h * 0.96, Math.cos(a2) * (r - 0.048), Math.sin(a2) * (r - 0.048)]
+      m.beam(p0, p1, 0.072, TYRE)
+      m.beam(p1, p2, 0.056, TYRE)
     }
   }
   return m.build()
@@ -82,13 +120,13 @@ function mudguard(
   s: Paint
 ): void {
   const rows: Vec3[][] = []
-  const n = 18
+  const n = 36
   for (let i = 0; i <= n; i++) {
     const a = a0 + ((a1 - a0) * i) / n
     const ring: Vec3[] = []
-    for (let j = 0; j < 12; j++) {
-      const b = (j / 12) * Math.PI * 2
-      const rr = R + Math.sin(b) * 0.015,
+    for (let j = 0; j < 24; j++) {
+      const b = (j / 24) * Math.PI * 2
+      const rr = R + Math.sin(b) * 0.016,
         dx = (Math.cos(b) * width) / 2
       ring.push([
         x + dx,
@@ -109,7 +147,7 @@ export function tractor(p: VehicleParams, rand: Rand): VehicleModel {
   let family = str(p, 'family')
   if (!(family in TRACTOR_FAMILIES)) family = pick(rand, Object.keys(TRACTOR_FAMILIES))
   const fam = TRACTOR_FAMILIES[family]
-  const rimPaint = paint(fam.rim)
+  const rimPaint = paint(fam.rim, 0, 0, FINISH.brushed)
   const rops = str(p, 'cab') === 'rops'
   const implement = str(p, 'implement')
   const m = new MeshBuilder()
@@ -148,113 +186,336 @@ export function tractor(p: VehicleParams, rand: Rand): VehicleModel {
       eTop: 3.4,
       eBot: 6,
       tuck: [0.12, 0.04],
-      fillet: [0.02, 0.1]
+      fillet: [0.02, 0.1],
+      doorSeams: [0.18, 0.64],
+      bonnetSpan: [0.06, 0.9]
     })
-    onEnd(m, b, 0, faceY(b, 1, 0.48), 1, [0.78, 0.62, 0.08], PLASTIC, 0.55, 8)
-    for (let i = 0; i < 6; i++) onEnd(m, b, 0, faceY(b, 1, 0.24 + i * 0.09), 1, [0.72, 0.02, 0.1], TRIM, 0.45, 6)
-    for (const s of [-1, 1]) onEnd(m, b, s * 0.3, faceY(b, 1, 0.85), 1, [0.22, 0.09, 0.08], HEAD, 0.5, 6)
-    // Side louvres.
-    for (const s of [-1, 1])
-      for (let i = 0; i < 5; i++) m.box([s * 0.49, 1.6, hoodL / 2 - 0.45 - i * 0.09], [0.01, 0.28, 0.035], PLASTIC)
+    // Deep recessed radiator grille mesh with outer guard frame & horizontal/vertical slats.
+    grille(m, b, faceY(b, 1, 0.44), 0.72, 0.52, 6, TRIM, DARK)
+    // Recessed nose work-headlight nacelle: dark housing pod, chrome parabolic reflectors, clear flush glass lenses.
+    onEnd(m, b, 0, faceY(b, 1, 0.84), 1, [0.76, 0.15, 0.08], PLASTIC, 0.72, 5)
+    for (const s of [-1, 1]) {
+      onEnd(m, b, s * 0.25, faceY(b, 1, 0.84), 1, [0.22, 0.11, 0.09], DARK, 0.72, 4.5)
+      onEnd(m, b, s * 0.25, faceY(b, 1, 0.84), 1, [0.18, 0.082, 0.085], CHROME, 0.58, 3.6)
+      onEnd(m, b, s * 0.25, faceY(b, 1, 0.84), 1, [0.195, 0.092, 0.06], HEAD_LENS, 0.44, 4.5)
+    }
+    // Side engine cooling louvres framed in dark recessed vents + hood access latch handles.
+    for (const s of [-1, 1]) {
+      m.rounded([s * 0.482, 1.54, hoodL / 2 - 0.64], [0.024, 0.34, 0.56], GRILLE_MESH, 6, 10, 4)
+      for (let i = 0; i < 7; i++) m.box([s * 0.494, 1.54, hoodL / 2 - 0.4 - i * 0.076], [0.012, 0.28, 0.022], TRIM)
+      m.rounded([s * 0.488, 1.18, hoodL / 2 - 1.15], [0.026, 0.04, 0.14], PLASTIC, 4, 8, 4)
+    }
   })
-  // Chassis, front axle with weights, belly.
+  // Chassis, engine block under-pan, front axle with steering knuckles & hydraulic cylinder, suitcase weights.
   m.box([0, 0.95, (zr + zf) / 2 + 0.4], [0.75, 0.55, S.wheelBase + 0.2], DARK)
-  m.box([0, rF, zf], [S.track - 0.3, 0.16, 0.2], DARK)
+  m.lathe(
+    'x',
+    [0, rF, zf],
+    [
+      [0.095, -(S.track - 0.28) / 2],
+      [0.095, (S.track - 0.28) / 2]
+    ],
+    DARK,
+    14
+  )
+  m.lathe(
+    'x',
+    [0, rF, zf],
+    [
+      [0.14, -0.22],
+      [0.18, -0.14],
+      [0.18, 0.14],
+      [0.14, 0.22]
+    ],
+    DARK,
+    14
+  )
+  // Front steering tie-rod and hydraulic steering ram.
+  m.beam([-(S.track / 2 - 0.25), rF - 0.06, zf - 0.14], [S.track / 2 - 0.25, rF - 0.06, zf - 0.14], 0.032, TRIM)
+  m.beam([-0.3, rF - 0.02, zf + 0.14], [0.3, rF - 0.02, zf + 0.14], 0.036, CHROME)
+  // Front cast-iron suitcase ballast weights on steel carrier bracket.
+  m.box([0, 0.88, zf + 1.15], [0.98, 0.16, 0.56], DARK)
   for (let i = 0; i < 8; i++)
-    m.rounded([0, 0.95 + (i % 2) * 0.02, zf + 1.05 + i * 0.07], [0.9, 0.42, 0.065], paint('#3b3d40'), 8, 12, 4)
-  // Front mudguards on short arms over the front wheels.
-  for (const s of [-1, 1]) mudguard(m, (s * S.track) / 2, zf, rF, rF + 0.1, S.frontWidth + 0.08, 0.35, 1.9, BODY)
-  // Rear mudguards: big arcs over the rear wheels, joined to the cab platform.
-  for (const s of [-1, 1]) mudguard(m, (s * S.track) / 2, zr, rR, rR + 0.12, S.rearWidth + 0.12, 0.3, 2.6, BODY)
+    m.rounded([0, 0.96 + (i % 2) * 0.015, zf + 1.04 + i * 0.072], [0.9, 0.44, 0.062], paint('#3b3d40'), 7, 14, 5)
+  // Front mudguards anchored by support stays to the steering knuckles + rubber rear mud-flaps.
+  for (const s of [-1, 1]) {
+    mudguard(m, (s * S.track) / 2, zf, rF, rF + 0.1, S.frontWidth + 0.08, 0.35, 1.9, BODY)
+    m.beam(
+      [s * (S.track / 2 - 0.28), rF + 0.04, zf],
+      [s * (S.track / 2 - 0.08), rF + rF * 0.85, zf + 0.05],
+      0.045,
+      DARK
+    )
+    m.box([s * (S.track / 2), rF + 0.14, zf - (rF + 0.08)], [S.frontWidth + 0.06, 0.26, 0.022], PLASTIC)
+  }
+  // Rear mudguards: big smooth arcs over the rear wheels, joined to the cab platform + rubber edge extensions & mud-flaps.
+  for (const s of [-1, 1]) {
+    mudguard(m, (s * S.track) / 2, zr, rR, rR + 0.12, S.rearWidth + 0.12, 0.3, 2.6, BODY)
+    m.beam([s * 0.62, 1.38, zr], [s * (S.track / 2 - 0.1), rR + rR * 0.85, zr], 0.06, DARK)
+    m.box([s * (S.track / 2), rR + 0.36, zr - (rR + 0.1)], [S.rearWidth + 0.1, 0.36, 0.026], PLASTIC)
+  }
   const deck = 1.45
-  m.box([0, deck - 0.05, zr + 0.2], [S.track - S.rearWidth - 0.1, 0.1, 1.8], DARK)
-  // Cab: four posts, a crowned roof, glass all round; or an open frame over a seat.
+  m.box([0, deck - 0.05, zr + 0.2], [S.track - S.rearWidth - 0.04, 0.1, 1.88], DARK)
+  // Cab: four sloped pillars, door frames, clear glass (FINISH.glass) revealing full operator interior, or ROPS frame.
   const c0 = zr - 0.55,
     c1 = zr + 1.25,
     roof = 3.0
   if (!rops) {
-    for (const x of [-0.72, 0.72])
-      for (const z of [c0, c1]) m.beam([x, deck, z], [x * 0.98, roof - 0.08, z], 0.07, DARK)
-    for (const x of [-0.71, 0.71])
-      m.box([x, (deck + roof) / 2, (c0 + c1) / 2], [0.015, roof - deck - 0.2, c1 - c0 - 0.06], GLASS)
-    m.box([0, (deck + 0.3 + roof) / 2, c1], [1.38, roof - deck - 0.4, 0.015], GLASS)
-    m.box([0, (deck + 0.5 + roof) / 2, c0], [1.38, roof - deck - 0.6, 0.015], GLASS)
-    m.rounded([0, roof + 0.04, (c0 + c1) / 2], [1.62, 0.16, c1 - c0 + 0.3], BODY, 4, 18, 6)
-    for (const s of [-1, 1])
-      for (const z of [c0 - 0.12, c1 + 0.12]) m.rounded([s * 0.5, roof, z], [0.18, 0.08, 0.06], HEAD, 4)
-    m.rounded([0, roof + 0.13, (c0 + c1) / 2], [0.12, 0.08, 0.12], paint('#ffb43a', 0, 0.8, FINISH.glass), 3)
-    for (const s of [-1, 1]) {
-      m.beam([s * 0.75, roof - 0.35, c1 - 0.05], [s * 1.05, roof - 0.4, c1 + 0.2], 0.03, TRIM)
-      m.rounded([s * 1.08, roof - 0.45, c1 + 0.22], [0.05, 0.3, 0.2], TRIM, 4)
+    for (const x of [-0.72, 0.72]) {
+      for (const z of [c0, c1]) m.beam([x, deck, z], [x * 0.96, roof - 0.06, z], 0.072, DARK)
+      // Top and bottom horizontal window rails + vertical door mullion.
+      m.beam([x * 0.96, roof - 0.07, c0], [x * 0.96, roof - 0.07, c1], 0.055, DARK)
+      m.beam([x, deck + 0.06, c0], [x, deck + 0.06, c1], 0.055, DARK)
+      m.beam([x * 0.98, deck + 0.06, zr + 0.15], [x * 0.97, roof - 0.07, zr + 0.15], 0.04, DARK)
+      // Exterior cab door handle.
+      m.rounded([x + Math.sign(x) * 0.025, deck + 0.68, zr + 0.12], [0.035, 0.14, 0.045], TRIM, 4, 10, 4)
     }
+    m.beam([-0.7, roof - 0.07, c1], [0.7, roof - 0.07, c1], 0.055, DARK)
+    m.beam([-0.7, roof - 0.07, c0], [0.7, roof - 0.07, c0], 0.055, DARK)
+    m.beam([-0.72, deck + 0.24, c1], [0.72, deck + 0.24, c1], 0.055, DARK)
+    m.beam([-0.72, deck + 0.42, c0], [0.72, deck + 0.42, c0], 0.055, DARK)
+    // Lower solid cab front/rear kick panels below glass.
+    m.box([0, deck + 0.12, c1], [1.4, 0.24, 0.04], DARK)
+    m.box([0, deck + 0.21, c0], [1.4, 0.42, 0.04], DARK)
+    // Clear glazing panels (`FINISH.glass`) all around the cab so the operator station is clearly visible.
+    for (const x of [-0.705, 0.705])
+      m.box(
+        [x, (deck + 0.08 + roof - 0.08) / 2, (c0 + c1) / 2],
+        [0.012, roof - deck - 0.18, c1 - c0 - 0.08],
+        CLEAR_GLASS
+      )
+    m.box([0, (deck + 0.26 + roof - 0.08) / 2, c1], [1.36, roof - deck - 0.36, 0.012], CLEAR_GLASS)
+    m.box([0, (deck + 0.44 + roof - 0.08) / 2, c0], [1.36, roof - deck - 0.54, 0.012], CLEAR_GLASS)
+    // Front windscreen wiper on the cab glass.
+    m.beam([0, deck + 0.28, c1 + 0.02], [0.34, deck + 0.72, c1 + 0.02], 0.018, DARK)
+    // Crowned cab roof with dark inner headliner and recessed work-light housings.
+    m.rounded([0, roof + 0.045, (c0 + c1) / 2], [1.64, 0.17, c1 - c0 + 0.34], BODY, 4, 32, 12)
+    m.box([0, roof - 0.035, (c0 + c1) / 2], [1.36, 0.03, c1 - c0 - 0.08], INTERIOR)
+    // Roof work lights (dark pod + chrome reflector + clear glass lens, non-glowing in daytime).
+    for (const s of [-1, 1])
+      for (const z of [c0 - 0.14, c1 + 0.14]) {
+        const dz = z > 0 ? 0.022 : -0.022
+        m.rounded([s * 0.5, roof + 0.01, z], [0.19, 0.09, 0.065], DARK, 3.6, 24, 8)
+        m.rounded([s * 0.5, roof + 0.01, z + dz], [0.15, 0.065, 0.035], HEAD_LENS, 3.6, 24, 8)
+      }
+    // Roof rotating amber beacon on black rubber stalk (amber glass dome, non-glowing in daytime).
+    m.lathe(
+      'y',
+      [0.42, roof + 0.12, c1 - 0.15],
+      [
+        [0.035, 0],
+        [0.035, 0.07],
+        [0.055, 0.08]
+      ],
+      PLASTIC,
+      14
+    )
+    m.lathe(
+      'y',
+      [0.42, roof + 0.2, c1 - 0.15],
+      [
+        [0.055, 0],
+        [0.058, 0.09],
+        [0.042, 0.135],
+        [0.001, 0.145]
+      ],
+      AMBER_LENS,
+      16
+    )
+    // Wide tractor wing mirrors on tubular double-strut arms.
+    for (const s of [-1, 1]) {
+      m.beam([s * 0.72, roof - 0.32, c1 - 0.04], [s * 1.06, roof - 0.36, c1 + 0.2], 0.028, TRIM)
+      m.beam([s * 0.72, roof - 0.52, c1 - 0.04], [s * 1.06, roof - 0.52, c1 + 0.2], 0.024, TRIM)
+      m.rounded([s * 1.08, roof - 0.44, c1 + 0.22], [0.055, 0.32, 0.19], TRIM, 3.4, 24, 10)
+      m.box([s * 1.08, roof - 0.44, c1 + 0.13], [0.04, 0.27, 0.012], CLEAR_GLASS)
+    }
+    // Interior cab rear-view mirror & cab entry grab handle.
+    m.rounded([0, roof - 0.15, c1 - 0.12], [0.22, 0.07, 0.04], DARK, 4, 10, 4)
   } else {
-    m.beam([-0.7, deck, c0], [-0.7, roof - 0.2, c0], 0.09, DARK)
-    m.beam([0.7, deck, c0], [0.7, roof - 0.2, c0], 0.09, DARK)
-    m.beam([-0.7, roof - 0.2, c0], [0.7, roof - 0.2, c0], 0.09, DARK)
-    m.rounded([0, deck + 0.5, zr + 0.1], [0.55, 0.22, 0.5], PLASTIC, 4)
-    m.rounded([0, deck + 0.85, zr - 0.15], [0.52, 0.55, 0.14], PLASTIC, 4)
+    // Two-post ROPS roll bar with cross-beam and sun-canopy top bar.
+    m.beam([-0.7, deck, c0], [-0.7, roof - 0.18, c0], 0.09, DARK)
+    m.beam([0.7, deck, c0], [0.7, roof - 0.18, c0], 0.09, DARK)
+    m.beam([-0.7, roof - 0.18, c0], [0.7, roof - 0.18, c0], 0.09, DARK)
+    for (const s of [-1, 1]) m.beam([s * 0.7, deck + 0.5, c0], [s * 0.7, deck, c0 + 0.38], 0.06, DARK)
+    // Amber beacon on ROPS top bar.
+    m.lathe(
+      'y',
+      [0.45, roof - 0.14, c0],
+      [
+        [0.032, 0],
+        [0.05, 0.05]
+      ],
+      PLASTIC,
+      12
+    )
+    m.lathe(
+      'y',
+      [0.45, roof - 0.09, c0],
+      [
+        [0.052, 0],
+        [0.054, 0.08],
+        [0.038, 0.12],
+        [0.001, 0.13]
+      ],
+      AMBER_LENS,
+      14
+    )
   }
-  // Steering wheel and dash.
-  m.box([0, deck + 0.6, c1 - 0.2], [0.6, 0.5, 0.25], PLASTIC)
-  m.lathe(
-    'z',
-    [0, deck + 1.0, c1 - 0.42],
-    [
-      [0.19, -0.015],
-      [0.19, 0.015],
-      [0.16, 0.015],
-      [0.16, -0.015]
-    ],
-    DARK,
-    18
+  // Full operator station inside BOTH cab and ROPS: suspension seat, armrests, headrest, dash, steering wheel, levers.
+  m.box([0, deck + 0.01, zr + 0.3], [1.26, 0.025, 1.5], PLASTIC) // rubber floor mat
+  // Air-suspension seat pedestal + sculpted seat cushion + contoured backrest + armrests + headrest.
+  m.rounded([0, deck + 0.22, zr + 0.08], [0.36, 0.42, 0.38], DARK, 5, 12, 5)
+  m.rounded([0, deck + 0.47, zr + 0.12], [0.54, 0.16, 0.5], SEAT_DARK, 3.5, 14, 6)
+  m.group([0, deck + 0.8, zr - 0.14], [-0.14, 0, 0], () =>
+    m.rounded([0, 0, 0], [0.52, 0.56, 0.14], SEAT_DARK, 3.5, 14, 6)
   )
-  // Exhaust stack at the front right corner of the cab, with a muffler.
-  const sx = 0.42,
+  m.rounded([0, deck + 1.15, zr - 0.18], [0.28, 0.16, 0.1], SEAT_DARK, 3, 12, 4)
+  for (const s of [-1, 1]) m.rounded([s * 0.3, deck + 0.68, zr + 0.08], [0.08, 0.06, 0.36], PLASTIC, 4, 10, 4)
+  // Right-side hydraulic/gear control console with 3 control levers + neutral knobs.
+  m.rounded([-0.48, deck + 0.44, zr + 0.28], [0.26, 0.42, 0.72], INTERIOR, 5, 12, 5)
+  for (let i = 0; i < 3; i++) {
+    const lz = zr + 0.08 + i * 0.18
+    m.beam([-0.46, deck + 0.62, lz], [-0.42, deck + 0.86, lz + 0.06], 0.022, DARK)
+    m.rounded([-0.42, deck + 0.88, lz + 0.06], [0.055, 0.055, 0.055], i === 0 ? GREY : TRIM, 2.4, 10, 5)
+  }
+  // Front steering console, angled instrument cluster hood, tilted steering column & 3-spoke wheel, pedals.
+  m.rounded([0, deck + 0.48, c1 - 0.24], [0.58, 0.66, 0.34], INTERIOR, 5, 14, 6)
+  m.rounded([0, deck + 0.82, c1 - 0.22], [0.5, 0.16, 0.26], DARK, 4, 12, 5)
+  m.beam([0, deck + 0.68, c1 - 0.22], [0, deck + 0.98, c1 - 0.44], 0.065, DARK)
+  m.group([0, deck + 0.99, c1 - 0.45], [0.52, 0, 0], () => {
+    m.lathe(
+      'z',
+      [0, 0, 0],
+      [
+        [0.2, -0.018],
+        [0.2, 0.018],
+        [0.168, 0.018],
+        [0.168, -0.018]
+      ],
+      DARK,
+      22
+    )
+    m.rounded([0, 0, 0.01], [0.09, 0.09, 0.05], TRIM, 3, 12, 4)
+    for (let k = 0; k < 3; k++) {
+      const a = (k / 3) * Math.PI * 2 + Math.PI / 6
+      m.beam([0, 0, 0], [Math.cos(a) * 0.17, Math.sin(a) * 0.17, 0], 0.024, DARK)
+    }
+  })
+  for (const px of [-0.18, 0.14, 0.24]) m.box([px, deck + 0.14, c1 - 0.42], [0.08, 0.04, 0.12], TRIM)
+  // Smooth exhaust stack at front-right corner of cab: muffler, perforated heat shield, curved soot tip, bracket.
+  const sx = 0.56,
     sz = c1 + 0.12
   m.lathe(
     'y',
-    [sx, (1.9 + roof + 0.25) / 2, sz],
+    [sx, (1.85 + roof + 0.26) / 2, sz],
     [
-      [0.05, -(roof + 0.25 - 1.9) / 2],
-      [0.05, (roof + 0.25 - 1.9) / 2],
-      [0.045, (roof + 0.25 - 1.9) / 2 + 0.01]
+      [0.048, -(roof + 0.26 - 1.85) / 2],
+      [0.048, (roof + 0.26 - 1.85) / 2 - 0.08],
+      [0.052, (roof + 0.26 - 1.85) / 2],
+      [0.044, (roof + 0.26 - 1.85) / 2 + 0.01]
     ],
     DARK,
-    12
+    18
   )
   m.lathe(
     'y',
     [sx, 2.25, sz],
     [
-      [0.04, -0.3],
-      [0.1, -0.24],
-      [0.1, 0.24],
-      [0.04, 0.3]
+      [0.048, -0.34],
+      [0.105, -0.26],
+      [0.105, 0.26],
+      [0.048, 0.34]
     ],
     BRUSHED,
-    16
-  )
-  const vents: ExhaustVent[] = [{ position: [sx, roof + 0.26, sz], direction: [0, 1, 0], kind: 'stack', radius: 0.05 }]
-  // Fuel tank and steps; three-point linkage and drawbar at the rear.
-  m.lathe(
-    'z',
-    [-0.55, 0.85, zr + 1.45],
-    [
-      [0.001, -0.35],
-      [0.24, -0.33],
-      [0.26, -0.25],
-      [0.26, 0.25],
-      [0.24, 0.33],
-      [0.001, 0.35]
-    ],
-    BODY,
     20
   )
-  for (let i = 0; i < 3; i++) m.box([0.85, 0.6 + i * 0.3, zr + 1.0], [0.3, 0.04, 0.22], DARK)
-  for (const s of [-1, 1]) m.beam([s * 0.3, 0.7, zr - 0.5], [s * 0.42, 0.55, zr - 1.3], 0.07, DARK)
-  m.beam([0, 1.25, zr - 0.6], [0, 1.0, zr - 1.25], 0.06, DARK)
-  m.box([0, 0.55, zr - 0.95], [0.12, 0.08, 0.8], DARK)
-  for (const s of [-1, 1]) m.rounded([s * 0.35, 1.25, zr - 0.62], [0.12, 0.08, 0.04], TAIL, 4)
+  m.beam([sx, 2.55, sz], [sx + 0.14, 2.55, c1], 0.028, DARK) // A-pillar exhaust bracket
+  const vents: ExhaustVent[] = [{ position: [sx, roof + 0.27, sz], direction: [0, 1, 0], kind: 'stack', radius: 0.05 }]
+  // Smooth fuel tank with steel mounting straps & filler cap, plus boarding ladder with side rails and grab handle.
+  m.lathe(
+    'z',
+    [-0.58, 0.86, zr + 1.45],
+    [
+      [0.001, -0.38],
+      [0.24, -0.35],
+      [0.27, -0.26],
+      [0.27, 0.26],
+      [0.24, 0.35],
+      [0.001, 0.38]
+    ],
+    BODY,
+    24
+  )
+  for (const dz of [-0.18, 0.18])
+    m.lathe(
+      'z',
+      [-0.58, 0.86, zr + 1.45 + dz],
+      [
+        [0.278, -0.022],
+        [0.278, 0.022]
+      ],
+      DARK,
+      24
+    )
+  m.lathe(
+    'y',
+    [-0.58, 1.13, zr + 1.62],
+    [
+      [0.045, 0],
+      [0.048, 0.045],
+      [0.001, 0.05]
+    ],
+    DARK,
+    14
+  )
+  // Boarding ladder steps + twin tubular side rails + cab entry handrail (left/right boarding).
+  for (const side of [-1, 1]) {
+    if (side === -1) continue // left boarding side (+x in three.js)
+    const lx = side * 0.82
+    m.beam([lx, 0.56, zr + 0.88], [lx - 0.1, deck, zr + 0.88], 0.032, DARK)
+    m.beam([lx, 0.56, zr + 1.14], [lx - 0.1, deck, zr + 1.14], 0.032, DARK)
+    for (let i = 0; i < 3; i++) m.box([lx - i * 0.03, 0.62 + i * 0.28, zr + 1.01], [0.22, 0.035, 0.28], TRIM)
+    if (!rops) m.beam([side * 0.74, deck + 0.2, zr + 1.18], [side * 0.74, deck + 0.95, zr + 1.18], 0.026, DARK)
+  }
+  // Detailed rear 3-point hydraulic linkage: rockshaft arms, vertical lift rods, lower draft links, top link, PTO & drawbar.
+  m.box([0, 1.18, zr - 0.52], [0.68, 0.22, 0.26], DARK) // rear rockshaft housing
+  for (const s of [-1, 1]) {
+    m.beam([s * 0.3, 0.7, zr - 0.5], [s * 0.44, 0.56, zr - 1.32], 0.072, DARK) // lower draft arm
+    m.beam([s * 0.34, 1.24, zr - 0.56], [s * 0.4, 1.16, zr - 0.96], 0.058, DARK) // upper lift arm
+    m.beam([s * 0.4, 1.16, zr - 0.96], [s * 0.4, 0.62, zr - 1.02], 0.044, TRIM) // adjustable vertical lift rod
+    m.beam([s * 0.32, 0.7, zr - 0.55], [s * 0.42, 0.58, zr - 1.15], 0.026, TRIM) // stabilizer turnbuckle
+  }
+  m.beam([0, 1.28, zr - 0.56], [0, 1.14, zr - 1.26], 0.056, DARK) // top link
+  m.lathe(
+    'z',
+    [0, 1.21, zr - 0.91],
+    [
+      [0.042, -0.14],
+      [0.042, 0.14]
+    ],
+    TRIM,
+    12
+  )
+  m.lathe(
+    'z',
+    [0, 0.76, zr - 0.66],
+    [
+      [0.06, -0.1],
+      [0.06, 0.12],
+      [0.032, 0.12],
+      [0.032, 0.22]
+    ],
+    TRIM,
+    14
+  ) // PTO guard & shaft
+  m.box([0, 0.54, zr - 0.96], [0.12, 0.075, 0.84], DARK) // drawbar
+  // Rear fender taillights & turn signals (non-glowing glass lenses).
+  for (const s of [-1, 1]) {
+    const tx = s * (S.track / 2 - 0.12)
+    m.rounded([tx, 1.56, zr - 0.98], [0.18, 0.1, 0.055], DARK, 4, 10, 4)
+    m.rounded([tx - s * 0.03, 1.56, zr - 1.005], [0.09, 0.07, 0.03], TAIL_LENS, 4, 10, 4)
+    m.rounded([tx + s * 0.045, 1.56, zr - 1.005], [0.05, 0.07, 0.03], AMBER_LENS, 4, 10, 4)
+  }
   // Mounted implements ride on the linkage, part of the tractor.
   if (implement === 'plough') plough(m, zr - 1.3, rand)
   else if (implement === 'seeder') seeder(m, zr - 1.3, rimPaint)
@@ -293,30 +554,105 @@ function scaleMesh(d: MeshData, k: number): MeshData {
     : { ...d, position: d.position.map((v) => v * k), bounds: d.bounds.map((v) => v * k) as MeshData['bounds'] }
 }
 
-/** A three-furrow mouldboard plough behind the linkage at z. */
+/** A smooth curved mouldboard sheet twisting outward to turn the furrow slice. */
+function mouldboard(m: MeshBuilder, x: number, z: number): void {
+  const rows: Vec3[][] = []
+  const nu = 10,
+    nv = 8
+  for (let i = 0; i <= nu; i++) {
+    const u = i / nu // 0 = front share tip, 1 = rear wing tail
+    const ring: Vec3[] = []
+    for (let j = 0; j < nv * 2; j++) {
+      const side = j < nv ? 0 : 1
+      const v = side === 0 ? j / (nv - 1) : (nv * 2 - 1 - j) / (nv - 1) // 0 bottom share .. 1 top crest
+      // Mouldboard sweeps backward (-z), curves outward (-x) and curls over at top.
+      const pz = z - u * 0.72 - v * 0.1
+      const px = x - u * 0.38 - (u * u * 0.14 + v * v * 0.18 * (0.3 + 0.7 * u))
+      const py = 0.08 + v * 0.44 + Math.sin(u * Math.PI * 0.8) * v * 0.08
+      const thick = (side === 0 ? 0.014 : -0.014) * (1 - 0.3 * u)
+      ring.push([px + thick, py, pz + thick * 0.5])
+    }
+    rows.push(ring)
+  }
+  m.surface(rows, () => BRUSHED, true, [BRUSHED, BRUSHED])
+}
+
+/** A heavy 3-furrow mounted mouldboard plough behind the 3-point linkage at z. */
 function plough(m: MeshBuilder, z: number, rand: Rand): void {
-  const steel = paint(pick(rand, ['#b3261e', '#1f4f9a', '#3b3d40']))
-  m.beam([-0.2, 0.75, z], [0.9, 0.7, z - 2.6], 0.14, steel)
-  m.box([0, 0.9, z + 0.1], [0.9, 0.5, 0.15], steel)
+  const steel = paint(pick(rand, ['#b3261e', '#1f4f9a', '#2f6a34', '#c25216']))
+  // 3-point hitch A-frame headstock tower pinned to lower draft arms and top link.
+  m.box([0, 0.56, z + 0.02], [0.96, 0.1, 0.1], steel) // lower cross-shaft bar
+  m.beam([-0.44, 0.56, z + 0.02], [0, 1.48, z + 0.02], 0.1, steel)
+  m.beam([0.44, 0.56, z + 0.02], [0, 1.48, z + 0.02], 0.1, steel)
+  m.beam([-0.24, 0.98, z + 0.02], [0.24, 0.98, z + 0.02], 0.08, steel)
+  // Turnover housing & hydraulic offset ram.
+  m.lathe(
+    'z',
+    [0, 0.84, z - 0.18],
+    [
+      [0.12, -0.22],
+      [0.12, 0.22]
+    ],
+    steel,
+    16
+  )
+  m.beam([0.16, 1.24, z - 0.04], [-0.2, 0.88, z - 0.44], 0.075, DARK) // cylinder barrel
+  m.beam([-0.14, 0.94, z - 0.38], [-0.36, 0.78, z - 0.62], 0.04, CHROME) // piston rod
+  // Heavy angled main spine beam sweeping back and outward toward -x.
+  const b0: Vec3 = [0.15, 0.8, z - 0.22]
+  const b1: Vec3 = [-1.08, 0.74, z - 2.68]
+  m.beam(b0, b1, 0.15, steel)
+  m.beam([-0.38, 0.62, z + 0.02], [-0.26, 0.78, z - 0.96], 0.09, steel) // diagonal brace
+  // Three full plough bodies: leg shank, curved mouldboard, share blade, landside, disc coulter.
   for (let i = 0; i < 3; i++) {
-    const t = (i + 0.5) / 3,
-      x = -0.2 + 1.1 * t,
-      zz = z - 2.6 * t
-    m.beam([x, 0.72, zz], [x - 0.05, 0.25, zz - 0.15], 0.08, steel)
-    m.fin(
+    const t = (i + 0.32) / 2.9
+    const bx = b0[0] + (b1[0] - b0[0]) * t
+    const by = b0[1] + (b1[1] - b0[1]) * t
+    const bz = b0[2] + (b1[2] - b0[2]) * t
+    // Mounting saddle & curved frog leg.
+    m.box([bx, by, bz], [0.2, 0.2, 0.22], DARK)
+    m.beam([bx, by - 0.04, bz], [bx + 0.04, 0.24, bz - 0.16], 0.085, steel)
+    // Landside bar stabilizing against the furrow wall.
+    m.box([bx + 0.07, 0.16, bz - 0.42], [0.035, 0.16, 0.62], DARK)
+    // Polished curved mouldboard + leading share blade.
+    mouldboard(m, bx + 0.06, bz - 0.08)
+    m.beam([bx + 0.06, 0.09, bz - 0.08], [bx - 0.34, 0.09, bz - 0.48], 0.045, CHROME)
+    // Disc coulter mounted on an arched arm ahead of each plough body.
+    const cx = bx + 0.08,
+      cz = bz + 0.2
+    m.beam([bx, by, bz + 0.12], [cx, 0.34, cz], 0.036, DARK)
+    m.lathe(
+      'x',
+      [cx, 0.28, cz],
       [
-        [0, 0],
-        [0.55, 0.05],
-        [0.5, 0.42],
-        [0.05, 0.38]
+        [0.001, -0.012],
+        [0.21, -0.012],
+        [0.22, 0],
+        [0.21, 0.012],
+        [0.001, 0.012]
       ],
-      [x - 0.3, 0.05, zz - 0.25],
-      [0.8, 0, -0.6],
-      [0, 1, 0],
-      0.03,
-      BRUSHED
+      BRUSHED,
+      20
+    )
+    m.lathe(
+      'x',
+      [cx, 0.28, cz],
+      [
+        [0.05, -0.03],
+        [0.05, 0.03]
+      ],
+      DARK,
+      12
     )
   }
+  // Rear depth-control gauge wheel with rubber tyre on adjustable support arm.
+  const wx = b1[0] - 0.16,
+    wz = b1[2] - 0.18
+  m.beam(b1, [wx + 0.08, 0.66, wz], 0.07, steel)
+  m.beam([wx + 0.08, 0.66, wz], [wx + 0.08, 0.28, wz], 0.055, DARK)
+  m.group([wx, 0.26, wz], [0, 0, 0], () =>
+    wheelInto(m, 0.24, 0.14, { rim: 'steel', spokes: 5, ratio: 0.52, color: GREY })
+  )
 }
 
 /** A seed drill: a wide bar with a hopper and disc coulters, behind the linkage at z. */
@@ -331,34 +667,145 @@ function seeder(m: MeshBuilder, z: number, s: Paint): void {
   }
 }
 
-/** A single-axle tipping farm trailer on a drawbar (kingpin = the drawbar eye). */
+/** A single-axle agricultural trailer on a V-drawbar (kingpin = the drawbar eye): hay bale flatbed or tipping tub. */
 function farmTrailer(p: VehicleParams, rand: Rand): VehicleModel {
   const m = new MeshBuilder()
   const L = 5.2,
+    W = 2.26,
     r = 0.58,
     axle = -0.4
-  const tub = pick(rand, [paint('#2f6b2a'), paint('#b3261e'), paint('#3b5e8c'), paint('#6d6f73')])
-  m.box([0, 1.25, 0], [2.2, 0.12, L], DARK)
-  for (const s of [-1, 1]) m.box([s * 1.1, 1.75, 0], [0.06, 0.9, L], tub)
-  m.box([0, 1.75, L / 2], [2.25, 0.9, 0.06], tub)
-  m.box([0, 1.75, -L / 2], [2.25, 0.9, 0.06], tub)
-  m.box([0, 1.32, 0], [2.14, 0.04, L - 0.1], paint('#5a4632'))
-  // Drawbar to the eye, ahead of the body.
-  m.beam([-0.5, 1.15, L / 2], [0, 0.65, L / 2 + 1.6], 0.1, DARK)
-  m.beam([0.5, 1.15, L / 2], [0, 0.65, L / 2 + 1.6], 0.1, DARK)
-  m.box([0, 0.9, L / 2 - 0.3], [0.1, 0.6, 0.1], DARK) // jack leg
-  for (const s of [-1, 1]) m.rounded([s * 0.95, 1.1, -L / 2 - 0.02], [0.16, 0.08, 0.04], TAIL, 4)
+  const tub = pick(rand, [paint('#2f6b2a'), paint('#a82820'), paint('#355884'), paint('#5d6166')])
   const load = str(p, 'load')
-  if (load === 'hay' || load === 'mixed')
-    for (let i = 0; i < 3; i++) m.rounded([0, 1.65, -L / 2 + 0.9 + i * 1.7], [1.9, 0.62, 1.4], paint('#c9a85a'), 6)
-  else if (load === 'gravel') m.rounded([0, 1.4, 0], [2.0, 0.7, L * 0.85], paint('#8d8a84'), 2.2, 18, 8)
+  const isHay = load === 'hay' || load === 'mixed'
+  // Heavy steel chassis rails, crossmembers, rear axle beam, leaf springs, and under-bed hydraulic tipping ram.
+  for (const s of [-1, 1]) {
+    m.box([s * 0.62, 1.06, -0.05], [0.1, 0.18, L - 0.15], DARK)
+    m.box([s * 0.62, 0.78, axle], [0.09, 0.1, 1.0], TRIM) // leaf spring pack
+  }
+  for (let i = 0; i < 6; i++) m.box([0, 1.15, -L / 2 + 0.3 + i * ((L - 0.6) / 5)], [W - 0.12, 0.08, 0.08], DARK)
+  m.lathe(
+    'x',
+    [0, r, axle],
+    [
+      [0.085, -1.16],
+      [0.085, 1.16]
+    ],
+    DARK,
+    14
+  )
+  // Hydraulic tipping cylinder beneath the deck.
+  m.lathe(
+    'y',
+    [0, 0.92, 0.65],
+    [
+      [0.08, -0.24],
+      [0.08, 0.22]
+    ],
+    DARK,
+    14
+  )
+  m.lathe(
+    'y',
+    [0, 1.12, 0.65],
+    [
+      [0.048, -0.14],
+      [0.048, 0.16]
+    ],
+    CHROME,
+    12
+  )
+  // Steel bed frame + weathered oak plank floor.
+  m.box([0, 1.24, 0], [W, 0.11, L], tub)
+  for (let i = 0; i < 9; i++) {
+    const px = -W / 2 + 0.16 + i * ((W - 0.32) / 8)
+    m.box([px, 1.31, 0], [0.22, 0.035, L - 0.12], i % 2 ? paint('#6d5439') : paint('#5f4931'))
+  }
+  // Curved mudguards over the trailer wheels.
+  for (const s of [-1, 1]) mudguard(m, s * 1.22, axle, r, r + 0.09, 0.48, 0.45, 2.65, DARK)
+  if (isHay) {
+    // Classic flatbed hay wagon: front & rear tubular bale-retaining ladders, side rub rails, stacked round bales.
+    for (const s of [-1, 1]) m.box([s * (W / 2 + 0.02), 1.32, 0], [0.04, 0.08, L + 0.04], tub)
+    for (const end of [-L / 2 + 0.04, L / 2 - 0.04]) {
+      for (const x of [-W / 2 + 0.12, -0.42, 0.42, W / 2 - 0.12]) m.beam([x, 1.3, end], [x, 2.55, end], 0.055, tub)
+      for (const y of [1.65, 2.05, 2.45]) m.beam([-W / 2 + 0.1, y, end], [W / 2 - 0.1, y, end], 0.048, tub)
+    }
+    // Five large round hay bales (3 bottom + 2 top saddle) with natural straw tones and dark sisal twine bands.
+    const hayTones = [paint('#c5a352'), paint('#b89446'), paint('#cfb062'), paint('#be9c4c'), paint('#c9a858')]
+    const br = 0.68,
+      bw = 1.98
+    const bale = (y: number, z: number, tone: Paint) => {
+      m.lathe(
+        'x',
+        [0, y, z],
+        [
+          [0.001, -bw / 2],
+          [br * 0.88, -bw / 2],
+          [br, -bw / 2 + 0.08],
+          [br * 1.015, 0],
+          [br, bw / 2 - 0.08],
+          [br * 0.88, bw / 2],
+          [0.001, bw / 2]
+        ],
+        tone,
+        24
+      )
+      for (const tx of [-0.66, -0.22, 0.22, 0.66])
+        m.lathe(
+          'x',
+          [tx, y, z],
+          [
+            [br * 1.022, -0.015],
+            [br * 1.022, 0.015]
+          ],
+          paint('#4a3c28'),
+          24
+        )
+    }
+    for (let i = 0; i < 3; i++) bale(1.32 + br, -L / 2 + 1.05 + i * 1.55, hayTones[i])
+    for (let i = 0; i < 2; i++) bale(1.32 + br * 2.66, -L / 2 + 1.82 + i * 1.55, hayTones[3 + i])
+  } else {
+    // High drop-side steel tipping tub with vertical stiffening ribs and rear tailgate latches.
+    for (const s of [-1, 1]) {
+      m.box([s * (W / 2 - 0.03), 1.76, 0], [0.06, 0.94, L], tub)
+      m.box([s * (W / 2 - 0.02), 2.24, 0], [0.09, 0.06, L + 0.04], tub) // top rail
+      for (let i = 0; i < 6; i++)
+        m.box([s * (W / 2 + 0.015), 1.76, -L / 2 + 0.1 + i * ((L - 0.2) / 5)], [0.04, 0.94, 0.07], tub)
+    }
+    m.box([0, 1.76, L / 2 - 0.03], [W, 0.94, 0.06], tub)
+    m.box([0, 1.76, -L / 2 + 0.03], [W, 0.94, 0.06], tub)
+    for (const x of [-0.65, 0.65]) m.box([x, 1.76, -L / 2 - 0.015], [0.06, 0.92, 0.04], DARK)
+    if (load === 'gravel') m.rounded([0, 1.55, 0], [2.05, 0.85, L * 0.88], paint('#8a867e'), 2.4, 20, 8)
+  }
+  // Heavy A-frame V-drawbar to towing ring, screw-crank jockey leg with footplate, hydraulic hose loop.
+  m.beam([-0.55, 1.12, L / 2 - 0.1], [0, 0.64, L / 2 + 1.55], 0.11, DARK)
+  m.beam([0.55, 1.12, L / 2 - 0.1], [0, 0.64, L / 2 + 1.55], 0.11, DARK)
+  m.lathe(
+    'y',
+    [0, 0.64, L / 2 + 1.6],
+    [
+      [0.085, -0.025],
+      [0.085, 0.025],
+      [0.05, 0.025],
+      [0.05, -0.025]
+    ],
+    TRIM,
+    16
+  ) // forged drawbar towing eye
+  m.box([0, 0.82, L / 2 + 0.25], [0.09, 0.68, 0.09], DARK) // jack leg
+  m.box([0, 0.48, L / 2 + 0.25], [0.22, 0.03, 0.22], TRIM) // jack footplate
+  // Rear light bar with seated ruby/amber lenses.
+  m.box([0, 1.06, -L / 2 - 0.02], [W - 0.14, 0.14, 0.06], DARK)
+  for (const s of [-1, 1]) {
+    m.rounded([s * 0.88, 1.06, -L / 2 - 0.055], [0.16, 0.08, 0.035], TAIL_LENS, 4, 10, 4)
+    m.rounded([s * 1.01, 1.06, -L / 2 - 0.055], [0.07, 0.08, 0.035], AMBER_LENS, 4, 10, 4)
+  }
   const wheel = (s: number): PartMount => ({
-    position: [s * 1.25, r, axle],
+    position: [s * 1.24, r, axle],
     rotation: s < 0 ? [0, Math.PI, 0] : undefined,
     spin: { axis: 0, rate: s / r, by: 'distance' }
   })
   const wm = new MeshBuilder()
-  wheelInto(wm, r, 0.42, { rim: 'steel', spokes: 6, ratio: 0.55, color: paint('#c9ccd0') })
+  wheelInto(wm, r, 0.44, { rim: 'steel', spokes: 6, ratio: 0.55, color: paint('#c4c8ce') })
   return model(
     'tractor',
     'trailer',

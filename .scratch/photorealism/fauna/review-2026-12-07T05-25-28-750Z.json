@@ -1,0 +1,236 @@
+{
+  "shotId": "fauna/env-world-coast",
+  "pkg": "fauna",
+  "scene": "fauna/vanilla/fauna.html",
+  "url": "fauna/vanilla/fauna.html?world",
+  "kind": "environment",
+  "subject": "Coastal river-mouth habitat with bird flocks, translucent water, gravel banks, and forest",
+  "sourceFiles": [
+    "packages/fauna/src/fish.ts",
+    "packages/fauna/src/birds.ts",
+    "packages/fauna/src/fauna.ts",
+    "example/fauna/vanilla/fauna.ts"
+  ],
+  "roundId": "round-001",
+  "timestamp": "2026-12-07T05:25:28.750Z",
+  "reviewTimestamp": "2026-12-07T05-25-28-750Z",
+  "photo": "review-2026-12-07T05-25-28-750Z-photo.jpg",
+  "averageScoreOutOf50": 18.3,
+  "reviewsByModel": {
+    "gemini-4-neon": {
+      "model": "gemini-4-neon",
+      "timestamp": "2026-12-07T05:25:28.750Z",
+      "scoreOutOf50": 18.3,
+      "maxScore": 50,
+      "percent": 36.6,
+      "questions": [
+        {
+          "id": "lighting_contrast_shadow",
+          "factor": "Lighting & Shadow Contrast",
+          "maxScore": 5,
+          "score": 1.5,
+          "rationale": "Excessive IBL fill (sky.lighting.environmentIntensity set to 0.72 in example/fauna/vanilla/fauna.ts) washes out directional sun contrast. Tree rows along both coastal banks cast virtually no readable ground shadows, partly because shadowRange is 65 m around controls.target ([25, 0.4, 0]) and leaves outer banks unshadowed, and background hills read with flat diffuse shading."
+        },
+        {
+          "id": "grounding_contact_shadows",
+          "factor": "Grounding & Contact AO",
+          "maxScore": 5,
+          "score": 1.5,
+          "rationale": "Spruce and broadleaf tree trunks poke directly out of completely bare, smooth brown banks with zero root-collar AO, grass skirts, pebbles, or cast contact shadows. The shoreline waterline cuts along a uniform sharp boundary with no wet-bank darkening strip or organic transition."
+        },
+        {
+          "id": "material_pbr_response",
+          "factor": "PBR Material Differentiation",
+          "maxScore": 5,
+          "score": 2,
+          "rationale": "Water retains basic Fresnel sky reflectance and Beer-Lambert teal attenuation in the foreground, yet because catalog.mjs captures with renderer: 'webgl' and createDemoWorld gates WaterPrepass on isWebGPU, the river reflects only sky PMREM and completely lacks reflections of the flanking trees and hills. Mid-river turns into matte/frosted silver-grey blobs, riverbanks read as flat clay, and tree foliage has overly bright chalky speculars (leafRough starting at 0.38 in packages/trees/src/materials.ts)."
+        },
+        {
+          "id": "micro_detail_texture_scale",
+          "factor": "Micro-Detail & Texture Scale",
+          "maxScore": 5,
+          "score": 1.5,
+          "rationale": "Foreground water is dominated by oversized (~0.5-1.5 m) straight-edged white/cyan Voronoi polygons from evalVoronoiRidge (packages/water/src/material.ts) rather than fine optical sunlight caustics. Meanwhile both riverbanks and the left background ridge appear almost completely smooth and featureless because the gravel variation in example/fauna/vanilla/fauna.ts fades to zero by 90 m (distFade) and terrain bump (u.bump * 0.05) lacks high-frequency cobble/pebble relief at coastal overlooking range."
+        },
+        {
+          "id": "geometry_silhouette_proportions",
+          "factor": "Geometry & Silhouette Fidelity",
+          "maxScore": 5,
+          "score": 2.5,
+          "rationale": "Nearby left spruces and right broadleaf crowns show credible branching silhouettes from threejs-trees, and the estuary curve plus distant layered mountain silhouettes establish scale. However, the mid-ground left ridge is a smooth featureless mound, trees sit in somewhat uniform lakeside rows, and the intended bird flock silhouettes are absent/sub-pixel."
+        },
+        {
+          "id": "anti_tiling_artifact_freedom",
+          "factor": "Anti-Tiling & Artifact Freedom",
+          "maxScore": 5,
+          "score": 1.5,
+          "rationale": "Severe procedural artifact across the entire lower third of the frame: unwarped mx_worley_noise_vec2 ridges in evalVoronoiRidge draw a stark synthetic polygonal mesh across the water bed with a visible octave-doubling step across the foreground. Mid-river noise ripples (nSwell/nWind) also produce repetitive smooth grey-white blotches, and right-bank trees show noticeable even spacing."
+        },
+        {
+          "id": "atmosphere_sky_depth",
+          "factor": "Atmosphere & Aerial Depth",
+          "maxScore": 5,
+          "score": 2.5,
+          "rationale": "Distant mountains step nicely into cool pale-blue haze via skyFog, separating foreground estuary from far peaks. Overhead volumetric clouds (packages/sky/src/clouds.ts) show soft, slightly stippled/dithered step-noise edges at low raymarch sample counts, and mid-river reflections fail to tie the shoreline terrain into the atmosphere."
+        },
+        {
+          "id": "color_albedo_tonemapping",
+          "factor": "Natural Albedos & Tonemapping",
+          "maxScore": 5,
+          "score": 2,
+          "rationale": "Over-bright cyan-white Voronoi caustics clip visually against dark teal patches, tree crowns look chalky-sage under strong IBL + SSS wrap, and the riverbanks remain a monotonous putty-brown hue lacking gravel, moss, or wet-soil tonal variation."
+        },
+        {
+          "id": "scene_density_composition",
+          "factor": "Scene Detail Density & Transitions",
+          "maxScore": 5,
+          "score": 1.5,
+          "rationale": "The shot subject explicitly calls for bird flocks, translucent water, gravel banks, and forest, yet bird flocks are effectively invisible (DEFAULT_BIRD_FLOCKS density of 4 groups/km² yields ~0.26 candidates per tile), and both coastal banks are sterile bare mud ramps with zero pebbles, boulders, reeds, sedges, grass tufts, or driftwood."
+        },
+        {
+          "id": "photographic_plausibility",
+          "factor": "Overall Photographic Plausibility",
+          "maxScore": 5,
+          "score": 1.8,
+          "rationale": "Unmistakably reads as a procedural WebGL scene rather than a photograph due to the glowing polygonal Voronoi caustic grid, sterile smooth clay banks, missing bank reflections and cast shadows, frosted foliage, and empty sky."
+        }
+      ],
+      "specificQuestions": [
+        {
+          "question": "How realistic and well-integrated are the water caustics, reflections, and shoreline transitions?",
+          "score": 1.5,
+          "answer": "Poorly integrated: evalVoronoiRidge in packages/water/src/material.ts draws thick, unwarped straight-edged white/cyan polygons across the foreground bed with a visible octave scale jump, mid-river reflections lack shoreline trees/hills on WebGL2 (WaterPrepass skipped), and the shoreline meets bare smooth mud without wet darkening or foam breakup."
+        },
+        {
+          "question": "Are bird flocks clearly visible, well-proportioned, and naturally framed over the coastal river mouth?",
+          "score": 0.5,
+          "answer": "No legible bird flocks are visible in the frame. Default BirdFlocks density (4 groups/km²) and small 0.6 m gull scale at wide estuary range leave the sky and water surface essentially empty."
+        },
+        {
+          "question": "Do the coastal riverbanks and bordering forest read with natural gravel/vegetation transitions and grounding?",
+          "score": 1.5,
+          "answer": "No: the banks read as flat smooth brown clay ramps because the gravel shader fade in example/fauna/vanilla/fauna.ts disappears by 90 m, createDemoWorld skips grass below seaLevel + 0.65 m, and no coastal rocks, pebbles, or reeds are scattered around the tree bases."
+        }
+      ],
+      "summary": "Score 18.3/50. The estuary vista establishes basic depth into distant hazy mountains and shows decent tree silhouettes on the banks, but suffers from severe synthetic water artifacts (unwarped bright Voronoi polygons and blotchy sky-only reflections), sterile smooth clay banks lacking gravel/grass/reeds, washed-out shadow contrast (environmentIntensity 0.72, narrow 65 m shadowRange), chalky tree foliage, and virtually missing bird flocks.",
+      "defectsObserved": [
+        "Thick straight-edged white/cyan Voronoi polygon grid covering foreground shallow water with visible octave transition",
+        "Blotchy grey-white mid-river reflections lacking tree/terrain reflections (WaterPrepass disabled on WebGL2)",
+        "Virtually no visible bird flocks over the estuary despite being a core shot subject",
+        "Completely smooth, bare putty-brown riverbanks with zero pebbles, cobbles, grass, or reeds",
+        "Missing directional tree shadows on banks due to high environmentIntensity (0.72) and narrow shadowRange (65 m)",
+        "Chalky/frosted sage highlights on conifer and broadleaf crowns",
+        "Blurry/dithered step noise along cloud puff borders"
+      ]
+    }
+  },
+  "suggestions": [
+    {
+      "id": "sugg-fauna-5536c39bdc",
+      "shotId": "fauna/env-world-coast",
+      "title": "Replace straight-edged Voronoi water caustics with domain-warped optical caustics",
+      "category": "shader",
+      "targetFiles": [
+        "example/fauna/vanilla/fauna.ts",
+        "packages/water/src/material.ts"
+      ],
+      "description": "Foreground shallow water reads like a glowing white wireframe honeycomb because evalVoronoiRidge uses unwarped mx_worley_noise_vec2 ridges and strong additive brightness, compounded by a second causticPattern injection on terrain in fauna.ts.",
+      "codebaseChange": "In packages/water/src/material.ts (evalVoronoiRidge, lines 1032-1059), domain-warp cUv1/cUv2 with multi-scale mx_noise_vec3 wave advection, tighten ridge width (smoothstep(0, 0.14, e1) with power 3.5), replace the bright linear r1.add(r2).mul(0.32) term with softer interference (r1.mul(r2) + 0.08*(r1+r2)), and cut the litBehind caustic boost from 1.25 down to ~0.45 while softening/removing the duplicate terrain causticPattern add in example/fauna/vanilla/fauna.ts (lines 515-525).",
+      "expectedBenefit": 9,
+      "effort": 2,
+      "proposedByModels": [
+        "gemini-4-neon"
+      ],
+      "firstSeenRound": "round-001",
+      "lastSeenRound": "round-001",
+      "lastUpdated": "2026-12-07T07:20:46.927Z",
+      "seenCount": 1,
+      "status": "done",
+      "rank": 48,
+      "fileGroup": null,
+      "implementedInCommit": null,
+      "mergedIntoId": null,
+      "implementedInRound": "round-002"
+    },
+    {
+      "id": "sugg-fauna-00edd141a5",
+      "shotId": "fauna/env-world-coast",
+      "title": "Add persistent coastal gravel/pebble relief, wet shoreline margin, and bank reed/grass skirt",
+      "category": "scene-detail",
+      "targetFiles": [
+        "example/fauna/vanilla/fauna.ts",
+        "example/shared/demo-world.ts",
+        "packages/biomes/src/terrain-material.ts"
+      ],
+      "description": "Both coastal riverbanks look like completely smooth brown clay ramps with trees poking into bare ground and no grass, reeds, pebbles, or wet-sand darkening.",
+      "codebaseChange": "In example/fauna/vanilla/fauna.ts (lines 507-527), replace the 90 m distFade cutoff on gravel with pixel-footprint Nyquist band-limiting, inject gravel normal perturbation into terrain.material.normalNode, and darken/smooth albedo within 0-0.45 m above waterLevel as a wet sand/cobble band. In example/fauna/vanilla/fauna.ts and example/shared/demo-world.ts (lines 655-718), scatter dense pebble/rock/boulder and reed layers along coastal banks and allow coastal grass/tufts down to seaLevel + 0.2 m with smooth density taper.",
+      "expectedBenefit": 9,
+      "effort": 3,
+      "proposedByModels": [
+        "gemini-4-neon"
+      ],
+      "firstSeenRound": "round-001",
+      "lastSeenRound": "round-001",
+      "lastUpdated": "2026-12-07T05:25:28.750Z",
+      "seenCount": 1,
+      "status": "open",
+      "rank": 40,
+      "fileGroup": null,
+      "implementedInCommit": null,
+      "mergedIntoId": null
+    },
+    {
+      "id": "sugg-fauna-8e333aecba",
+      "shotId": "fauna/env-world-coast",
+      "title": "Increase coastal bird flock density and frame wheeling gulls over the estuary",
+      "category": "scene-detail",
+      "targetFiles": [
+        "example/fauna/vanilla/fauna.ts",
+        "packages/fauna/src/birds.ts"
+      ],
+      "description": "Bird flocks are essentially absent from the river mouth because DEFAULT_BIRD_FLOCKS uses density: 4 groups/km² (~0.26 candidates per 256 m tile), leaving the camera frustum empty.",
+      "codebaseChange": "In packages/fauna/src/birds.ts (DEFAULT_BIRD_FLOCKS, line 316) raise default density from 4 to 14-18, and in example/fauna/vanilla/fauna.ts (line 541) pass coastal bird settings to Fauna.create (e.g. birds: { density: 32, species: { gull: { length: 0.75, flock: { size: [8, 16], roam: 80 }, flight: { altitude: [5, 22] } } } }) so visible soaring flocks animate cleanly over the water and shoreline.",
+      "expectedBenefit": 8,
+      "effort": 2,
+      "proposedByModels": [
+        "gemini-4-neon"
+      ],
+      "firstSeenRound": "round-001",
+      "lastSeenRound": "round-001",
+      "lastUpdated": "2026-12-07T05:25:28.750Z",
+      "seenCount": 1,
+      "status": "open",
+      "rank": 106,
+      "fileGroup": null,
+      "implementedInCommit": null,
+      "mergedIntoId": null
+    },
+    {
+      "id": "sugg-fauna-2e3bbd5a5b",
+      "shotId": "fauna/env-world-coast",
+      "title": "Restore directional shadow contrast, natural foliage roughness, and fallback bank reflections",
+      "category": "lighting",
+      "targetFiles": [
+        "example/fauna/vanilla/fauna.ts",
+        "packages/trees/src/materials.ts",
+        "packages/water/src/material.ts"
+      ],
+      "description": "Over-bright environmentIntensity (0.72) and narrow 65 m shadowRange wipe out bank shadows, leaf speculars turn tree crowns chalky-grey, and WebGL2 water loses shoreline reflections.",
+      "codebaseChange": "In example/fauna/vanilla/fauna.ts (lines 462-476), reduce sky.lighting.environmentIntensity from 0.72 to 0.35, expand shadowRange from 65 to 115 with shadowMapSize: 4096, and increase rivers detail/capillary balance while damping large low-frequency swell blobs in packages/water/src/material.ts (lines 759-769) when prepass is null (and tint grazing reflections near horizon/shore); in packages/trees/src/materials.ts (lines 464, 477), raise leafRough floor to 0.56-0.88 to eliminate frosted-grey foliage glare.",
+      "expectedBenefit": 8,
+      "effort": 3,
+      "proposedByModels": [
+        "gemini-4-neon"
+      ],
+      "firstSeenRound": "round-001",
+      "lastSeenRound": "round-001",
+      "lastUpdated": "2026-12-07T05:25:28.750Z",
+      "seenCount": 1,
+      "status": "open",
+      "rank": 107,
+      "fileGroup": null,
+      "implementedInCommit": null,
+      "mergedIntoId": null
+    }
+  ]
+}

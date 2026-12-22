@@ -1,0 +1,237 @@
+{
+  "shotId": "city/fg-farmstead",
+  "pkg": "city",
+  "scene": "city/vanilla/city.html",
+  "url": "city/vanilla/city.html#JTdCJTIydGhyZWVqcy1jaXR5JTJGQ2l0eSUyMiUzQSU3QiUyMnNpemUlMjIlM0ElMjJmYXJtc3RlYWQlMjIlN0QlN0Q=",
+  "kind": "foreground",
+  "subject": "Rural farmstead buildings, crop fields, silos/RVs/livestock props, and gravel access lanes",
+  "sourceFiles": [
+    "packages/city/src/city.ts",
+    "packages/city/src/buildings.ts",
+    "packages/city/src/wfc-buildings.ts",
+    "packages/city/src/blender-assets.ts",
+    "packages/city/src/materials.ts",
+    "packages/city/src/roads.ts",
+    "example/city/vanilla/city.ts"
+  ],
+  "roundId": "round-001",
+  "timestamp": "2026-12-07T05:25:28.750Z",
+  "reviewTimestamp": "2026-12-07T05-25-28-753Z",
+  "photo": "review-2026-12-07T05-25-28-753Z-photo.jpg",
+  "averageScoreOutOf50": 11.8,
+  "reviewsByModel": {
+    "gemini-4-neon": {
+      "model": "gemini-4-neon",
+      "timestamp": "2026-12-07T05:25:28.750Z",
+      "scoreOutOf50": 11.8,
+      "maxScore": 50,
+      "percent": 23.6,
+      "questions": [
+        {
+          "id": "lighting_contrast_shadow",
+          "factor": "Lighting & Shadow Contrast",
+          "maxScore": 5,
+          "score": 2,
+          "rationale": "Directional sun shadows fall diagonally across the hillside from the scattered trees, confirming active directional lighting, but the flat olive terrain lacks relief shading and tree shadows appear as disconnected dark polka-dot blobs across an empty slope."
+        },
+        {
+          "id": "grounding_contact_shadows",
+          "factor": "Grounding & Contact AO",
+          "maxScore": 5,
+          "score": 1.5,
+          "rationale": "No farmstead buildings, fences, silos, or props are present to ground. The perimeter trees sit abruptly on featureless green terrain with dark shadow spots offset from small canopies and no undergrowth, shrub skirts, or root-zone shading."
+        },
+        {
+          "id": "material_pbr_response",
+          "factor": "PBR Material Differentiation",
+          "maxScore": 5,
+          "score": 1,
+          "rationale": "Almost the entire frame consists of a single uniform matte-olive terrain surface with zero material differentiation (no crop rows, gravel yard, barn timber, galvanized silo metal, or mud/soil specular contrast); the far-right pond/lagoon reads as a flat cyan decal."
+        },
+        {
+          "id": "micro_detail_texture_scale",
+          "factor": "Micro-Detail & Texture Scale",
+          "maxScore": 5,
+          "score": 0.5,
+          "rationale": "From this ~530m fallback camera distance, the close-range terrain microGrain (fading out by 75m) and Grass blades (maxDistance 85m) have completely disappeared, leaving the foreground and midground basin looking like smooth, untextured clay polygons."
+        },
+        {
+          "id": "geometry_silhouette_proportions",
+          "factor": "Geometry & Silhouette Fidelity",
+          "maxScore": 5,
+          "score": 1,
+          "rationale": "All farmstead architecture and agricultural silhouettes (farmhouse, gambrel barn, concrete/harvestore silos, machine shed, fences, hay bales, crops, tractor) are completely absent because planFarm aborted and returned empty; only smooth terrain hills and repeated small trees remain."
+        },
+        {
+          "id": "anti_tiling_artifact_freedom",
+          "factor": "Anti-Tiling & Artifact Freedom",
+          "maxScore": 5,
+          "score": 1.5,
+          "rationale": "Severe structural defect: syncTrees carves out an unmistakable circular clearing (inner radius 0.65 * plan.radius) surrounded by a uniform donut ring of trees around nothing. In addition, the bright white clouds on the right display visible blocky volumetric raymarch stair-stepping."
+        },
+        {
+          "id": "atmosphere_sky_depth",
+          "factor": "Atmosphere & Aerial Depth",
+          "maxScore": 5,
+          "score": 1.5,
+          "rationale": "Distant mountains fade softly into pale blue haze, but the right-hand clouds show boxy stepped edges and over-bright flat patches against a washed-out pale sky, and the shoreline sand/water band in the far right reads hazy and flat."
+        },
+        {
+          "id": "color_albedo_tonemapping",
+          "factor": "Natural Albedos & Tonemapping",
+          "maxScore": 5,
+          "score": 1.8,
+          "rationale": "The terrain olive-green and brownish coastal border are muted and non-neon, but monotonous and slightly muddy, while the clouds on the right push close to clipped flat white without internal tonal sculpting."
+        },
+        {
+          "id": "scene_density_composition",
+          "factor": "Scene Detail Density & Transitions",
+          "maxScore": 5,
+          "score": 0.5,
+          "rationale": "Complete subject failure: the intended rural farmstead (buildings, patchwork crop fields, silos, livestock, hay bales, fences, and gravel driveway) is totally missing, leaving an empty, sterile green clearing surrounded by scattered trees."
+        },
+        {
+          "id": "photographic_plausibility",
+          "factor": "Overall Photographic Plausibility",
+          "maxScore": 5,
+          "score": 0.5,
+          "rationale": "Broken shot: reads immediately as an empty procedural terrain/tree-scatter stage missing its subject, with an artificial circular tree-clearing hole and stepped cloud blocks."
+        }
+      ],
+      "specificQuestions": [
+        {
+          "question": "Did the farmstead layout (farmhouse, barn, silos, machine shed, patchwork fields, and gravel lane) successfully generate and appear in the shot?",
+          "score": 0,
+          "answer": "No — 0% of the farmstead generated. Because the globe farmstead site is ~22.95 km from world.frame's North Pole origin on an R = 120 km sphere, tangent-frame curvature adds an artificial ~0.189 slope in Site.frameFn, causing all 331 yard probes in planFarm (site.slope > f.maxSlope = 0.12) to fail and return empty."
+        },
+        {
+          "question": "Is the camera positioned at a foreground scale capable of showing farm buildings, crop rows, fences, and livestock detail?",
+          "score": 0.5,
+          "answer": "No — example/city/vanilla/city.ts place() sets the camera ~530m away (0.9*r, 0.7*r, 1.1*r) and catalog.mjs lacks a foreground evalJs camera override for city/fg-farmstead, leaving the view far above the terrain beyond Grass and microGrain fade distances."
+        },
+        {
+          "question": "How natural are the surrounding landscape ground textures, tree distribution, and sky/cloud backdrop?",
+          "score": 1.2,
+          "answer": "Weak: syncTrees creates an artificial empty circular ring around plan.center, terrain lacks mid-range albedo/roughness variation past 75m, and the right-hand clouds show visible stepped raymarch banding."
+        }
+      ],
+      "summary": "Score 11.8/50. This shot is broken: the entire rural farmstead failed to generate (`planFarm` returned `empty` with 0 buildings, 0 fields, and 0 roads) because `City` evaluates `Site.frameFn(world.frame)` relative to the North Pole origin on the 120 km globe, adding ~0.19 curvature slope at 22.95 km out and failing `f.maxSlope = 0.12` on every probe. Combined with `place()` leaving the camera ~530m away, the frame renders only a sterile empty terrain basin inside a circular tree-ring cutout beneath stepped clouds.",
+      "defectsObserved": [
+        "Complete absence of farmstead buildings, silos, crop fields, fences, hay bales, tractor, and gravel access lanes because planFarm returned empty.",
+        "Artificial circular clearing (~200m radius) carved inside a donut ring of scattered countryside trees around plan.center.",
+        "Camera sits ~530m away in an aerial overview instead of foreground yard level, well outside Grass (85m) and terrain microGrain (75m) visibility.",
+        "Featureless smooth olive-green terrain surface with dark circular tree-shadow blotches and no soil/meadow tonal breakup.",
+        "Blocky stepped volumetric raymarch artifacts along the bright white clouds on the right horizon and a flat cyan oval water patch."
+      ]
+    }
+  },
+  "suggestions": [
+    {
+      "id": "sugg-city-5e6d5b4c89",
+      "shotId": "city/fg-farmstead",
+      "title": "Sample settlement Site in a local tangent frame or radial elevation so planFarm works anywhere on the globe",
+      "category": "physics",
+      "targetFiles": [
+        "packages/city/src/city.ts",
+        "packages/city/src/farm.ts",
+        "packages/city/src/site.ts"
+      ],
+      "description": "At ~22.95 km from world.frame's North Pole origin on the R=120 km sphere, LocalFrame.sample subtracts ~2115 m of tangent drop, creating an artificial ~0.189 sphere-curvature slope that fails every yard probe in planFarm (f.maxSlope = 0.12) and aborts with empty.",
+      "codebaseChange": "In packages/city/src/city.ts (start/finish) or packages/city/src/site.ts (Site.frameFn), construct a local tangent frame centered at o.center when world.options.surface === 'sphere' (or evaluate true radial slope in Site.frameFn / planFarm by removing the spherical drop curvature term before computing site.slope), and add a fallback in packages/city/src/farm.ts to select the flattest searched candidate if no spot strictly satisfies f.maxSlope.",
+      "expectedBenefit": 10,
+      "effort": 3,
+      "proposedByModels": [
+        "gemini-4-neon"
+      ],
+      "firstSeenRound": "round-001",
+      "lastSeenRound": "round-001",
+      "lastUpdated": "2026-12-07T07:20:46.925Z",
+      "seenCount": 1,
+      "status": "done",
+      "rank": 13,
+      "fileGroup": "group-06-city-b8a41f",
+      "implementedInCommit": null,
+      "mergedIntoId": null,
+      "implementedInRound": "round-002"
+    },
+    {
+      "id": "sugg-city-7c15e51f61",
+      "shotId": "city/fg-farmstead",
+      "title": "Add foreground farmstead camera framing and wait for async Blender farm asset readiness",
+      "category": "scene-detail",
+      "targetFiles": [
+        "example/city/vanilla/city.ts",
+        "scripts/photorealism/catalog.mjs"
+      ],
+      "description": "example/city/vanilla/city.ts place() leaves the camera ~530 m away and catalog.mjs has no foreground camera override for city/fg-farmstead, plus syncTrees creates an artificial empty circular clearing inside 0.65 * plan.radius.",
+      "codebaseChange": "In scripts/photorealism/catalog.mjs, add setup.evalJs for city/fg-farmstead that waits until city.stats.ready and city.plan?.farm are populated, then aims window.__DEMO_SHOT__.setCamera at ground/yard height (~4-8 m above the farmyard apron) framing the farmhouse, barn, silos, tractor, fences, and crop fields. In example/city/vanilla/city.ts (syncTrees), place countryside trees in organic hedgerows along farm.fields boundaries and avoid hard inner radial cutoffs.",
+      "expectedBenefit": 9,
+      "effort": 2,
+      "proposedByModels": [
+        "gemini-4-neon"
+      ],
+      "firstSeenRound": "round-001",
+      "lastSeenRound": "round-001",
+      "lastUpdated": "2026-12-07T05:25:28.750Z",
+      "seenCount": 1,
+      "status": "open",
+      "rank": 37,
+      "fileGroup": null,
+      "implementedInCommit": null,
+      "mergedIntoId": null
+    },
+    {
+      "id": "sugg-city-465d489c69",
+      "shotId": "city/fg-farmstead",
+      "title": "Add mid-to-far terrain albedo variation and field furrow normal relief",
+      "category": "shader",
+      "targetFiles": [
+        "example/city/vanilla/city.ts",
+        "packages/city/src/field-material.ts"
+      ],
+      "description": "Terrain microGrain in example/city/vanilla/city.ts fades out completely by 75 m, leaving hillside meadows completely smooth, while createFieldMaterial lacks bump/normal perturbation on plowed crop furrows and gravel aprons.",
+      "codebaseChange": "In example/city/vanilla/city.ts (onTerrainMaterial), layer a mid-scale biome/meadow mottling term (0.04–0.25 freq mx_noise_float fading across 60..600 m) and roughness variation onto mat.colorNode/mat.roughnessNode. In packages/city/src/field-material.ts, pass a procedural height node (row cosine furrow + tramline ruts + gravel speck) into bump(...) for m.normalNode.",
+      "expectedBenefit": 7,
+      "effort": 2,
+      "proposedByModels": [
+        "gemini-4-neon"
+      ],
+      "firstSeenRound": "round-001",
+      "lastSeenRound": "round-001",
+      "lastUpdated": "2026-12-07T05:25:28.750Z",
+      "seenCount": 1,
+      "status": "open",
+      "rank": 117,
+      "fileGroup": null,
+      "implementedInCommit": null,
+      "mergedIntoId": null
+    },
+    {
+      "id": "sugg-city-5b2040eed8",
+      "shotId": "city/fg-farmstead",
+      "title": "Reduce volumetric cloud stair-stepping and improve atmospheric scattering on distant slopes",
+      "category": "lighting",
+      "targetFiles": [
+        "example/city/vanilla/city.ts",
+        "example/shared/globe.ts"
+      ],
+      "description": "Distant clouds in DEMO_GLOBE_CLOUDS show boxy stepped volume edges on the right horizon, and skyFog: true with fogDensity 0.00028 leaves valley floors and distant lagoons flatly separated.",
+      "codebaseChange": "In example/shared/globe.ts (DEMO_GLOBE_CLOUDS), tune cloud featureSize/depth/coverage and softer stratus blending to reduce boxy edge steps at horizon grazing angles, and in example/city/vanilla/city.ts enable createDemoWorld's altitude-aware aerial scattering (skyFog: false) with calibrated fogDensity for warmer forward Mie scattering and clearer depth layering.",
+      "expectedBenefit": 6,
+      "effort": 2,
+      "proposedByModels": [
+        "gemini-4-neon"
+      ],
+      "firstSeenRound": "round-001",
+      "lastSeenRound": "round-001",
+      "lastUpdated": "2026-12-07T07:20:46.925Z",
+      "seenCount": 1,
+      "status": "done",
+      "rank": 4,
+      "fileGroup": "group-01-city-10c536",
+      "implementedInCommit": null,
+      "mergedIntoId": "sugg-trees-98e34cdd5f",
+      "implementedInRound": "round-002"
+    }
+  ]
+}

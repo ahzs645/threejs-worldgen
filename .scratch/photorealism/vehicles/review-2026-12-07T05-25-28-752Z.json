@@ -1,0 +1,228 @@
+{
+  "shotId": "vehicles/fg-gallery-overview",
+  "pkg": "vehicles",
+  "scene": "vehicles/vanilla/vehicles.html",
+  "url": "vehicles/vanilla/vehicles.html",
+  "kind": "foreground",
+  "subject": "Studio tarmac overview displaying all 14 procedural vehicle classes at real & comparative scale",
+  "sourceFiles": [
+    "packages/vehicles/src/vehicle.ts",
+    "packages/vehicles/src/meshes.ts",
+    "packages/vehicles/src/exhaust.ts",
+    "example/vehicles/vanilla/vehicles.ts"
+  ],
+  "roundId": "round-001",
+  "timestamp": "2026-12-07T05:25:28.750Z",
+  "reviewTimestamp": "2026-12-07T05-25-28-752Z",
+  "photo": "review-2026-12-07T05-25-28-752Z-photo.jpg",
+  "averageScoreOutOf50": 18,
+  "reviewsByModel": {
+    "gemini-4-neon": {
+      "model": "gemini-4-neon",
+      "timestamp": "2026-12-07T05:25:28.750Z",
+      "scoreOutOf50": 18,
+      "maxScore": 50,
+      "percent": 36,
+      "questions": [
+        {
+          "id": "lighting_contrast_shadow",
+          "factor": "Lighting & Shadow Contrast",
+          "maxScore": 5,
+          "score": 2.5,
+          "rationale": "Sun at elevation 32 deg / azimuth 52 deg produces crisp long shadows from the rocket launchpad, service tower, aircraft carrier, and RVs, and ACES Filmic exposure (0.86) avoids highlight clipping. However, bright white Voronoi ocean foam slicing across sunlit and shaded tarmac kills shadow readability, and shadows on smaller vehicles lack soft contact penumbras."
+        },
+        {
+          "id": "grounding_contact_shadows",
+          "factor": "Grounding & Contact AO",
+          "maxScore": 5,
+          "score": 1,
+          "rationale": "Severe grounding failures: a coarse green/brown terrain ramp rises up through the left apron, completely burying the front-left red car and half-swallowing the green tanker truck. Across the middle and foreground, Ocean waves crest above y = -0.01 tarmac, submerging the train, boat, hovercraft, and rocket plinths; clear bays also lack soft wheel/plinth contact AO decals."
+        },
+        {
+          "id": "material_pbr_response",
+          "factor": "PBR Material Differentiation",
+          "maxScore": 5,
+          "score": 2.5,
+          "rationale": "Vehicles show real PBR separation via createVehicleMaterial (chrome/brushed tanker barrel highlights, matte rubber tires at roughness 0.92, metallic paint clearcoat, Airstream anodized sheen). However, createStudioTarmac lacks normal/roughness breakup and reads as flat uniform grey plastic, plinths look synthetic, and procedural vehicle glass lacks realistic sky Fresnel reflection."
+        },
+        {
+          "id": "micro_detail_texture_scale",
+          "factor": "Micro-Detail & Texture Scale",
+          "maxScore": 5,
+          "score": 2,
+          "rationale": "createStudioTarmac uses only subtle albedo noise plus 10 m grid seams with no normalNode aggregate grain, oil stains, or tire marks, while the clipping Voronoi ocean cells appear oversized (~1 m polygons) next to 1:1 vehicles. Procedural vehicles rely on flat vertex colors with minimal surface relief or deck weathering."
+        },
+        {
+          "id": "geometry_silhouette_proportions",
+          "factor": "Geometry & Silhouette Fidelity",
+          "maxScore": 5,
+          "score": 2.5,
+          "rationale": "The 14-class comparative scale lineup reads well (tall rocket + lattice tower, angled-deck carrier, stepped cruise liner, tractor, tiny bicycle rider, and detailed GLB RVs behind). Up close, however, many procedural vehicles (train prism, light/airliner fuselage, speedboat, fishing boat) remain coarse low-segment lofts and chamferless box primitives."
+        },
+        {
+          "id": "anti_tiling_artifact_freedom",
+          "factor": "Anti-Tiling & Artifact Freedom",
+          "maxScore": 5,
+          "score": 0.5,
+          "rationale": "Dominated by severe intersection artifacts: a coarse terrain triangle cuts across the left quarter burying vehicles, a razor-straight diagonal terrain/biome seam runs from the background horizon down through the scene center, Ocean Voronoi foam webs slice diagonally across the dry tarmac and plinths, and the back edge of the tarmac (z = -180) terminates as a hard rectangular cutout."
+        },
+        {
+          "id": "atmosphere_sky_depth",
+          "factor": "Atmosphere & Aerial Depth",
+          "maxScore": 5,
+          "score": 2,
+          "rationale": "Only a thin sliver of pale blue sky is visible above a sharp brown/green ridge. Because gallery() sets skyFog: true with fogDensity: 0.00018, the distant terrain ridge and sparse dark stick trees lack aerial haze separation and read like sharp cutouts behind the tarmac."
+        },
+        {
+          "id": "color_albedo_tonemapping",
+          "factor": "Natural Albedos & Tonemapping",
+          "maxScore": 5,
+          "score": 2.5,
+          "rationale": "ACES Filmic tonemapping keeps vehicle palettes (sand motorhome, orange tractor, carrier deck, red/white rocket) grounded without neon clipping. However, stark white Voronoi foam bands, the abrupt brown-vs-green background split, and toy-like black/yellow plinth rings create artificial contrast."
+        },
+        {
+          "id": "scene_density_composition",
+          "factor": "Scene Detail Density & Transitions",
+          "maxScore": 5,
+          "score": 1.5,
+          "rationale": "Outside the bay exhibits, the 680x620 tarmac is an almost barren grey slab with one yellow stripe and 10 m lines—no bay stencils, wheel chocks, bollards, curbs, tarmac drainage, or water basin for ships. Background terrain outside clearRadius 375 has sparse dead-looking conifer sticks and pale green blobs."
+        },
+        {
+          "id": "photographic_plausibility",
+          "factor": "Overall Photographic Plausibility",
+          "maxScore": 5,
+          "score": 1,
+          "rationale": "With two left-hand vehicles buried in an encroaching hillside, a razor-straight diagonal biome seam bisecting the frame, and glowing white Voronoi water cells slicing through dry concrete tarmac and plinths, the image immediately breaks suspension of disbelief and reads as a broken WebGL debug view."
+        }
+      ],
+      "specificQuestions": [
+        {
+          "question": "Does the studio tarmac cleanly isolate the vehicle gallery from surrounding terrain and ocean geometry?",
+          "score": 0.5,
+          "answer": "No. In example/vehicles/vanilla/vehicles.ts, gallery() leaves water enabled in createDemoWorld while setting flatPad elevation to -0.18 below seaLevel (0) and placing createStudioTarmac at y = -0.01, so Ocean Gerstner waves (amplitude 0.45) and Voronoi shore foam slice across the apron. Meanwhile, coarse WorldTerrain chunks outside/bridging the 360 m flatPad drive a green ramp through the left-side car and tanker truck."
+        },
+        {
+          "question": "Are the 14 comparative-scale procedural vehicles cleanly grounded on their bays and plinths with convincing contact AO?",
+          "score": 1.5,
+          "answer": "Only partially. Vehicles on dry central tarmac (carrier, cruise liner, tractor, RVs) cast clear directional shadows, but the red car and green tanker truck are swallowed by terrain, five central/front plinths are submerged by clipping ocean waves, and no bay or tire has soft contact-shadow occlusion decals."
+        },
+        {
+          "question": "Does the procedural tarmac surface read as weathered real-world asphalt or concrete apron at overview scale?",
+          "score": 2,
+          "answer": "No. createStudioTarmac only mixes two low-contrast mx_noise_float frequencies into albedo and roughness without a normalNode aggregate bump map, tire skid tracks, oil weathering, or a physical perimeter curb/apron edge at z = -180."
+        }
+      ],
+      "summary": "Total 18.0/50. While the 14-vehicle comparative scale layout, rocket gantry, aircraft carrier proportions, and vehicle PBR finishes show strong underlying structure, severe scene-integration bugs dominate the shot: Ocean waves with bright Voronoi shore foam crest directly through the y = -0.01 studio tarmac and vehicle plinths, and an unrefined coarse WorldTerrain triangle ramp buries the left-hand car and tanker truck beneath a sharp diagonal terrain seam.",
+      "defectsObserved": [
+        "Coarse WorldTerrain hillside slope cuts across the left foreground, burying the red car (roof sliver only) and lower half of the green tanker truck.",
+        "Razor-straight diagonal terrain/biome seam bisects the background and middle ground from the horizon down toward the tarmac.",
+        "Ocean Gerstner waves and white Voronoi cellular foam lace (evalFoamLace) clip straight across the dry tarmac, train plinth, boat plinths, hovercraft pad, and RV back row.",
+        "Tarmac back edge at z = -180 terminates as a hard straight rectangular cutout against bare tan/brown terrain.",
+        "Zero normal-map micro-relief, tire tracks, or contact AO beneath wheels and black/gold display plinths; distant horizon trees appear harsh due to ultra-low fogDensity (0.00018)."
+      ]
+    }
+  },
+  "suggestions": [
+    {
+      "id": "sugg-vehicles-49c36b4c19",
+      "shotId": "vehicles/fg-gallery-overview",
+      "title": "Disable ocean/rivers in gallery() and sink terrain flatPad safely below the tarmac",
+      "category": "other",
+      "targetFiles": [
+        "example/vehicles/vanilla/vehicles.ts"
+      ],
+      "description": "Ocean waves (amplitude 0.45 around seaLevel 0) slice through the y = -0.01 tarmac with Voronoi foam, and coarse WorldTerrain triangles bridging the 360 m flatPad (-0.18 m) erupt onto the left side of the apron, burying the car and tanker truck.",
+      "codebaseChange": "In gallery() inside example/vehicles/vanilla/vehicles.ts, pass water: { ocean: false, rivers: false } (or include 'water' in omit) to createDemoWorld(...), expand flatPad to { radius: 440, falloff: 260, elevation: -0.6 }, and wait for initial terrain worker chunks near the origin to finish subdividing (e.g. loop env.terrain.update until env.terrain.stats.building === 0 or pass a finer local terrain config) before rendering.",
+      "expectedBenefit": 9,
+      "effort": 2,
+      "proposedByModels": [
+        "gemini-4-neon"
+      ],
+      "firstSeenRound": "round-001",
+      "lastSeenRound": "round-001",
+      "lastUpdated": "2026-12-07T05:25:28.750Z",
+      "seenCount": 1,
+      "status": "open",
+      "rank": 37,
+      "fileGroup": null,
+      "implementedInCommit": null,
+      "mergedIntoId": null
+    },
+    {
+      "id": "sugg-vehicles-f18fb90929",
+      "shotId": "vehicles/fg-gallery-overview",
+      "title": "Add TSL aggregate normal relief, apron curb border, and bay contact-AO decals to studio tarmac",
+      "category": "material",
+      "targetFiles": [
+        "example/vehicles/vanilla/vehicles.ts"
+      ],
+      "description": "createStudioTarmac looks like smooth uniform grey plastic with a harsh rectangular z = -180 edge, and vehicle tires/plinths meet the apron with hard unoccluded seams.",
+      "codebaseChange": "In createStudioTarmac() (example/vehicles/vanilla/vehicles.ts), add a procedural mat.normalNode combining fine asphalt aggregate (mx_noise_vec3 at ~0.05 m) and weathered expansion-joint spalling, modulate roughnessNode with dark oil/tire-wear bands, replace the abrupt PlaneGeometry boundary with a raised concrete perimeter apron curb and gravel shoulder transition, and add soft radial multiplicative AO contact discs under each bay plinth and vehicle footprint.",
+      "expectedBenefit": 7,
+      "effort": 3,
+      "proposedByModels": [
+        "gemini-4-neon"
+      ],
+      "firstSeenRound": "round-001",
+      "lastSeenRound": "round-001",
+      "lastUpdated": "2026-12-07T05:25:28.750Z",
+      "seenCount": 1,
+      "status": "open",
+      "rank": 205,
+      "fileGroup": null,
+      "implementedInCommit": null,
+      "mergedIntoId": null
+    },
+    {
+      "id": "sugg-vehicles-67e3a7e35c",
+      "shotId": "vehicles/fg-gallery-overview",
+      "title": "Boost aerial horizon fog and soften background perimeter transition around the studio",
+      "category": "lighting",
+      "targetFiles": [
+        "example/vehicles/vanilla/vehicles.ts"
+      ],
+      "description": "With fogDensity: 0.00018 and skyFog: true, the distant ridge and sparse skeletal trees read as crisp dark cutouts right behind the tarmac edge.",
+      "codebaseChange": "In gallery() (example/vehicles/vanilla/vehicles.ts), switch skyFog to false so createDemoWorld's height-attenuated exponential aerial fogNode engages, or raise sky.lighting.fogDensity from 0.00018 to ~0.00085 to softly recede the distant ridge and perimeter trees into atmospheric haze.",
+      "expectedBenefit": 5,
+      "effort": 1,
+      "proposedByModels": [
+        "gemini-4-neon"
+      ],
+      "firstSeenRound": "round-001",
+      "lastSeenRound": "round-001",
+      "lastUpdated": "2026-12-07T05:25:28.750Z",
+      "seenCount": 1,
+      "status": "open",
+      "rank": 291,
+      "fileGroup": null,
+      "implementedInCommit": null,
+      "mergedIntoId": null
+    },
+    {
+      "id": "sugg-vehicles-0e0ff707c8",
+      "shotId": "vehicles/fg-gallery-overview",
+      "title": "Upgrade procedural vehicle hull/fuselage smoothness and micro-surface shader variation",
+      "category": "geometry",
+      "targetFiles": [
+        "packages/vehicles/src/material.ts",
+        "packages/vehicles/src/models.ts"
+      ],
+      "description": "Several comparative-bay vehicles (train, airplane, fishingBoat, speedboat) look blocky/low-segment with flat uniform vertex colors and matte-looking dark glass.",
+      "codebaseChange": "In packages/vehicles/src/material.ts (createVehicleMaterial), add subtle panel-grit normal/roughness perturbation across painted and steel surfaces and add Schlick Fresnel sky reflection weighting on FINISH.glass (finish(1)). In packages/vehicles/src/models.ts, increase loft ring resolution on fuselage/fishingBoat/speedboat from 12-14 to 24 segments and add rail sleeper/ballast trim under train and deck wear markings on aircraftCarrier.",
+      "expectedBenefit": 6,
+      "effort": 3,
+      "proposedByModels": [
+        "gemini-4-neon"
+      ],
+      "firstSeenRound": "round-001",
+      "lastSeenRound": "round-001",
+      "lastUpdated": "2026-12-07T05:25:28.750Z",
+      "seenCount": 1,
+      "status": "open",
+      "rank": 257,
+      "fileGroup": null,
+      "implementedInCommit": null,
+      "mergedIntoId": null
+    }
+  ]
+}

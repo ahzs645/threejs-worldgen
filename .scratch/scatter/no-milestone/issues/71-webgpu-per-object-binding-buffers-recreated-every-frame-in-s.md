@@ -66,3 +66,7 @@ Related: #52
 ---
 <sub>Migrated from Linear ASK-247 · created 2026-10-11 by Alice Knag · </sub>
 <!-- linear-id: ASK-247 -->
+
+## Comments
+
+- **2026-12-08** — Reconciled against working tree: the described fix is present — `ensurePool` splits multi-material levels into one `InstancedMesh` per material group (packages/scatter/src/scatter.ts:642-660), pinned by the passing test 'multi-material levels pool as single-material meshes…' (packages/scatter/test/scatter.test.ts:307); `bakeImpostor` shares one bake material per source/pass and disposes it (packages/scatter/src/impostor.ts:197-202, 262-263); R3F `<Tree>` renders one mesh per part (packages/trees/src/react.tsx:73-94, README.md:33). Not ticked: the runtime claims (0 binding-buffer churn per frame, no "used in submit while destroyed" console error) were not re-verified in a browser here, and the ~0.67 `updateBindings`/pass remainder is still open — needs a human browser check to close.

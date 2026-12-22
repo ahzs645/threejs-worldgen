@@ -6,7 +6,24 @@
  */
 import { Box3, Vector3, type Object3D, type Mesh, type BufferGeometry } from 'three/webgpu'
 
+export { sceneDepthTexture } from './depth.ts'
 export { merge, resolve } from './merge.ts'
+export { fillDepressions, flowAccumulation, flowReceivers, monotoneBed, type MonotoneBedOptions } from './routing.ts'
+export { subscribeScene } from './scene.ts'
+export {
+  DEFAULT_VOXEL,
+  createVoxelUniforms,
+  nearestAxis,
+  voxelCardDelta,
+  voxelDelta,
+  voxelFaceAxis,
+  voxelNormal,
+  voxelNormalView,
+  voxelSnap,
+  voxelizeMaterial,
+  type VoxelOptions,
+  type VoxelUniforms
+} from './voxel.ts'
 
 /** Returns terrain height at world (x, z), or NaN where there is no terrain. */
 export type HeightFn = (x: number, z: number) => number
@@ -102,7 +119,11 @@ export function bakeHeightfield(root: Object3D, maxResolution = 1024): HeightFn 
       h10 = heights[k + 1],
       h01 = heights[k + nx],
       h11 = heights[k + nx + 1]
-    return (h00 * (1 - tx) + h10 * tx) * (1 - tz) + (h01 * (1 - tx) + h11 * tx) * tz // NaN propagates at terrain edges
+    // Padding outside the mesh is NaN. Zero-weight neighbours must not erase an exact edge hit.
+    const top = tx === 0 ? h00 : h00 * (1 - tx) + h10 * tx
+    if (tz === 0) return top
+    const bottom = tx === 0 ? h01 : h01 * (1 - tx) + h11 * tx
+    return top * (1 - tz) + bottom * tz
   }
 }
 
@@ -127,9 +148,19 @@ export function raycastHeight(
   maxDistance = 2000,
   step = 0.5
 ): Vector3 | null {
+  if (!(step > 0 && maxDistance > 0 && Number.isFinite(maxDistance))) return null
+  // Vertical picks keep the same XZ for the entire ray, even over expensive procedural terrain.
+  if (dir.x === 0 && dir.z === 0) {
+    if (dir.y === 0) return null
+    const y = sample(origin.x, origin.z)
+    const t = (y - origin.y) / dir.y
+    return t >= 0 && t <= maxDistance ? new Vector3(origin.x, y, origin.z) : null
+  }
   const p = new Vector3()
   let prevT = 0
-  for (let t = step; t <= maxDistance; t += step) {
+  while (prevT < maxDistance) {
+    const t = Math.min(prevT + step, maxDistance)
+    if (t <= prevT) break
     p.copy(origin).addScaledVector(dir, t)
     const h = sample(p.x, p.z)
     if (h === h && p.y <= h) {

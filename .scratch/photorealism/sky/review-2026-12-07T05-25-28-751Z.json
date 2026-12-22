@@ -1,0 +1,233 @@
+{
+  "shotId": "sky/env-ground-night",
+  "pkg": "sky",
+  "scene": "sky/vanilla/sky.html",
+  "url": "sky/vanilla/sky.html",
+  "kind": "environment",
+  "subject": "Night sky showing Milky Way band, phased moon, starfield, shooting stars, and airglow horizon",
+  "sourceFiles": [
+    "packages/sky/src/sky.ts",
+    "packages/sky/src/atmosphere.ts",
+    "packages/sky/src/clouds.ts",
+    "example/sky/vanilla/sky.ts"
+  ],
+  "roundId": "round-001",
+  "timestamp": "2026-12-07T05:25:28.750Z",
+  "reviewTimestamp": "2026-12-07T05-25-28-751Z",
+  "photo": "review-2026-12-07T05-25-28-751Z-photo.jpg",
+  "averageScoreOutOf50": 15.5,
+  "reviewsByModel": {
+    "gemini-4-neon": {
+      "model": "gemini-4-neon",
+      "timestamp": "2026-12-07T05:25:28.750Z",
+      "scoreOutOf50": 15.5,
+      "maxScore": 50,
+      "percent": 31,
+      "questions": [
+        {
+          "id": "lighting_contrast_shadow",
+          "factor": "Lighting & Shadow Contrast",
+          "maxScore": 5,
+          "score": 1.5,
+          "rationale": "Severe lighting imbalance: the hillside and coastal trees are crushed into near-black silhouettes (New Moon below horizon and skyFill dropped to ~0.028 at night in example/sky/vanilla/sky.ts) while shoreline water foam glows bright white because packages/water/src/material.ts floors `day` at 0.15 and 8x autoExposure boosts it past clipping."
+        },
+        {
+          "id": "grounding_contact_shadows",
+          "factor": "Grounding & Contact AO",
+          "maxScore": 5,
+          "score": 2,
+          "rationale": "Silhouetted trees sit along the slope without floating gaps, though crevice AO is unreadable in crushed darks; meanwhile, the ocean-to-beach contact line reads as a sharp jagged sawtooth boundary outlined in glowing white foam instead of a dark wet-sand transition."
+        },
+        {
+          "id": "material_pbr_response",
+          "factor": "PBR Material Differentiation",
+          "maxScore": 5,
+          "score": 1.5,
+          "rationale": "Water appears as flat dark teal with unnaturally bright matte-white Voronoi foam cracks and lacks crisp night Fresnel sky reflection, while terrain, rocks, and foliage show no discernible roughness or micro-specular variation in the crushed dark values."
+        },
+        {
+          "id": "micro_detail_texture_scale",
+          "factor": "Micro-Detail & Texture Scale",
+          "maxScore": 5,
+          "score": 1.5,
+          "rationale": "Shoreline foam in the foreground displays oversized, regular polygonal Voronoi cells (`evalFoamLace`) that read like geometric cracks rather than fine frothy seafoam; sky dust filaments and terrain normal relief are largely lost."
+        },
+        {
+          "id": "geometry_silhouette_proportions",
+          "factor": "Geometry & Silhouette Fidelity",
+          "maxScore": 5,
+          "score": 2.5,
+          "rationale": "Mountain ridge and varied broadleaf/conifer canopy silhouettes along the slope are natural where backlit by dim horizon fog, but the stepped shoreline contour in the lower right looks coarse and polygonal, and downward camera pitch obscures most of the sky."
+        },
+        {
+          "id": "anti_tiling_artifact_freedom",
+          "factor": "Anti-Tiling & Artifact Freedom",
+          "maxScore": 5,
+          "score": 1.5,
+          "rationale": "Multiple distracting artifacts: four bright neon HUD text labels (`Apogee`, `Ionosphere`, `Kármán line`, `Troposphere`) float directly over the landscape via `shells: { enabled: true }`, Voronoi foam polygons tile repetitively along the surf line, and a blurry grey oval cloud smudge sits in the upper right."
+        },
+        {
+          "id": "atmosphere_sky_depth",
+          "factor": "Atmosphere & Aerial Depth",
+          "maxScore": 5,
+          "score": 1.5,
+          "rationale": "Only the top ~25% of the frame shows sky; the Milky Way is reduced to a faint muddy-brown upper-left smear, only ~40 sparse dim pinpoint stars appear, the phased moon and shooting stars are completely absent, and no airglow band is discernible above the ridge."
+        },
+        {
+          "id": "color_albedo_tonemapping",
+          "factor": "Natural Albedos & Tonemapping",
+          "maxScore": 5,
+          "score": 1,
+          "rationale": "Broken exposure balance: night `autoExposure` (up to 8x) clips the 0.15-floored shoreline foam to pure white `(255, 255, 255)` while the terrain and trees remain crushed near `(0–5 / 255)`, alongside neon `#7fd1ff` / `#c08cff` / `#ffb35e` HUD text."
+        },
+        {
+          "id": "scene_density_composition",
+          "factor": "Scene Detail Density & Transitions",
+          "maxScore": 5,
+          "score": 1.5,
+          "rationale": "Fails the night-sky showcase framing: downward-pitched camera (`groundCamPos` aiming below the ridge) fills ~70% of the viewport with black hillside, misses the moon (0.4% lit New Moon at -20.4° elevation on 2026-08-12 01:30 solar time) and meteors, and overlays debug text in the middle of the frame."
+        },
+        {
+          "id": "photographic_plausibility",
+          "factor": "Overall Photographic Plausibility",
+          "maxScore": 5,
+          "score": 1,
+          "rationale": "Immediately reads as a broken CG test scene rather than a night photograph due to floating altitude HUD labels, radioactive-white Voronoi shoreline mesh, crushed black terrain, and an obscured, near-empty night sky."
+        }
+      ],
+      "specificQuestions": [
+        {
+          "question": "Does the night sky render a rich Milky Way band, phased moon, starfield, shooting stars, and airglow horizon?",
+          "score": 1,
+          "answer": "No: only ~40 sparse stars and a dim brownish Milky Way corner appear (`mwGain = expRef^-0.62` and low `0.024`/`0.032` base radiance in milky-way.ts + horizon airmass extinction). No moon is visible because on 2026-08-12 at solarTime 1.5 it is a 0.42%-lit New Moon at -20.45° below the horizon, no meteors are in flight during the brief settle window, and the 0.0006 airglow shell is hidden behind the ridge."
+        },
+        {
+          "question": "Is shoreline ocean foam physically shaded for night illumination without auto-exposure clipping?",
+          "score": 0.5,
+          "answer": "No: in packages/water/src/material.ts (`createWaterMaterial`), `day` floors at 0.15 even at deep night and multiplies `foamColor`, which 8x night `autoExposure` blows into clipped pure-white Voronoi polygons along a jagged stepped coastline."
+        },
+        {
+          "question": "Is the composition clean of debug overlays and framed to showcase the night sky?",
+          "score": 1,
+          "answer": "No: example/sky/vanilla/sky.ts enables `shells: { enabled: true }` in ground view—stamping four glowing labels across the middle of the frame via `depthTest: false`—and aims the ground camera downward into a dark hillside occupying ~70% of the image."
+        }
+      ],
+      "summary": "Unconvincing night render (15.5/50) dominated by severe visual defects: four neon altitude HUD labels float across the center, downward camera framing and a New Moon date hide the moon, meteors, and most of the Milky Way behind a pitch-black hillside, and an unphysical 0.15 night floor on water foam clips into bright white Voronoi polygons under 8x auto-exposure.",
+      "defectsObserved": [
+        "Four bright debug shell labels (`Apogee 405 383 km`, `Ionosphere 300 km`, `Kármán line 12 km`, `Troposphere 4.5 km`) overlap the center of the night landscape (`shells.enabled = true` in ground view).",
+        "Shoreline water foam glows pure white `(255,255,255)` with uniform Voronoi polygon cells and stepped shoreline edges (`day` floor of `0.15` in `packages/water/src/material.ts` multiplied by 8x `autoExposure`).",
+        "No phased moon visible (2026-08-12 at solarTime 1.5 puts a 0.42%-lit New Moon at -20.45° below the horizon).",
+        "No shooting stars visible and Milky Way reduced to a faint muddy brown smear in the upper-left corner.",
+        "Downward camera pitch (`groundCamPos` -> `groundTarget`) fills ~70% of the frame with crushed-black terrain and leaves only a narrow sky strip, with an oval grey ambient-lit cloud smudge in the top right."
+      ]
+    }
+  },
+  "suggestions": [
+    {
+      "id": "sugg-sky-fbfba242d3",
+      "shotId": "sky/env-ground-night",
+      "title": "Eliminate the 0.15 night floor on ocean foam and soften Voronoi cell structure",
+      "category": "material",
+      "targetFiles": [
+        "packages/water/src/material.ts"
+      ],
+      "description": "Shoreline foam glows pure clipped white at night in stark contrast to crushed-black terrain, displaying hard polygonal Voronoi webs and jagged coastline steps.",
+      "codebaseChange": "In `createWaterMaterial` (`packages/water/src/material.ts`), compute a physical night illumination scale for `u.foamColor` that drops to ~0.015–0.025 (driven by moon elevation/illumination + low night-sky luminance) instead of the `0.15` floor inside `day = smoothstep(-0.12, 0.35, sunUp).mul(0.85).add(0.15)`. Soften `evalFoamLace` by raising the Worley edge smoothstep width (`0.02, 0.24` -> `0.02, 0.38`) and blending in multi-octave FBM micro-bubble noise so foam reads as delicate organic seafoam rather than geometric tiles.",
+      "expectedBenefit": 9,
+      "effort": 2,
+      "proposedByModels": [
+        "gemini-4-neon"
+      ],
+      "firstSeenRound": "round-001",
+      "lastSeenRound": "round-001",
+      "lastUpdated": "2026-12-07T07:20:46.948Z",
+      "seenCount": 1,
+      "status": "done",
+      "rank": 27,
+      "fileGroup": null,
+      "implementedInCommit": null,
+      "mergedIntoId": null,
+      "implementedInRound": "round-002"
+    },
+    {
+      "id": "sugg-sky-05b817c926",
+      "shotId": "sky/env-ground-night",
+      "title": "Hide debug shells in ground view and frame night shot with visible moon, sky span, and meteor",
+      "category": "scene-detail",
+      "targetFiles": [
+        "example/sky/vanilla/sky.ts",
+        "scripts/photorealism/catalog.mjs"
+      ],
+      "description": "Debug altitude labels clutter the center of the shot, downward camera aim hides 70% of the night sky behind a dark hill, and the 2026-08-12 date hides a New Moon below the horizon with zero meteors captured.",
+      "codebaseChange": "In `example/sky/vanilla/sky.ts`, turn off `shells` in `ground` view inside `setView` (`sky.set({ shells: { enabled: view === 'orbit' || view === 'moon' } })`) and provide a coastal-horizon camera angle looking upward over the water/silhouette ridge; in `scripts/photorealism/catalog.mjs` for `sky/env-ground-night`, select a date with a crescent/quarter moon elevated above the horizon (e.g. `2026-08-18` or `2026-08-20`), orient the camera toward the moon & Milky Way core, and set `sky.shootingStars.elapsed` deterministically to an active meteor peak.",
+      "expectedBenefit": 9,
+      "effort": 1,
+      "proposedByModels": [
+        "gemini-4-neon"
+      ],
+      "firstSeenRound": "round-001",
+      "lastSeenRound": "round-001",
+      "lastUpdated": "2026-12-07T05:25:28.750Z",
+      "seenCount": 1,
+      "status": "open",
+      "rank": 22,
+      "fileGroup": null,
+      "implementedInCommit": null,
+      "mergedIntoId": null
+    },
+    {
+      "id": "sugg-sky-6a62bd9d0a",
+      "shotId": "sky/env-ground-night",
+      "title": "Strengthen Milky Way contrast, faint-star density, horizon airglow, and dark night-cloud silhouettes",
+      "category": "shader",
+      "targetFiles": [
+        "packages/sky/src/atmosphere.ts",
+        "packages/sky/src/milky-way.ts",
+        "packages/sky/src/sky.ts",
+        "packages/sky/src/stars.ts"
+      ],
+      "description": "The Milky Way reads as a dim brownish smudge, the starfield looks sparse, horizon airglow is invisible, and night clouds read as muddy grey ovals.",
+      "codebaseChange": "In `packages/sky/src/milky-way.ts` (`milkyWayNode`), raise band/bulge base radiance (`0.024`/`0.032` -> `0.048`/`0.068`) and deepen dust lane occlusion (`clamp(0, 0.92)` -> `0.96`). In `packages/sky/src/stars.ts` (`starsColorNode`), relax `mwGain` from `expRef.pow(-0.62)` to `expRef.pow(-0.42)` and raise `l1`/`l2` fill (`0.24`/`0.12` -> `0.42`/`0.26`) so faint Milky Way stars resolve densely. In `packages/sky/src/atmosphere.ts`, raise the airglow shell radiance scale (`0.0006` -> `0.0018`), and in `packages/sky/src/sky.ts` (`Clouds.update` call) reduce night `ambient` floor (`lighting.fogColor * 1.2 + floor`) so unlit night clouds silhouette cleanly against the starfield instead of glowing murky grey.",
+      "expectedBenefit": 8,
+      "effort": 2,
+      "proposedByModels": [
+        "gemini-4-neon"
+      ],
+      "firstSeenRound": "round-001",
+      "lastSeenRound": "round-001",
+      "lastUpdated": "2026-12-07T05:25:28.750Z",
+      "seenCount": 1,
+      "status": "open",
+      "rank": 80,
+      "fileGroup": null,
+      "implementedInCommit": null,
+      "mergedIntoId": null
+    },
+    {
+      "id": "sugg-sky-8ee3c8072a",
+      "shotId": "sky/env-ground-night",
+      "title": "Lift night terrain/foliage hemisphere fill subtly so slopes retain readable form",
+      "category": "lighting",
+      "targetFiles": [
+        "example/sky/vanilla/sky.ts",
+        "packages/sky/src/day-night.ts"
+      ],
+      "description": "Hills and trees collapse to nearly uniform `(0..4 / 255)` black, erasing topographic depth and shoreline grounding.",
+      "codebaseChange": "In `packages/sky/src/day-night.ts` (`DEFAULT_LIGHTING`) and `example/sky/vanilla/sky.ts` line 233, increase night fill slightly (`nightAmbient: 0.12` -> `0.18` with deep night-blue zenith `#4c6391` and slate `#1a2028`, and keep `skyFill.intensity` floor around `0.05` instead of `0.028`) so coastal slopes and tree canopies show subtle cool starlight/moonlight rim separation without washing out dark shadows.",
+      "expectedBenefit": 6,
+      "effort": 1,
+      "proposedByModels": [
+        "gemini-4-neon"
+      ],
+      "firstSeenRound": "round-001",
+      "lastSeenRound": "round-001",
+      "lastUpdated": "2026-12-07T05:25:28.750Z",
+      "seenCount": 1,
+      "status": "open",
+      "rank": 244,
+      "fileGroup": null,
+      "implementedInCommit": null,
+      "mergedIntoId": null
+    }
+  ]
+}

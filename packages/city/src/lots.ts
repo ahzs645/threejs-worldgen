@@ -232,3 +232,89 @@ export function polygonsOverlap(p: Vec2[], q: Vec2[]): boolean {
   }
   return pointInPolygon(p[0][0], p[0][1], q) || pointInPolygon(q[0][0], q[0][1], p)
 }
+
+/** Options for {@link plazaApron}. */
+export interface PlazaApronOptions {
+  /** Outward extension along street-facing edges (bridges block margin up to the sidewalk), metres. */
+  streetExtension?: number
+  /** Inward margin on non-street edges, metres. */
+  inset?: number
+}
+
+/**
+ * Shifts each edge of a counter-clockwise polygon along its outward normal (`offsets[i] > 0` moves
+ * outward, `< 0` inward) and joins consecutive edges with a miter clamp. Returns `null` if the
+ * result is degenerate or self-intersecting.
+ */
+export function offsetPolygonEdges(p: readonly Vec2[], offsets: readonly number[], miterLimit = 4): Vec2[] | null {
+  if (p.length < 3) return null
+  interface Line {
+    px: number
+    pz: number
+    dx: number
+    dz: number
+    d: number
+    corner: Vec2
+  }
+  const lines: Line[] = []
+  for (let i = 0, n = p.length; i < n; i++) {
+    const a = p[i],
+      b = p[(i + 1) % n]
+    const dx = b[0] - a[0],
+      dz = b[1] - a[1]
+    const l = Math.hypot(dx, dz)
+    if (l < 1e-6) continue
+    const ux = dx / l,
+      uz = dz / l
+    const d = offsets[i] ?? 0
+    // Outward normal of a counter-clockwise polygon in (x, z) is (uz, -ux).
+    lines.push({ px: a[0] + uz * d, pz: a[1] - ux * d, dx: ux, dz: uz, d, corner: a })
+  }
+  if (lines.length < 3) return null
+  const out: Vec2[] = []
+  for (let i = 0, n = lines.length; i < n; i++) {
+    const l0 = lines[(i - 1 + n) % n],
+      l1 = lines[i]
+    const den = l0.dx * l1.dz - l0.dz * l1.dx
+    const c = l1.corner
+    let x: number, z: number
+    if (Math.abs(den) < 1e-9) {
+      x = l1.px
+      z = l1.pz
+    } else {
+      const t = ((l1.px - l0.px) * l1.dz - (l1.pz - l0.pz) * l1.dx) / den
+      x = l0.px + l0.dx * t
+      z = l0.pz + l0.dz * t
+    }
+    const reach = Math.max(Math.abs(l0.d), Math.abs(l1.d), 1e-3) * miterLimit
+    const dist = Math.hypot(x - c[0], z - c[1])
+    if (dist > reach && Math.abs(den) >= 1e-9) {
+      x = c[0] + ((x - c[0]) * reach) / dist
+      z = c[1] + ((z - c[1]) * reach) / dist
+    }
+    out.push([x, z])
+  }
+  if (polygonArea(out) <= 1e-6 || !isSimplePolygon(out)) return null
+  return out
+}
+
+/**
+ * Paved plaza apron polygon for a commercial or downtown lot: covers the lot and bridges the
+ * street-fronting margin up to the sidewalk without intruding across non-street neighbor edges.
+ * Returns `null` for interior lots with no street frontage or degenerate polygons.
+ */
+export function plazaApron(
+  lot: Pick<Lot, 'polygon' | 'street' | 'front'>,
+  options: PlazaApronOptions = {}
+): Vec2[] | null {
+  if (lot.front < 0 || !lot.street.some(Boolean)) return null
+  const streetExt = Math.max(0, options.streetExtension ?? 0.55)
+  const inset = Math.max(0, options.inset ?? 0)
+  const offsets = lot.street.map((s) => (s ? streetExt : -inset))
+  return (
+    offsetPolygonEdges(lot.polygon, offsets) ??
+    (isSimplePolygon(lot.polygon) && polygonArea(lot.polygon) > 1e-6
+      ? lot.polygon.map(([x, z]) => [x, z] as Vec2)
+      : null)
+  )
+}

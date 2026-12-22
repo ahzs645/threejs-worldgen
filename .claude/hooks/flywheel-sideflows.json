@@ -8,6 +8,7 @@
     { "id": "context-full", "flow": "/handoff", "signals": ["running out of context", "new session", "pick this up later", "hand off", "handoff"] },
     { "id": "confused", "flow": "/wait-what", "signals": ["what do you mean", "i don't follow", "huh", "confused"] },
     { "id": "idea", "flow": "/grill-me", "signals": ["should we", "thinking about", "idea", "plan", "not sure whether"] },
-    { "id": "review", "flow": "/code-review", "signals": ["review", "before i merge", "check my diff"] }
+    { "id": "review", "flow": "/code-review", "signals": ["review", "before i merge", "check my diff"] },
+    { "id": "world-feature", "flow": "/wayfinder", "signals": ["we need a way to", "throughout the demos", "across all demos", "every demo", "densely covered", "we also should have"], "source": "feedback", "added": "2026-12-08" }
   ]
 }

@@ -71,3 +71,24 @@ test('scattering: blue zenith, red low sun, nothing through the planet', () => {
   assert.ok(low[0] > low[2] * 3, `low sun ${low}`)
   assert.deepEqual(transmittance(a, R, o, [0, -1, 0]), [0, 0, 0])
 })
+
+test('local frame on a sphere world: the planet centre stays R below the render origin', () => {
+  const s = new StarSystem()
+  const R = s.home.radius
+  const t = toSimTime('2026-06-21T12:00:00Z')
+  // Flat world: a virtual planet right under the camera, wherever it goes.
+  const flat = observe(s, t, at(45, 0), [50_000, 1000, 0])
+  assert.deepEqual(flat.cameraToPlanet, [0, R + 1000, 0])
+  assert.equal(flat.altitude, 1000)
+  // Sphere world (a threejs-biomes LocalFrame): the camera moves over a fixed planet, so a horizontal offset
+  // tilts cameraToPlanet and raises the altitude by the curvature drop.
+  const curved = observe(s, t, at(45, 0), [50_000, 1000, 0], undefined, true)
+  assert.deepEqual(curved.cameraToPlanet, [50_000, R + 1000, 0])
+  assert.ok(Math.abs(curved.altitude - (Math.hypot(50_000, R + 1000) - R)) < 1e-6)
+  // At the render origin both agree.
+  const here = observe(s, t, at(45, 0), [0, 2, 0], undefined, true)
+  assert.deepEqual(here.cameraToPlanet, [0, R + 2, 0])
+  assert.equal(here.altitude, 2)
+  // Sun direction and observer frame are those of the stage either way.
+  assert.deepEqual(curved.sunDirection, flat.sunDirection)
+})

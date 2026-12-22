@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>threejs-wave-function-collapse · sandbox</title>
+    <style>
+      html, body { margin: 0; height: 100%; overflow: hidden; background: #9cc4e4; font: 12px/1.4 ui-monospace, monospace; color: #fff }
+      #hud { position: fixed; left: 10px; top: 10px; background: #0009; padding: 8px 10px; border-radius: 6px; pointer-events: none; white-space: pre; z-index: 10 }
+      #help { position: fixed; left: 10px; bottom: 10px; background: #0009; padding: 6px 10px; border-radius: 6px; z-index: 10 }
+      #help a { color: #cfe; cursor: pointer; text-decoration: underline }
+    </style>
+  </head>
+  <body>
+    <div id="hud">loading…</div>
+    <div id="help">drag: orbit · wheel: zoom · footprint: <a data-fp="l-shape">L-shape</a> · <a data-fp="rectangle">rectangle</a> · <a data-fp="courtyard">courtyard</a> · <a data-fp="u-shape">U-shape</a> · <a data-fp="open">open</a> · <a data-action="reseed">next seed</a></div>
+    <script type="module" src="./wfc.ts"></script>
+  </body>
+</html>

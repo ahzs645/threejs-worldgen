@@ -170,59 +170,165 @@ export const BIRD_SPECIES: Readonly<Record<string, BirdSpecies>> = {
   }
 }
 
-/** Builds a bird mesh (beak at z = 0.5, tail tip at z = −0.5, wings along x). */
-export function buildBirdMesh(shape: BirdShape, rings = 10, sides = 8): MeshData {
+const clamp01 = (x: number) => Math.min(1, Math.max(0, x))
+const smooth = (a: number, b: number, x: number) => {
+  const t = clamp01((x - a) / (b - a))
+  return t * t * (3 - 2 * t)
+}
+
+/**
+ * Adds a triangle wound so its face normal points along `(0, targetNy, 0)`. Skips zero-area
+ * triangles so degenerate grid corners never poison smooth normals.
+ */
+function pushWoundTri(b: MeshBuilder, a: number, bi: number, c: number, targetNy: number): void {
+  const p = b.position
+  const ux = p[bi * 3] - p[a * 3],
+    uy = p[bi * 3 + 1] - p[a * 3 + 1],
+    uz = p[bi * 3 + 2] - p[a * 3 + 2]
+  const vx = p[c * 3] - p[a * 3],
+    vy = p[c * 3 + 1] - p[a * 3 + 1],
+    vz = p[c * 3 + 2] - p[a * 3 + 2]
+  const fx = uy * vz - uz * vy,
+    fy = uz * vx - ux * vz,
+    fz = ux * vy - uy * vx
+  if (Math.hypot(fx, fy, fz) < 1e-12) return
+  if (fy * targetNy >= 0) b.tri(a, bi, c)
+  else b.tri(a, c, bi)
+}
+
+/**
+ * Adds a curved, smooth-shaded two-sided grid sheet (separate upper and lower surfaces, each with
+ * area-weighted smooth normals) and `(s, h, part, w)` attributes from `vertex(r, c, sheetSide)`.
+ */
+function buildCurvedSheet(
+  b: MeshBuilder,
+  rows: number,
+  cols: number,
+  part: number,
+  vertex: (r: number, c: number, sheetSide: 1 | -1) => { x: number; y: number; z: number; s: number; w: number }
+): void {
+  for (const sheetSide of [1, -1] as const) {
+    const v0 = b.position.length / 3
+    const i0 = b.index.length
+    for (let r = 0; r < rows; r++) {
+      for (let c = 0; c < cols; c++) {
+        const q = vertex(r, c, sheetSide)
+        b.vertex(q.x, q.y, q.z, clamp01(q.s), sheetSide, part, clamp01(q.w), 0, sheetSide, 0)
+      }
+    }
+    const at = (r: number, c: number) => v0 + r * cols + c
+    for (let r = 0; r + 1 < rows; r++) {
+      for (let c = 0; c + 1 < cols; c++) {
+        pushWoundTri(b, at(r, c), at(r + 1, c), at(r + 1, c + 1), sheetSide)
+        pushWoundTri(b, at(r, c), at(r + 1, c + 1), at(r, c + 1), sheetSide)
+      }
+    }
+    b.smoothNormals(v0, b.position.length / 3, i0, b.index.length)
+  }
+}
+
+/**
+ * Builds a bird mesh (beak tip at z = 0.5, tail tip at z = −0.5, wings along x): lofted body
+ * with sculpted beak, head dome, tapered neck and deep chest keel; cambered airfoil wings with
+ * gull-wing arch; and a feathered tail fan.
+ */
+export function buildBirdMesh(shape: BirdShape, rings = 16, sides = 12): MeshData {
   const b = new MeshBuilder()
   const bodyLen = Math.max(0.3, 1 - shape.tail)
   const bodyIndexCount = loftBody(
     b,
     (u) => {
-      const e = Math.sin(Math.PI * Math.min(1, u * 0.85 + 0.03)) ** 0.7 * (u < 0.15 ? 0.6 + (0.4 * u) / 0.15 : 1)
+      // Beak (0..0.10) -> rounded head dome (~0.175) -> neck saddle (~0.29) -> deep breast & rump taper.
+      const beakCone = clamp01(u / 0.1) ** 0.72
+      const beakMask = 1 - smooth(0.075, 0.15, u)
+      const headDome = 0.68 * Math.exp(-(((u - 0.175) / 0.068) ** 2)) * smooth(0.05, 0.12, u)
+      const neckPinch = 1 - 0.38 * Math.exp(-(((u - 0.295) / 0.062) ** 2))
+      const bodyU = clamp01((u - 0.21) / 0.82)
+      const torso = Math.sin(Math.PI * (0.04 + 0.92 * bodyU)) ** 0.75 * smooth(0.14, 0.32, u)
+      const keelBulge = 1 + 0.18 * Math.exp(-(((u - 0.46) / 0.14) ** 2))
+      const backArch = 1 + 0.06 * Math.exp(-(((u - 0.52) / 0.18) ** 2))
+
+      const y =
+        shape.depth *
+        (0.055 * (1 - smooth(0, 0.11, u)) +
+          0.195 * Math.exp(-(((u - 0.17) / 0.085) ** 2)) -
+          0.035 * Math.exp(-(((u - 0.3) / 0.065) ** 2)) +
+          0.03 * smooth(0.7, 1, u))
+
+      const topScale = 0.2 * beakCone * beakMask + (torso * backArch + headDome * 0.95) * neckPinch
+      const bottomScale = 0.13 * beakCone * beakMask + (torso * keelBulge + headDome * 0.82) * neckPinch
+      const widthScale =
+        0.14 * beakCone * beakMask + (torso * (1 - 0.12 * smooth(0.72, 1, u)) + headDome * 0.85) * neckPinch
+
       return {
         z: 0.5 - u * bodyLen,
-        y: 0,
-        top: shape.depth * 0.5 * e,
-        bottom: shape.depth * 0.5 * e,
-        halfWidth: shape.width * 0.5 * e,
+        y,
+        top: shape.depth * 0.5 * topScale,
+        bottom: shape.depth * 0.5 * bottomScale,
+        halfWidth: shape.width * 0.5 * widthScale,
         s: u * bodyLen
       }
     },
-    rings,
-    sides,
-    2
+    Math.max(8, rings),
+    Math.max(6, sides),
+    2.1
   )
 
-  const half = shape.span / 2
-  const rootX = shape.width * 0.3
+  const half = shape.span * 0.5
+  const rootX = shape.width * 0.1
   const z0 = 0.5 - shape.wingAt
-  for (const side of [1, -1]) {
-    b.sheet(
-      5,
-      3,
-      (r, c) => {
-        const t = r / 4
-        const chord = shape.chord * (1 - (1 - shape.taper) * t)
-        const lead = z0 - shape.sweep * t ** 1.5
-        return [side * (rootX + t * (half - rootX)), 0.02 * t, lead - (chord * c) / 2]
-      },
-      [0, 1, 0],
-      PART.wing,
-      shape.depth
-    )
+  const spanRows = 14
+  const chordCols = 7
+  for (const side of [1, -1] as const) {
+    buildCurvedSheet(b, spanRows, chordCols, PART.wing, (r, cIdx, sheetSide) => {
+      const t = r / (spanRows - 1)
+      // Cluster chord stations near the curved leading edge while storing linear c in `s`.
+      const c = (cIdx / (chordCols - 1)) ** 1.2
+      const wristBow = 0.05 * shape.chord * Math.sin(Math.PI * Math.min(1, t / 0.45))
+      const sweepBack = shape.sweep * t ** 1.45
+      const lead = z0 + wristBow - sweepBack
+      const chord =
+        shape.chord * (1 - (1 - shape.taper) * t ** 1.1) * (1 + 0.08 * Math.sin(Math.PI * Math.min(1, t / 0.55)))
+
+      const yRoot = 0.08 * shape.depth
+      const yArch = 0.036 * half * Math.sin(Math.PI * Math.min(1, t * 0.9)) - 0.01 * half * Math.max(0, t - 0.5)
+      const camber = chord * (0.095 - 0.045 * t) * Math.sin(Math.PI * c ** 0.72) * (1 - 0.12 * c)
+      const twist = 0.055 * (1 - t) * chord * (0.3 - c)
+      // Taper airfoil thickness to zero before the slotted primary tip (t >= 0.70) so alpha cutouts leave no wall gap.
+      const armFade = 1 - smooth(0.45, 0.7, t)
+      const thick = 0.06 * chord * Math.sin(Math.PI * c) ** 0.65 * (1 - 0.5 * c) * armFade
+
+      return {
+        x: side * (rootX + t * (half - rootX)),
+        y: yRoot + yArch + camber + twist + (sheetSide > 0 ? 0.68 * thick : -0.32 * thick),
+        z: lead - chord * c,
+        s: c,
+        w: t
+      }
+    })
   }
-  const zt = 0.5 - bodyLen + 0.02
-  b.sheet(
-    2,
-    3,
-    (r, c) => {
-      const v = c - 1
-      const w = r === 0 ? shape.width * 0.25 : shape.tailWidth * 0.5
-      return [v * w, 0, r === 0 ? zt : -0.5 + Math.abs(v) * 0.03]
-    },
-    [0, 1, 0],
-    PART.birdTail,
-    shape.depth
-  )
+
+  const zt = 0.5 - bodyLen + 0.03
+  const tailRows = 4
+  const tailCols = 9
+  const fork = clamp01((shape.tail - 0.31) / 0.04)
+  const yTailBase = 0.03 * shape.depth
+  buildCurvedSheet(b, tailRows, tailCols, PART.birdTail, (rIdx, cIdx) => {
+    const r = rIdx / (tailRows - 1)
+    const v = (cIdx / (tailCols - 1)) * 2 - 1
+    const halfW = shape.width * 0.22 * (1 - r) + shape.tailWidth * 0.5 * r ** 0.85
+    const roundZ = -0.5 + 0.055 * shape.tail * v * v
+    const forkZ = -0.5 + 0.32 * shape.tail * (1 - Math.abs(v)) ** 1.3
+    const edgeZ = roundZ * (1 - fork) + forkZ * fork
+    return {
+      x: v * halfW,
+      y: yTailBase + 0.015 * shape.depth * (1 - v * v) * r,
+      z: zt + (edgeZ - zt) * r,
+      s: (v + 1) * 0.5,
+      w: r
+    }
+  })
+
   return b.build(bodyIndexCount)
 }
 

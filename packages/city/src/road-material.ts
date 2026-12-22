@@ -1,4 +1,16 @@
-import { attribute, float } from 'three/tsl'
+import {
+  abs,
+  attribute,
+  float,
+  fract,
+  fwidth,
+  mix,
+  mx_noise_float,
+  positionWorld,
+  select,
+  smoothstep,
+  uv
+} from 'three/tsl'
 import { CENTRE_LINES, RoadSurface, type CentreLine, type RoadSurfaceInput } from 'threejs-props'
 import type { CityUniforms } from './facade-material.ts'
 import type { RoadType } from './graph.ts'
@@ -62,14 +74,54 @@ function perClass(type: N, pick: (m: RoadMarkings) => number): N {
 export function createRoadMaterial(u: CityUniforms, look: RoadLookOptions): RoadSurface {
   const r = attribute('road', 'vec4') as N
   const w = u.roadWeather as N
-  return new RoadSurface(roadSurfaceLook(look), {
-    part: r.w,
-    halfWidth: r.x,
-    surfaceIndex: r.z,
+  const part = r.w
+  const hw = r.x
+  const surf = r.z
+  const surface = new RoadSurface(roadSurfaceLook(look), {
+    part: select(part.greaterThan(3.5), float(4), part),
+    halfWidth: hw,
+    surfaceIndex: surf,
     lanes: perClass(r.y, (m) => m.lanes),
     centreLine: perClass(r.y, (m) => CENTRE_LINES.indexOf(m.centreLine)),
     laneLines: perClass(r.y, (m) => (m.laneLines ? 1 : 0)),
     edgeLines: perClass(r.y, (m) => (m.edgeLines ? 1 : 0)),
     states: { wetness: w.x, snow: w.y, burn: w.z, damage: w.w }
   })
+
+  // Zebra crosswalks (part = 5) and right-hand approach stop bars (part = 6 for lat < 0, part = 7 for lat > 0).
+  const coords = uv() as N
+  const lat = coords.x
+  const alat = abs(lat)
+  const aa = fwidth(lat).add(1e-4)
+  const bandLat = (x: N, half: N) => float(1).sub(smoothstep(half.sub(aa), half.add(aa), abs(x)))
+
+  const cellLat = abs(fract(lat.div(0.9).add(0.5)).sub(0.5)).mul(0.9)
+  const cwMargin = float(1).sub(smoothstep(hw.sub(0.4).sub(aa), hw.sub(0.25).add(aa), alat))
+  const stripe = bandLat(cellLat, float(0.22)).mul(cwMargin)
+
+  const barHalf = hw.sub(0.52).max(0.2).mul(0.5)
+  const barCenter = hw.sub(0.16).mul(0.5)
+  const barA = bandLat(lat.add(barCenter), barHalf)
+  const barB = bandLat(lat.sub(barCenter), barHalf)
+
+  const su = surface.uniforms as Record<string, N>
+  const p = positionWorld as N
+  const worn = float(1).sub(su.wear.mul(0.5).mul((mx_noise_float(p.mul(1.3)) as N).mul(0.5).add(0.5)))
+  const weatherFade = float(1)
+    .sub(smoothstep(0.15, 0.75, w.y).mul(0.85))
+    .mul(float(1).sub(smoothstep(0.2, 0.85, w.z).mul(0.9)))
+  const paintMask = eq(surf, 0)
+    .mul(su.markings)
+    .mul(worn)
+    .mul(weatherFade)
+    .mul(eq(part, 5).mul(stripe).add(eq(part, 6).mul(barA)).add(eq(part, 7).mul(barB)))
+
+  const wetPaint = su.marking.mul(float(1).sub(w.x.mul(0.45)))
+  surface.material.colorNode = mix(surface.material.colorNode as N, wetPaint, paintMask)
+  surface.material.roughnessNode = mix(
+    surface.material.roughnessNode as N,
+    mix(float(0.6), float(0.12), w.x),
+    paintMask
+  )
+  return surface
 }

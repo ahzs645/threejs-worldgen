@@ -1,21 +1,42 @@
-import { Color, MeshStandardNodeMaterial, Vector2, Vector4, type BufferGeometry, type Material } from 'three/webgpu'
+import {
+  Color,
+  MeshSSSNodeMaterial,
+  type MeshStandardNodeMaterial,
+  type Node,
+  Vector2,
+  Vector4,
+  type BufferGeometry,
+  type Material
+} from 'three/webgpu'
 import {
   abs,
   attribute,
   cos,
+  cross,
+  dFdx,
+  dFdy,
+  dot,
   float,
+  floor,
+  fract,
+  fwidth,
   hue,
   luminance,
   mix,
+  mx_noise_float,
   normalGeometry,
+  normalLocal,
+  normalViewGeometry,
+  normalize,
   positionGeometry,
-  select,
+  positionView,
   sign,
   sin,
   smoothstep,
   step,
   uniform,
-  vec3
+  vec3,
+  vec4
 } from 'three/tsl'
 import { DEFAULT_BOIDS, type BoidParams } from './boids.ts'
 import { applyStates } from './fish-material.ts'
@@ -43,37 +64,229 @@ export function createBirdUniforms() {
 /** Uniforms of a bird material (one per species). */
 export type BirdUniforms = ReturnType<typeof createBirdUniforms>
 
+/** Screen-space procedural bump normal around `normalViewGeometry` (guarded against zero-determinant grazing triangles). */
+function bumpedNormal(height: Node<'float'>, strength: Node<'float'>): Node<'vec3'> {
+  const dpdx = dFdx(positionView)
+  const dpdy = dFdy(positionView)
+  const n = normalViewGeometry
+  const r1 = cross(dpdy, n)
+  const r2 = cross(n, dpdx)
+  const det = dot(dpdx, r1)
+  const grad = sign(det).mul(r1.mul(dFdx(height)).add(r2.mul(dFdy(height))))
+  return normalize(abs(det).max(1e-6).mul(n).sub(grad.mul(strength)))
+}
+
 /**
- * The bird material. Wings flap in the vertex shader: each wing vertex rotates about the body axis by
- * `sin(phase)·amplitude`, more toward the tip, so the wing bends as it beats. Per-instance attributes
- * as for fish: `faunaMotion` = (wing phase, flap scale, 0, 0), `faunaLook` = (hue, brightness, ·, ·).
+ * The bird material. Wings flap in the vertex shader with outer-primary phase lag and aeroelastic
+ * chord twist while rotating `normalLocal` consistently via the exact spanwise deformation Jacobian
+ * before instancing. Fragment shading paints slotted primary feather alpha cutouts, covert/remige
+ * shafts and herringbone feather barbs (albedo + micro-normal bump), keratin beaks, and warm backlit
+ * feather-edge translucency (`MeshSSSNodeMaterial`).
  */
 export function createBirdMaterial(u: BirdUniforms): MeshStandardNodeMaterial {
-  const m = new MeshStandardNodeMaterial()
+  const m = new MeshSSSNodeMaterial({ roughness: 0.78, metalness: 0 })
+  m.alphaTest = 0.5
+  m.specularIntensity = 0.32
+
   const f = attribute('fauna', 'vec4')
   const motion = attribute('faunaMotion', 'vec4')
   const look = attribute('faunaLook', 'vec4')
-  const part = f.z,
+  const s = f.x,
+    h = f.y,
+    part = f.z,
     w = f.w
   const p = positionGeometry
+  const n0 = normalGeometry
   const isWing = step(4.5, part).mul(step(part, 5.5))
-  const angle = sin(motion.x).mul(motion.y).mul(u.wing.y).mul(w.mul(0.5).add(0.5)).mul(isWing)
-  const span = abs(p.x)
-  deformBeforeInstancing(m, vec3(sign(p.x).mul(span.mul(cos(angle))), p.y.add(span.mul(sin(angle))), p.z))
+  const isTail = step(5.5, part)
+  const isBody = float(1).sub(step(4.5, part))
 
-  // Back vs belly: the body's height channel; the wings' and tail's sheet side.
+  // --- Flapping kinematics with outer-primary phase lag & aeroelastic twist ---
+  const amp = motion.y.mul(u.wing.y)
+  const glideScale = float(1).sub(motion.y).clamp(0, 1)
+  const glideDihedral = glideScale.mul(u.wing.y).mul(0.14).mul(w)
+  const env = w.mul(float(1.35).sub(w.mul(0.35)))
+  const dEnv = float(1.35).sub(w.mul(0.7))
+  const lag = w.mul(w).mul(1.15)
+  const flapPhase = motion.x.sub(lag)
+  const theta = amp.mul(env).mul(sin(flapPhase)).add(glideDihedral).mul(isWing)
+  const dThetaDw = amp
+    .mul(dEnv.mul(sin(flapPhase)).sub(env.mul(cos(flapPhase)).mul(w.mul(2.3))))
+    .add(glideScale.mul(u.wing.y).mul(0.14))
+  const k = w.add(0.04).mul(dThetaDw).mul(isWing)
+
+  const twistAngle = cos(flapPhase).mul(amp).mul(w).mul(0.18).mul(isWing)
+  const twistY = twistAngle.negate().mul(s.sub(0.25)).mul(0.25)
+  const twistNorm = twistAngle.mul(0.65)
+  const tailBob = isTail.mul(sin(motion.x.sub(0.6)).mul(amp).mul(w).mul(0.06))
+  const tailPitch = isTail.mul(sin(motion.x.sub(0.6)).mul(amp).mul(0.08))
+
+  const sx = step(0, p.x).mul(2).sub(1)
+  const phi = sx.mul(theta)
+  const cPhi = cos(phi),
+    sPhi = sin(phi)
+
+  const yTwisted = p.y.add(twistY)
+  const deformedPos = vec3(
+    p.x.mul(cPhi).sub(yTwisted.mul(sPhi)),
+    p.x.mul(sPhi).add(yTwisted.mul(cPhi)).add(tailBob),
+    p.z
+  )
+
+  const cTw = cos(twistNorm),
+    sTw = sin(twistNorm)
+  const nTwY = n0.y.mul(cTw).add(n0.z.mul(sTw))
+  const nTwZ = n0.z.mul(cTw).sub(n0.y.mul(sTw))
+  const nTailY = nTwY.sub(nTwZ.mul(tailPitch))
+  const nTailZ = nTwZ.add(nTwY.mul(tailPitch))
+
+  // Exact cofactor transform (J^-T * n) for x' = x*cos(phi) - y*sin(phi), y' = x*sin(phi) + y*cos(phi).
+  const tx = cPhi.sub(sx.mul(k).mul(sPhi))
+  const ty = sPhi.add(sx.mul(k).mul(cPhi))
+  const deformedNormal = normalize(vec3(n0.x.mul(cPhi).sub(nTailY.mul(ty)), n0.x.mul(sPhi).add(nTailY.mul(tx)), nTailZ))
+
+  deformBeforeInstancing(m, deformedPos)
+  const setupPos = m.setupPosition.bind(m)
+  m.setupPosition = (builder) => {
+    normalLocal.assign(deformedNormal)
+    return setupPos(builder)
+  }
+
+  // --- Slotted primary feather cutouts & tail feather notches ---
+  const fCoord = s.mul(0.92).add(float(1).sub(w).mul(0.35)).mul(5.5)
+  const fid = floor(fCoord)
+  const lane = abs(fract(fCoord).sub(0.5)).mul(2)
+  const reach = float(0.99)
+    .sub(abs(fid.sub(1.4)).mul(0.042))
+    .clamp(0.8, 0.995)
+  const slotT = w.sub(0.72).div(reach.sub(0.72).max(0.05)).clamp(0, 1.5)
+  const halfW = float(1.18).sub(smoothstep(0, 0.98, slotT).mul(0.92))
+  const dLat = halfW.sub(lane)
+  const tipCut = float(1).sub(slotT.add(lane.mul(lane).mul(0.18)))
+  const trailScallop = float(1.035)
+    .sub(s)
+    .sub(
+      cos(fCoord.mul(Math.PI * 2))
+        .mul(0.025)
+        .add(0.025)
+    )
+  const wingAlpha = smoothstep(-0.06, 0.06, dLat.min(tipCut).min(trailScallop))
+
+  const tCoord = s.mul(7)
+  const tLane = abs(fract(tCoord).sub(0.5)).mul(2)
+  const tailScallop = float(1.02)
+    .sub(w)
+    .sub(
+      cos(tCoord.mul(Math.PI * 2))
+        .mul(0.025)
+        .add(0.025)
+    )
+  const tailAlpha = smoothstep(-0.05, 0.05, tailScallop)
   const sheet = step(4.5, part)
-  const up = select(sheet.greaterThan(0.5), normalGeometry.y, f.y)
-  let col: any = mix(u.belly, u.back, smoothstep(-0.2, 0.2, up))
-  col = mix(col, u.tip, isWing.mul(smoothstep(float(1).sub(u.wing.x).sub(0.03), float(1).sub(u.wing.x), w)))
-  col = hue(col, look.x).mul(look.y)
+  const alpha = mix(float(1), mix(wingAlpha, tailAlpha, isTail), sheet)
+
+  // --- Plumage colour, covert shingling, rachis shafts & herringbone feather barbs ---
+  const up = mix(h, mix(normalGeometry.y, h, 0.35), sheet)
+  const baseCol = mix(u.belly, u.back, smoothstep(-0.2, 0.2, up))
+  const tipBlend = smoothstep(float(1).sub(u.wing.x).sub(0.05), float(1).sub(u.wing.x).add(0.02), w.add(s.mul(0.12)))
+  const wingTipCol = mix(baseCol, u.tip, isWing.mul(tipBlend))
+
+  const beakMask = isBody.mul(float(1).sub(smoothstep(0.045, 0.075, s)))
+  const beakCol = mix(u.tip, u.belly.mul(0.55).add(vec3(0.28, 0.22, 0.1)), 0.35)
+  const bodyWingCol = mix(wingTipCol, beakCol, beakMask)
+
+  const remigeZone = smoothstep(0.32, 0.52, s).max(smoothstep(0.55, 0.72, w))
+  const activeCoord = mix(fCoord, tCoord, isTail)
+  const activeLane = mix(lane, tLane, isTail)
+  const featherZone = mix(remigeZone, float(1), isTail)
+
+  const shaft = float(1)
+    .sub(smoothstep(0, 0.11, activeLane))
+    .mul(featherZone)
+    .mul(sheet)
+  const overlap = smoothstep(0.68, 1, activeLane).mul(featherZone).mul(sheet)
+  const covertEdge = smoothstep(0.6, 1, fract(s.mul(9).add(cos(w.mul(14).mul(Math.PI)).mul(0.15))))
+    .mul(float(1).sub(remigeZone))
+    .mul(isWing)
+
+  const barbAA = float(1).sub(smoothstep(0.8, 2.5, fwidth(w.mul(48))))
+  const barbWave = sin(
+    w
+      .mul(48)
+      .sub(activeLane.mul(9))
+      .mul(Math.PI * 2)
+  )
+    .mul(0.5)
+    .add(0.5)
+    .mul(barbAA)
+    .mul(sheet)
+  const bodyNoise = mx_noise_float(positionGeometry.mul(26).add(look.z.mul(13)))
+    .mul(0.5)
+    .add(0.5)
+  const bodyPlumage = bodyNoise.mul(isBody).mul(float(1).sub(beakMask))
+
+  const shadedCol = bodyWingCol
+    .mul(float(1).sub(overlap.mul(0.14)).sub(covertEdge.mul(0.1)))
+    .mul(float(0.94).add(barbWave.mul(0.1)).add(bodyPlumage.mul(0.08)))
+  const shaftCol = mix(shadedCol, shadedCol.mul(1.14).add(vec3(0.04)), shaft.mul(0.45).mul(smoothstep(-0.1, 0.4, up)))
+
+  const variedCol = hue(shaftCol, look.x).mul(look.y)
   const st = u.states
-  col = col.mul(float(1).sub(st.x.mul(0.25)))
-  col = mix(col, vec3(0.95, 0.96, 1), st.y.mul(smoothstep(0, 0.5, up)).mul(0.8))
-  col = mix(col, vec3(0.03, 0.025, 0.02), st.z.mul(0.9))
-  col = mix(col, vec3(luminance(col)), st.w.mul(0.6))
-  m.colorNode = col
-  m.roughnessNode = float(0.8).sub(st.x.mul(0.4))
+  const wetCol = variedCol.mul(float(1).sub(st.x.mul(0.25)))
+  const snowCol = mix(wetCol, vec3(0.95, 0.96, 1), st.y.mul(smoothstep(0, 0.5, up)).mul(0.8))
+  const burnCol = mix(snowCol, vec3(0.03, 0.025, 0.02), st.z.mul(0.9))
+  const col = mix(burnCol, vec3(luminance(burnCol)), st.w.mul(0.6))
+
+  // --- Micro-normal bump from continuous feather vanes, coverts & herringbone barbs ---
+  const vaneHeight = cos(activeCoord.mul(Math.PI * 2))
+    .mul(0.5)
+    .mul(featherZone)
+  const covertHeight = sin(s.mul(22).mul(Math.PI))
+    .mul(cos(w.mul(16).mul(Math.PI)))
+    .mul(0.35)
+    .mul(float(1).sub(remigeZone))
+    .mul(isWing)
+  const barbBump = sin(
+    w
+      .mul(44)
+      .sub(abs(sin(activeCoord.mul(Math.PI))).mul(6.5))
+      .mul(Math.PI * 2)
+  )
+    .mul(0.26)
+    .mul(barbAA)
+  const microHeight = vaneHeight
+    .add(covertHeight)
+    .add(barbBump)
+    .mul(sheet)
+    .add(bodyNoise.mul(0.25).mul(isBody).mul(float(1).sub(beakMask)))
+  const bumpFade = float(1).sub(smoothstep(0.6, 2.2, fwidth(w.mul(36))))
+  m.normalNode = bumpedNormal(microHeight, bumpFade.mul(0.045).add(0.01))
+
+  // --- Warm backlit feather-edge translucency ---
+  const thinWing = isWing
+    .mul(
+      smoothstep(0.18, 0.85, s)
+        .mul(0.65)
+        .add(smoothstep(0.42, 0.92, w).mul(0.55))
+    )
+    .clamp(0, 1)
+    .mul(float(1).sub(shaft.mul(0.65)))
+  const thinTail = isTail.mul(smoothstep(0.2, 0.9, w)).mul(0.85)
+  const thinEdge = thinWing
+    .max(thinTail)
+    .mul(float(1).sub(st.z.mul(0.9)))
+    .clamp(0, 1)
+
+  m.thicknessColorNode = mix(col, vec3(1, 0.72, 0.34), 0.68)
+  m.thicknessAttenuationNode = thinEdge.mul(0.75)
+  m.thicknessDistortionNode = float(0.28)
+  m.thicknessAmbientNode = float(0.08)
+  m.thicknessPowerNode = float(2.8)
+  m.thicknessScaleNode = float(2.4)
+
+  m.colorNode = vec4(col, alpha)
+  m.roughnessNode = mix(float(0.78), float(0.42), beakMask).sub(st.x.mul(0.38)).clamp(0.15, 0.95)
+  m.metalnessNode = float(0)
   return m
 }
 

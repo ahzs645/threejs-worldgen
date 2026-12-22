@@ -113,35 +113,47 @@ const pkg = (short, demos, more) => ({
   ...more
 })
 const mapPkgs = [
-  pkg('heightfield', ['heightfield.html'], { react: false }),
-  pkg('scatter', ['scatter.html']),
-  pkg('trees', ['scatter.html', 'scatter.html?lineup']),
-  pkg('grass', ['index.html', 'r3f.html']),
-  pkg('city', ['city.html', 'city-r3f.html', 'population.html']),
+  pkg('heightfield', ['heightfield/vanilla/heightfield.html'], { react: false }),
+  pkg('scatter', ['scatter/vanilla/scatter.html']),
+  pkg('trees', ['scatter/vanilla/scatter.html', 'scatter/vanilla/scatter.html?lineup']),
+  pkg('grass', ['grass/vanilla/index.html', 'grass/react/r3f.html']),
+  pkg('city', ['city/vanilla/city.html', 'city/react/city-r3f.html', 'population.html']),
   pkg('particles', [], { landing: false }), // no lander: its demos come from DEMOS in landing/seo.mjs
-  pkg('worldgen', [], { landing: false })
+  pkg('fauna', [], { landing: false }) // no lander and none of its demos in `files`: "No demo yet"
 ]
 const files = [
-  'city-r3f.html',
-  'city.html',
-  'heightfield.html',
-  'index.html',
-  'mpm.html',
-  'particles.html',
+  'city/react/city-r3f.html',
+  'city/vanilla/city.html',
+  'grass/react/r3f.html',
+  'grass/vanilla/index.html',
+  'heightfield/vanilla/heightfield.html',
+  'particles/vanilla/mpm.html',
+  'particles/vanilla/particles.html',
   'population.html',
-  'props-r3f.html',
-  'r3f.html',
-  'scatter.html',
+  'props/react/props-r3f.html',
+  'scatter/vanilla/scatter.html',
   'world.html'
 ]
 const fullMap = () => `# t\n\n${MAP_START}\n${docsMap(mapPkgs, pairDemos(files))}\n${MAP_END}\n`
 
 test('pairDemos: <name>.html pairs with <name>-r3f.html, grass index.html with r3f.html, missing twins are null', () => {
   const byName = Object.fromEntries(pairDemos(files).map((d) => [d.name, d]))
-  assert.deepEqual(byName.city, { name: 'city', three: 'city.html', r3f: 'city-r3f.html' })
-  assert.deepEqual(byName.grass, { name: 'grass', three: 'index.html', r3f: 'r3f.html' })
-  assert.deepEqual(byName.heightfield, { name: 'heightfield', three: 'heightfield.html', r3f: null })
-  assert.deepEqual(byName.props, { name: 'props', three: null, r3f: 'props-r3f.html' })
+  assert.deepEqual(byName.city, {
+    name: 'city',
+    three: 'city/vanilla/city.html',
+    r3f: 'city/react/city-r3f.html'
+  })
+  assert.deepEqual(byName.grass, {
+    name: 'grass',
+    three: 'grass/vanilla/index.html',
+    r3f: 'grass/react/r3f.html'
+  })
+  assert.deepEqual(byName.heightfield, {
+    name: 'heightfield',
+    three: 'heightfield/vanilla/heightfield.html',
+    r3f: null
+  })
+  assert.deepEqual(byName.props, { name: 'props', three: null, r3f: 'props/react/props-r3f.html' })
   assert.equal(pairDemos(files).length, 9, 'one pair per demo')
 })
 
@@ -152,7 +164,7 @@ test('demoOwners: lander demos first (first package wins), then DEMOS, else no o
   assert.equal(owners.get('grass'), 'grass')
   assert.equal(owners.get('mpm'), 'particles', 'from DEMOS')
   assert.equal(owners.get('props'), null, 'DEMOS names props, which is not in this map')
-  assert.equal(owners.get('world'), null)
+  assert.equal(owners.get('world'), null, 'DEMOS names worldgen, which is not in this map')
 })
 
 test('docsMap: API, /react and landing links, three.js and R3F side by side, "not yet" for a missing twin', () => {
@@ -165,10 +177,14 @@ test('docsMap: API, /react and landing links, three.js and R3F side by side, "no
   assert.ok(!html.includes('threejs-heightfield_react'), 'no /react module, no link')
   assert.ok(!html.includes(`${SITE}particles/`), 'no lander, no landing link')
   assert.ok(
-    html.includes(`grass: <a href="${SITE}demo/index.html">three.js</a> · <a href="${SITE}demo/r3f.html">R3F</a>`)
+    html.includes(
+      `grass: <a href="${SITE}demo/grass/vanilla/index.html">three.js</a> · <a href="${SITE}demo/grass/react/r3f.html">R3F</a>`
+    )
   )
-  assert.ok(html.includes(`heightfield: <a href="${SITE}demo/heightfield.html">three.js</a> · R3F: not yet`))
-  assert.ok(html.includes(`props: three.js: not yet · <a href="${SITE}demo/props-r3f.html">R3F</a>`))
+  assert.ok(
+    html.includes(`heightfield: <a href="${SITE}demo/heightfield/vanilla/heightfield.html">three.js</a> · R3F: not yet`)
+  )
+  assert.ok(html.includes(`props: three.js: not yet · <a href="${SITE}demo/props/react/props-r3f.html">R3F</a>`))
   assert.ok(/city: .*<br \/>population: /.test(html), 'lander order within a package')
   assert.ok(/particles: .*<br \/>mpm: /.test(html), "the package's own demo first")
   assert.ok(html.includes('See threejs-scatter'), 'trees points at the package that lists its demo')
@@ -186,16 +202,16 @@ test('missingFromMap: a complete map passes; removing a package or a demo from i
   assert.deepEqual(missingFromMap(noCity, mapPkgs, pages), [
     `${SITE}docs/modules/threejs-city.html`,
     `${SITE}docs/modules/threejs-city_react.html`,
-    `${SITE}demo/city-r3f.html`,
-    `${SITE}demo/city.html`,
+    `${SITE}demo/city/react/city-r3f.html`,
+    `${SITE}demo/city/vanilla/city.html`,
     `${SITE}demo/population.html`
   ])
   const noMpm = fullMap().replace(/<br \/>mpm: <a [^>]*>three.js<\/a>[^<]*/, '')
-  assert.deepEqual(missingFromMap(noMpm, mapPkgs, pages), [`${SITE}demo/mpm.html`])
+  assert.deepEqual(missingFromMap(noMpm, mapPkgs, pages), [`${SITE}demo/particles/vanilla/mpm.html`])
   const noReact = fullMap().replace(/<br \/><a [^>]*>threejs-grass\/react<\/a>/, '')
   assert.deepEqual(missingFromMap(noReact, mapPkgs, pages), [`${SITE}docs/modules/threejs-grass_react.html`])
   assert.equal(
-    missingFromMap(fullMap(), [...mapPkgs, pkg('new', [])], [...pages, 'new.html']).length,
+    missingFromMap(fullMap(), [...mapPkgs, pkg('new', [])], [...pages, 'new/vanilla/new.html']).length,
     3,
     'new until regenerated'
   )

@@ -16,7 +16,14 @@ import {
 } from 'three/webgpu'
 import { positionWorld, step, uniform } from 'three/tsl'
 import { bloom as bloomNode } from 'three/addons/tsl/display/BloomNode.js'
-import { ParticleGrid, ParticleLighting, ParticleSystem, blackbodyColor, type ParticleInput } from 'threejs-particles'
+import {
+  ParticleGrid,
+  ParticleLighting,
+  ParticleSystem,
+  SOURCE_STRIDE,
+  blackbodyColor,
+  type ParticleInput
+} from 'threejs-particles'
 import type { DeepPartial } from 'threejs-biomes'
 import { FireSim, type FireEnvironment, type FireInput, type FireOptions } from './fire-sim.ts'
 import {
@@ -155,7 +162,7 @@ export const DEFAULT_WILDFIRE_LOOK: WildfireLook = {
     height: 2.6,
     life: [0.5, 1.2],
     temperature: [1750, 2100],
-    intensity: 0.45,
+    intensity: 1.35,
     flaming: 25,
     crownHeight: 10,
     turbulence: 7
@@ -179,7 +186,7 @@ export const DEFAULT_WILDFIRE_LOOK: WildfireLook = {
   embers: { max: 5000, rate: 6, size: 0.05, life: [2, 7], intensity: 5 },
   haze: { enabled: false, max: 1500, strength: 0.006 },
   glow: { front: 0.9, smoulder: 0.35 },
-  light: { intensity: 40, distance: 500, flicker: 0.35 },
+  light: { intensity: 95, distance: 500, flicker: 0.35 },
   grid: { enabled: true, resolution: [40, 24, 40], height: 900 },
   bloom: { enabled: false, strength: 0.35, radius: 0.4, threshold: 1.2 }
 }
@@ -249,8 +256,14 @@ export class Wildfire {
   look: WildfireLook
   /** State field receiving burn scars, if any. */
   field: StateField | null
-  /** Light at the front. */
-  readonly light = new PointLight('#ff8a3a', 0, 500, 1.6)
+  /** Light at the front centroid. */
+  readonly light = new PointLight('#ff8a3a', 0, 500, 1.45)
+  /** Additional perimeter point lights distributed across active flaming front segments (head + flanks). */
+  readonly perimeterLights: readonly PointLight[] = [
+    new PointLight('#ff8a3a', 0, 500, 1.45),
+    new PointLight('#ff8a3a', 0, 500, 1.45),
+    new PointLight('#ff8a3a', 0, 500, 1.45)
+  ]
   /** Per-cell data (R ground glow, G burn scar, B ash share, A front intensity), linear filtered. */
   readonly texture: DataTexture
   /** Sun and sky light the smoke is lit by (filled from the scene every update). */
@@ -292,7 +305,7 @@ export class Wildfire {
     this.texture.magFilter = this.texture.minFilter = LinearFilter
     this.texture.wrapS = this.texture.wrapT = ClampToEdgeWrapping
     this.object.name = 'Wildfire'
-    this.object.add(this.light)
+    this.object.add(this.light, ...this.perimeterLights)
     this.applyLook()
   }
 
@@ -449,21 +462,25 @@ export class Wildfire {
   private animate(dt: number) {
     const s = this.sources,
       L = this.look
-    // Flickering light at the front, coloured by the flames' mean blackbody temperature.
+    // Flickering lights at the centroid and along active flaming perimeter segments, coloured by blackbody temperature.
     const t = this.clock
-    const flicker =
+    const flicker = (phase: number) =>
       1 +
       L.light.flicker *
-        (0.5 * Math.sin(t * 11.3) + 0.3 * Math.sin(t * 17.9 + 1.3) + 0.2 * Math.sin(t * 29.1 + 2.1)) *
+        (0.5 * Math.sin(t * 11.3 + phase) +
+          0.3 * Math.sin(t * 17.9 + 1.3 + phase * 1.7) +
+          0.2 * Math.sin(t * 29.1 + 2.1 + phase * 2.3)) *
         0.6
-    if (s.front > 0) this.light.position.set(s.center[0], s.center[1] + 6, s.center[2])
     const kelvin =
       L.flames.temperature[0] +
       (L.flames.temperature[1] - L.flames.temperature[0]) *
         Math.min(1, (s.front / Math.max(1, this.sources.flameCount)) * 1.5)
     const [r, g, b] = blackbodyColor(kelvin * 0.85)
+    const baseIntensity = L.light.intensity * Math.sqrt(s.front)
+    if (s.front > 0) this.light.position.set(s.center[0], s.center[1] + 6, s.center[2])
     this.light.color.setRGB(r, g, b)
-    this.light.intensity = L.light.intensity * Math.sqrt(s.front) * flicker
+    this.light.intensity = baseIntensity * 0.45 * flicker(0)
+    updatePerimeterLights(s, this.perimeterLights, r, g, b, baseIntensity * 1.15, flicker)
 
     const renderer = this.renderer
     if (!renderer) return
@@ -478,8 +495,12 @@ export class Wildfire {
       const e = this.camera.matrixWorld.elements
       this.uniforms.smokeOcclusion.value = this.smokeOcclusionAt(e[12] + this.origin[0], e[14] + this.origin[2])
     }
-    // One batched compute submission: every system's emit + update, then the grid's splats and resolve.
     const sys = this.systems
+    if (!isWebGPURenderer(renderer)) {
+      for (const p of [sys.haze, sys.smoke, sys.flames, sys.embers]) if (p) p.object.visible = false
+      return
+    }
+    // One batched compute submission: every system's emit + update, then the grid's splats and resolve.
     const nodes: ComputeNode[] = []
     for (const p of [sys.haze, sys.smoke, sys.flames, sys.embers])
       if (p) nodes.push(...p.prepare(renderer, dt, this.camera))
@@ -521,6 +542,7 @@ export class Wildfire {
   private applyLook(): this {
     const L = this.look
     this.light.distance = L.light.distance
+    for (const pLight of this.perimeterLights) pLight.distance = L.light.distance
     const key = JSON.stringify([
       L.flames.max,
       L.smoke.max,
@@ -623,11 +645,20 @@ export class Wildfire {
     sys.smoke.object.renderOrder = 2
     sys.flames.object.renderOrder = 3
     sys.embers.object.renderOrder = 4
-    for (const p of [sys.haze, sys.smoke, sys.flames, sys.embers]) if (p) this.object.add(p.object)
+    const hideIfWebGL = this.renderer ? !isWebGPURenderer(this.renderer) : false
+    for (const p of [sys.haze, sys.smoke, sys.flames, sys.embers]) {
+      if (!p) continue
+      if (hideIfWebGL) p.object.visible = false
+      this.object.add(p.object)
+    }
     // Capture the renderer and camera from the first render if they weren't given.
     sys.flames.object.onBeforeRender = (renderer, _scene, camera) => {
-      this.renderer ??= renderer as unknown as Renderer
+      const r = renderer as unknown as Renderer
+      this.renderer ??= r
       this.camera ??= camera
+      if (!isWebGPURenderer(r)) {
+        for (const p of [sys.haze, sys.smoke, sys.flames, sys.embers]) if (p) p.object.visible = false
+      }
     }
     this.systems = sys
     this.splats = []
@@ -827,7 +858,70 @@ export class Wildfire {
   /** Removes the fire from the scene and frees GPU resources. */
   dispose(): void {
     this.disposeSystems()
+    this.light.dispose()
+    for (const pLight of this.perimeterLights) pLight.dispose()
     this.texture.dispose()
     this.object.removeFromParent()
+  }
+}
+
+function isWebGPURenderer(renderer: Renderer): boolean {
+  return (renderer as unknown as { backend?: { isWebGPUBackend?: boolean } }).backend?.isWebGPUBackend === true
+}
+
+function updatePerimeterLights(
+  sources: FireSources,
+  lights: readonly PointLight[],
+  r: number,
+  g: number,
+  b: number,
+  totalIntensity: number,
+  flicker: (phase: number) => number
+) {
+  if (sources.front <= 0 || sources.flameCount <= 0) {
+    for (const light of lights) {
+      light.color.setRGB(r, g, b)
+      light.intensity = 0
+    }
+    return
+  }
+  const cx = sources.center[0]
+  const cz = sources.center[2]
+  const wLen = Math.hypot(sources.wind[0], sources.wind[1])
+  const baseAngle = wLen > 0.1 ? Math.atan2(sources.wind[1], sources.wind[0]) : 0
+  const sx = [0, 0, 0]
+  const sy = [0, 0, 0]
+  const sz = [0, 0, 0]
+  const sw = [0, 0, 0]
+  let totalW = 0
+
+  for (let k = 0; k < sources.flameCount; k++) {
+    const o = k * SOURCE_STRIDE
+    const fx = sources.flames[o]
+    const fy = sources.flames[o + 1]
+    const fz = sources.flames[o + 2]
+    const w = sources.flames[o + 3]
+    const lift = sources.flames[o + 5]
+    if (!(w > 0)) continue
+    let rel = Math.atan2(fz - cz, fx - cx) - baseAngle
+    while (rel > Math.PI) rel -= Math.PI * 2
+    while (rel < -Math.PI) rel += Math.PI * 2
+    const sector = Math.abs(rel) < Math.PI / 3 ? 0 : rel >= 0 ? 1 : 2
+    sx[sector] += fx * w
+    sy[sector] += (fy + 6 + lift * 0.35) * w
+    sz[sector] += fz * w
+    sw[sector] += w
+    totalW += w
+  }
+
+  for (let m = 0; m < lights.length; m++) {
+    const light = lights[m]
+    light.color.setRGB(r, g, b)
+    if (sw[m] > 0 && totalW > 0) {
+      light.position.set(sx[m] / sw[m], sy[m] / sw[m], sz[m] / sw[m])
+      light.intensity = totalIntensity * (sw[m] / totalW) * flicker((m + 1) * 2.1)
+    } else {
+      light.intensity = 0
+    }
   }
 }

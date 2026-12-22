@@ -1,0 +1,237 @@
+{
+  "shotId": "grass/fg-corn-overview",
+  "pkg": "grass",
+  "scene": "grass/vanilla/corn.html",
+  "url": "grass/vanilla/corn.html?view=20&t=40",
+  "kind": "foreground",
+  "subject": "Row-planted farmland corn fields with mature, harvested stubble, and young growth plots",
+  "sourceFiles": [
+    "packages/grass/src/grass.ts",
+    "packages/grass/src/corn.ts",
+    "packages/grass/src/materials.ts",
+    "example/grass/vanilla/vanilla.ts",
+    "example/grass/vanilla/corn.ts",
+    "example/shared/shared.ts"
+  ],
+  "roundId": "round-001",
+  "timestamp": "2026-12-07T05:25:28.750Z",
+  "reviewTimestamp": "2026-12-07T05-25-28-752Z",
+  "photo": "review-2026-12-07T05-25-28-752Z-photo.jpg",
+  "averageScoreOutOf50": 19.6,
+  "reviewsByModel": {
+    "gemini-4-neon": {
+      "model": "gemini-4-neon",
+      "timestamp": "2026-12-07T05:25:28.750Z",
+      "scoreOutOf50": 19.6,
+      "maxScore": 50,
+      "percent": 39.2,
+      "questions": [
+        {
+          "id": "lighting_contrast_shadow",
+          "factor": "Lighting & Shadow Contrast",
+          "maxScore": 5,
+          "score": 2.2,
+          "rationale": "Mid-morning sun (`[38, 140]`) establishes consistent sky light and subtle row shading near the foreground. However, the elevated `CornCanopy` surface omits subsurface translucency (`emissiveNode`) and shadow casting while multiplying albedo by `0.66–0.74`, flattening distant field lighting, and the north-facing vertical canopy wall skirt turns into an unnaturally pitch-black perimeter seam."
+        },
+        {
+          "id": "grounding_contact_shadows",
+          "factor": "Grounding & Contact AO",
+          "maxScore": 5,
+          "score": 2,
+          "rationale": "Near-field stalks sit properly on the sloped farm terrain without floating. Yet field borders show a harsh bright-tan 1-texel dirt margin abutting a black jagged wall skirt, giving the mature field the look of an extruded diorama slab, while the distant tractor sits inside a dark faceted V-trough on the 1 m canopy mesh."
+        },
+        {
+          "id": "material_pbr_response",
+          "factor": "PBR Material Differentiation",
+          "maxScore": 5,
+          "score": 1.8,
+          "rationale": "Close-up 3D corn leaves show waxy cuticle speculars and underside differentiation, but roughly 80% of the visible fields (distant mature canopy, harvested stubble polygon, and young field) render through `createCanopyMaterial` as uniform flat matte felt/plastic sheets with almost no leaf glint or straw/soil micro-response."
+        },
+        {
+          "id": "micro_detail_texture_scale",
+          "factor": "Micro-Detail & Texture Scale",
+          "maxScore": 5,
+          "score": 1.8,
+          "rationale": "Foreground corn rows (`~25–65 m`) preserve believable 0.76 m row spacing and leaf blades. Beyond ~75 m, `fwidth`-gated fadeouts (`fade1`, `fade2`, `fadeMacro`, `rowFade`) extinguish all texture and row detail on `CornCanopy`, turning the upper mature field, harvested plot, and young plot into smooth untextured polygons, while bottom-left foreground grass thins to isolated green toothpicks on bare dark soil."
+        },
+        {
+          "id": "geometry_silhouette_proportions",
+          "factor": "Geometry & Silhouette Fidelity",
+          "maxScore": 5,
+          "score": 2.1,
+          "rationale": "Near-field corn stalks show organic leaf splay and row rhythm, and `ragged` height noise breaks the canopy wall silhouette slightly. However, a stark visual shelf separates 3D plants from the flat canopy sheet, `canopyResolution: 1` creates faceted diagonal triangles along the tractor track, the distant tractor reads as a tiny toy speck, and background mountains are crude low-poly triangles."
+        },
+        {
+          "id": "anti_tiling_artifact_freedom",
+          "factor": "Anti-Tiling & Artifact Freedom",
+          "maxScore": 5,
+          "score": 1.7,
+          "rationale": "Major LOD and boundary artifacts dominate the frame: (1) a conspicuous speckled pop/transition arc across the mature field (`60–100 m`) where 3D plants vanish into the darker flat canopy slab, (2) a black perimeter trench plus 1-texel tan stripe along field edges, (3) stippled cloud-edge dithering, and (4) a razor-straight horizontal terrain cutoff line across the horizon."
+        },
+        {
+          "id": "atmosphere_sky_depth",
+          "factor": "Atmosphere & Aerial Depth",
+          "maxScore": 5,
+          "score": 2,
+          "rationale": "Light aerial fog (`fogDensity: 0.0011`) softens the distant ridge slightly, but the horizon reads abruptly where the square `flatPad`/`farmGeometry` mesh terminates against a flat grey-blue ocean band, backed by untextured cutout blue mountain polygons and boxy noisy clouds."
+        },
+        {
+          "id": "color_albedo_tonemapping",
+          "factor": "Natural Albedos & Tonemapping",
+          "maxScore": 5,
+          "score": 2.2,
+          "rationale": "Base hues avoid neon oversaturation, but `createCanopyMaterial` darkens sunlit foliage by `0.66–0.74` (`corn-material.ts:838`) into a heavy dark-forest-green slab, bottom-left grass soil (`aoNode = 0.26`) looks overly dark chocolate brown beside the bright tan 1-texel border, and the white tractor cab pops like an isolated bright pixel cluster."
+        },
+        {
+          "id": "scene_density_composition",
+          "factor": "Scene Detail Density & Transitions",
+          "maxScore": 5,
+          "score": 1.9,
+          "rationale": "Having mature, harvested, and young corn plots plus a tractor track conveys a clear agricultural layout. Yet `clearRadius: 465` (`corn.ts:30`) purges all surrounding trees, hedgerows, fences, utility poles, barns, and roadside weeds, leaving three bare geometric quadrilaterals sitting on an empty featureless stage."
+        },
+        {
+          "id": "photographic_plausibility",
+          "factor": "Overall Photographic Plausibility",
+          "maxScore": 5,
+          "score": 1.9,
+          "rationale": "While the mid-foreground corn rows are recognizable, the stark flat untextured canopy slabs (distant mature, harvested tan quad, young green quad), black field-border trenches, sparse foreground grass spikes on mud, empty surrounding void, and cutout mountain horizon clearly expose this as an early procedural CG viewport."
+        }
+      ],
+      "specificQuestions": [
+        {
+          "question": "Does the transition from 3D instanced corn stalks into the distant `CornCanopy` shell hold consistent brightness, row definition, and volume across mature, harvested, and young plots?",
+          "score": 1.5,
+          "answer": "No. Between 60 m and 100 m a speckled arc marks where 3D plants disappear into a noticeably darker (`0.66–0.74` multiplier), matte, non-translucent `CornCanopy` slab; beyond ~80 m, `fwidth` fades kill rows and streaks completely, flattening the upper mature, harvested, and young fields into solid untextured shapes."
+        },
+        {
+          "question": "Are field boundaries, dirt farm tracks, and foreground meadow grass cleanly grounded without black perimeter trenches or bare-mud mismatches?",
+          "score": 1.6,
+          "answer": "No. The vertical `createCanopyGeometry` wall skirt (shaded down to `0.25` at bottom and facing away from sun) creates a black jagged trench along field edges next to a sharp 1-texel (`0.74 m`) tan dirt edge, while `perennialRyegrass` in the bottom-left foreground thins past 20 m into tiny green spikes on dark mud."
+        },
+        {
+          "question": "Do the tractor, its flattened corn swath, and the surrounding landscape context maintain realistic agricultural scale and scene believability?",
+          "score": 1.8,
+          "answer": "At `view=20` the tractor reads as a tiny ~8 px white/red dot inside a dark faceted V-groove carved into the 1 m canopy mesh, and `clearRadius: 465` strips all trees, hedgerows, and farm structures while the farm pad ends at a sharp straight horizon edge."
+        }
+      ],
+      "summary": "Overview of the three corn plots demonstrates functional row planting near the camera and a recognizable agricultural story, scoring 19.6/50 overall. Photorealism breaks down sharply beyond ~65 m where `CornCanopy` drops brightness (`0.66–0.74`), loses SSS and `fwidth`-gated row/streak detail, and flattens all three plots into featureless polygons—compounded by black perimeter wall trenches, sparse foreground meadow grass on dark mud, faceted tractor-track geometry, and a completely treeless landscape ending at a hard horizon line.",
+      "defectsObserved": [
+        "Sharp curved transition arc (`60–100 m`) where 3D corn stalks fade out atop a much darker (`lit * 0.66..0.74`), flat, matte `CornCanopy` slab lacking `emissiveNode` translucency.",
+        "Complete loss of row/stubble/streak detail on the distant mature half, upper-left `harvested` plot, and upper-right `young` plot once `fwidth` fades (`fade1`, `fade2`, `fadeMacro`, `rowFade`) hit 0.",
+        "Black jagged border trench along field edges caused by `createCanopyGeometry`'s vertical wall skirt shaded down to `0.25`, directly abutting a sharp 1-texel bright tan strip from `farmGrassMap`.",
+        "Bottom-left meadow (`perennialRyegrass`) is past LOD 1 at 20 m altitude, showing sparse isolated green spikes protruding from dark `aoNode = 0.26` mud.",
+        "Coarse `canopyResolution: 1` triangles create a dark faceted V-trough along the tractor's flattened path, and the tiny tractor looks toy-like against the smooth green plane.",
+        "Treeless empty stage (`clearRadius: 465`) with a razor-straight `farmGeometry` horizon cutoff against grey water and flat low-poly cutout mountains."
+      ]
+    }
+  },
+  "suggestions": [
+    {
+      "id": "sugg-grass-5469451b64",
+      "shotId": "grass/fg-corn-overview",
+      "title": "Match CornCanopy albedo/SSS to 3D corn and retain macro field texture past 150 m",
+      "category": "shader",
+      "targetFiles": [
+        "packages/grass/src/corn-material.ts",
+        "packages/grass/src/corn.ts"
+      ],
+      "description": "Distant mature, harvested, and young fields flatten into dark/tan untextured polygons because `createCanopyMaterial` darkens `lit` by `0.66–0.74` (line 838), has no leaf `emissiveNode` translucency, and fades out all streaks and macro clumps via `fwidth`.",
+      "codebaseChange": "In `packages/grass/src/corn-material.ts` (`createCanopyMaterial`), raise the canopy brightness multiplier from `mix(0.66, 0.74, lifted)` to `mix(0.88, 0.96, lifted)` and add a canopy `emissiveNode` approximating `createCornMaterial`'s sunlit warm chlorophyll translucency and tassel shimmer. Keep low-frequency world-space soil moisture, planter-pass drift, and stubble/crop mottling (`0.015–0.08 m^-1`) active beyond `200 m` without `fwidth` extinction, including subtle directional furrow/chaff contrast on `u.harvested`. In `packages/grass/src/corn.ts` (`DEFAULT_CORN.lods`), extend `lods[3].distance` from `100` to `140` with a wider fade band so 3D plants blend smoothly into the canopy.",
+      "expectedBenefit": 9,
+      "effort": 3,
+      "proposedByModels": [
+        "gemini-4-neon"
+      ],
+      "firstSeenRound": "round-001",
+      "lastSeenRound": "round-001",
+      "lastUpdated": "2026-12-07T05:25:28.750Z",
+      "seenCount": 1,
+      "status": "open",
+      "rank": 55,
+      "fileGroup": null,
+      "implementedInCommit": null,
+      "mergedIntoId": null
+    },
+    {
+      "id": "sugg-grass-ed99a0a683",
+      "shotId": "grass/fg-corn-overview",
+      "title": "Eliminate the black canopy wall trench and feather farmGrassMap field headlands",
+      "category": "geometry",
+      "targetFiles": [
+        "example/grass/shared/corn-shared.ts",
+        "packages/grass/src/corn-material.ts",
+        "packages/grass/src/corn.ts"
+      ],
+      "description": "The vertical canopy wall skirt (`wall = 1`) shaded down to `0.25` forms a dark ditch around the field perimeter, sitting right next to a harsh 1-texel (`0.74 m`) bright tan dirt border in `farmGrassMap`.",
+      "codebaseChange": "In `packages/grass/src/corn-material.ts` (`createCanopyMaterial`), soften `side` shading on `wall`: raise the lower vertical gradient from `0.25..0.8` to `0.58..0.95` and blend the wall normal partially toward up (`mix(vCanopyNormal, vec3(0, 1, 0), 0.45)`) with leaf translucency so north-facing field edges don't turn pitch-black. In `example/grass/shared/corn-shared.ts` (`farmGrassMap`), replace the binary `if (inField || track) map.data = 0` cutoff with a `2.5 m` smoothstep grass-coverage ramp and noisy track shoulders so field margins transition naturally into dirt tracks.",
+      "expectedBenefit": 8,
+      "effort": 3,
+      "proposedByModels": [
+        "gemini-4-neon"
+      ],
+      "firstSeenRound": "round-001",
+      "lastSeenRound": "round-001",
+      "lastUpdated": "2026-12-07T05:25:28.750Z",
+      "seenCount": 1,
+      "status": "open",
+      "rank": 124,
+      "fileGroup": null,
+      "implementedInCommit": null,
+      "mergedIntoId": null
+    },
+    {
+      "id": "sugg-grass-7043806a78",
+      "shotId": "grass/fg-corn-overview",
+      "title": "Boost foreground meadow grass density/ground blend and refine tractor swath mesh",
+      "category": "material",
+      "targetFiles": [
+        "example/grass/vanilla/corn.ts",
+        "example/shared/shared.ts",
+        "packages/grass/src/corn-material.ts",
+        "packages/grass/src/corn.ts"
+      ],
+      "description": "From the `20 m` overview camera, foreground `perennialRyegrass` has already thinned past LOD 1 into sparse spikes over dark `aoNode = 0.26` soil, while `canopyResolution: 1` produces dark faceted triangles along the tractor's flattened track.",
+      "codebaseChange": "In `example/grass/vanilla/corn.ts`, raise the meadow `Grass` `density` to `85`, `bladeHeight` to `0.48`, and extend `lods` distances (`18 / 42 / 80 / 130 m`, densities `1 / 0.48 / 0.18 / 0.05`) for overview coverage, while lifting `createGroundMaterial` `aoNode` floor to `0.52` and starting `farBlend` at `8 m` in `example/shared/shared.ts`. In `packages/grass/src/corn.ts` (`DEFAULT_CORN.canopyResolution`), refine `canopyResolution` to `0.5` and soften the flattened depression slope and broken-stalk albedo in `packages/grass/src/corn-material.ts` (`createCanopyMaterial` lines 746 and 850) so the tractor swath reads as sunlit crushed golden-green stalks rather than a dark faceted groove.",
+      "expectedBenefit": 8,
+      "effort": 2,
+      "proposedByModels": [
+        "gemini-4-neon"
+      ],
+      "firstSeenRound": "round-001",
+      "lastSeenRound": "round-001",
+      "lastUpdated": "2026-12-07T05:25:28.750Z",
+      "seenCount": 1,
+      "status": "open",
+      "rank": 123,
+      "fileGroup": null,
+      "implementedInCommit": null,
+      "mergedIntoId": null
+    },
+    {
+      "id": "sugg-grass-50174a858e",
+      "shotId": "grass/fg-corn-overview",
+      "title": "Restore perimeter tree windbreaks/hedgerows and blend farm terrain into rolling horizon hills",
+      "category": "scene-detail",
+      "targetFiles": [
+        "example/grass/shared/corn-shared.ts",
+        "example/grass/vanilla/corn.ts"
+      ],
+      "description": "`clearRadius: 465` strips all trees and shrubs out of sight, while `flatPad` and the `900 m` `farmGeometry` mesh terminate in a straight razor-edge cutoff against empty ocean and low-poly mountain silhouettes.",
+      "codebaseChange": "In `example/grass/vanilla/corn.ts`, replace `clearRadius: 465` with an `exclude` predicate covering only the three `FIELDS` polygons (padded by `6 m`) and the two dirt tracks so `createDemoWorld`'s `trees` and `scatter` populate realistic field-edge hedgerows, shelterbelts, and roadside boulders. In `example/grass/shared/corn-shared.ts` (`farmGeometry`), expand `size` from `900` to `1800` (with higher perimeter falloff blending smoothly into `world.height` terrain) so the farmland merges organically into distant hills without a straight horizontal cutoff seam.",
+      "expectedBenefit": 8,
+      "effort": 3,
+      "proposedByModels": [
+        "gemini-4-neon"
+      ],
+      "firstSeenRound": "round-001",
+      "lastSeenRound": "round-001",
+      "lastUpdated": "2026-12-07T05:25:28.750Z",
+      "seenCount": 1,
+      "status": "open",
+      "rank": 125,
+      "fileGroup": null,
+      "implementedInCommit": null,
+      "mergedIntoId": null
+    }
+  ]
+}

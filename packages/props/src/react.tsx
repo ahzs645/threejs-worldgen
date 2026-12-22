@@ -5,7 +5,7 @@
  *
  * @module threejs-props/react
  */
-import { useEffect, useImperativeHandle, useMemo, useRef, type Ref } from 'react'
+import { useEffect, useImperativeHandle, useState, type Ref } from 'react'
 import { useFrame } from '@react-three/fiber'
 import type { Node } from 'three/webgpu'
 import type { StateLook } from 'threejs-weathering'
@@ -39,19 +39,25 @@ export interface PropsProps extends PropsInput {
  * <Props placements={placements} nightNode={sky.uniforms.night} states={{ wetness: rain }} />
  * ```
  */
-export function Props({ ref, nightNode, time, look, ...options }: PropsProps): React.JSX.Element {
-  const props = useMemo(() => new PropsImpl({ nightNode, time, look }), [nightNode, time, look])
-  useEffect(() => () => props.dispose(), [props])
-  const last = useRef('')
+export function Props({ ref, nightNode, time, look, ...options }: PropsProps): React.JSX.Element | null {
+  // Made and disposed by one effect, so a disposed instance is never reused (StrictMode runs effects twice).
+  const [props, setProps] = useState<PropsImpl | null>(null)
+  useEffect(() => {
+    const p = new PropsImpl({ nightNode, time, look })
+    setProps(p)
+    return () => {
+      p.dispose()
+      setProps(null)
+    }
+  }, [nightNode, time, look])
   // Settings are JSON: only re-apply when they changed (placements can be large).
   const key = JSON.stringify(options)
-  if (key !== last.current) {
-    last.current = key
-    props.reset(options)
-  }
-  useImperativeHandle(ref, () => props, [props])
-  useFrame(() => props.update())
-  return <primitive object={props.object} />
+  useEffect(() => {
+    props?.reset(options)
+  }, [props, key])
+  useImperativeHandle(ref, () => props!, [props])
+  useFrame(() => props?.update())
+  return props && <primitive object={props.object} />
 }
 
 /** Props of `<RoadPath>`: every {@link RoadPathOptions} setting plus live inputs. */
@@ -81,18 +87,20 @@ export function RoadPath({
   look,
   time,
   ...options
-}: RoadPathProps): React.JSX.Element {
-  const path = useMemo(
-    () => new RoadPathImpl({ height, states, part, halfWidth, surfaceIndex, coords, look, time }),
-    [height, states, part, halfWidth, surfaceIndex, coords, look, time]
-  )
-  useEffect(() => () => path.dispose(), [path])
-  const last = useRef('')
+}: RoadPathProps): React.JSX.Element | null {
+  const [path, setPath] = useState<RoadPathImpl | null>(null)
+  useEffect(() => {
+    const p = new RoadPathImpl({ height, states, part, halfWidth, surfaceIndex, coords, look, time })
+    setPath(p)
+    return () => {
+      p.dispose()
+      setPath(null)
+    }
+  }, [height, states, part, halfWidth, surfaceIndex, coords, look, time])
   const key = JSON.stringify(options)
-  if (key !== last.current) {
-    last.current = key
-    path.set(options)
-  }
-  useImperativeHandle(ref, () => path, [path])
-  return <primitive object={path.object} />
+  useEffect(() => {
+    path?.set(options)
+  }, [path, key])
+  useImperativeHandle(ref, () => path!, [path])
+  return path && <primitive object={path.object} />
 }

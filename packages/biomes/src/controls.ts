@@ -49,6 +49,28 @@ export function pivotBlend(distance: number, radius: number): number {
   return radius > 0 ? smoothstep(radius * 0.2, radius * 1.5, distance) : 0
 }
 
+/**
+ * Moves point `p` by the tangent displacement `d` (metres). On a sphere it travels the great circle, so a long drag
+ * from orbit rotates `p` about the centre instead of stepping off the planet; on flat worlds it just adds `d`.
+ */
+export function globeStep(p: Vec3, d: Vec3, sphere: boolean): Vec3 {
+  const len = Math.hypot(...d)
+  const r = Math.hypot(...p)
+  if (!sphere || len === 0 || r === 0) {
+    p[0] += d[0]
+    p[1] += d[1]
+    p[2] += d[2]
+    return p
+  }
+  const a = len / r
+  const c = Math.cos(a),
+    k = (Math.sin(a) * r) / len
+  p[0] = p[0] * c + d[0] * k
+  p[1] = p[1] * c + d[1] * k
+  p[2] = p[2] * c + d[2] * k
+  return p
+}
+
 /** How far to lift a camera along the local up so it clears the ground by `clearance`, metres. */
 export function surfaceLift(height: number, ground: number, clearance: number): number {
   return Math.max(0, ground + clearance - height)
@@ -93,13 +115,23 @@ export class SurfaceControls {
     camera: PerspectiveCamera,
     dom: HTMLElement,
     world: World,
-    input: Partial<SurfaceControlsOptions> & { focus?: Vec3; distance?: number } = {}
+    input: Partial<SurfaceControlsOptions> & {
+      focus?: Vec3
+      distance?: number
+      azimuth?: number
+      elevation?: number
+    } = {}
   ) {
     this.camera = camera
     this.dom = dom
     this.world = world
-    const { focus, distance, ...rest } = input
+    const { focus, distance, azimuth, elevation, ...rest } = input
     this.options = { ...DEFAULT_SURFACE_CONTROLS, ...rest }
+    if (azimuth !== undefined) this.azimuth = this.target.azimuth = azimuth
+    if (elevation !== undefined) {
+      const clamped = Math.min(this.options.maxElevation, Math.max(this.options.minElevation, elevation))
+      this.elevation = this.target.elevation = clamped
+    }
     const R = world.options.surface === 'sphere' ? world.options.radius : 0
     this.focus = focus ? [...focus] : R ? [...world.frame.origin] : [0, 0, 0]
     this.distance = distance ?? (R ? R * 0.02 : 400)
@@ -121,13 +153,41 @@ export class SurfaceControls {
     return this.focus
   }
 
-  /** Jumps to look at `focus` from `distance` metres. */
-  lookAt(focus: Vec3, distance = this.distance): this {
+  /** Sets horizontal `azimuth` and horizon-pitch `elevation` (radians) immediately without damping lag. */
+  setAngles(azimuth?: number, elevation?: number): this {
+    if (azimuth !== undefined) this.azimuth = this.target.azimuth = azimuth
+    if (elevation !== undefined) {
+      const clamped = Math.min(this.options.maxElevation, Math.max(this.options.minElevation, elevation))
+      this.elevation = this.target.elevation = clamped
+    }
+    return this
+  }
+
+  /** Jumps to look at `focus` from `distance` metres, optionally snapping view `azimuth`/`elevation` (radians). */
+  lookAt(focus: Vec3, distance = this.distance, view?: { azimuth?: number; elevation?: number }): this {
     this.target.focus = [...focus]
     this.snapFocus(this.target.focus)
     this.focus = [...this.target.focus]
     this.target.distance = this.distance = distance
+    if (view) this.setAngles(view.azimuth, view.elevation)
     return this
+  }
+
+  /**
+   * Jumps so the camera sits at `position` looking at `focus` (both planet-centred, or flat-world, metres, like
+   * {@link SurfaceControls.focus}): distance and angles come from `position - focus` in the local frame at the focus.
+   * As with {@link lookAt}, the focus snaps to the ground and the elevation clamps to the settings.
+   */
+  lookFrom(position: Vec3, focus: Vec3): this {
+    const d: Vec3 = [position[0] - focus[0], position[1] - focus[1], position[2] - focus[2]]
+    const distance = Math.hypot(...d)
+    if (!(distance > 0)) return this.lookAt(focus)
+    const { up, east, north } = this.frameAt(focus)
+    const dot = (a: Vec3) => a[0] * d[0] + a[1] * d[1] + a[2] * d[2]
+    return this.lookAt(focus, distance, {
+      azimuth: Math.atan2(dot(north), dot(east)),
+      elevation: Math.asin(Math.min(1, Math.max(-1, dot(up) / distance)))
+    })
   }
 
   /** Applies input and places the camera. Call once per frame. */
@@ -253,9 +313,7 @@ export class SurfaceControls {
       ry = -(east[1] * -sa + north[1] * ca),
       rz = -(east[2] * -sa + north[2] * ca)
     const f = this.target.focus
-    f[0] += fx * dz - rx * dx
-    f[1] += fy * dz - ry * dx
-    f[2] += fz * dz - rz * dx
+    globeStep(f, [fx * dz - rx * dx, fy * dz - ry * dx, fz * dz - rz * dx], this.world.options.surface === 'sphere')
     this.snapFocus(f)
   }
 
@@ -276,11 +334,15 @@ export class SurfaceControls {
         dy = e.clientY - ly
       lx = e.clientX
       ly = e.clientY
+      const s = (this.distance / dom.clientHeight) * 1.2
       if (button === 0 && !e.shiftKey) {
-        this.target.azimuth += dx * 0.005 * this.options.rotateSpeed
-        this.target.elevation += dy * 0.005 * this.options.rotateSpeed
+        // Google Earth style: close up, dragging orbits the focus on the ground; far out, it grabs the globe and
+        // spins it about the planet centre (the focus slides over the sphere), blending between the two.
+        const t = this.world.options.surface === 'sphere' ? pivotBlend(this.distance, this.world.options.radius) : 0
+        this.target.azimuth += dx * 0.005 * this.options.rotateSpeed * (1 - t)
+        this.target.elevation += dy * 0.005 * this.options.rotateSpeed * (1 - t)
+        if (t > 0) this.pan(-dx * s * t, dy * s * t)
       } else {
-        const s = (this.distance / dom.clientHeight) * 1.2
         this.pan(-dx * s, dy * s)
       }
     }

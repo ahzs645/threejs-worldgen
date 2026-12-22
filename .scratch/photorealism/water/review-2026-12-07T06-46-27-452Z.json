@@ -1,0 +1,436 @@
+{
+  "shotId": "water/env-coast-breeze",
+  "pkg": "water",
+  "scene": "water/vanilla/water.html",
+  "url": "water/vanilla/water.html?preset=breeze",
+  "kind": "environment",
+  "subject": "Coastal bay under breeze waves showing Gerstner swells, shallow-water absorption, foam, and sailboat",
+  "sourceFiles": [
+    "packages/water/src/ocean.ts",
+    "packages/water/src/rivers.ts",
+    "packages/water/src/lakes.ts",
+    "packages/water/src/prepass.ts",
+    "example/water/vanilla/water.ts"
+  ],
+  "roundId": "round-002",
+  "timestamp": "2026-12-07T06:56:46.939Z",
+  "reviewTimestamp": "2026-12-07T06-46-27-452Z",
+  "photo": "review-2026-12-07T06-46-27-452Z-photo.jpg",
+  "averageScoreOutOf50": 20.3,
+  "averageSpecificOutOf10": 3.5,
+  "averageTotalOutOf60": 23.8,
+  "reviewsByModel": {
+    "claude-opus-5-5": {
+      "model": "claude-opus-5-5",
+      "timestamp": "2026-12-07T06:56:46.939Z",
+      "scoreOutOf50": 20.5,
+      "specificScoreOutOf10": 3.3,
+      "totalScoreOutOf60": 23.8,
+      "maxScore": 50,
+      "maxSpecificScore": 10,
+      "maxTotalScore": 60,
+      "percent": 41,
+      "totalPercent": 39.7,
+      "questions": [
+        {
+          "id": "lighting_contrast_shadow",
+          "factor": "Lighting & Shadow Contrast",
+          "maxScore": 5,
+          "score": 2.5,
+          "rationale": "Sun glint streak on the left sea reads plausibly, but the beach foreground is flat-lit with no directional relief shading; key/fill ratio is weak and nothing casts a visible shadow."
+        },
+        {
+          "id": "grounding_contact_shadows",
+          "factor": "Grounding & Contact AO",
+          "maxScore": 5,
+          "score": 2.5,
+          "rationale": "Boat sits on the water with a faint reflection; shoreline is a thin beige strip with no wet-sand darkening band or swash line, so water and beach meet like two coplanar layers."
+        },
+        {
+          "id": "material_pbr_response",
+          "factor": "PBR Material Differentiation",
+          "maxScore": 5,
+          "score": 2.5,
+          "rationale": "Water has Fresnel-ish sky reflection and blue troughs, but the foreground sand/gravel reads as one dark matte charcoal with no dry/wet roughness split; boat hull is plain plastic."
+        },
+        {
+          "id": "micro_detail_texture_scale",
+          "factor": "Micro-Detail & Texture Scale",
+          "maxScore": 5,
+          "score": 1.5,
+          "rationale": "Foreground ground is a blocky, pixel-sized high-frequency noise (aliased dark speckle) with no readable grain scale; looks like an undersampled noise texture rather than sand or shingle."
+        },
+        {
+          "id": "geometry_silhouette_proportions",
+          "factor": "Geometry & Silhouette Fidelity",
+          "maxScore": 5,
+          "score": 2,
+          "rationale": "Beach is a planar ramp with a perfectly straight diagonal waterline; wave field is low-amplitude ripples without crest silhouettes; boat is a primitive hull + triangle sail."
+        },
+        {
+          "id": "anti_tiling_artifact_freedom",
+          "factor": "Anti-Tiling & Artifact Freedom",
+          "maxScore": 5,
+          "score": 1.5,
+          "rationale": "Foreground speckle is aliasing/crawling noise; horizon is a razor-sharp seam between ocean and sky with no haze blend; streaky elongated wave normal bands repeat across the right half."
+        },
+        {
+          "id": "atmosphere_sky_depth",
+          "factor": "Atmosphere & Aerial Depth",
+          "maxScore": 5,
+          "score": 2,
+          "rationale": "Sky is an empty pale gradient with no clouds (clouds disabled in flat mode); some distance desaturation on the water but the horizon line is a hard cut."
+        },
+        {
+          "id": "color_albedo_tonemapping",
+          "factor": "Natural Albedos & Tonemapping",
+          "maxScore": 5,
+          "score": 2.5,
+          "rationale": "Overall palette is muted and filmic-ish, but the beach albedo is unnaturally dark (near-black grey) for a sunlit coast and the sky is washed out."
+        },
+        {
+          "id": "scene_density_composition",
+          "factor": "Scene Detail Density & Transitions",
+          "maxScore": 5,
+          "score": 1.5,
+          "rationale": "Half the frame is an empty dark slope; no driftwood, wrack line, pebbles, dune grass, breaking swash or foam lace; a single tiny boat."
+        },
+        {
+          "id": "photographic_plausibility",
+          "factor": "Overall Photographic Plausibility",
+          "maxScore": 5,
+          "score": 2,
+          "rationale": "The water reads as a decent realtime ocean, but the aliased black beach and empty sky make the shot immediately procedural."
+        }
+      ],
+      "specificQuestions": [
+        {
+          "question": "Does the swash zone show a wet-sand darkening band, foam lace and retreating film?",
+          "maxScore": 5,
+          "score": 1.5,
+          "answer": "Only a thin light-beige strip; no wet-sand gradient, no foam lace pattern, no thin-film reflective swash."
+        },
+        {
+          "question": "Do the breeze-state Gerstner swells produce believable wave crest silhouettes and specular breakup?",
+          "maxScore": 5,
+          "score": 2.5,
+          "answer": "Specular breakup and sun glitter are present, but wave shapes are long stretched streaks without crests; looks closer to a lake ripple than a breeze sea."
+        },
+        {
+          "question": "Is the beach material at a believable metric grain scale?",
+          "maxScore": 5,
+          "score": 1,
+          "answer": "No. Pixel-level aliased dark noise with no mip/filtering; neither sand nor shingle scale reads."
+        }
+      ],
+      "summary": "Ocean shading (glint, Fresnel sky reflection) is the strongest element, but the shot is dominated by an aliased near-black beach, a straight featureless waterline, and an empty cloudless sky with a razor horizon. Reads as a procedural water test, not a coast photo.",
+      "defectsObserved": [
+        "Aliased pixel-scale dark noise on foreground beach",
+        "Hard ocean/sky horizon seam with no haze",
+        "No wet-sand band or swash foam at the waterline",
+        "Clouds disabled; empty sky",
+        "Beach albedo far too dark"
+      ]
+    },
+    "gemini-4-neon": {
+      "model": "gemini-4-neon",
+      "timestamp": "2026-12-07T07:01:18.310Z",
+      "scoreOutOf50": 20,
+      "specificScoreOutOf10": 3.7,
+      "totalScoreOutOf60": 23.7,
+      "maxScore": 50,
+      "maxSpecificScore": 10,
+      "maxTotalScore": 60,
+      "percent": 40,
+      "totalPercent": 39.5,
+      "questions": [
+        {
+          "id": "lighting_contrast_shadow",
+          "factor": "Lighting & Shadow Contrast",
+          "maxScore": 5,
+          "score": 2.5,
+          "rationale": "The sunlit GGX glint path across the left ocean swells and directional shading on wave fronts read plausibly, but the flat featureless grey-blue sky, pitch-dark bump-aliased foreground beach, and absence of terrain or boat cast shadows flatten the scene's overall lighting cohesion."
+        },
+        {
+          "id": "grounding_contact_shadows",
+          "factor": "Grounding & Contact AO",
+          "maxScore": 5,
+          "score": 2.5,
+          "rationale": "The sailboat sits cleanly on the sea surface with a soft inverted reflection and the shoreline meets the ocean without a floating gap, but there is no boat contact foam/wake, no wet-sand specular swash sheen, and the beach waterline reads as a noisy speckled crust."
+        },
+        {
+          "id": "material_pbr_response",
+          "factor": "PBR Material Differentiation",
+          "maxScore": 5,
+          "score": 2.5,
+          "rationale": "Water Fresnel reflections and broad specular highlights distinguish sea from land, yet the waves read slightly smooth and oily without crisp capillary micro-sparkle, while the foreground coastal ground degenerates into black-speckled matte static instead of granular dry and wet sand."
+        },
+        {
+          "id": "micro_detail_texture_scale",
+          "factor": "Micro-Detail & Texture Scale",
+          "maxScore": 5,
+          "score": 1.5,
+          "rationale": "The entire foreground coastal slope suffers catastrophic sub-pixel normal-bump aliasing into black 1-pixel salt-and-pepper noise (driven by detail: 2.2, bump: 2.2, and detailScale: 2.2 exceeding Nyquist in perturbNormal), while grazing-angle ocean ripples are filtered out leaving overly smooth swells."
+        },
+        {
+          "id": "geometry_silhouette_proportions",
+          "factor": "Geometry & Silhouette Fidelity",
+          "maxScore": 5,
+          "score": 2,
+          "rationale": "The shoreline is a featureless straight ramp with no headlands, coastal boulders, or beach berm variation visible in frame, and the sailboat is unmistakably a primitive box hull with a flat triangular sail."
+        },
+        {
+          "id": "anti_tiling_artifact_freedom",
+          "factor": "Anti-Tiling & Artifact Freedom",
+          "maxScore": 5,
+          "score": 1.5,
+          "rationale": "Severe high-frequency black pixel-speckle aliasing covers the entire bottom 45% of the frame across the beach terrain, accompanied by noisy stair-stepped pixels along the narrow sandy waterline strip."
+        },
+        {
+          "id": "atmosphere_sky_depth",
+          "factor": "Atmosphere & Aerial Depth",
+          "maxScore": 5,
+          "score": 1.5,
+          "rationale": "The upper third of the frame is a completely blank, uniform pale grey-blue sheet with zero visible clouds (WeatherClouds coverage is negative at -0.22), no zenith-to-horizon Rayleigh gradient, and a stark flat horizon line."
+        },
+        {
+          "id": "color_albedo_tonemapping",
+          "factor": "Natural Albedos & Tonemapping",
+          "maxScore": 5,
+          "score": 2.5,
+          "rationale": "Ocean blues and sunlit specular rolloff are restrained and non-neon, but the foreground beach is crushed far too dark and charcoal-grey from inverted normal spikes and high variation amplitude, while the sky lacks atmospheric luminance richness."
+        },
+        {
+          "id": "scene_density_composition",
+          "factor": "Scene Detail Density & Transitions",
+          "maxScore": 5,
+          "score": 1.5,
+          "rationale": "Nearly half the frame is wasted on an empty, corrupted dark terrain ramp with zero coastal rocks, dune grass, driftwood, breaking surf lines, or distant headlands to frame the bay."
+        },
+        {
+          "id": "photographic_plausibility",
+          "factor": "Overall Photographic Plausibility",
+          "maxScore": 5,
+          "score": 2,
+          "rationale": "Reads immediately as a procedural WebGL water test rather than a coastal photograph due to the black-speckled aliased foreground beach, blank uniform sky, pillowy smooth ocean waves, and box-primitive sailboat."
+        }
+      ],
+      "specificQuestions": [
+        {
+          "question": "Does the coastal beach-to-ocean shoreline exhibit natural wet sand darkening, frothy swash foam, and clean anti-aliased grain?",
+          "maxScore": 5,
+          "score": 1.5,
+          "answer": "No. Over-amplified terrain bump derivatives turn the foreground beach into black-speckled static noise, and the waterline shows only a thin crusty yellow-brown pixel strip with almost no lacy breaking surf foam or reflective wet-sand swash zone."
+        },
+        {
+          "question": "Do the breeze-state ocean swells combine multi-scale Gerstner wave crests with believable wind-driven capillary chop?",
+          "maxScore": 5,
+          "score": 2.5,
+          "answer": "Macro swells and the left sun-glint path read clearly, but grazing-angle footprint filtering zeros out the high-frequency capillary octaves (f1/f2/f3), making the water surface look overly smooth, rounded, and oily."
+        },
+        {
+          "question": "Are the coastal atmosphere and cloud deck visibly integrated into the sea horizon and water reflections?",
+          "maxScore": 5,
+          "score": 1.5,
+          "answer": "No. The sky above the horizon is a uniform flat pale grey-blue slab with zero visible cumulus clouds or Rayleigh gradient, leaving the horizon bare and artificial."
+        }
+      ],
+      "summary": "A sunlit coastal bay with readable macro Gerstner swells and a plausible left-side sun glint, but severely degraded by catastrophic black-speckled normal-bump aliasing across the entire foreground terrain (bottom 45% of frame), a completely blank flat sky with zero clouds, overly smooth oily wave slopes, minimal shoreline surf foam, and a primitive box sailboat.",
+      "defectsObserved": [
+        "Severe black 1-pixel salt-and-pepper normal-bump aliasing across the entire foreground coastal beach terrain.",
+        "Completely featureless, uniform pale grey-blue sky with zero visible clouds or Rayleigh zenith-to-horizon gradient.",
+        "Ocean swells look overly smooth and pillowy at mid-range because grazing-angle pixel footprint filters out high-frequency capillary ripples.",
+        "Waterline lacks organic lacy swash foam and glossy wet-sand darkening transition.",
+        "Camera framing devotes ~45% of the viewport to a barren dark foreground ramp and shows a box-primitive sailboat."
+      ]
+    }
+  },
+  "suggestions": [
+    {
+      "id": "sugg-water-b2f07967b1",
+      "shotId": "water/env-coast-breeze",
+      "title": "Filter and rescale beach detail noise into a wet/dry sand material",
+      "category": "material",
+      "targetFiles": [
+        "packages/biomes/src/detail.ts",
+        "packages/biomes/src/terrain-material.ts"
+      ],
+      "description": "The foreground beach is a high-frequency speckle that aliases into dark pixel blocks and reads as charcoal, dominating half the frame.",
+      "codebaseChange": "In terrain-material.ts fade the high-octave detail noise by screen-space footprint (fwidth of world position / derivative-based octave clamp) so octaves above Nyquist blend to their mean; raise the sand albedo to ~0.35-0.45 linear and add a wetness term driven by height above seaLevel (0-0.4 m) that darkens albedo ~40% and drops roughness to ~0.15 so the swash band picks up sky reflection.",
+      "expectedBenefit": 8,
+      "effort": 3,
+      "proposedByModels": [
+        "claude-opus-5-5"
+      ],
+      "firstSeenRound": "round-002",
+      "lastSeenRound": "round-002",
+      "lastUpdated": "2026-12-07T06:56:46.939Z",
+      "seenCount": 1,
+      "status": "open",
+      "rank": 135,
+      "fileGroup": null,
+      "mergedIntoId": null,
+      "implementedInCommit": null,
+      "implementedInRound": null
+    },
+    {
+      "id": "sugg-water-7b494462e8",
+      "shotId": "water/env-coast-breeze",
+      "title": "Enable weather clouds and horizon haze for the flat coastal presets",
+      "category": "lighting",
+      "targetFiles": [
+        "example/water/vanilla/water.ts",
+        "packages/sky/src/clouds.ts"
+      ],
+      "description": "Flat-mode lighting passes `clouds: { enabled: false }`, leaving an empty gradient sky and a razor-sharp horizon line.",
+      "codebaseChange": "In water.ts preset branches (breeze/calm) set clouds enabled with sparse cumulus coverage, and raise fogDensity toward the horizon (height-fog or a distance-based aerial blend on the ocean far rings) so the ocean fades into a haze band ~1-2 px wide instead of a hard edge.",
+      "expectedBenefit": 6,
+      "effort": 2,
+      "proposedByModels": [
+        "claude-opus-5-5"
+      ],
+      "firstSeenRound": "round-002",
+      "lastSeenRound": "round-002",
+      "lastUpdated": "2026-12-07T06:56:46.939Z",
+      "seenCount": 1,
+      "status": "open",
+      "rank": 268,
+      "fileGroup": null,
+      "mergedIntoId": null,
+      "implementedInCommit": null,
+      "implementedInRound": null
+    },
+    {
+      "id": "sugg-water-8171981d0f",
+      "shotId": "water/env-coast-breeze",
+      "title": "Add swash foam lace and shoreline wave run-up",
+      "category": "shader",
+      "targetFiles": [
+        "packages/water/src/material.ts",
+        "packages/water/src/ocean.ts"
+      ],
+      "description": "The waterline is a straight beige strip; real breeze surf shows lacy foam patterns and periodic run-up.",
+      "codebaseChange": "In material.ts modulate the shoreline foam (foamWidth band) with a time-advected worley/cellular lace mask and a periodic run-up phase (sin(t*ω - shoreDistance*k)) so foam fronts advance and retreat; in ocean.ts expose a shore-shoaling factor that increases wave amplitude/steepness as depth shrinks.",
+      "expectedBenefit": 6,
+      "effort": 3,
+      "proposedByModels": [
+        "claude-opus-5-5"
+      ],
+      "firstSeenRound": "round-002",
+      "lastSeenRound": "round-002",
+      "lastUpdated": "2026-12-07T06:56:46.939Z",
+      "seenCount": 1,
+      "status": "open",
+      "rank": 269,
+      "fileGroup": null,
+      "mergedIntoId": null,
+      "implementedInCommit": null,
+      "implementedInRound": null
+    },
+    {
+      "id": "sugg-water-e2ac373d1c",
+      "shotId": "water/env-coast-breeze",
+      "title": "Fix Nyquist normal-bump aliasing and over-driven detail parameters on coastal WorldTerrain",
+      "category": "shader",
+      "targetFiles": [
+        "example/water/vanilla/water.ts",
+        "packages/biomes/src/terrain-material.ts"
+      ],
+      "description": "In example/water/vanilla/water.ts the terrain is created with material: { detail: 2.2, detailScale: 2.2, bump: 2.2 }, which multiplies nearBump by fade (2.2) and perturbNormal by bump (2.2) = 4.84x on top of 2.2x spatial frequency (up to ~28.6 cycles/m). At coastal distances this exceeds Nyquist, causing dFdx/dFdy gradient spikes in perturbNormal that flip normals dark and create black-speckled static across the entire foreground beach.",
+      "codebaseChange": "In example/water/vanilla/water.ts, lower WorldTerrain material options to sane physical ranges (detail: 1.0, detailScale: 1.0, bump: 0.75, saturation: 1.05). In packages/biomes/src/terrain-material.ts, Nyquist-gate every high-frequency near octave (grain, litter, pebble, ripple) by smoothstep(wavelength * 0.5, wavelength * 0.2, pxFootprint) before adding to variation and nearBump, clamp dh length in perturbNormal so micro-bump can never invert surface normals past 45 deg, and widen sandBand/wetShore specular transition so coastal beaches read as sunlit sand rather than dark soil.",
+      "expectedBenefit": 10,
+      "effort": 2,
+      "proposedByModels": [
+        "gemini-4-neon"
+      ],
+      "firstSeenRound": "round-002",
+      "lastSeenRound": "round-002",
+      "lastUpdated": "2026-12-07T07:01:18.310Z",
+      "seenCount": 1,
+      "status": "open",
+      "rank": 17,
+      "fileGroup": null,
+      "mergedIntoId": null,
+      "implementedInCommit": null,
+      "implementedInRound": null
+    },
+    {
+      "id": "sugg-water-cde7b9dcf3",
+      "shotId": "water/env-coast-breeze",
+      "title": "Restore visible coastal cumulus clouds and Rayleigh sky gradient in planet mode",
+      "category": "lighting",
+      "targetFiles": [
+        "example/water/vanilla/water.ts"
+      ],
+      "description": "The upper 35% of the frame is a uniform featureless pale grey-blue rectangle because WeatherClouds uses negative coverage (-0.22) and low coastal camera elevation looks through uniform FogExp2 haze.",
+      "codebaseChange": "In example/water/vanilla/water.ts (applyPreset 'breeze' and initial WeatherClouds/WeatherAtmosphere setup), raise breeze clouds coverage to a positive scattered-cumulus range (e.g. 0.14..0.24) with weather fronts coverage >= 0.05 so sunlit cumulus decks are visible above the horizon, increase WeatherAtmosphere Rayleigh zenith contrast and solar forward-scatter glow, and lower planet-mode baseFogDensity (or apply height-attenuated fog) so horizon fog does not wash out the sky dome and clouds.",
+      "expectedBenefit": 9,
+      "effort": 2,
+      "proposedByModels": [
+        "gemini-4-neon"
+      ],
+      "firstSeenRound": "round-002",
+      "lastSeenRound": "round-002",
+      "lastUpdated": "2026-12-07T07:01:18.310Z",
+      "seenCount": 1,
+      "status": "open",
+      "rank": 59,
+      "fileGroup": null,
+      "mergedIntoId": null,
+      "implementedInCommit": null,
+      "implementedInRound": null
+    },
+    {
+      "id": "sugg-water-a92705fea7",
+      "shotId": "water/env-coast-breeze",
+      "title": "Preserve anisotropic capillary wavelets at grazing angles and enrich coastal surf swash",
+      "category": "shader",
+      "targetFiles": [
+        "packages/water/src/material.ts"
+      ],
+      "description": "Because footprint = max(dp.x, dp.y) grows rapidly along the view ray at low coastal grazing angles (~9 deg), keep(u.detailScale) zeros out f1/f2/f3 ripples completely, leaving pillowy smooth waves, while shore foam barely registers along the beach.",
+      "codebaseChange": "In packages/water/src/material.ts (createWaterMaterial, 'waves' branch), evaluate anisotropic screen-space footprints along the wind/cross-wind axes (or use geometric mean sqrt(dp.x * dp.y) clamped for grazing detail) and add intermediate capillary octaves (2.5 m - 6 m wavelengths) with sharper trochoidal/ridged normal gradients so mid-range swells stay crisp rather than oily. Broaden coastal shoreFoam (foamWidth ~1.4 m, stronger multi-wave swash bands via sin(time - depth)) and inject subtle wet-sand specular sheen in the swash zone.",
+      "expectedBenefit": 8,
+      "effort": 3,
+      "proposedByModels": [
+        "gemini-4-neon"
+      ],
+      "firstSeenRound": "round-002",
+      "lastSeenRound": "round-002",
+      "lastUpdated": "2026-12-07T07:01:18.310Z",
+      "seenCount": 1,
+      "status": "open",
+      "rank": 136,
+      "fileGroup": null,
+      "mergedIntoId": null,
+      "implementedInCommit": null,
+      "implementedInRound": null
+    },
+    {
+      "id": "sugg-water-034ed63d4f",
+      "shotId": "water/env-coast-breeze",
+      "title": "Improve coastal framing and upgrade the demo sailboat silhouette",
+      "category": "geometry",
+      "targetFiles": [
+        "example/water/vanilla/water.ts"
+      ],
+      "description": "The camera currently pitches down across a massive barren foreground slope (45% of the frame) while the sailboat is built from two bare BoxGeometry blocks and flat triangle planes.",
+      "codebaseChange": "In example/water/vanilla/water.ts, adjust coastElevationFor/locateCoast focusOffset so the waterline sits near the lower-third rule line (with framing bias toward a flanking headland and sea horizon instead of an empty beach foreground). Replace the box-primitive boat construction (lines 554-576) with a lofted/tapered bow-and-stern hull ExtrudeGeometry/Lathe profile, recessed cockpit coaming, boom, forestay/backstay rigging, and curved cambered mainsail + jib geometry.",
+      "expectedBenefit": 7,
+      "effort": 2,
+      "proposedByModels": [
+        "gemini-4-neon"
+      ],
+      "firstSeenRound": "round-002",
+      "lastSeenRound": "round-002",
+      "lastUpdated": "2026-12-07T07:01:18.310Z",
+      "seenCount": 1,
+      "status": "open",
+      "rank": 221,
+      "fileGroup": null,
+      "mergedIntoId": null,
+      "implementedInCommit": null,
+      "implementedInRound": null
+    }
+  ]
+}

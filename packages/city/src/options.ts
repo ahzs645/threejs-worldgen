@@ -146,10 +146,65 @@ export const DEFAULT_CITY_PROPS: CityPropsOptions = {
 export interface LodOptions {
   /** Beyond this, buildings switch to simple boxes. */
   simple: number
+  /** Beyond this, buildings stop casting shadows (keep it past `simple` and the sun's shadow extent). */
+  shadows: number
   /** Beyond this, buildings are hidden. */
   hide: number
   /** Beyond this, roads are hidden. */
   roads: number
+}
+
+/** How Blender configset assets and dual-grid WFC buildings integrate into a settlement. */
+export type WfcBuildingMode = 'off' | 'auto' | 'blender' | 'synthetic'
+
+/** Hero/mixed building synthesis via `threejs-wave-function-collapse` and Blender `configset.json` GLBs. */
+export interface WfcBuildingsOptions {
+  /** `'auto'` loads Blender `configset.json` GLBs in the browser and falls back to synthetic meshes; `'off'` uses procedural only. */
+  mode: WfcBuildingMode
+  /** Share (0..1) of eligible buildings upgraded to WFC modular architecture. */
+  share: number
+  /** Maximum number of WFC buildings synthesized per settlement. */
+  maxBuildings: number
+  /** Stamp multi-cell landmarks (grand entrances, loading docks, water towers, corner caps). */
+  enableMultiBlocks: boolean
+  /** Enforce cohesive floor window styles, vertical alignment and storefront runs. */
+  facadeCoherence: boolean
+  /** Also synthesize classic socket-WFC buildings (pitched roofs, dormers, brick/stone/siding) via `tileset.json`. */
+  socketWfc: boolean
+  /** Also place all standalone Blender buildings, rooftop clutter, RVs, livestock, farm structures, props and crops via `catalog.json`. */
+  blenderCatalog: boolean
+  /** Optional explicit URL to a `configset.json` manifest (`''` = auto-detect `/assets/cfg/configset.json`). */
+  manifestUrl: string
+  /** Optional explicit URL to a socket WFC `tileset.json` manifest (`''` = auto-detect `/assets/wfc/tileset.json`). */
+  tilesetUrl: string
+  /** Optional explicit URL to Blender `catalog.json` (`''` = auto-detect `/assets/catalog/catalog.json`). */
+  catalogUrl: string
+  /**
+   * Root URL of the Blender asset folders (`catalog/`, `glb/`, `cfg/`, `wfc/`), resolved against the page. `''` tries
+   * `../../assets/` from the page (the demo layout), then `assets/`, then `/assets/`.
+   */
+  assetBase: string
+  /**
+   * Catalog buildings: `'modules'` assembles them with the TS GD solver from the `glb/` module GLBs (lots keep their
+   * procedural building when those are not served); `'glb'` loads the flattened catalog GLBs (~104 MB).
+   */
+  blenderBuildings: 'modules' | 'glb'
+}
+
+/** Default WFC building integration settings. */
+export const DEFAULT_WFC_BUILDINGS: WfcBuildingsOptions = {
+  mode: 'auto',
+  share: 0.45,
+  maxBuildings: 28,
+  enableMultiBlocks: true,
+  facadeCoherence: true,
+  socketWfc: true,
+  blenderCatalog: true,
+  manifestUrl: '',
+  tilesetUrl: '',
+  catalogUrl: '',
+  assetBase: '',
+  blenderBuildings: 'modules'
 }
 
 /** Every setting of a {@link City}. All plain data. */
@@ -204,6 +259,8 @@ export interface CityOptions {
   weather: WeatherOptions
   /** Level of detail. */
   lod: LodOptions
+  /** Architectural Wave Function Collapse + Blender configset building integration. */
+  wfc: WfcBuildingsOptions
   /** Spread generation over several frames (see `buildBudget`) instead of finishing in `create`. */
   progressive: boolean
   /** Milliseconds per `update()` spent generating when `progressive`. */
@@ -294,7 +351,8 @@ export const DEFAULT_CITY: CityOptions = {
     roofs: { wetness: 0, snow: 0, burn: 0, damage: 0 },
     roads: { wetness: 0, snow: 0, burn: 0, damage: 0 }
   },
-  lod: { simple: 450, hide: 9000, roads: 7000 },
+  lod: { simple: 450, shadows: 1500, hide: 9000, roads: 7000 },
+  wfc: DEFAULT_WFC_BUILDINGS,
   progressive: false,
   buildBudget: 6
 }

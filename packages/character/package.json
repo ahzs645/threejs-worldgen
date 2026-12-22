@@ -1,0 +1,61 @@
+{
+  "name": "threejs-character",
+  "version": "0.1.0",
+  "description": "Animated characters for three.js: a state machine with crossfades and blend trees, JSON triggers that switch states or drop the character into a powered ragdoll, and blending back out when it gets up",
+  "type": "module",
+  "license": "Apache-2.0",
+  "sideEffects": false,
+  "files": [
+    "dist"
+  ],
+  "exports": {
+    ".": {
+      "worldgen-source": "./src/index.ts",
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./react": {
+      "worldgen-source": "./src/react.tsx",
+      "types": "./dist/react.d.ts",
+      "import": "./dist/react.js"
+    }
+  },
+  "scripts": {
+    "build": "tsup src/index.ts src/react.tsx --format esm --dts --clean --external three --external react --external @react-three/fiber",
+    "prepublishOnly": "npm run build"
+  },
+  "dependencies": {
+    "threejs-heightfield": "^0.1.0",
+    "threejs-ragdoll": "^0.1.0"
+  },
+  "peerDependencies": {
+    "@react-three/fiber": ">=9",
+    "react": ">=19",
+    "three": ">=0.186.0"
+  },
+  "peerDependenciesMeta": {
+    "react": {
+      "optional": true
+    },
+    "@react-three/fiber": {
+      "optional": true
+    }
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/AskAlice/threejs-worldgen.git",
+    "directory": "packages/character"
+  },
+  "homepage": "https://askalice.github.io/threejs-worldgen/",
+  "keywords": [
+    "three",
+    "threejs",
+    "webgpu",
+    "character",
+    "animation",
+    "state-machine",
+    "blend-tree",
+    "ragdoll",
+    "react-three-fiber"
+  ]
+}

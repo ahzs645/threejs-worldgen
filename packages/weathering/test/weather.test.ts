@@ -137,6 +137,62 @@ test('state field paints, samples, recentres and fills from the weather', () => 
   assert.ok((field.texture.image.data as Uint8Array).some((v) => v > 200))
 })
 
+test('state field keeps the regional weather beyond its edge (no snow line at the field border)', () => {
+  const field = new StateField({ size: 64, resolution: 16 })
+  // Before any weather pass, outside is empty.
+  assert.equal(field.value('snow', 500, 0), 0)
+  const cold = new Weather({
+    seed: 2,
+    climate: { temperature: -10, moisture: 1 },
+    fronts: { coverage: 1 },
+    storms: { enabled: false }
+  })
+  field.paint(0, 0, 10, { burn: 1 }, 'max', 0)
+  while (!field.updateFromWeather(cold, 10 * HOUR, 50));
+  const inside = field.value('snow', 5, 5)
+  assert.ok(inside > 0.8, `inside snow ${inside}`)
+  // Far outside the field the land mean of the weather pass carries on ...
+  const far = field.sample(5000, -3000)
+  assert.ok(Math.abs(far.snow - inside) < 0.05, `far snow ${far.snow} vs inside ${inside}`)
+  assert.ok(Math.abs(far.wetness - field.value('wetness', 5, 5)) < 0.05)
+  // ... but local marks (burn, damage) do not leak out.
+  assert.equal(far.burn, 0)
+  assert.equal(far.damage, 0)
+  assert.ok(Math.abs(field.far.value.y - far.snow) < 1e-6, 'GPU far-field uniform matches the CPU value')
+})
+
+test('an external cloud field drives cover, rain, storms and lightning', () => {
+  const opts = { seed: 'sky', climate: { temperature: 28, moisture: 0.9 }, storms: { chance: 1 } }
+  const own = new Weather(opts).at(300, -200, 5000)
+  const w = new Weather(opts)
+  const v0 = w.version
+  // Clear sky everywhere: no cloud, no rain, no storm, no lightning, whatever the weather's own fronts say.
+  w.setCloudSource(() => 0)
+  assert.ok(w.version > v0, 'changing the source bumps the version (caches refresh)')
+  const box = [-20000, -20000, 20000, 20000] as const
+  for (let t = 0; t < 4 * HOUR; t += 600) {
+    const s = w.at(t * 3, -t, t)
+    assert.equal(s.cloudCover, 0)
+    assert.equal(s.precipitation, 0)
+    assert.equal(s.storm, 0)
+  }
+  assert.equal(w.strikes(...box, 0, 4 * HOUR).length, 0)
+  // Overcast everywhere: it rains, and storms (with lightning) can develop.
+  w.setCloudSource(() => 1)
+  const wet = w.at(300, -200, 5000)
+  assert.equal(wet.cloudCover, 1)
+  assert.ok(wet.precipitation > 1, `overcast precipitation ${wet.precipitation}`)
+  assert.ok(w.strikes(...box, 0, 4 * HOUR).length > 10)
+  // The source sees the same points as the weather's own field (flat world: (x, 0, z)) and the time.
+  const seen: number[][] = []
+  w.setCloudSource((x, y, z, t) => (seen.push([x, y, z, t]), 0.5))
+  w.at(12, 34, 56)
+  assert.deepEqual(seen[0], [12, 0, 34, 56])
+  // Removing it restores the weather's own fronts.
+  w.setCloudSource(null)
+  assert.deepEqual(w.at(300, -200, 5000), own)
+})
+
 test('damage: point impacts and storm gusts, deterministic per tick', () => {
   const field = new StateField({ size: 64, resolution: 16 })
   const states = new InstanceStates(3)
@@ -158,4 +214,27 @@ test('damage: point impacts and storm gusts, deterministic per tick', () => {
   const a = run()
   assert.ok(a[3] > 0, 'gale force wind damages')
   assert.deepEqual(run(), a)
+})
+
+test('unchanged instance states and quantized field data skip GPU uploads', () => {
+  const field = new StateField({ size: 8, resolution: 8 })
+  field.paint(0, 0, 3, { wetness: 0.3 }, 'max', 0)
+  field.update()
+  const version = field.texture.version
+  field.paint(0, 0, 3, { wetness: 0.301 }, 'max', 0)
+  field.update()
+  assert.equal(field.texture.version, version)
+  assert.equal(field.value('wetness', 0, 0), Math.fround(0.301))
+  const states = new InstanceStates(2, { snow: 0.3 })
+  const before = states.attribute.version
+  states.set(0, { snow: 0.3 }).setAll({ snow: 0.3 }).add(1, 'burn', -1).decay(1, { wetness: 1 })
+  assert.equal(states.attribute.version, before)
+  const positions = [0, 0, 0, 1, 0, 1]
+  states.sampleField(field, positions)
+  states.sampleField(field, positions)
+  assert.equal(states.attribute.version, before + 1)
+  field.paint(0, 0, 3, { wetness: 0.5 }, 'max', 0)
+  field.update()
+  assert.equal(field.texture.version, version + 1)
+  field.dispose()
 })

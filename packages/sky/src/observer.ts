@@ -154,6 +154,12 @@ export function surfaceFrame(latitude: number, longitude: number): { up: Vec3; e
   return { up, east, north }
 }
 
+/** Rotation from a local tangent frame at a latitude/longitude (x east, y up, z south) into the body frame. */
+export function localToBody(latitude: number, longitude: number): Mat3 {
+  const f = surfaceFrame(latitude, longitude)
+  return fromColumns(f.east, f.up, [-f.north[0], -f.north[1], -f.north[2]])
+}
+
 const _a: Vec3 = [0, 0, 0],
   _b: Vec3 = [0, 0, 0],
   _c: Vec3 = [0, 0, 0]
@@ -165,13 +171,18 @@ const _sun: Vec3 = [0, 0, 0],
 /**
  * Computes the sky as seen from the camera at `time`.
  * @param camera Camera position in render space (metres). In the local frame its y is the altitude.
+ * @param curved Local frame only: render space is a `threejs-biomes` `LocalFrame` on a sphere World, so the
+ *   planet centre stays `R` below the render origin instead of following the camera (a flat world's virtual
+ *   planet). Without it, a camera that drifts sideways (zooming out of an oblique view) carries the
+ *   atmosphere's planet away from the terrain's.
  */
 export function observe(
   system: StarSystem,
   time: number,
   observer: ObserverOptions,
   camera: Vec3 = [0, 0, 0],
-  out: SkyState = defaultSkyState()
+  out: SkyState = defaultSkyState(),
+  curved = false
 ): SkyState {
   const home = system.home
   const R = home.radius
@@ -202,9 +213,10 @@ export function observe(
     out.up = [0, 1, 0]
     out.east = [1, 0, 0]
     out.north = [0, 0, -1]
-    out.altitude = camera[1]
-    out.cameraToPlanet = [0, R + camera[1], 0] // a virtual planet right under the camera
-    renderToBody = fromColumns(f.east, f.up, [-f.north[0], -f.north[1], -f.north[2]])
+    // Flat world: a virtual planet right under the camera. Sphere world: the real one, R below the origin.
+    out.cameraToPlanet = curved ? [camera[0], R + camera[1], camera[2]] : [0, R + camera[1], 0]
+    out.altitude = curved ? Math.hypot(camera[0], R + camera[1], camera[2]) - R : camera[1]
+    renderToBody = localToBody(observer.latitude, observer.longitude)
     obsBody = [f.up[0] * (R + camera[1]), f.up[1] * (R + camera[1]), f.up[2] * (R + camera[1])]
   }
 

@@ -32,3 +32,7 @@ Erosion belongs in the particle-physics stack (with #18 and the shared GPU parti
 ---
 <sub>Migrated from Linear ASK-31 · created 2026-10-09 by Alice Knag · </sub>
 <!-- linear-id: ASK-31 -->
+
+## Comments
+
+- **2026-12-08** — Reconciled against working tree: not started — packages/particles/src has no erosion/sediment solver, and "erosion" in biomes is only a noise field (packages/biomes/src/world.ts:536) plus `erodedFbm` (packages/biomes/src/noise.ts:287); packages/water/src/hydrology.ts is river flow routing, not sediment transport. The baked GPU water+sediment pass and steppable solver remain.

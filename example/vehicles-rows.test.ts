@@ -1,7 +1,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { DEFAULT_FLEET, FleetSim } from 'threejs-vehicles'
-import { JUNCTION, junctionLoop } from './vehicles-rows.ts'
+import { JUNCTION, junctionLoop } from './vehicles/shared/vehicles-rows.ts'
 
 test('the gallery road train turns through the junction without its trailers mounting the inside kerb', () => {
   const { points, corner } = junctionLoop()

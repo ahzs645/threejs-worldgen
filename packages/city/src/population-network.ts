@@ -38,10 +38,19 @@ export interface Network {
  *   the plan over settlements above `railPopulation` with a much stronger slope cost. Power lines are straight
  *   spans along a spanning tree of settlements above `powerlinePopulation`.
  */
-export function generateNetworks(data: PopulationData, input: Partial<NetworkOptions> = {}): Network {
+interface NetworkBuildPlan {
+  o: NetworkOptions
+  nodes: Settlement[]
+  roads: { a: Settlement; b: Settlement; type: NetworkType }[]
+  rails: [Settlement, Settlement][]
+  power: [Settlement, Settlement][]
+  usedRoad: Uint8Array
+  usedRail: Uint8Array
+}
+
+function prepareNetworkBuild(data: PopulationData, input: Partial<NetworkOptions>): NetworkBuildPlan | null {
   const o = { ...data.options.network, ...input }
-  const edges: NetworkEdge[] = []
-  if (!o.enabled) return { edges }
+  if (!o.enabled) return null
   const nodes = data.settlements.filter((s) => s.class !== 'farmstead')
 
   // Roads: tree + gravity links, most important first so the rest merge into them.
@@ -58,20 +67,81 @@ export function generateNetworks(data: PopulationData, input: Partial<NetworkOpt
       p.a.id - q.a.id ||
       p.b.id - q.b.id
   )
-  const usedRoad = new Uint8Array(data.cells.length)
-  for (const r of roads) edges.push(routed(data, edges.length, r.type, r.a, r.b, o.slopeCost, o, usedRoad))
-
+  const rails: [Settlement, Settlement][] = []
   if (o.railPopulation > 0) {
     const big = nodes.filter((s) => s.population >= o.railPopulation)
-    const usedRail = new Uint8Array(data.cells.length)
-    for (const [a, b] of plan(big, o))
-      edges.push(routed(data, edges.length, 'rail', big[a], big[b], o.railSlopeCost, o, usedRail))
+    for (const [a, b] of plan(big, o)) rails.push([big[a], big[b]])
   }
-
+  const power: [Settlement, Settlement][] = []
   if (o.powerlinePopulation > 0) {
     const fed = nodes.filter((s) => s.population >= o.powerlinePopulation)
-    for (const [a, b] of spanningTree(fed)) edges.push(straight(data, edges.length, fed[a], fed[b]))
+    for (const [a, b] of spanningTree(fed)) power.push([fed[a], fed[b]])
   }
+  return {
+    o,
+    nodes,
+    roads,
+    rails,
+    power,
+    usedRoad: new Uint8Array(data.cells.length),
+    usedRail: new Uint8Array(data.cells.length)
+  }
+}
+
+export function generateNetworks(data: PopulationData, input: Partial<NetworkOptions> = {}): Network {
+  const edges: NetworkEdge[] = []
+  const built = prepareNetworkBuild(data, input)
+  if (!built) return { edges }
+  const { o, roads, rails, power, usedRoad, usedRail } = built
+  for (const r of roads) edges.push(routed(data, edges.length, r.type, r.a, r.b, o.slopeCost, o, usedRoad))
+  for (const [a, b] of rails) edges.push(routed(data, edges.length, 'rail', a, b, o.railSlopeCost, o, usedRail))
+  for (const [a, b] of power) edges.push(straight(data, edges.length, a, b))
+  return { edges }
+}
+
+/**
+ * Asynchronous time-sliced variant of {@link generateNetworks} yielding every `budgetMs` (`12 ms`)
+ * across road/rail A* routing and powerline spans.
+ */
+export async function generateNetworksAsync(
+  data: PopulationData,
+  input: Partial<NetworkOptions> = {},
+  asyncOpts: { budgetMs?: number; onProgress?: (fraction: number, detail: string) => void } = {}
+): Promise<Network> {
+  const edges: NetworkEdge[] = []
+  const yieldTick = () =>
+    typeof setTimeout === 'function' ? new Promise<void>((resolve) => setTimeout(resolve, 0)) : Promise.resolve()
+  const built = prepareNetworkBuild(data, input)
+  if (!built) {
+    asyncOpts.onProgress?.(1, 'Regional networks disabled')
+    return { edges }
+  }
+  const { o, roads, rails, power, usedRoad, usedRail } = built
+  const budgetMs = Math.max(4, asyncOpts.budgetMs ?? 12)
+  const total = Math.max(1, roads.length + rails.length + power.length)
+  let done = 0
+  let sliceStart = performance.now()
+  const maybeYield = async (detail: string) => {
+    done++
+    if (performance.now() - sliceStart >= budgetMs && done < total) {
+      asyncOpts.onProgress?.(Math.min(0.98, done / total), detail)
+      await yieldTick()
+      sliceStart = performance.now()
+    }
+  }
+  for (const r of roads) {
+    edges.push(routed(data, edges.length, r.type, r.a, r.b, o.slopeCost, o, usedRoad))
+    await maybeYield(`Routing regional roads (${done}/${total})…`)
+  }
+  for (const [a, b] of rails) {
+    edges.push(routed(data, edges.length, 'rail', a, b, o.railSlopeCost, o, usedRail))
+    await maybeYield(`Routing regional rail (${done}/${total})…`)
+  }
+  for (const [a, b] of power) {
+    edges.push(straight(data, edges.length, a, b))
+    await maybeYield(`Linking power corridors (${done}/${total})…`)
+  }
+  asyncOpts.onProgress?.(1, 'Regional networks ready…')
   return { edges }
 }
 
@@ -198,6 +268,33 @@ function graphDistance(adj: { to: number; len: number }[][], a: number, b: numbe
   return Infinity
 }
 
+/**
+ * The relative neighbourhood graph of `nodes`: pairs `[i, j]` (i < j) no farther apart than `maxLink` with no third
+ * node nearer to both than they are to each other. It contains the minimum spanning tree (so it is connected when
+ * `maxLink` is unbounded), and whether a pair is linked depends only on the nodes within that distance of it.
+ * `from` limits `i` or `j` to those indices (the rest still block). O(n²·n) — fine for a few hundred nodes.
+ */
+export function proximityPairs(
+  nodes: readonly { position: readonly [number, number] }[],
+  maxLink = Infinity,
+  from?: (i: number) => boolean
+): [number, number][] {
+  const n = nodes.length
+  const d = (i: number, j: number) =>
+    Math.hypot(nodes[i].position[0] - nodes[j].position[0], nodes[i].position[1] - nodes[j].position[1])
+  const out: [number, number][] = []
+  for (let i = 0; i < n; i++)
+    for (let j = i + 1; j < n; j++) {
+      if (from && !from(i) && !from(j)) continue
+      const dij = d(i, j)
+      if (dij > maxLink || dij === 0) continue
+      let linked = true
+      for (let k = 0; k < n && linked; k++) if (k !== i && k !== j && Math.max(d(i, k), d(j, k)) < dij) linked = false
+      if (linked) out.push([i, j])
+    }
+  return out
+}
+
 // --- routing ---------------------------------------------------------------------------------------
 
 function routed(
@@ -251,27 +348,70 @@ function aStar(
   used: Uint8Array
 ): number[] {
   const cells = data.cells
-  const g = new Float64Array(cells.length).fill(Infinity),
-    came = new Int32Array(cells.length).fill(-1)
-  const minFactor = Math.min(1, o.reuse)
-  const gp = cells[goal].position
-  const h = (i: number) => Math.hypot(cells[i].position[0] - gp[0], cells[i].position[1] - gp[1]) * minFactor
+  return routeCells(
+    {
+      neighbours: (i) => data.neighbours[i],
+      x: (i) => cells[i].position[0],
+      z: (i) => cells[i].position[1],
+      elevation: (i) => cells[i].elevation,
+      cost: (i) => (cells[i].landUse === 'water' ? o.waterCost : 1) * (used[i] ? o.reuse : 1)
+    },
+    cells.length,
+    start,
+    goal,
+    slopeCost,
+    Math.min(1, o.reuse)
+  )
+}
+
+/** A graph of cells for {@link routeCells}: neighbours, centres, ground height and a cost factor per cell. */
+export interface RouteGraph {
+  /** Indices of the cells next to cell `i`. */
+  neighbours(i: number): readonly number[]
+  /** Centre x of cell `i`, metres. */
+  x(i: number): number
+  /** Centre z of cell `i`, metres. */
+  z(i: number): number
+  /** Ground height of cell `i`, metres. */
+  elevation(i: number): number
+  /** Cost factor for entering cell `i` (water crossings, merging onto earlier routes). */
+  cost(i: number): number
+}
+
+/**
+ * A* from `start` to `goal` over `n` cells: a step costs length × (1 + slopeCost·slope²) × cost(entered cell).
+ * Returns the cells in order (just `[goal]` when unreachable). `minFactor` is the smallest cost factor (keeps the
+ * heuristic admissible). Deterministic: ties break by the order `neighbours` lists cells.
+ */
+export function routeCells(
+  g: RouteGraph,
+  n: number,
+  start: number,
+  goal: number,
+  slopeCost: number,
+  minFactor = 1
+): number[] {
+  const best = new Float64Array(n).fill(Infinity),
+    came = new Int32Array(n).fill(-1)
+  const gx = g.x(goal),
+    gz = g.z(goal)
+  const h = (i: number) => Math.hypot(g.x(i) - gx, g.z(i) - gz) * minFactor
   const heap = new Heap()
-  g[start] = 0
+  best[start] = 0
   heap.push(start, h(start))
   while (heap.size) {
     const [u, f] = heap.pop()
     if (u === goal) break
-    if (f > g[u] + h(u) + 1e-9) continue
-    const cu = cells[u]
-    for (const v of data.neighbours[u]) {
-      const cv = cells[v]
-      const len = Math.hypot(cv.position[0] - cu.position[0], cv.position[1] - cu.position[1])
-      const s = (cv.elevation - cu.elevation) / (len || 1)
-      const cost = len * (1 + slopeCost * s * s) * (cv.landUse === 'water' ? o.waterCost : 1) * (used[v] ? o.reuse : 1)
-      const gv = g[u] + cost
-      if (gv < g[v]) {
-        g[v] = gv
+    if (f > best[u] + h(u) + 1e-9) continue
+    const ux = g.x(u),
+      uz = g.z(u),
+      ue = g.elevation(u)
+    for (const v of g.neighbours(u)) {
+      const len = Math.hypot(g.x(v) - ux, g.z(v) - uz)
+      const s = (g.elevation(v) - ue) / (len || 1)
+      const gv = best[u] + len * (1 + slopeCost * s * s) * g.cost(v)
+      if (gv < best[v]) {
+        best[v] = gv
         came[v] = u
         heap.push(v, gv + h(v))
       }
@@ -299,7 +439,8 @@ export function chaikin(points: [number, number][], passes: number): [number, nu
   return p
 }
 
-function polylineLength(p: [number, number][]): number {
+/** Length of a polyline, metres. */
+export function polylineLength(p: readonly (readonly [number, number])[]): number {
   let l = 0
   for (let i = 1; i < p.length; i++) l += Math.hypot(p[i][0] - p[i - 1][0], p[i][1] - p[i - 1][1])
   return l

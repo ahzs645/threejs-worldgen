@@ -9,7 +9,7 @@ VER=$(node -e "console.log(require('$ROOT/packages/$PKG/package.json').version)"
 echo "package: $PKG@$VER"
 echo "commit: $SHA"
 echo "target: http://localhost:$PORT/ ($ROOT, local dev server)"
-if curl -sf -o /dev/null "http://localhost:$PORT/"; then
+if curl -sf -o /dev/null "http://localhost:$PORT/demo/"; then
   echo "server: UP"
   node --conditions=worldgen-source -e "import('threejs-$PKG').then(m=>console.log('library: UP ('+Object.keys(m).length+' exports)')).catch(e=>{console.error('library: DOWN '+e.message);process.exit(1)})" 2>/dev/null || { echo "library: DOWN (import failed)"; exit 1; }
 else

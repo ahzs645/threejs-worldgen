@@ -16,3 +16,7 @@ Default vocabulary: `needs-triage`, `needs-info`, `ready-for-agent`, `ready-for-
 ### Domain docs
 
 Single-context: one root `CONTEXT.md` plus `docs/adr/`. See `docs/agents/domain.md`.
+
+## Web frontend progress screenshots
+
+When working on the web frontend (demos, landing pages, or UI), capture a screenshot every 3 minutes of work and post/embed it in the chat. Do not keep progress screenshots on the filesystem once posted—write to a temporary path (or remove after posting) and avoid committing temporary screenshots to the repository.

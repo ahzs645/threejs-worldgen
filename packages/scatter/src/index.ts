@@ -19,11 +19,14 @@ export {
   DEFAULT_PLACEMENT,
   FIXED_INSTANCE_STRIDE,
   INSTANCE_STRIDE,
+  buildTileHeights,
   clusterFactor,
   groupSeed,
   placeTile
 } from './placement.ts'
-export type { DensityFn, PlacementRules, ScatterCluster } from './placement.ts'
+export type { DensityFn, PlacementRules, RuleSpec, ScatterCluster } from './placement.ts'
+export { SCATTER_TILE_JOB, buildScatterTile, resolveDensities, resolveRule, scatterJobs } from './jobs.ts'
+export type { ScatterPool, ScatterRule, ScatterRules, ScatterTileJob } from './jobs.ts'
 export { poissonDisk } from './poisson.ts'
 export { alphaCoverage, coverageMips, coverageScale } from './coverage-mips.ts'
 export type { MipLevel } from './coverage-mips.ts'
@@ -34,4 +37,4 @@ export { DEFAULT_IMPOSTOR, bakeImpostor, impostorFromAtlas } from './impostor.ts
 export type { ImpostorAtlas } from './impostor-atlas.ts'
 export type { Impostor, ImpostorOptions, ImpostorSurface } from './impostor.ts'
 export { fbm2, hash, hashString, mulberry32, valueNoise2 } from './random.ts'
-export { scatterParamsNode } from './nodes.ts'
+export { scatterFadeMask, scatterParamsNode } from './nodes.ts'

@@ -1,0 +1,854 @@
+"""Per-asset GLB exporter for the threejs-worldgen TypeScript library (ticket 39).
+
+Exports every completed Blender procedural asset individually as a metric, +Y-up,
+ground-origin GLB under `<out>/` (default: `scripts/blender/assets/glb/`) with:
+  - Shared, SHA-256 content-hashed external WebP textures in `<out>/textures/`
+    (zero texture duplication across GLBs, `EXT_texture_webp`, max 1K for props/vehicles/
+    trees/clutter/farm/crops and max 2K for buildings/modules/roads/RVs).
+  - First-class entries for all `gd_building` modules (`ground`, `garage`, `entrance`,
+    `wall`, `wall_alt`, `feature`, `attic`, `corner`, `cornice`, `roof`, `roof_corner`,
+    `landmark`, plus `clutter`) indexed per building type in `manifest.json` for the
+    `threejs-city` port (city ticket 01).
+  - Instanced glTF node hierarchies for full buildings so repeated modules share mesh
+    buffers and stay well under the 4 MB per-building budget.
+  - Seeded, deterministic, re-runnable output with explicit tracking of skipped assets
+    (livestock pending ticket 36 licence).
+
+Usage:
+    blender -b --factory-startup --python scripts/blender/export_glb.py -- \\
+        --out scripts/blender/assets/glb --seed 7
+
+    # Also render side-by-side source vs GLB round-trip verification plates:
+    blender -b --factory-startup --python scripts/blender/export_glb.py -- \\
+        --out scripts/blender/assets/glb --seed 7 \\
+        --roundtrip-dir /tmp/.../renders/39/after
+"""
+
+import argparse
+import datetime
+import json
+import math
+import os
+import re
+import shutil
+import sys
+
+import bpy
+from mathutils import Vector
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+
+import building_types as B  # noqa: E402
+import city_street as C  # noqa: E402
+import gd_building as G  # noqa: E402
+import glb_utils as GU  # noqa: E402
+import render_assets as RA  # noqa: E402
+import roads as ROADS  # noqa: E402
+import rural  # noqa: E402
+import rural_types as R  # noqa: E402
+import suburban_types as S  # noqa: E402
+import suburbs  # noqa: E402
+import toon_kit as K  # noqa: E402
+import ts_assets as TS  # noqa: E402
+import world as W  # noqa: E402
+
+DEFAULT_OUT = os.path.join(HERE, "assets", "glb")
+DEFAULT_SEED = RA.DEFAULT_SEED  # 7
+
+BUILDING_FILE_BUDGET_BYTES = 4 * 1024 * 1024  # 4 MB
+ASSET_FILE_BUDGET_BYTES = 4 * 1024 * 1024     # 4 MB hard cap report threshold
+HIGH_TRIANGLE_THRESHOLD = 100_000             # report rendered tris above 100k
+
+CATEGORY_MAX_TEX_DIM = {
+    "building": 2048,
+    "module": 2048,
+    "road": 2048,
+    "rv": 2048,
+    "clutter": 1024,
+    "prop": 1024,
+    "tree": 1024,
+    "vehicle": 1024,
+    "farm": 1024,
+    "crop": 1024,
+}
+
+SKIPPED_SUMMARY = [
+    {
+        "category": "livestock",
+        "ticket": ".scratch/common/issues/36-livestock-and-crops.md",
+        "reason": "Licence decision pending on ticket 36 (needs-info)",
+        "assets": [
+            "Cow Holstein",
+            "Cow Brown",
+            "Sheep",
+            "Pig",
+            "Chicken White",
+            "Chicken Brown",
+        ],
+    },
+]
+
+# Representative 5 assets for Blender round-trip visual comparison (building, module, prop, vehicle, RV).
+ROUNDTRIP_REPRESENTATIVES = [
+    ("city-brownstone", "building", 0.0, dict(az_deg=-35.0, el_deg=18.0, lens=45.0, fill=0.84), False),
+    ("module-brownstone-entrance", "module", 0.0, dict(az_deg=-30.0, el_deg=18.0, lens=50.0, fill=0.78), False),
+    ("prop-hydrant", "prop", 0.0, dict(az_deg=-32.0, el_deg=18.0, lens=50.0, fill=0.76), False),
+    ("vehicle-car-sedan", "vehicle", -math.pi / 2, dict(az_deg=-38.0, el_deg=18.0, lens=55.0, fill=0.76), True),
+    ("rv-motorhome-sand", "rv", -math.pi / 2, dict(az_deg=-42.0, el_deg=18.0, lens=50.0, fill=0.78), False),
+]
+
+
+def slugify(text):
+    return re.sub(r"[^a-z0-9]+", "-", text.lower()).strip("-")
+
+
+def _make_collection(name, parent=None, hidden=False):
+    c = bpy.data.collections.new(name)
+    (parent or bpy.context.scene.collection).children.link(c)
+    c.hide_viewport = c.hide_render = hidden
+    return c
+
+
+def _evaluate_budget(entry):
+    reasons = []
+    cat = entry["category"]
+    max_cap = CATEGORY_MAX_TEX_DIM.get(cat, 1024)
+    if entry["fileSize"] > ASSET_FILE_BUDGET_BYTES:
+        reasons.append(f"fileSize {entry['fileSize'] / (1024 * 1024):.2f} MB > {ASSET_FILE_BUDGET_BYTES / (1024 * 1024):.1f} MB")
+    if entry.get("maxTextureDim", 0) > max_cap:
+        reasons.append(f"maxTextureDim {entry['maxTextureDim']}px > {max_cap}px")
+    if entry["triangles"] > HIGH_TRIANGLE_THRESHOLD:
+        reasons.append(
+            f"triangles {entry['triangles']:,} > {HIGH_TRIANGLE_THRESHOLD:,} "
+            f"(unique mesh tris: {entry['uniqueTriangles']:,})"
+        )
+    return reasons
+
+
+def _write_readme(out_dir, manifest):
+    tb = manifest["textureBudget"]
+    totals = manifest["totals"]
+    lines = [
+        "# Per-Asset GLB Exports (`scripts/blender/assets/glb/`)",
+        "",
+        "Generated by `scripts/blender/export_glb.py` (ticket 39). Gitignored under `scripts/blender/assets/`.",
+        "",
+        "## Conventions",
+        "",
+        "- **Units & axes:** Metric metres, glTF 2.0 `+Y` up (`export_yup=True`).",
+        "- **Origin:** Seated on the ground (`bounds.min[1] == 0.0` within `1e-3 m`).",
+        "  For `gd_building` modules whose native unit-cell Z starts above or below `0` (such as `cornice`, `roof`,",
+        "  `roof_corner`, `landmark`, or sunken suburban walkways), `cellOffsetY` records the exact metre elevation",
+        "  relative to the cell floor so `threejs-city` can place the grounded GLB at `floorY + cellOffsetY`.",
+        "- **Facing:** Buildings, building modules, and street props face `+Z` in glTF (`-Y` in Blender); vehicles and RVs face `+X`.",
+        "- **Shared textures:** All PBR image textures are externalized and SHA-256 deduplicated as WebP (`EXT_texture_webp`)",
+        "  under `textures/` — zero embedded image duplication across GLBs.",
+        "- **Texture caps:** Max `1024 px` for props, trees, vehicles, clutter, farm structures, and crops; max `2048 px` for buildings,",
+        "  building modules, roads, and RVs.",
+        "- **Vite / TS mounting:** Follow `example/vite.config.ts` (`'/assets/cfg'`, `'/assets/wfc'`) by serving this",
+        "  directory at `'/assets/glb'` and loading `manifest.json`.",
+        "",
+        "## Re-running",
+        "",
+        "```bash",
+        "blender -b --factory-startup --python scripts/blender/export_glb.py -- \\",
+        "  --out scripts/blender/assets/glb --seed 7",
+        "",
+        "# Verify every GLB loads in three.js GLTFLoader and matches manifest bounds:",
+        "node --conditions=worldgen-source scripts/blender/check_glb.ts scripts/blender/assets/glb/manifest.json",
+        "```",
+        "",
+        "## Summary",
+        "",
+        f"- **Seed:** `{manifest['seed']}`",
+        f"- **Assets exported:** `{totals['assetCount']}`",
+        f"- **Building types indexed:** `{len(manifest['buildingTypes'])}` (all 12 `gd_building` module slots + clutter)",
+        f"- **Unique shared WebP textures:** `{tb['uniqueTextures']}` (`{tb['totalTextureBytes'] / (1024 * 1024):.2f} MB`)",
+        f"- **Total GLB geometry size:** `{totals['totalGlbBytes'] / (1024 * 1024):.2f} MB`",
+        f"- **Total output size (GLBs + shared textures):** `{totals['totalBytes'] / (1024 * 1024):.2f} MB`",
+        "",
+        "## Skipped Assets (Pending Upstream Tickets)",
+        "",
+    ]
+    for sk in manifest["skipped"]:
+        lines.append(f"- **{sk['category']}** ({sk['ticket']}): {sk['reason']} — {', '.join(sk['assets'])}")
+    lines.append("")
+    with open(os.path.join(out_dir, "README.md"), "w", encoding="utf-8") as f:
+        f.write("\n".join(lines))
+
+
+def build_asset_scene(seed):
+    """Construct every completed Blender asset in one deterministic scene and return export descriptors."""
+    bpy.ops.wm.read_factory_settings(use_empty=True)
+    K._mats.clear()
+    TS._mats.clear()
+    K.set_daylight(True)
+    P = K.palette()
+
+    lib = _make_collection("Export Library", hidden=True)
+    stage = _make_collection("Export Stage", hidden=False)
+
+    G.build_group()
+    clutter = _make_collection("Rooftop Clutter", lib, hidden=True)
+    C.build_clutter(P, clutter)
+    no_clutter = _make_collection("Empty Clutter", lib, hidden=True)
+
+    city_mods = B.build_modules(P, _make_collection("City Modules", lib, hidden=True), types=B.TYPES)
+    suburban_mods = B.build_modules(P, _make_collection("Suburban Modules", lib, hidden=True), types=S.ALL)
+    rural_mods = B.build_modules(P, _make_collection("Rural Modules", lib, hidden=True), types=R.TYPES)
+
+    trees_coll = _make_collection("TS Trees", lib, hidden=True)
+    cars_coll = _make_collection("TS Cars", lib, hidden=True)
+    tractors_coll = _make_collection("TS Tractors", lib, hidden=True)
+    props_coll = _make_collection("TS Props", lib, hidden=True)
+    ts_trees = TS.load_trees(trees_coll)
+    ts_cars = TS.load_cars(cars_coll)
+    ts_tractors = TS.load_tractors(tractors_coll)
+    ts_props = TS.load_props(props_coll)
+
+    misc_coll = _make_collection("Misc Models", lib, hidden=True)
+    rv_objs = suburbs.rv_models(P, misc_coll)
+    picnic_ob = suburbs.picnic_table(P, misc_coll)
+    corral_ob = suburbs.cart_corral(P, misc_coll)
+
+    corn_ob = rural.corn_stalk(misc_coll, "Corn Stalk", 2.4, seed)
+    wheat_ob = rural.wheat_tuft(misc_coll, "Wheat Tuft", seed + 10)
+    silo_objs = [
+        rural.silo(P, misc_coll, "Silo Concrete", False),
+        rural.silo(P, misc_coll, "Silo Harvestore", True),
+    ]
+    trough_ob = rural.trough(misc_coll)
+    bale_ob = rural.hay_bale(misc_coll)
+
+    road_mats = W.road_materials()
+    ROADS.build_group(road_mats)
+
+    jobs = []
+    building_types_index = {}
+
+    # 1. Rooftop clutter (4 first-class gd_building clutter modules)
+    clutter_ids = []
+    for ob in sorted(clutter.objects, key=lambda o: o.name):
+        cslug = slugify(ob.name.removeprefix("Clutter "))
+        aid = f"module-clutter-{cslug}"
+        clutter_ids.append(aid)
+        jobs.append(dict(
+            id=aid,
+            name=ob.name,
+            category="clutter",
+            subcategory="rooftop",
+            rel_path=f"modules/clutter/{cslug}.glb",
+            source_script="scripts/blender/city_street.py",
+            seed=seed,
+            obj=ob,
+            cell_scale=None,
+            extra={"slot": "clutter"},
+        ))
+
+    # 2. Building modules (first-class entries) + representative full buildings
+    building_groups = [
+        ("city", B.TYPES, city_mods, clutter, "scripts/blender/building_types.py"),
+        ("suburban", S.ALL, suburban_mods, clutter, "scripts/blender/suburban_types.py"),
+        ("rural", R.TYPES, rural_mods, no_clutter, "scripts/blender/rural_types.py"),
+    ]
+    for group_name, types_list, mods_map, clut_coll, src_script in building_groups:
+        for idx, kind in enumerate(types_list):
+            tname = kind["name"]
+            tslug = slugify(tname)
+            w, h = kind["cell"]
+            size = RA.REPRESENTATIVE_SIZES[tname]
+            bseed = seed + idx * 17
+            mods = mods_map[tname]
+
+            # Map unique mesh data -> primary asset id and alias slots
+            mesh_to_id = {}
+            id_to_aliases = {}
+            slot_map = {}
+            for slot in B.SLOTS:
+                mob = mods[slot]
+                if mob.type != "MESH" or mob.data is None or len(mob.data.vertices) == 0:
+                    slot_map[slot] = None
+                    continue
+                if mob.data in mesh_to_id:
+                    primary_id = mesh_to_id[mob.data]
+                    slot_map[slot] = primary_id
+                    id_to_aliases.setdefault(primary_id, []).append(slot)
+                    continue
+                mid = f"module-{tslug}-{slot.replace('_', '-')}"
+                mesh_to_id[mob.data] = mid
+                slot_map[slot] = mid
+                id_to_aliases[mid] = []
+                jobs.append(dict(
+                    id=mid,
+                    name=f"{tname} {slot.replace('_', ' ').title()}",
+                    category="module",
+                    subcategory=group_name,
+                    rel_path=f"modules/{tslug}/{slot}.glb",
+                    source_script=src_script,
+                    seed=seed,
+                    obj=mob,
+                    cell_scale=(w, w, h),
+                    extra={
+                        "buildingType": tname,
+                        "buildingSlug": tslug,
+                        "group": group_name,
+                        "slot": slot,
+                        "cellSize": [float(w), float(h), float(w)],
+                        "_alias_ref": id_to_aliases[mid],
+                    },
+                ))
+
+            # Full representative building
+            bid = f"{group_name}-{tslug}"
+            bob = G.make_building(tname, kind, mods, clut_coll, bseed, size, stage)
+            jobs.append(dict(
+                id=bid,
+                name=tname,
+                category="building",
+                subcategory=group_name,
+                rel_path=f"buildings/{bid}.glb",
+                source_script=f"{src_script} + scripts/blender/gd_building.py",
+                seed=bseed,
+                obj=bob,
+                cell_scale=None,
+                extra={
+                    "buildingType": tname,
+                    "buildingSlug": tslug,
+                    "group": group_name,
+                    "cellSize": [float(w), float(h), float(w)],
+                    "lotSize": list(size),
+                    "footprint": str(bob.get("footprint", "rect")),
+                    "roof": str(bob.get("roof", "flat")),
+                },
+            ))
+
+            uses_clutter = (clut_coll is clutter) and (kind.get("clutter_density", 0.3) > 0.0)
+            building_types_index[tslug] = {
+                "name": tname,
+                "group": group_name,
+                "role": kind.get("role", ""),
+                "motif": kind.get("motif", ""),
+                "sourceScript": src_script,
+                "cell": [float(w), float(h)],
+                "cellSize": [float(w), float(h), float(w)],
+                "representativeSize": list(size),
+                "representativeSeed": bseed,
+                "buildingAsset": bid,
+                "footprints": list(kind.get("footprints", ("rect",))),
+                "roofs": list(kind.get("roofs", ("flat",))),
+                "roofPitch": float(kind.get("pitch", 0.45)),
+                "roofMaxRise": float(kind.get("rise", 1.5)),
+                "roofHeight": float(kind.get("roof_z", 1.0)),
+                "setback": float(kind.get("setback", 0.0)),
+                "heightNoise": float(kind.get("noise", 0.0)),
+                "clutterDensity": float(kind.get("clutter_density", 0.3 if uses_clutter else 0.0)),
+                "roofMaterial": mods["roof_mat"].name if mods.get("roof_mat") else None,
+                "gableMaterial": mods["gable_mat"].name if mods.get("gable_mat") else None,
+                "modules": slot_map,
+                "clutter": list(clutter_ids) if uses_clutter else [],
+            }
+
+    # 3. RVs (4)
+    for ob in rv_objs:
+        slug = slugify(ob.name.removeprefix("RV "))
+        jobs.append(dict(
+            id=f"rv-{slug}",
+            name=ob.name,
+            category="rv",
+            subcategory="suburban",
+            rel_path=f"rvs/{slug}.glb",
+            source_script="scripts/blender/suburbs.py",
+            seed=seed,
+            obj=ob,
+            cell_scale=None,
+            extra={},
+        ))
+
+    # 4. Suburban props (2)
+    for slug, ob in [("picnic-table", picnic_ob), ("cart-corral", corral_ob)]:
+        jobs.append(dict(
+            id=f"prop-{slug}",
+            name=ob.name,
+            category="prop",
+            subcategory="suburban",
+            rel_path=f"props/{slug}.glb",
+            source_script="scripts/blender/suburbs.py",
+            seed=seed,
+            obj=ob,
+            cell_scale=None,
+            extra={},
+        ))
+
+    # 5. Street props via ts_assets (props tickets 01 and 02)
+    ts_prop_seeds = {
+        "Fence Rail": 3, "Fence Picket": 4, "Traffic Light": 1, "Traffic Light Post": 1,
+        "Stop Sign": 1, "Hydrant": 1, "Street Lamp": 2, "Bench": 1, "Bin": 1,
+        "Mailbox": 1, "Bus Stop": 1,
+        "Storm Drain": 1, "Storm Drain Grate": 2, "Manhole": 1, "Manhole Utility": 2,
+        "Street Name Sign": 1, "Speed Limit Sign": 1, "Curbside Bin": 1, "Utility Pole": 1,
+        "Hedge Block": 1, "Garden Bed": 2,
+    }
+    for pname, ob in ts_props.items():
+        slug = slugify(pname)
+        jobs.append(dict(
+            id=f"prop-{slug}",
+            name=pname,
+            category="prop",
+            subcategory="street",
+            rel_path=f"props/{slug}.glb",
+            source_script="scripts/blender/ts_assets.py (packages/props)",
+            seed=ts_prop_seeds.get(pname, 1),
+            obj=ob,
+            cell_scale=None,
+            extra={},
+        ))
+
+    # 5b. Street trees via ts_assets (trees ticket 01)
+    ts_tree_seeds = {
+        "Tree Maple": 11,
+        "Tree Oak": 4,
+        "Tree Beech": 9,
+        "Tree Birch": 2,
+        "Tree Apple": 5,
+        "Tree Cypress": 3,
+    }
+    for ob in ts_trees:
+        slug = slugify(ob.name.removeprefix("Tree "))
+        jobs.append(dict(
+            id=f"tree-{slug}",
+            name=ob.name,
+            category="tree",
+            subcategory="street",
+            rel_path=f"trees/{slug}.glb",
+            source_script="scripts/blender/ts_assets.py (packages/trees)",
+            seed=ts_tree_seeds.get(ob.name, 1),
+            obj=ob,
+            cell_scale=None,
+            extra={},
+        ))
+
+    # 6. Vehicles via ts_assets: cars (8) + tractors (3)
+    for ob in ts_cars:
+        slug = slugify(ob.name.removeprefix("Car "))
+        jobs.append(dict(
+            id=f"vehicle-car-{slug}",
+            name=ob.name,
+            category="vehicle",
+            subcategory="car",
+            rel_path=f"vehicles/car-{slug}.glb",
+            source_script="scripts/blender/ts_assets.py (packages/vehicles)",
+            seed=seed,
+            obj=ob,
+            cell_scale=None,
+            extra={},
+        ))
+    for ob in ts_tractors:
+        slug = slugify(ob.name.removeprefix("Tractor "))
+        jobs.append(dict(
+            id=f"vehicle-tractor-{slug}",
+            name=ob.name,
+            category="vehicle",
+            subcategory="tractor",
+            rel_path=f"vehicles/tractor-{slug}.glb",
+            source_script="scripts/blender/ts_assets.py (packages/vehicles)",
+            seed=seed,
+            obj=ob,
+            cell_scale=None,
+            extra={},
+        ))
+
+    # 7. Farm structures (4)
+    for ob in silo_objs + [trough_ob, bale_ob]:
+        slug = slugify(ob.name)
+        jobs.append(dict(
+            id=f"farm-{slug}",
+            name=ob.name,
+            category="farm",
+            subcategory="rural",
+            rel_path=f"farm/{slug}.glb",
+            source_script="scripts/blender/rural.py",
+            seed=seed,
+            obj=ob,
+            cell_scale=None,
+            extra={},
+        ))
+
+    # 8. Crops (2)
+    for slug, ob, cseed in [("corn-stalk", corn_ob, seed), ("wheat-tuft", wheat_ob, seed + 10)]:
+        jobs.append(dict(
+            id=f"crop-{slug}",
+            name=ob.name,
+            category="crop",
+            subcategory="rural",
+            rel_path=f"crops/{slug}.glb",
+            source_script="scripts/blender/rural.py",
+            seed=cseed,
+            obj=ob,
+            cell_scale=None,
+            extra={},
+        ))
+
+    # 9. Road pieces (3)
+    road_specs = [
+        (
+            "road-avenue",
+            "Road Avenue",
+            "roads/avenue.glb",
+            ROADS.smooth([(-25.0, 0.0), (0.0, 2.0), (25.0, 0.0)], 2.0),
+            {"Width": 18.0, "Lanes Per Side": 2, "Median Width": 4.0, "Sidewalk Width": 0.0, "Edge Lines": True},
+        ),
+        (
+            "road-residential-culdesac",
+            "Road Residential Cul-de-Sac",
+            "roads/residential-culdesac.glb",
+            ROADS.smooth([(-24.0, -4.0), (-8.0, 2.0), (8.0, 0.0)], 2.0),
+            {
+                "Width": 7.6, "Sidewalk Width": 1.5, "Curb Height": 0.15,
+                "Left Sidewalk": True, "Right Sidewalk": True, "Trim End": 11.0,
+                "Bulb Radius": 11.0, "Centre Line": 0, "Lane Dashes": False,
+            },
+        ),
+        (
+            "road-country",
+            "Road Country",
+            "roads/country.glb",
+            ROADS.smooth([(-25.0, -3.0), (0.0, 3.0), (25.0, -1.0)], 2.0),
+            {"Width": 7.2, "Sidewalk Width": 0.0, "Shoulder Width": 1.6, "Edge Lines": True, "Centre Line": 1},
+        ),
+    ]
+    for rid, rname, rpath, pl, rkw in road_specs:
+        rob = ROADS.make_road(rname, pl, stage, road_mats, **rkw)
+        jobs.append(dict(
+            id=rid,
+            name=rname,
+            category="road",
+            subcategory="piece",
+            rel_path=rpath,
+            source_script="scripts/blender/roads.py",
+            seed=seed,
+            obj=rob,
+            cell_scale=None,
+            extra={"roadParams": rkw},
+        ))
+
+    return jobs, building_types_index, stage
+
+
+def run_export(out_dir, seed=DEFAULT_SEED, only_filter="", categories=None, clean=True):
+    """Build all assets and export individual GLBs + shared WebP textures + `manifest.json`."""
+    out_dir = os.path.abspath(out_dir)
+    textures_dir = os.path.join(out_dir, "textures")
+    is_full_run = not only_filter and not categories
+
+    if clean and is_full_run and os.path.exists(out_dir):
+        shutil.rmtree(out_dir)
+    os.makedirs(textures_dir, exist_ok=True)
+
+    jobs, building_types_index, _stage = build_asset_scene(seed)
+
+    selected_jobs = []
+    for job in jobs:
+        if categories and job["category"] not in categories:
+            continue
+        if only_filter and only_filter.lower() not in job["id"].lower() and only_filter.lower() not in job["name"].lower():
+            continue
+        selected_jobs.append(job)
+
+    tex_registry = {}
+    asset_entries = []
+    over_budget = []
+
+    total = len(selected_jobs)
+    print(f"Exporting {total} per-asset GLBs (seed={seed}) -> {out_dir}", flush=True)
+
+    for i, job in enumerate(selected_jobs, 1):
+        glb_path = os.path.join(out_dir, job["rel_path"])
+        max_dim = CATEGORY_MAX_TEX_DIM.get(job["category"], 1024)
+        metrics, ground_off_y = GU.export_blender_asset_to_glb(
+            job["obj"],
+            glb_path,
+            textures_dir,
+            tex_registry,
+            export_name=job["name"],
+            cell_scale=job["cell_scale"],
+            max_tex_dim=max_dim,
+            ground=True,
+            root_dir=out_dir,
+        )
+
+        entry = {
+            "id": job["id"],
+            "name": job["name"],
+            "category": job["category"],
+            "subcategory": job["subcategory"],
+            "file": job["rel_path"],
+            "fileSize": metrics["fileSize"],
+            "bounds": metrics["bounds"],
+            "triangles": metrics["triangles"],
+            "uniqueTriangles": metrics["uniqueTriangles"],
+            "instances": metrics["instances"],
+            "meshes": metrics["meshes"],
+            "materials": metrics["materials"],
+            "textures": metrics["textures"],
+            "maxTextureDim": metrics["maxTextureDim"],
+            "sourceScript": job["source_script"],
+            "seed": job["seed"],
+            "groundOffsetY": round(ground_off_y, 5),
+        }
+
+        extra = dict(job["extra"])
+        aliases = extra.pop("_alias_ref", None)
+        if aliases is not None:
+            entry["aliases"] = list(aliases)
+        if job["category"] == "module":
+            entry["cellOffsetY"] = round(ground_off_y, 5)
+        entry.update(extra)
+
+        budget_flags = _evaluate_budget(entry)
+        if budget_flags:
+            entry["overBudget"] = budget_flags
+            over_budget.append({
+                "id": entry["id"],
+                "category": entry["category"],
+                "file": entry["file"],
+                "fileSize": entry["fileSize"],
+                "triangles": entry["triangles"],
+                "uniqueTriangles": entry["uniqueTriangles"],
+                "maxTextureDim": entry["maxTextureDim"],
+                "reasons": budget_flags,
+            })
+
+        asset_entries.append(entry)
+        if i % 25 == 0 or i == total or budget_flags:
+            flag_str = f" [BUDGET: {'; '.join(budget_flags)}]" if budget_flags else ""
+            print(
+                f"  [{i:3d}/{total}] {entry['id']:36s} "
+                f"{entry['fileSize'] / 1024:7.1f} KB | {entry['triangles']:7,d} tris "
+                f"({entry['uniqueTriangles']:6,d} uniq) | {len(entry['textures']):2d} tex{flag_str}",
+                flush=True,
+            )
+
+    # Compute totals across exported GLBs and shared WebP textures
+    unique_tex_files = sorted({fn for fn, _m, _w, _h in tex_registry.values()})
+    total_tex_bytes = sum(os.path.getsize(os.path.join(textures_dir, fn)) for fn in unique_tex_files)
+    total_glb_bytes = sum(e["fileSize"] for e in asset_entries)
+    by_category = {}
+    for e in asset_entries:
+        c = by_category.setdefault(e["category"], {"count": 0, "glbBytes": 0, "triangles": 0})
+        c["count"] += 1
+        c["glbBytes"] += e["fileSize"]
+        c["triangles"] += e["triangles"]
+
+    manifest = {
+        "name": "threejs-worldgen-assets",
+        "version": 1,
+        "generated": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+        "seed": seed,
+        "conventions": {
+            "units": "metres",
+            "upAxis": "+Y",
+            "origin": "ground (bounds.min[1] == 0.0; cellOffsetY / groundOffsetY record original Blender Z min)",
+            "facing": {
+                "building": "+Z (glTF) / -Y (Blender)",
+                "module": "+Z (glTF) / -Y (Blender), cell pivot at (0, cellOffsetY, 0)",
+                "prop": "+Z (glTF) / -Y (Blender)",
+                "vehicle": "+X (glTF & Blender)",
+                "rv": "+X (glTF & Blender)",
+            },
+            "viteMountSuggestion": "/assets/glb -> scripts/blender/assets/glb/",
+        },
+        "textureBudget": {
+            "format": "image/webp",
+            "extension": "EXT_texture_webp",
+            "externalizedDir": "textures",
+            "maxDimByCategory": CATEGORY_MAX_TEX_DIM,
+            "buildingFileBudgetBytes": BUILDING_FILE_BUDGET_BYTES,
+            "triangleWarningThreshold": HIGH_TRIANGLE_THRESHOLD,
+            "uniqueTextures": len(unique_tex_files),
+            "totalTextureBytes": total_tex_bytes,
+        },
+        "totals": {
+            "assetCount": len(asset_entries),
+            "totalGlbBytes": total_glb_bytes,
+            "totalTextureBytes": total_tex_bytes,
+            "totalBytes": total_glb_bytes + total_tex_bytes,
+            "byCategory": by_category,
+        },
+        "buildingTypes": building_types_index,
+        "assets": asset_entries,
+        "overBudget": over_budget,
+        "skipped": SKIPPED_SUMMARY,
+    }
+
+    manifest_path = os.path.join(out_dir, "manifest.json")
+    if is_full_run or not os.path.exists(manifest_path):
+        with open(manifest_path, "w", encoding="utf-8") as f:
+            json.dump(manifest, f, indent=2)
+        _write_readme(out_dir, manifest)
+
+    print(
+        f"\nExport complete: {len(asset_entries)} GLBs "
+        f"({total_glb_bytes / (1024 * 1024):.2f} MB GLB + "
+        f"{total_tex_bytes / (1024 * 1024):.2f} MB across {len(unique_tex_files)} deduped WebP textures = "
+        f"{(total_glb_bytes + total_tex_bytes) / (1024 * 1024):.2f} MB total).",
+        flush=True,
+    )
+    if over_budget:
+        print(f"Budget notices ({len(over_budget)} assets):", flush=True)
+        for ob_item in over_budget:
+            print(
+                f"  - {ob_item['id']}: {ob_item['fileSize'] / (1024 * 1024):.2f} MB, "
+                f"{ob_item['triangles']:,} tris ({ob_item['uniqueTriangles']:,} uniq) -> {'; '.join(ob_item['reasons'])}",
+                flush=True,
+            )
+    return manifest
+
+
+def render_roundtrip_comparisons(out_dir, render_dir, seed=DEFAULT_SEED):
+    """Render 5 representative assets (building, module, prop, vehicle, RV) side-by-side:
+    left = original Blender source asset, right = re-imported GLB in an empty Blender scene,
+    under identical studio lighting and framing.
+    """
+    from PIL import Image as PILImage, ImageDraw
+
+    os.makedirs(render_dir, exist_ok=True)
+    manifest_path = os.path.join(out_dir, "manifest.json")
+    with open(manifest_path, "r", encoding="utf-8") as f:
+        manifest = json.load(f)
+    by_id = {a["id"]: a for a in manifest["assets"]}
+
+    # Pass 1: render source assets directly from a fresh scene using identical render_assets studio lighting.
+    jobs, _bt, _st = build_asset_scene(seed)
+    job_by_id = {j["id"]: j for j in jobs}
+    cam = C.setup_scene()
+    default_world = bpy.context.scene.world
+    vehicle_world = RA.make_vehicle_studio_world()
+    rt_stage = _make_collection("RT Source Stage", hidden=False)
+    ground_coll = _make_collection("RT Ground", hidden=False)
+    ground = RA.make_ground(ground_coll)
+
+    # Hide all non-stage collections
+    for coll in bpy.context.scene.collection.children:
+        if coll not in (rt_stage, ground_coll):
+            coll.hide_viewport = coll.hide_render = True
+
+    source_pngs = {}
+    for aid, label, rot_z, cam_kw, is_vehicle in ROUNDTRIP_REPRESENTATIVES:
+        RA.clear_collection(rt_stage)
+        ground.location.z = -0.002
+        bpy.context.scene.world = vehicle_world if is_vehicle else default_world
+        job = job_by_id[aid]
+        src_ob = job["obj"]
+        if job["cell_scale"] is not None:
+            w, wy, h = job["cell_scale"]
+            zs = [v.co.z * h for v in src_ob.data.vertices]
+            min_z = min(zs) if zs else 0.0
+            ob = RA.clone_to_stage(src_ob, rt_stage, loc=(0.0, 0.0, -min_z), rot_z=rot_z, scale=(w, wy, h))
+            stage_objs = [ob]
+        elif any(m.type == "NODES" for m in src_ob.modifiers):
+            # Link building temporarily to rt_stage
+            rt_stage.objects.link(src_ob)
+            stage_objs = [src_ob]
+        else:
+            ob = RA.clone_to_stage(src_ob, rt_stage, loc=(0.0, 0.0, 0.0), rot_z=rot_z)
+            stage_objs = [ob]
+
+        src_png = os.path.join(render_dir, f"roundtrip-src-{aid}.png")
+        print(f"[RT Source] {aid} -> {src_png}", flush=True)
+        RA.render_stage(cam, stage_objs, src_png, is_vehicle=is_vehicle, **cam_kw)
+        source_pngs[aid] = src_png
+        if src_ob.name in rt_stage.objects:
+            rt_stage.objects.unlink(src_ob)
+
+    # Pass 2: re-import each exported GLB into a completely empty Blender scene and render identically!
+    rt_pngs = {}
+    pair_pngs = {}
+    for aid, label, rot_z, cam_kw, is_vehicle in ROUNDTRIP_REPRESENTATIVES:
+        entry = by_id[aid]
+        glb_path = os.path.join(out_dir, entry["file"])
+
+        bpy.ops.wm.read_factory_settings(use_empty=True)
+        K._mats.clear()
+        TS._mats.clear()
+        cam = C.setup_scene()
+        default_world = bpy.context.scene.world
+        vehicle_world = RA.make_vehicle_studio_world()
+        bpy.context.scene.world = vehicle_world if is_vehicle else default_world
+        ground_coll = _make_collection("RT Ground", hidden=False)
+        ground = RA.make_ground(ground_coll)
+        ground.location.z = -0.002
+
+        before = set(bpy.data.objects)
+        bpy.ops.import_scene.gltf(filepath=glb_path)
+        new_objs = [o for o in bpy.data.objects if o not in before]
+        roots = [o for o in new_objs if o.parent is None]
+        if abs(rot_z) > 1e-6:
+            from mathutils import Matrix
+            rz = Matrix.Rotation(rot_z, 4, "Z")
+            for ro in roots:
+                ro.matrix_world = rz @ ro.matrix_world
+        meshes = [o for o in new_objs if o.type == "MESH"]
+        if not meshes:
+            raise RuntimeError(f"Round-trip {aid}: imported 0 meshes from {glb_path}")
+
+        imp_png = os.path.join(render_dir, f"roundtrip-glb-{aid}.png")
+        print(f"[RT GLB]    {aid} ({len(meshes)} mesh objs) -> {imp_png}", flush=True)
+        RA.render_stage(cam, meshes, imp_png, is_vehicle=is_vehicle, **cam_kw)
+        rt_pngs[aid] = imp_png
+
+        # Compose side-by-side plate: Source (left) | Re-imported GLB (right)
+        im_l = PILImage.open(source_pngs[aid]).convert("RGB")
+        im_r = PILImage.open(imp_png).convert("RGB")
+        w_img, h_img = im_l.size
+        banner_h = 40
+        plate = PILImage.new("RGB", (w_img * 2 + 8, h_img + banner_h), (24, 26, 30))
+        plate.paste(im_l, (0, banner_h))
+        plate.paste(im_r, (w_img + 8, banner_h))
+        draw = ImageDraw.Draw(plate)
+        size_kb = entry["fileSize"] / 1024.0
+        draw.text((16, 12), f"SOURCE: {entry['name']} ({label})", fill=(235, 240, 245))
+        draw.text(
+            (w_img + 24, 12),
+            f"GLB ROUND-TRIP: {entry['file']} ({size_kb:.1f} KB, {entry['triangles']:,} tris, {len(entry['textures'])} WebP tex)",
+            fill=(150, 235, 175),
+        )
+        pair_path = os.path.join(render_dir, f"roundtrip-pair-{aid}.png")
+        plate.save(pair_path)
+        pair_pngs[aid] = pair_path
+
+    return pair_pngs
+
+
+def main():
+    argv = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
+    ap = argparse.ArgumentParser(description="Export every completed Blender asset individually to GLB.")
+    ap.add_argument("--out", default=DEFAULT_OUT, help="Output directory (default: scripts/blender/assets/glb).")
+    ap.add_argument("--seed", type=int, default=DEFAULT_SEED, help="Base deterministic seed (default: 7).")
+    ap.add_argument("--only", default="", help="Only export assets whose id or name contains this substring.")
+    ap.add_argument("--categories", default="", help="Comma-separated category filter.")
+    ap.add_argument("--no-clean", action="store_true", help="Do not clean existing output directory before full export.")
+    ap.add_argument("--roundtrip-dir", default="", help="If set, render 5 representative source-vs-GLB comparison plates here.")
+    ap.add_argument("--roundtrip-only", action="store_true", help="Skip export and only render round-trip comparisons from existing GLBs.")
+    args = ap.parse_args(argv)
+
+    cats = {c.strip() for c in args.categories.split(",") if c.strip()} if args.categories else None
+
+    if not args.roundtrip_only:
+        run_export(
+            out_dir=args.out,
+            seed=args.seed,
+            only_filter=args.only,
+            categories=cats,
+            clean=not args.no_clean,
+        )
+
+    if args.roundtrip_dir:
+        pairs = render_roundtrip_comparisons(args.out, args.roundtrip_dir, seed=args.seed)
+        print("Rendered round-trip comparison plates:")
+        for aid, path in pairs.items():
+            print(f"  {aid}: {path}")
+
+
+if __name__ == "__main__":
+    main()

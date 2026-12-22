@@ -1,0 +1,240 @@
+{
+  "shotId": "particles/fg-mpm-snow-footprints",
+  "pkg": "particles",
+  "scene": "particles/vanilla/mpm-snow.html",
+  "url": "particles/vanilla/mpm-snow.html?scene=footprints",
+  "kind": "foreground",
+  "subject": "Elastoplastic MPM snow surface with crisp compressed footprints and alpine mountain backdrop",
+  "sourceFiles": [
+    "packages/particles/src/system.ts",
+    "packages/particles/src/fluid-surface.ts",
+    "packages/particles/src/mpm-snow.ts",
+    "packages/particles/src/mpm-water.ts",
+    "packages/particles/src/mpm-lava.ts",
+    "example/particles/shared/mpm-scene.ts",
+    "example/particles/shared/mpm-snow-scene.ts",
+    "example/particles/shared/mpm-water-scene.ts",
+    "example/particles/shared/mpm-lava-scene.ts",
+    "example/particles/vanilla/particles.ts"
+  ],
+  "roundId": "round-001",
+  "timestamp": "2026-12-07T05:25:28.750Z",
+  "reviewTimestamp": "2026-12-07T05-25-28-756Z",
+  "photo": "review-2026-12-07T05-25-28-756Z-photo.jpg",
+  "averageScoreOutOf50": 12,
+  "reviewsByModel": {
+    "gemini-4-neon": {
+      "model": "gemini-4-neon",
+      "timestamp": "2026-12-07T05:25:28.750Z",
+      "scoreOutOf50": 12,
+      "maxScore": 50,
+      "percent": 24,
+      "questions": [
+        {
+          "id": "lighting_contrast_shadow",
+          "factor": "Lighting & Shadow Contrast",
+          "maxScore": 5,
+          "score": 1.5,
+          "rationale": "Despite the configured 20-degree sun and 2048x2048 shadow map, the scene reads like flat, low-contrast overcast CG. The snowfield has weak key-to-fill separation, the distant upper-left mountain wedge is uniformly flat grey-white with no shadow modeling, and the recessed pit walls show only soft muddy shading without crisp directional contact shadows."
+        },
+        {
+          "id": "grounding_contact_shadows",
+          "factor": "Grounding & Contact AO",
+          "maxScore": 5,
+          "score": 1,
+          "rationale": "The MPM simulation domain cuts an unnaturally sharp, straight-edged rectangular pit out of the surrounding snow cover (`nearRing`) exposing `bedMesh` underneath, while the intended walker/boots and compressed footprint depressions are entirely absent. Distant horizon trees sit along a razor-thin skyline band with no visible grounding shadows or snow-collar transitions."
+        },
+        {
+          "id": "material_pbr_response",
+          "factor": "PBR Material Differentiation",
+          "maxScore": 5,
+          "score": 1.5,
+          "rationale": "Surrounding snow (`snowMaterial` with roughness 0.85) looks like uniform matte grey plaster rather than crystalline winter snow with subsurface glow and distinct micro-glints. The exposed `alpineBed` ground lacks crisp specular/roughness differentiation between stones and wet/frozen soil and has zero frost or damp melt transition where it meets the snow rim."
+        },
+        {
+          "id": "micro_detail_texture_scale",
+          "factor": "Micro-Detail & Texture Scale",
+          "maxScore": 5,
+          "score": 1,
+          "rationale": "The exposed `createAlpineBedMaterial` texture (`256x256` Worley cracks and turf sampled at `0.65x`–`1.1x`) reads at 2–4 m distance as oversized, blurry black-and-ochre cellular blotches resembling cracked mud or animal spots rather than sharp alpine gravel/soil. Surrounding snow shows virtually no wind-grain micro-relief or readable crystal glints."
+        },
+        {
+          "id": "geometry_silhouette_proportions",
+          "factor": "Geometry & Silhouette Fidelity",
+          "maxScore": 5,
+          "score": 1,
+          "rationale": "The foreground is dominated by an unmistakable axis-aligned rectangular domain cutout (`domainRect`), completely breaking physical believability. In the upper-left background, the distant mountain forms a stark, featureless flat silhouette wall against the sky, and the sculpted boot geometry (`createBootAssets`) and footprint displacement rims are missing."
+        },
+        {
+          "id": "anti_tiling_artifact_freedom",
+          "factor": "Anti-Tiling & Artifact Freedom",
+          "maxScore": 5,
+          "score": 0.5,
+          "rationale": "Severe structural defect: interior MPM snow depth collapsed to near zero (`sink` pulling `MPMSnowSurface` 6 cm below `bedMesh`), leaving only a wavy `edgeDepth` border apron along the back/right edges while `bedMesh` pokes cleanly through the interior along razor-straight rectangular boundaries. The Worley blotches on `bedMesh` also exhibit repetitive cellular patterning."
+        },
+        {
+          "id": "atmosphere_sky_depth",
+          "factor": "Atmosphere & Aerial Depth",
+          "maxScore": 5,
+          "score": 2,
+          "rationale": "The `threejs-sky` blue sky and soft distant clouds establish basic outdoor daylight, and far conifers pick up slight haze, but the bright untextured white-grey mountain slab on the upper-left looks like a flat cutout card and the snowfield terminates at a ruler-flat horizon seam."
+        },
+        {
+          "id": "color_albedo_tonemapping",
+          "factor": "Natural Albedos & Tonemapping",
+          "maxScore": 5,
+          "score": 2,
+          "rationale": "Colors avoid neon oversaturation and blown highlights, but the tonal range is sluggish: sunlit snow reads as dingy mid-grey (~0.65–0.75 perceived luminance under `exposure: 0.85`) while the exposed `alpineBed` crevices are crushed into overly dark, high-contrast black spots against warm tan blobs."
+        },
+        {
+          "id": "scene_density_composition",
+          "factor": "Scene Detail Density & Transitions",
+          "maxScore": 5,
+          "score": 1,
+          "rationale": "The scene reads as an empty, broken sandbox stage: no footprints, no walker, no wind-carved snowdrifts, and no secondary alpine rocks, scree, or scrub emerging from the snowpack to establish real-world metric scale or bridge the foreground to the distant treeline."
+        },
+        {
+          "id": "photographic_plausibility",
+          "factor": "Overall Photographic Plausibility",
+          "maxScore": 5,
+          "score": 0.5,
+          "rationale": "Completely breaks suspension of disbelief: an unmistakably synthetic WebGL/WebGPU simulation domain rectangle exposing blotchy procedural Worley ground instead of compressed snow footprints."
+        }
+      ],
+      "specificQuestions": [
+        {
+          "question": "Is the MPM snow cover intact across the simulated domain with crisp, plastically compacted boot-tread footprints and raised displacement rims?",
+          "score": 0,
+          "answer": "No. Across nearly the entire `domainRect` interior, `MPMSnowSurface` depth is zero (`sink` drops it below `bedMesh`), exposing bare brown ground; neither footprints nor the `Walker` boots appear anywhere in the frame, leaving only a sloped wavy `edgeDepth` apron along the back-left and back-right edges."
+        },
+        {
+          "question": "Does the transition between the simulated MPM snow patch and the surrounding static snowfield (`nearRing`) blend seamlessly without rectangular domain seams?",
+          "score": 0.5,
+          "answer": "No. Because `nearRing` cuts a rigid rectangular `hole = domainRect` lifted `+0.35 m` above `bedMesh` and `MPMSnowSurface` sinks below `bedMesh` whenever interior depth vanishes, the boundary renders as a stark rectangular dirt pit with razor-straight edges."
+        },
+        {
+          "question": "Does the snow shading deliver authentic sunlit winter brightness, crisp wind-scour micro-relief, selective crystal glints, and cool blue subsurface scattering?",
+          "score": 1.5,
+          "answer": "Weak. `snowMaterial` reads like flat dull-grey matte clay across the surrounding mounds, with faint wavy ripples visible only on the sloped back-right apron and almost no readable crystal sparkle (`glints: 0.035`), crisp sastrugi micro-detail (`relief: 0.001`), or saturated blue cavity bounce."
+        }
+      ],
+      "summary": "Broken hero subject (`12.0/50`): instead of elastoplastic snow with crisp boot footprints, the simulated MPM interior has zero effective surface height (`MPMSnowSurface` sinks below `bedMesh`), exposing a razor-sharp rectangular cutout of blurry, black-blotched procedural Worley ground (`createAlpineBedMaterial`), while no boots or footprints are visible, the surrounding snow looks like flat grey plaster, and a flat untextured mountain silhouette dominates the upper-left horizon.",
+      "defectsObserved": [
+        "Entire interior of the MPM snow domain (`domainRect`) is missing snow cover, with `MPMSnowSurface` sunken below `bedMesh` so the bare brown/black ground pokes through along a stark rectangular pit.",
+        "No footprints and no sculpted boots (`Walker`) are visible in the shot, leaving only a wavy sloped `edgeDepth` snow rim along the back and right domain edges.",
+        "Exposed `bedMesh` ground (`createAlpineBedMaterial` / `getAlpineTextures`) renders as blurry, oversized high-contrast black-and-tan Worley cellular blotches at close range with zero frost/snow transition.",
+        "Surrounding snow (`snowMaterial`) reads as dim, overly smooth grey clay lacking crisp wind-sastrugi micro-relief, sparkle glints, and blue subsurface cavity bounce.",
+        "Upper-left distant terrain (`WorldTerrain` / `mountains`) forms a flat, untextured pale-grey wall against the sky above a ruler-flat treeline horizon."
+      ]
+    }
+  },
+  "suggestions": [
+    {
+      "id": "sugg-particles-bec169363b",
+      "shotId": "particles/fg-mpm-snow-footprints",
+      "title": "Prevent MPMSnowSurface from sinking below bedMesh, seal the domain seam, and advance Walker footprints before capture",
+      "category": "physics",
+      "targetFiles": [
+        "example/particles/shared/mpm-snow-scene.ts",
+        "example/particles/vanilla/mpm-snow.ts",
+        "packages/particles/src/mpm-snow.ts",
+        "packages/particles/src/mpm.ts",
+        "scripts/photorealism/catalog.mjs"
+      ],
+      "description": "In the captured shot, the interior of `domainRect` exposes bare `bedMesh` with zero footprints and no visible walker because `MPMSnowSurface` drops `-2 * minDepth` (`-0.06 m`) below `spec.ground` whenever column `depth` is ~0, and `walkStart = mpm.time + 0.6` prevents footprints from stamping if `mpm.time` lags or WebGPU particle upload/splat fails.",
+      "codebaseChange": "In `packages/particles/src/mpm-snow.ts` (`MPMSnowSurface` `smooth` pass), clamp `sink` or keep `ground + max(depth, 0)` so the snow surface never drops beneath `bedMesh` across undisturbed patches, and seed rest-state depth from `spec.depth` / `edgeDepth` when `!this.solver.supported` or particle splat count is zero; also verify `MPMSolver.emit` (`packages/particles/src/mpm.ts`) cleanly uploads full buffer slices after `mpm.clear()`. In `example/particles/shared/mpm-snow-scene.ts` (`snowStage`), overlap `nearRing` inward by `2 * DX` with a smooth skirt down to `bedMesh` and warp the `hole` perimeter with noise instead of a rigid axis-aligned `domainRect`. In `example/particles/vanilla/mpm-snow.ts` and `scripts/photorealism/catalog.mjs`, set `walkStart = mpm.time + 0.1` and expose/invoke an instant stride-advance helper in `setup.evalJs` so boots and crisp compressed footprints are guaranteed mid-patch at capture time.",
+      "expectedBenefit": 10,
+      "effort": 3,
+      "proposedByModels": [
+        "gemini-4-neon"
+      ],
+      "firstSeenRound": "round-001",
+      "lastSeenRound": "round-001",
+      "lastUpdated": "2026-12-07T07:20:46.938Z",
+      "seenCount": 1,
+      "status": "done",
+      "rank": 3,
+      "fileGroup": "group-02-particles-a02648",
+      "implementedInCommit": null,
+      "mergedIntoId": null,
+      "implementedInRound": "round-002"
+    },
+    {
+      "id": "sugg-particles-b238fe4f51",
+      "shotId": "particles/fg-mpm-snow-footprints",
+      "title": "Boost snow albedo, wind-sastrugi normal sharpness, crystal glints, and blue cavity SSS in snowMaterial",
+      "category": "shader",
+      "targetFiles": [
+        "example/particles/vanilla/mpm-snow.ts",
+        "packages/particles/src/mpm-snow.ts"
+      ],
+      "description": "The snow surface looks dull, smooth, and clay-like (`color: '#eef2f7'`, `relief: 0.001`, `glints: 0.035`, `translucency: 0.35`, `bloom` threshold `2.5`), lacking the crisp micro-grain, sparkling ice facets, and icy blue shadow bounce of real cold powder.",
+      "codebaseChange": "In `packages/particles/src/mpm-snow.ts` (`DEFAULT_SNOW_SURFACE` and `snowMaterial`), brighten `color` to `'#f6f9fd'` and `packedColor` to `'#c6d6ea'`, increase wind-ripple `relief` to `0.0035` with sharper `abs(wind(p)).oneMinus()` sastrugi ridges plus a 1.5 cm granular micro-normal octave faded by `fwidth(p)`. Increase `glints` to `0.075` with `clearcoatRoughnessNode = float(0.035)` and lower the `bloom` threshold in `example/particles/vanilla/mpm-snow.ts` from `2.5` to `1.45` so sunlit ice facets sparkle cleanly. Tint `cavity` and compacted wall creases in `snowMaterial` toward pale ice-blue (`mix(col, vec3(0.7, 0.84, 0.99), cav.mul(0.32))`) and boost `translucency` to `0.65` with `thicknessScaleNode = float(2.2)`.",
+      "expectedBenefit": 8,
+      "effort": 2,
+      "proposedByModels": [
+        "gemini-4-neon"
+      ],
+      "firstSeenRound": "round-001",
+      "lastSeenRound": "round-001",
+      "lastUpdated": "2026-12-07T05:25:28.750Z",
+      "seenCount": 1,
+      "status": "open",
+      "rank": 56,
+      "fileGroup": null,
+      "implementedInCommit": null,
+      "mergedIntoId": null
+    },
+    {
+      "id": "sugg-particles-ef7976f83a",
+      "shotId": "particles/fg-mpm-snow-footprints",
+      "title": "Replace oversized Worley blotches in createAlpineBedMaterial with multi-scale scree/soil and frost transitions",
+      "category": "material",
+      "targetFiles": [
+        "example/particles/shared/mpm-snow-scene.ts"
+      ],
+      "description": "Exposed `bedMesh` uses `256x256` `bakeAlpinePack` textures at `uv = Pw.xz * 0.65`, creating blurry, high-contrast black-and-ochre cellular spots (`periodicWorley(..., 6, 3)` with `ao = 0.42 + 0.38 * crack`) that look unnatural at close range.",
+      "codebaseChange": "In `example/particles/shared/mpm-snow-scene.ts` (`getAlpineTextures` and `createAlpineBedMaterial`), increase `bakeAlpinePack` size to `512`, raise `ao` floor inside `crack` from `0.42` to `0.68`, increase triplanar `uv` scale from `0.65` to `1.8` (rock `2.4`), and layer high-frequency TSL pebble/grain detail (`mx_noise_float(P.mul(22))`) faded via `fwidth(P)` plus thin frost/rime accumulation on upward micro-normals.",
+      "expectedBenefit": 7,
+      "effort": 2,
+      "proposedByModels": [
+        "gemini-4-neon"
+      ],
+      "firstSeenRound": "round-001",
+      "lastSeenRound": "round-001",
+      "lastUpdated": "2026-12-07T05:25:28.750Z",
+      "seenCount": 1,
+      "status": "open",
+      "rank": 145,
+      "fileGroup": null,
+      "implementedInCommit": null,
+      "mergedIntoId": null
+    },
+    {
+      "id": "sugg-particles-9217d39793",
+      "shotId": "particles/fg-mpm-snow-footprints",
+      "title": "Sculpt textured distant alpine ridges and scatter foreground snow-dusted boulders and scrub",
+      "category": "scene-detail",
+      "targetFiles": [
+        "example/particles/shared/mpm-snow-scene.ts",
+        "example/particles/vanilla/mpm-snow.ts"
+      ],
+      "description": "The upper-left distant mountain is a featureless pale-grey wall above a ruler-flat treeline horizon, and the snowfield lacks rocks, wind-drifts, or twigs to give scale.",
+      "codebaseChange": "In `example/particles/vanilla/mpm-snow.ts` and `example/particles/shared/mpm-snow-scene.ts` (`snowStage`), push `flatPad.radius` out smoothly or shape `farRange` (`mountains`) with asymmetric ridge peaks (`near = 24`) textured by exposed granite strata (`rockCol` where `G.y < 0.72` instead of uniform white), and scatter instanced snow-capped granite boulders, wind-drift ridges, and dry alpine tufts around the mid-ring (`r = 3..20 m`) with `castShadow = receiveShadow = true`.",
+      "expectedBenefit": 7,
+      "effort": 3,
+      "proposedByModels": [
+        "gemini-4-neon"
+      ],
+      "firstSeenRound": "round-001",
+      "lastSeenRound": "round-001",
+      "lastUpdated": "2026-12-07T05:25:28.750Z",
+      "seenCount": 1,
+      "status": "open",
+      "rank": 146,
+      "fileGroup": null,
+      "implementedInCommit": null,
+      "mergedIntoId": null
+    }
+  ]
+}

@@ -1,27 +1,40 @@
 import { Color, type MeshStandardNodeMaterial, type Node, type UniformNode } from 'three/webgpu'
 import {
+  Fn,
+  Loop,
+  abs,
   cameraPosition,
   clamp,
   dFdx,
   dFdy,
   dot,
+  exp,
   float,
+  floor,
+  fract,
   fwidth,
+  int,
   length,
   materialColor,
-  max,
   materialEmissive,
   materialMetalness,
   materialNormal,
   materialOpacity,
   materialRoughness,
+  max,
+  min,
   mix,
+  mx_cell_noise_float,
+  mx_cell_noise_vec3,
   mx_noise_float,
   mx_worley_noise_vec2,
   normalView,
   normalWorld,
+  normalize,
   positionView,
   positionWorld,
+  select,
+  sin,
   smoothstep,
   step,
   time,
@@ -117,9 +130,9 @@ export interface StateLookOptions {
 /** Default state look. */
 export const DEFAULT_STATE_LOOK: StateLookOptions = {
   noiseScale: 1,
-  wetDarkening: 0.45,
+  wetDarkening: 0.28,
   wetSaturation: 1.25,
-  wetRoughness: 0.12,
+  wetRoughness: 0.26,
   puddles: 0.6,
   puddleScale: 0.35,
   streaks: 0.6,
@@ -266,8 +279,14 @@ export interface StateContext {
   position?: Node<'vec3'>
   /** World-space normal deciding up-facing (snow, puddles) and vertical (streaks). Default `normalWorld`. */
   worldNormal?: Node<'vec3'>
+  /** World-space unit up vector (default `(0, 1, 0)`; pass `normalize(positionWorld - planetCenter)` on spheres). */
+  upDirection?: Node<'vec3'>
   /** View-space geometric normal (no normal map): snow and puddles smooth the surface towards it. Default `normalView`. */
   geometryNormal?: Node<'vec3'>
+  /** World-space unit direction towards the sun (drives cool-blue shadow subsurface wrap on snow). */
+  sunDirection?: Node<'vec3'>
+  /** World-space horizontal wind direction (orients wind-drifted snow sastrugi relief). */
+  windDirection?: Node<'vec3'>
   /** Seconds, animating drips and embers. Default: the TSL `time` node; pass a uniform for scrubbable time. */
   time?: Node<'float'>
   /** Look to use. Default {@link defaultStateLook}. */
@@ -286,16 +305,63 @@ const asFloat = (v: Node<'float'> | number): Node<'float'> => (typeof v === 'num
 const asState = (v: Node<'float'> | number | undefined): Node<'float'> | null =>
   v === undefined || v === 0 ? null : asFloat(v).clamp(0, 1)
 
-// Screen-space bump of `normal` by a procedural height (Mikkelsen 2010).
-function bump(normal: Node<'vec3'>, height: Node<'float'>): Node<'vec3'> {
-  const sx = dFdx(positionView)
-  const sy = dFdy(positionView)
+// Screen-space bump of `normal` by a procedural height (Mikkelsen 2010), in `pos` coordinate space.
+function bump(normal: Node<'vec3'>, height: Node<'float'>, pos: Node<'vec3'> = positionView): Node<'vec3'> {
+  const sx = dFdx(pos)
+  const sy = dFdy(pos)
   const r1 = sy.cross(normal)
   const r2 = normal.cross(sx)
   const det = sx.dot(r1)
   const dh = vec2(dFdx(height), dFdy(height))
   const grad = det.sign().mul(dh.x.mul(r1).add(dh.y.mul(r2)))
-  return det.abs().mul(normal).sub(grad).normalize()
+  const bumped = det.abs().mul(normal).sub(grad)
+  const len = length(bumped)
+  return select(len.greaterThan(1e-5), bumped.div(len), normal)
+}
+
+// Single-layer transient raindrop rings: each Worley cell fires staggered expanding packets with exponential decay.
+const worleyRippleLayer = Fn(
+  ([uv, tVal, rate, density]: [Node<'vec2'>, Node<'float'>, Node<'float'>, Node<'float'>]) => {
+    const uvVar = uv.toVar()
+    const cellBase = floor(uvVar).toVar()
+    const thresh = density.oneMinus().toVar()
+    const sum = float(0).toVar()
+    Loop(
+      { start: int(-1), end: int(1), type: 'int', condition: '<=' },
+      { start: int(-1), end: int(1), type: 'int', condition: '<=' },
+      ({ i, j }) => {
+        const cell = cellBase.add(vec2(float(i), float(j))).toVar()
+        const cellHash = mx_cell_noise_float(cell)
+        const cycleTime = tVal.mul(rate).add(cellHash).toVar()
+        const phase = fract(cycleTime).toVar()
+        const dropRnd = mx_cell_noise_vec3(vec3(cell, floor(cycleTime))).toVar()
+        const dropPos = cell.add(vec2(0.15)).add(dropRnd.xy.mul(0.7))
+        const d = uvVar.sub(dropPos).length().toVar()
+        const dr = d.sub(phase.mul(0.72)).toVar()
+        // Compact wave packet around expanding ring; zero at phase=0 and phase=1 so cycle changes never pop.
+        const packet = exp(dr.mul(dr).mul(-95)).mul(smoothstep(0, 0.26, abs(dr)).oneMinus())
+        const fadeIn = smoothstep(0, 0.06, phase)
+        const fadeOut = exp(phase.negate().mul(3.2)).mul(smoothstep(0.72, 1, phase).oneMinus())
+        const radialFade = smoothstep(0.62, 0.96, d).oneMinus()
+        const active = smoothstep(thresh, thresh.add(0.08), dropRnd.z)
+        sum.addAssign(sin(dr.mul(32)).mul(packet).mul(fadeIn).mul(fadeOut).mul(radialFade).mul(active))
+      }
+    )
+    return sum
+  }
+)
+
+function evalPuddleRipples2D(
+  coord: Node<'vec2'>,
+  tVal: Node<'float'>,
+  density: Node<'float'>,
+  includeSecondary: boolean
+): Node<'float'> {
+  const primary = worleyRippleLayer(coord.mul(2.4), tVal, float(1.05), density)
+  if (!includeSecondary) return primary
+  const rotated = vec2(coord.x.mul(0.8).add(coord.y.mul(0.6)), coord.y.mul(0.8).sub(coord.x.mul(0.6)))
+  const secondary = worleyRippleLayer(rotated.mul(3.5).add(11.3), tVal, float(1.4), density)
+  return primary.add(secondary.mul(0.7))
 }
 
 /**
@@ -324,7 +390,8 @@ export function applyMaterialStates(
   const nWorld = ctx.worldNormal ?? normalWorld
   const nGeo = ctx.geometryNormal ?? normalView
   const t = ctx.time ?? time
-  const up = nWorld.y
+  const upDir = ctx.upDirection ? normalize(ctx.upDirection) : null
+  const up = upDir ? dot(nWorld, upDir) : nWorld.y
 
   let color: Node<'vec3'> = surface.color
   let roughness = asFloat(surface.roughness)
@@ -425,9 +492,9 @@ export function applyMaterialStates(
 
   if (wet) {
     const lum = dot(color, vec3(0.2126, 0.7152, 0.0722))
-    const soaked = mix(vec3(lum), color, u.wetSaturation).mul(u.wetDarkening.oneMinus())
+    const soaked = max(vec3(0), mix(vec3(lum), color, u.wetSaturation)).mul(u.wetDarkening.oneMinus())
     color = mix(color, soaked, wet)
-    roughness = mix(roughness, u.wetRoughness, wet.mul(0.9))
+    roughness = mix(roughness, min(roughness, u.wetRoughness), wet.mul(0.95))
     if (ctx.streaks !== false) {
       const vertical = smoothstep(0.75, 0.3, up.abs())
       const s = mx_noise_float(
@@ -438,35 +505,93 @@ export function applyMaterialStates(
         .mul(wet)
         .mul(u.streaks)
         .mul(resolved(float(1).div(u.streakScale)))
-      color = color.mul(streak.mul(0.3).oneMinus())
-      roughness = roughness.mul(streak.mul(0.6).oneMinus())
+      color = color.mul(streak.mul(0.22).oneMinus())
+      roughness = roughness.mul(streak.mul(0.45).oneMinus())
     }
     if (ctx.puddles !== false) {
-      // Puddles collect on flat ground in broad, warped low spots (not a blotch pattern).
-      const flat = smoothstep(0.9, 0.98, up)
+      // Two-stage puddle mask on flat ground: feathered capillary dark-damp halo + glossy pooled core
+      // with staggered transient raindrop ripples per Worley cell.
+      const flat = smoothstep(0.88, 0.97, up)
       const scale = float(1).div(max(u.puddleScale, 1e-3))
       const low = warped([12, 4], [0.7, 0.3], 19.1).mul(scale.div(3).min(1)).add(0.5)
-      // Only properly wet ground pools water; puddles darken a little and mostly turn glossy.
-      const puddle = flat.mul(aaStep(low, wet.mul(u.puddles).sub(0.35)))
-      color = mix(color, color.mul(0.72), puddle)
-      roughness = mix(roughness, float(0.03), puddle)
-      normal = mix(normal, nGeo, puddle).normalize()
+      const fill = wet.mul(u.puddles)
+      const depth = fill.sub(0.35).sub(low)
+      const fw = max(fwidth(depth), 1e-4)
+      const active = smoothstep(0, 0.08, fill)
+      const halo = flat.mul(active).mul(smoothstep(float(-0.15).sub(fw), float(0.03).add(fw), depth))
+      const pool = flat.mul(active).mul(smoothstep(float(0).sub(fw), float(0.08).add(fw), depth))
+      const dampShade = mix(float(1), float(0.84), halo).mul(mix(float(1), float(0.95), pool))
+      color = color.mul(dampShade)
+      roughness = mix(roughness, float(0.14), halo)
+      roughness = mix(roughness, float(0.035), pool)
+      normal = mix(normal, nGeo, halo.mul(pool.oneMinus()).mul(0.35)).normalize()
+
+      const rainDensity = smoothstep(0.25, 0.85, wet)
+      let rippleRaw: Node<'float'>
+      if (upDir) {
+        const w2 = abs(upDir).mul(abs(upDir))
+        const w4 = w2.mul(w2)
+        const wSum = w4.div(max(w4.x.add(w4.y).add(w4.z), 1e-4))
+        rippleRaw = evalPuddleRipples2D(p.yz, t, rainDensity, false)
+          .mul(wSum.x)
+          .add(evalPuddleRipples2D(p.xz, t, rainDensity, false).mul(wSum.y))
+          .add(evalPuddleRipples2D(p.xy, t, rainDensity, false).mul(wSum.z))
+      } else {
+        rippleRaw = evalPuddleRipples2D(p.xz, t, rainDensity, true)
+      }
+      const ripple = rippleRaw.mul(rainDensity).mul(resolved(0.35)).mul(0.003)
+      normal = mix(normal, bump(nGeo, ripple), pool).normalize()
     }
   }
 
   if (snow) {
+    const snowScaleFactor = max(u.snowScale.div(1.3), 1e-3)
     const edge = warped([3, 0.8], [0.7, 0.3], 23.9).mul(2)
-    const threshold = snow.mul(u.snowReach.add(1)).oneMinus()
+    // Threshold maps `snow=1, snowReach=0.55` -> `0.45` so vertical walls (`up = 0`) shed snow.
+    const threshold = float(1).sub(snow.mul(u.snowReach.clamp(0, 0.92)))
     const cover = smoothstep(threshold, threshold.add(0.12), up.add(edge.mul(u.snowBreakup))).mul(
       smoothstep(0, 0.08, snow)
     )
+
+    // Dual-scale wind-drift relief (macro dunes + meso sastrugi ridges + fine frosted grain).
+    const windRaw = ctx.windDirection ?? vec3(0.84, 0, 0.54)
+    const wDir = windRaw.div(max(length(windRaw), 1e-4))
+    const wCross = normalize(vec3(wDir.z.negate(), 0, wDir.x).add(vec3(0, 0, 1e-5)))
+    const ps = p.mul(snowScaleFactor)
+    const along = dot(ps, wDir)
+    const across = dot(ps, wCross)
+    const driftWarp = mx_noise_float(ps.mul(0.18).add(29.1)).mul(1.8)
+    const macroDrift = mx_noise_float(vec3(along.mul(0.065), ps.y.mul(0.12), across.mul(0.22).add(driftWarp))).mul(
+      resolved(float(5).div(snowScaleFactor))
+    )
+    const rawMeso = mx_noise_float(vec3(along.mul(0.24), ps.y.mul(0.35), across.mul(0.62).add(driftWarp.mul(0.55))))
+    const mesoDrift = rawMeso.sub(rawMeso.abs().mul(0.35)).mul(resolved(float(1.6).div(snowScaleFactor)))
+    const fineGrain = mx_noise_float(ps.mul(4.5)).mul(resolved(float(0.25).div(snowScaleFactor)))
+    const driftHeight = macroDrift.mul(0.26).add(mesoDrift.mul(0.16)).add(fineGrain.mul(0.014))
+
+    // World-space drifted normal for directional cool-blue shadow SSS wrap; view-space normal for PBR.
+    const snowWorldNormal = bump(nWorld, driftHeight, positionWorld)
+    const snowViewNormal = bump(nGeo, driftHeight)
+    const sunDir = ctx.sunDirection
+      ? normalize(ctx.sunDirection)
+      : upDir
+        ? normalize(upDir.mul(0.85).add(vec3(0.45, 0.15, 0.35)))
+        : normalize(vec3(0.55, 0.65, 0.45))
+    const ndl = dot(snowWorldNormal, sunDir)
+    const wrap = clamp(ndl.add(0.45).div(1.45), 0, 1)
+    const shadowSSS = smoothstep(-0.35, 0.35, ndl).oneMinus()
+    const sssTint = mix(vec3(1.0), vec3(0.72, 0.84, 1.0), shadowSSS.mul(0.85))
+    const snowShade = sssTint.mul(mix(float(0.82), float(1.04), wrap)).mul(mix(float(0.9), float(1.0), clamp(up, 0, 1)))
+
     const sparkle = smoothstep(0.8, 0.92, mx_noise_float(p.mul(u.sparkleScale).add(cameraPosition.mul(0.05))))
       .mul(cover)
       .mul(u.sparkle)
+      .mul(mix(float(0.25), float(1.0), smoothstep(-0.1, 0.4, ndl)))
       .mul(resolved(float(1).div(u.sparkleScale)))
-    color = mix(color, u.snowColor.mul(up.mul(0.12).add(0.88)), cover).add(sparkle)
+
+    color = mix(color, vec3(u.snowColor.r, u.snowColor.g, u.snowColor.b).mul(snowShade), cover).add(sparkle)
     roughness = mix(roughness, u.snowRoughness, cover).sub(sparkle.mul(0.4)).clamp(0.02, 1)
-    normal = mix(normal, nGeo, cover.mul(0.85)).normalize()
+    normal = mix(normal, snowViewNormal, cover.mul(0.85)).normalize()
     metalness = metalness.mul(cover.oneMinus())
     emissive = emissive.mul(cover.oneMinus())
   }

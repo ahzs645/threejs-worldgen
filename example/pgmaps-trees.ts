@@ -51,8 +51,8 @@ export interface StandInput {
  * (146 px a view); impostors beyond.
  */
 export const TREE_LOD_METRES = { full: 55, simplified: 120, coarse: 190 }
-/** Detail of the simplified and coarse meshes (see `generateTreeLevels`). */
-const DETAIL = { simplified: 0.35, coarse: 0.16 }
+/** Triangle budgets of the simplified and coarse meshes (see `TreeDetailOptions.maxTriangles`). */
+const TRIANGLES = { simplified: 2500, coarse: 1300 }
 
 /**
  * One species' grown height classes, kept between packages while its crown base, crown ratio and draw distance stay
@@ -290,7 +290,8 @@ async function buildBin(
   const [layer] = await createVegetationLayers({
     species: [{ name: id, params, density: 0, variants: 1 }],
     lodDistances: [TREE_LOD_METRES.full / k, TREE_LOD_METRES.simplified / k, maxDistance / k],
-    simplifiedDetail: DETAIL.simplified,
+    farTriangles: TRIANGLES.simplified,
+    crossfade: 0, // the levels are rebuilt below: they switch (with hysteresis), each stem drawn once
     seed,
     renderer,
     // 7 × 7 views of 128 px: power-of-two cells, so each view keeps its own coverage-preserving mipmaps.
@@ -303,8 +304,8 @@ async function buildBin(
   // A third, coarse mesh between the simplified one and the impostor: the same tree (the seed
   // createVegetationLayers gives its one variant) with fewer cards.
   const coarseSeed = hash(seed, hashString(id), 0)
-  const coarse = await cachedGeometry(JSON.stringify([params, coarseSeed, DETAIL.coarse]), () =>
-    mergeTreeGeometry(generateTreeLevels(params, coarseSeed, [DETAIL.coarse])[0])
+  const coarse = await cachedGeometry(JSON.stringify([params, coarseSeed, TRIANGLES.coarse]), () =>
+    mergeTreeGeometry(generateTreeLevels(params, coarseSeed, [{ maxTriangles: TRIANGLES.coarse }])[0])
   )
   const material = layer.lods[0].material
   // Every class of a species has the same bark and leaves, so they share one set of materials (one pipeline).

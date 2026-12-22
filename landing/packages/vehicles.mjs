@@ -13,13 +13,16 @@ export default {
   label: 'In development · WebGPU · three.js · React Three Fiber',
   headline: 'Traffic for every road, rail, sea and <em>sky.</em>',
   lede: 'threejs-vehicles is in development, but usable today. It generates fourteen vehicle types from seeds and parameters and moves whole fleets along road networks, rails, harbour loops, flight paths, launch pads and carrier decks.',
-  hero: { img: 'vehicles/hero.jpg', alt: 'Traffic in a town street grid with a train on the railway around it' },
+  hero: {
+    img: 'vehicles/hero.jpg',
+    alt: 'Brick and concrete blocks in a town street grid, with trucks, a bus and cars on its roads'
+  },
   thumb: 'vehicles/thumb.jpg',
   thumbAlt: 'Cars driving a street grid between rows of block buildings',
   demos: [
-    { label: 'three.js demo', href: 'vehicles.html?scene' },
-    { label: 'Vehicle gallery', href: 'vehicles.html' },
-    { label: 'React Three Fiber demo', href: 'vehicles-r3f.html' }
+    { label: 'three.js demo', href: 'vehicles/vanilla/vehicles.html?scene' },
+    { label: 'Vehicle gallery', href: 'vehicles/vanilla/vehicles.html' },
+    { label: 'React Three Fiber demo', href: 'vehicles/react/vehicles-r3f.html' }
   ],
   stats: [
     ['11', 'vehicle types'],
@@ -103,7 +106,7 @@ function Traffic({ graph, night, rain }) {
         ],
         media: {
           img: 'vehicles/gallery.jpg',
-          alt: 'Every vehicle type side by side on a grid, each shown about 9 m long'
+          alt: 'Every vehicle type on a studio tarmac: cars, a bicycle, a tractor, a tanker truck, boats, a liner, a train, a carrier, planes and a rocket on its pad'
         }
       },
       {
@@ -112,37 +115,49 @@ function Traffic({ graph, night, rain }) {
         wide: true,
         body: 'A fleet is a list of groups, each with a route. On a road network, cars and bikes keep to their lane, pick a seeded turn at each junction and round corners on a curve. Trains pull their wagons along a smoothed path.',
         chips: ['path', 'circle', 'roads', 'static', 'pad', 'host'],
-        media: { img: 'vehicles/hero.jpg', alt: 'Cars driving a town street grid' }
+        media: { img: 'vehicles/hero.jpg', alt: 'Trucks, a bus and cars driving a town street grid' }
       },
       {
         title: 'Boats on real waves',
         sub: 'Heave, pitch, roll and wakes.',
         body: 'Pass the same wave settings as a threejs-water ocean and boats bob on them, sampled under bow, stern and both sides, with a wake behind each hull. Bicycles and speedboats lean into turns.',
-        media: { img: 'vehicles/harbour.jpg', alt: 'Fishing boats and speedboats circling off the shore' }
+        media: {
+          img: 'vehicles/harbour.jpg',
+          alt: 'Boats circling off a sandy shore on a wind-rippled sea, a liner on the horizon'
+        }
       },
       {
         title: 'Carrier decks',
         sub: 'Vehicles that carry vehicles.',
         body: "A <code>host</code> route parks a group on the deck spots of another group's vehicles, so fighter jets ride a carrier as it steams in a circle.",
-        media: { img: 'vehicles/carrier.jpg', alt: 'An aircraft carrier at sea with jets parked on its deck' }
+        media: {
+          img: 'vehicles/carrier.jpg',
+          alt: 'An aircraft carrier under way with jets parked by its island and a white wake, a cruise ship beyond'
+        }
       },
       {
         title: 'Rocket launches',
         sub: 'Countdown, ascent, staging.',
         body: 'Rockets count down on the pad, lift off on a plume and pitch over in a gravity turn, drop spent stages at set times and launch again every <code>period</code> seconds. The flight is analytic, so any moment can be scrubbed to.',
-        media: { img: 'vehicles/launch.jpg', alt: 'A rocket on its launch pad' }
+        media: {
+          img: 'vehicles/launch.jpg',
+          alt: 'A rocket climbing from the coast on its exhaust plume, ships offshore'
+        }
       },
       {
         title: 'A fleet in a few draw calls',
         sub: 'Instanced, with lights at night.',
         body: "Every vehicle is drawn through one <code>InstancedMesh</code> per model part (bodies, wheels, fans, stages) with a single shared material, driven from typed arrays. Raise <code>lights</code> with the sky's night value and headlights and windows come on.",
-        media: { img: 'vehicles/night.jpg', alt: 'Town traffic at night with headlights and lit windows' }
+        media: {
+          img: 'vehicles/night.jpg',
+          alt: 'The town at night: lit windows, headlights and tail lights on its streets'
+        }
       },
       {
         title: 'Weather and damage',
         sub: 'Rain, snow and fire.',
         body: 'Vehicles get wet in rain and dry off, gather snow when parked and shed it at speed, and catch fire in a wildfire. Badly damaged or burning vehicles on land, rail and sea roll to a stop.',
-        media: { img: 'vehicles/snow.jpg', alt: 'Snow on parked cars in a car park' }
+        media: { img: 'vehicles/snow.jpg', alt: 'Snow on the roofs of parked buses and cars, snowy trees behind' }
       },
       {
         title: 'Networks between settlements',

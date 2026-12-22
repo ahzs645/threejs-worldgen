@@ -10,7 +10,11 @@ export interface LodSettings {
   lodFactor: number
   /** Chunks never get smaller than this, metres (0.5 lets an ant walk on centimetre-scale ground). */
   minChunkSize: number
-  /** Flat worlds: terrain is drawn out to this distance from the camera, metres. Planets cull by the horizon. */
+  /**
+   * Flat worlds: terrain is drawn out to this distance from the camera, metres, plus the camera's height, so the
+   * ground stays in view from above it (a disk of radius √(d² + 2·d·height) round the point below). Planets cull
+   * by the horizon.
+   */
   viewDistance: number
   /**
    * Hysteresis as a fraction of the split distance: a chunk splits only once the camera is `lodFactor ×
@@ -36,6 +40,8 @@ export interface ChunkSelection {
   show: ChunkKey[]
   /** Chunks to build, most urgent first. */
   need: ChunkKey[]
+  /** Urgency of each `need` chunk (camera distance ÷ chunk size, rising), for a worker pool's priority. */
+  priority: number[]
 }
 
 /**
@@ -95,6 +101,8 @@ export function selectChunks(
   const tmp: Vec3 = [0, 0, 0]
   const camDist = Math.hypot(camera[0], camera[1], camera[2])
   const horizon = sphere ? Math.sqrt(Math.max(0, camDist * camDist - R * R)) : Infinity
+  // Flat worlds: the camera's height adds to the view distance, or from above it nothing is drawn (#92).
+  const viewDistance = s.viewDistance + Math.max(0, camera[1])
 
   const estimate = (k: ChunkKey): ChunkBounds => {
     const b = bounds(k)
@@ -124,8 +132,10 @@ export function selectChunks(
   }
   const visible = (b: ChunkBounds) => {
     const d = distance(b)
-    if (!sphere) return d - b.radius < s.viewDistance
-    const reach = Math.sqrt(Math.max(0, (R + b.maxElevation) ** 2 - R * R))
+    if (!sphere) return d - b.radius < viewDistance
+    // Clamp seabed chunks at or above seaLevel + 500 so built submarine chunks never horizon-cull into rectangular holes behind coastal waves.
+    const effElev = Math.max(b.maxElevation, world.options.seaLevel + 500)
+    const reach = Math.sqrt(Math.max(0, (R + effElev) ** 2 - R * R))
     return d - b.radius < horizon + reach
   }
   const built = (k: ChunkKey) => bounds(k) !== undefined
@@ -164,13 +174,13 @@ export function selectChunks(
     for (let f = 0; f < 6; f++) visit({ face: f, level: 0, x: 0, y: 0 })
   } else {
     const r = s.rootSize
-    const x0 = Math.floor((camera[0] - s.viewDistance) / r),
-      x1 = Math.floor((camera[0] + s.viewDistance) / r)
-    const z0 = Math.floor((camera[2] - s.viewDistance) / r),
-      z1 = Math.floor((camera[2] + s.viewDistance) / r)
+    const x0 = Math.floor((camera[0] - viewDistance) / r),
+      x1 = Math.floor((camera[0] + viewDistance) / r)
+    const z0 = Math.floor((camera[2] - viewDistance) / r),
+      z1 = Math.floor((camera[2] + viewDistance) / r)
     for (let y = z0; y <= z1; y++) for (let x = x0; x <= x1; x++) visit({ face: -1, level: 0, x, y })
   }
   need.sort((a, b) => a.priority - b.priority)
   if (history) history.split = split
-  return { show, need: need.map((n) => n.key) }
+  return { show, need: need.map((n) => n.key), priority: need.map((n) => n.priority) }
 }

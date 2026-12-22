@@ -1,0 +1,232 @@
+{
+  "shotId": "vehicles/fg-gallery-trucks",
+  "pkg": "vehicles",
+  "scene": "vehicles/vanilla/vehicles.html",
+  "url": "vehicles/vanilla/vehicles.html?row=trucks",
+  "kind": "foreground",
+  "subject": "Heavy trucks row including dump trucks, semi-trailers, tankers, B-double, and 3-trailer road train",
+  "sourceFiles": [
+    "packages/vehicles/src/vehicle.ts",
+    "packages/vehicles/src/meshes.ts",
+    "packages/vehicles/src/exhaust.ts",
+    "example/vehicles/vanilla/vehicles.ts"
+  ],
+  "roundId": "round-001",
+  "timestamp": "2026-12-07T05:25:28.750Z",
+  "reviewTimestamp": "2026-12-07T05-25-28-754Z",
+  "photo": "review-2026-12-07T05-25-28-754Z-photo.jpg",
+  "averageScoreOutOf50": 19.3,
+  "reviewsByModel": {
+    "gemini-4-neon": {
+      "model": "gemini-4-neon",
+      "timestamp": "2026-12-07T05:25:28.750Z",
+      "scoreOutOf50": 19.3,
+      "maxScore": 50,
+      "percent": 38.6,
+      "questions": [
+        {
+          "id": "lighting_contrast_shadow",
+          "factor": "Lighting & Shadow Contrast",
+          "maxScore": 5,
+          "score": 2.5,
+          "rationale": "Directional sunlight (elevation 32 deg, azimuth 52 deg in gallery()) provides clear key/fill separation across tractor bonnets and truck cabs casting left-ward shadows, but wide shadowRange: 200 yields soft/low-res tarmac shadow edges, environmentIntensity: 0.65 washes undercarriages to uniform mid-grey, and chrome/glass surfaces lack crisp directional specular punch."
+        },
+        {
+          "id": "grounding_contact_shadows",
+          "factor": "Grounding & Contact AO",
+          "maxScore": 5,
+          "score": 1.5,
+          "rationale": "createStudioTarmac translates the ground plane to y = -0.01 while gallery row vehicles sit at y = 0 with tires bottoming at y = 0, creating a subtle 1 cm detachment amplified by shadow bias (-0.0003) and zero contact AO under tires or axles. On the right half and far-left margin, ocean waves intersect the tarmac and submerge the green tractor and red semi wheels."
+        },
+        {
+          "id": "material_pbr_response",
+          "factor": "PBR Material Differentiation",
+          "maxScore": 5,
+          "score": 2,
+          "rationale": "createVehicleMaterial defines finish branches for glass, chrome, brushed steel, rubber, and clearcoated paint, yet glass lacks transparency/transmission so tractor cab CLEAR_GLASS (#b8cad4) and truck CAR_GLASS (#546874) render as solid opaque pastel-blue/slate plastic, hiding built operator interiors. Truck grilles/tanks look flat mid-grey and tyres read as uniform dark charcoal without sidewall/tread sheen differentiation."
+        },
+        {
+          "id": "micro_detail_texture_scale",
+          "factor": "Micro-Detail & Texture Scale",
+          "maxScore": 5,
+          "score": 1.8,
+          "rationale": "Truck cabs, box vans, and containers are smooth vertex-colored solids lacking rivets, corrugated normal relief, grime, or DOT tape; conventional and cab-over trucks still use flat milky-grey HEAD blocks (trucks.ts L185/251) rather than recessed headlampPair lenses. The studio tarmac has no aggregate normalNode micro-bump, and the clipping water plane displays huge ~0.5-1 m Voronoi cells out of metric scale."
+        },
+        {
+          "id": "geometry_silhouette_proportions",
+          "factor": "Geometry & Silhouette Fidelity",
+          "maxScore": 5,
+          "score": 3,
+          "rationale": "Tractors (chevron lug tires, fenders, exhaust stacks, linkage) and heavy tractors (conventional vs cab-over cabs, sleeper roofs, west-coast mirrors, fifth-wheel frames) have solid proportions. However, superellipsoid fenders/cab corners show slight faceting, cab window pillars are flush-painted without recessed glazing depth, and the head-on camera foreshortens the trailers behind the cabs."
+        },
+        {
+          "id": "anti_tiling_artifact_freedom",
+          "factor": "Anti-Tiling & Artifact Freedom",
+          "maxScore": 5,
+          "score": 0.8,
+          "rationale": "Severe geometry clipping artifact: gallery() omits 'vehicles' and 'props' from createDemoWorld but leaves 'water' enabled, causing Ocean waves around sea level y = 0 to surge directly through the y = -0.01 tarmac plane and clip across foreground tractors and right-hand semi-trucks with sharp jagged intersections and bright repeating Voronoi foam webbing. Overhead clouds also show stair-stepped edges."
+        },
+        {
+          "id": "atmosphere_sky_depth",
+          "factor": "Atmosphere & Aerial Depth",
+          "maxScore": 5,
+          "score": 1.8,
+          "rationale": "Volumetric cumulus clouds across the upper-center sky exhibit prominent blocky, stair-stepped voxel borders. With fogDensity: 0.00018, distance haze is almost absent, leaving the flat brown-green terrain berm and sparse simplified stick trees at the horizon cutting starkly against the sky."
+        },
+        {
+          "id": "color_albedo_tonemapping",
+          "factor": "Natural Albedos & Tonemapping",
+          "maxScore": 5,
+          "score": 2.5,
+          "rationale": "ACESFilmicToneMapping (exposure 0.86) keeps cab paints (red, yellow, orange, white, grey) and tractor families well-controlled without highlight clipping or crushed blacks, though the bright cyan-white Voronoi water cells clash harshly against the flat grey asphalt and saturated green/orange foreground tractors."
+        },
+        {
+          "id": "scene_density_composition",
+          "factor": "Scene Detail Density & Transitions",
+          "maxScore": 5,
+          "score": 1.8,
+          "rationale": "Framing fails the heavy-trucks subject: row=trucks places the camera at (4, 6, 161.1) looking directly over the tractors row (z = 129) which blocks the central trucks' lower grilles and axles, while trailers stretching down -z are foreshortened into obscurity and comparative plinths (rocket, boats) clutter the background. The surrounding tarmac is a sterile, featureless grey apron."
+        },
+        {
+          "id": "photographic_plausibility",
+          "factor": "Overall Photographic Plausibility",
+          "maxScore": 5,
+          "score": 1.6,
+          "rationale": "With half the tarmac flooded by giant cellular ocean waves submerging vehicles, blocky stair-stepped clouds, opaque blue-cardboard cab glass, tractors standing in front of the trucks row, and missing tire contact AO, the frame immediately reads as an unpolished synthetic CG debug viewport rather than a photograph."
+        }
+      ],
+      "specificQuestions": [
+        {
+          "question": "Are the studio tarmac and heavy trucks cleanly isolated from ocean/water geometry?",
+          "score": 0.5,
+          "answer": "No. gallery() in example/vehicles/vanilla/vehicles.ts does not include 'water' in createDemoWorld's omit list, so Ocean swells at y = 0 clip across the y = -0.01 tarmac and submerge the foreground-right tractor and red conventional semi."
+        },
+        {
+          "question": "Does the camera framing clearly showcase the heavy-truck variants, trailer loads, B-double, and 3-trailer road train?",
+          "score": 1.5,
+          "answer": "No. Looking straight along -z from z = 161.1 places the tractors row (z = 129) in front of the trucks row (z = 111), occluding central cabs and foreshortening all 16-53 m trailers straight behind the tractors so loads and multi-trailer articulations are barely readable. Also GALLERY_ROWS[2] lacks a dump truck variant."
+        },
+        {
+          "question": "Do truck glazing, headlamp optics, and metal/paint finishes read as convincing physical materials?",
+          "score": 2,
+          "answer": "Only partially. Chrome stacks/tanks and clearcoat paint differentiate broadly, but createVehicleMaterial keeps FINISH.glass opaque (#546874/#b8cad4) hiding built interiors, trucks use flat HEAD blocks instead of recessed headlampPair assemblies, and body/trailer surfaces lack micro-normal relief."
+        }
+      ],
+      "summary": "Total 19.3/50. While the individual tractor and truck geometries have credible proportions, the shot suffers from a severe water-clipping bug (un-omitted Ocean waves surging across the y = -0.01 studio tarmac and submerging right-side vehicles), poor ?row=trucks framing where the foreground tractors row occludes the trucks and foreshortens all multi-trailer rigs, blocky stair-stepped clouds, opaque blue/slate glass hiding cab interiors, flat rectangle headlamps on trucks, and missing tire-to-asphalt contact AO.",
+      "defectsObserved": [
+        "Ocean waves from createDemoWorld (omit missing 'water') surge across the y = -0.01 createStudioTarmac plane, submerging the right green tractor, red semi-truck bumper/wheels, and left margin.",
+        "Tractors row (z = 129) stands directly between the ?row=trucks camera (z = 161.1) and the trucks row (z = 111), occluding central trucks while near-frontal viewing foreshortens the B-double and 3-trailer road train.",
+        "createVehicleMaterial never enables transparency/transmission for FINISH.glass, rendering CLEAR_GLASS (#b8cad4) and CAR_GLASS (#546874) as opaque pastel-blue/slate cardboard that hides tractor and truck cab interiors.",
+        "Trucks (trucks.ts L185, L251) use flat pale-grey HEAD blocks instead of recessed multi-part headlampPair optics.",
+        "Volumetric cumulus clouds exhibit conspicuous blocky rectangular stair-stepped edges across the upper sky.",
+        "Studio tarmac sits 1 cm below wheel bottoms (y = -0.01 vs y = 0) with zero normalNode micro-relief and soft wide-frustum shadows (shadowRange: 200), leaving tires without crisp contact AO."
+      ]
+    }
+  },
+  "suggestions": [
+    {
+      "id": "sugg-vehicles-3e7570e6fb",
+      "shotId": "vehicles/fg-gallery-trucks",
+      "title": "Omit water in gallery mode and seat tarmac flush at y = 0 with aggregate bump",
+      "category": "scene-detail",
+      "targetFiles": [
+        "example/vehicles/vanilla/vehicles.ts"
+      ],
+      "description": "Un-omitted Ocean waves flood the gallery apron and submerge vehicles, while the y = -0.01 tarmac offset creates a 1 cm gap beneath tires on a flat untextured slab.",
+      "codebaseChange": "In gallery() (example/vehicles/vanilla/vehicles.ts L178-186), add 'water' to omit (`omit: ['vehicles', 'props', 'water']`) and raise `flatPad.elevation` to `0.5` so coastal terrain never intersects the studio floor. In createStudioTarmac() (L129-174), translate the plane to `y = 0` instead of `-0.01`, add procedural asphalt/concrete micro-normal perturbation via `mat.normalNode` using multi-octave `mx_noise_float` screen/world derivatives, and add painted stall markings and subtle tire-wear roughness darkening.",
+      "expectedBenefit": 9,
+      "effort": 1,
+      "proposedByModels": [
+        "gemini-4-neon"
+      ],
+      "firstSeenRound": "round-001",
+      "lastSeenRound": "round-001",
+      "lastUpdated": "2026-12-07T05:25:28.750Z",
+      "seenCount": 1,
+      "status": "open",
+      "rank": 51,
+      "fileGroup": null,
+      "implementedInCommit": null,
+      "mergedIntoId": null
+    },
+    {
+      "id": "sugg-vehicles-026eeff204",
+      "shotId": "vehicles/fg-gallery-trucks",
+      "title": "Reframe ?row= gallery camera to elevated 3/4 view and isolate the active row",
+      "category": "scene-detail",
+      "targetFiles": [
+        "example/vehicles/shared/vehicles-rows.ts",
+        "example/vehicles/vanilla/vehicles.ts"
+      ],
+      "description": "The default +z camera at z = 161.1 looks over the tractors row directly into the fronts of the trucks, occluding cabs and hiding the B-double, flatbed cargo, and 3-trailer road train lengths.",
+      "codebaseChange": "In gallery() (`else if (rowName)` around L378-391), hide non-matching `rows` (and comparative `vehicles` plinths) when a `?row=` query parameter is active, or move the camera to an elevated 3/4 side-front angle `[cx + span * 0.55, Math.max(8, span * 0.22), z + span * 0.58]` targeting `[cx, 1.5, z - row.depth * 0.35]` so every trailer, load, and articulation coupling reads clearly without foreground tractor occlusion. Consider adding a dump-truck variant to trucks.ts and GALLERY_ROWS[2] in vehicles-rows.ts.",
+      "expectedBenefit": 8,
+      "effort": 2,
+      "proposedByModels": [
+        "gemini-4-neon"
+      ],
+      "firstSeenRound": "round-001",
+      "lastSeenRound": "round-001",
+      "lastUpdated": "2026-12-07T05:25:28.750Z",
+      "seenCount": 1,
+      "status": "open",
+      "rank": 120,
+      "fileGroup": null,
+      "implementedInCommit": null,
+      "mergedIntoId": null
+    },
+    {
+      "id": "sugg-vehicles-d06c180483",
+      "shotId": "vehicles/fg-gallery-trucks",
+      "title": "Render FINISH.glass as translucent Fresnel glazing and upgrade truck headlamps",
+      "category": "material",
+      "targetFiles": [
+        "packages/vehicles/src/fleet.ts",
+        "packages/vehicles/src/material.ts",
+        "packages/vehicles/src/trucks.ts"
+      ],
+      "description": "Opaque glass hides detailed sculpted operator stations inside tractors and truck cabs, and flat HEAD blocks on truck grilles read like painted decals.",
+      "codebaseChange": "In Fleet (fleet.ts) and createVehicleMaterial (material.ts), separate `FINISH.glass` triangles into a second instanced draw call using a dedicated `MeshPhysicalNodeMaterial` with `transparent: true`, `roughness: 0.03`, `ior: 1.52`, and Schlick-Fresnel `opacityNode` ramping from ~0.30 at normal incidence to ~0.88 at grazing angles so sky reflections pop while interiors stay visible. In trucks.ts (L185 and L251), replace `onEnd(..., HEAD, ...)` with `headlampPair(...)` from body.ts and add window frame trim/gaskets and trailer DOT conspicuity stripes.",
+      "expectedBenefit": 7,
+      "effort": 3,
+      "proposedByModels": [
+        "gemini-4-neon"
+      ],
+      "firstSeenRound": "round-001",
+      "lastSeenRound": "round-001",
+      "lastUpdated": "2026-12-07T05:25:28.750Z",
+      "seenCount": 1,
+      "status": "open",
+      "rank": 212,
+      "fileGroup": null,
+      "implementedInCommit": null,
+      "mergedIntoId": null
+    },
+    {
+      "id": "sugg-vehicles-0b60bd5d01",
+      "shotId": "vehicles/fg-gallery-trucks",
+      "title": "Tighten row shadow frustum and add chassis contact AO & paint/rubber micro-detail",
+      "category": "lighting",
+      "targetFiles": [
+        "example/vehicles/vanilla/vehicles.ts",
+        "packages/vehicles/src/material.ts"
+      ],
+      "description": "Wide shadowRange: 200 softens tire contact shadows and leaves undercarriages brightly lit, while paint and rubber lack fine metallic flake and tread grain.",
+      "codebaseChange": "In gallery() (example/vehicles/vanilla/vehicles.ts), tighten `sky.shadowRange` to `65` (with `shadowMapSize: 4096`) when `?row=` is active and reduce `sky.sun.shadow.normalBias` (`0.008`) and `bias` (`-0.00015`) centered on the row target. In createVehicleMaterial() (packages/vehicles/src/material.ts), add high-frequency `mx_noise_float` clearcoat metallic-flake/roughness modulation on `painted`, circumferential tread/sidewall micro-roughness on `rubber`, and subtle height-based undercarriage darkening (`smoothstep(0.05, 0.55, positionGeometry.y)`) to anchor wheels and axles.",
+      "expectedBenefit": 7,
+      "effort": 2,
+      "proposedByModels": [
+        "gemini-4-neon"
+      ],
+      "firstSeenRound": "round-001",
+      "lastSeenRound": "round-001",
+      "lastUpdated": "2026-12-07T05:25:28.750Z",
+      "seenCount": 1,
+      "status": "open",
+      "rank": 210,
+      "fileGroup": null,
+      "implementedInCommit": null,
+      "mergedIntoId": null
+    }
+  ]
+}

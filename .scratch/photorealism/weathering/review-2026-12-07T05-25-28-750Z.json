@@ -1,0 +1,235 @@
+{
+  "shotId": "weathering/env-plane-rain-storm",
+  "pkg": "weathering",
+  "scene": "weathering/vanilla/weathering.html",
+  "url": "weathering/vanilla/weathering.html?surface=plane",
+  "kind": "environment",
+  "subject": "Flat terrain under thunderstorm front with wet reflective rock/soil, falling rain streaks, and lightning",
+  "sourceFiles": [
+    "packages/weathering/src/weather.ts",
+    "packages/weathering/src/clouds.ts",
+    "packages/weathering/src/atmosphere.ts",
+    "packages/weathering/src/precipitation.ts",
+    "packages/weathering/src/wildfire.ts",
+    "example/weathering/vanilla/weathering.ts"
+  ],
+  "roundId": "round-001",
+  "timestamp": "2026-12-07T05:25:28.750Z",
+  "reviewTimestamp": "2026-12-07T05-25-28-750Z",
+  "photo": "review-2026-12-07T05-25-28-750Z-photo.jpg",
+  "averageScoreOutOf50": 20,
+  "reviewsByModel": {
+    "gemini-4-neon": {
+      "model": "gemini-4-neon",
+      "timestamp": "2026-12-07T05:25:28.750Z",
+      "scoreOutOf50": 20,
+      "maxScore": 50,
+      "percent": 40,
+      "questions": [
+        {
+          "id": "lighting_contrast_shadow",
+          "factor": "Lighting & Shadow Contrast",
+          "maxScore": 5,
+          "score": 2,
+          "rationale": "Mountain ridges and tree crowns show basic directional shading, but the scene completely lacks thunderstorm lighting—full unattenuated daytime sky.sun still illuminates the peak and leaves while storm cloud occlusion and lightning flashes are absent."
+        },
+        {
+          "id": "grounding_contact_shadows",
+          "factor": "Grounding & Contact AO",
+          "maxScore": 5,
+          "score": 2,
+          "rationale": "Trees follow the terrain elevation without floating, yet sparse conifers on the far valley slope and broadleaf trunks in the foreground sit on bare smooth mud without contact AO skirts, undergrowth grass/litter, or ground rain splashes."
+        },
+        {
+          "id": "material_pbr_response",
+          "factor": "PBR Material Differentiation",
+          "maxScore": 5,
+          "score": 1.5,
+          "rationale": "Foreground wet soil looks like uniform matte olive-brown mud with zero glossy puddles or sky-mirroring Fresnel reflections; simultaneously, wet broadleaf canopies (roughness forced to 0.3) catch unblocked sun to emit noisy white 1-pixel specular sparks."
+        },
+        {
+          "id": "micro_detail_texture_scale",
+          "factor": "Micro-Detail & Texture Scale",
+          "maxScore": 5,
+          "score": 2,
+          "rationale": "Leaf-card clusters have reasonable medium-scale breakup, but the foreground soil around the trees is smooth and blurry with zero gravel, mud ruts, or ripple texture, while the river displays oversized Voronoi caustic cells."
+        },
+        {
+          "id": "geometry_silhouette_proportions",
+          "factor": "Geometry & Silhouette Fidelity",
+          "maxScore": 5,
+          "score": 2.5,
+          "rationale": "Macro mountain topography and varied tree crowns give credible landscape scale from 90 m up, though distant conifers read as repetitive sharp cones and the straight horizontal river trough lacks natural meander nuance."
+        },
+        {
+          "id": "anti_tiling_artifact_freedom",
+          "factor": "Anti-Tiling & Artifact Freedom",
+          "maxScore": 5,
+          "score": 2,
+          "rationale": "Multiple synthetic artifacts stand out: repetitive horizontal zebra-striping strata bands across the mountain, a uniform glowing Voronoi caustic/foam web spanning the entire river, white pixel specular speckles inside dark-green tree crowns, and a flat mid-slope fog band."
+        },
+        {
+          "id": "atmosphere_sky_depth",
+          "factor": "Atmosphere & Aerial Depth",
+          "maxScore": 5,
+          "score": 2,
+          "rationale": "Atmospheric fog separates the mountain valley from distant peaks, but the upper 25% of the frame shows a calm, bright pale-blue daytime sky with zero ominous storm cloud deck or distant rain shafts."
+        },
+        {
+          "id": "color_albedo_tonemapping",
+          "factor": "Natural Albedos & Tonemapping",
+          "maxScore": 5,
+          "score": 2,
+          "rationale": "Exposure avoids hard clipping, yet the muddy brown soil is too warm and uniform, the river reads overly bright cyan-white from unattenuated caustics, and the calm bright blue sky clashes with the stormy weather intent."
+        },
+        {
+          "id": "scene_density_composition",
+          "factor": "Scene Detail Density & Transitions",
+          "maxScore": 5,
+          "score": 2,
+          "rationale": "Landscape layers (foreground trees, river, far forest, mountain) establish depth, but wide stretches of the foreground bank and far hillside remain bare mud lacking grass/ferns, boulders, puddle sheets, visible rain curtains, and storm debris."
+        },
+        {
+          "id": "photographic_plausibility",
+          "factor": "Overall Photographic Plausibility",
+          "maxScore": 5,
+          "score": 2,
+          "rationale": "Clearly reads as a synthetic procedural CG landscape (anchor 2) rather than a thunderstorm photograph: clear bright daytime sky, faint near-invisible rain hairlines, no lightning, matte brown dirt, and speckled canopies."
+        }
+      ],
+      "specificQuestions": [
+        {
+          "question": "Do the sky, cloud ceiling, and overall lighting read as an active thunderstorm front?",
+          "score": 1,
+          "answer": "No. example/weathering/vanilla/weathering.ts disables Sky's volumetric clouds (clouds: { enabled: false }) and never attenuates sky.sun or sky brightness by w.cloudCover or w.storm, while the 1400 m WeatherClouds plane fades out before reaching the horizon via planeDistFade—leaving a calm bright pale-blue sky and sunlit mountain peak."
+        },
+        {
+          "question": "Are falling rain streaks, distant storm shafts, and wet reflective puddles legible from the 90 m camera vantage?",
+          "score": 1.5,
+          "answer": "Barely. Precipitation spawns 0.012 m wide streaks in a small 40 m radius box around the elevated camera (producing only ~15–20 faint hairlines), splashes (radius 16 m) fall 90 m below outside view, and foreground terrain stays matte brown because StateField.updateFromWeather sweeps rows slowly under a 3 ms budget and puddle formation requires wet > 0.58 on near-flat ground."
+        },
+        {
+          "question": "Is lightning bolt geometry or storm flash lighting visibly integrated into the shot?",
+          "score": 0.5,
+          "answer": "No. Neither a bolt nor cloud/terrain flash appears in the captured frame; with DEFAULT_WEATHER.storms.lightning = 6 strikes/min over a 1800 m cell and duration = 0.7 s, random single-frame capture rarely catches an active strike, and WeatherClouds plane flashBoost erroneously reads spherical tex.b instead of planeDensity."
+        }
+      ],
+      "summary": "Reads as a sunny-to-hazy mountain valley with faint hairlines rather than a thunderstorm front: disabled Sky clouds and unattenuated midday sun leave the upper sky calm pale-blue and create harsh white specular pinpricks inside wet tree crowns, while rain streaks are too thin/local, lightning is absent, mountain strata zebra-stripe, and ground soil lacks reflective puddles.",
+      "defectsObserved": [
+        "Upper sky is calm pale blue-grey with zero dark thunderstorm cloud deck or anvil overhang.",
+        "Bright unattenuated midday sun illuminates the mountain peak, drives oversized bright Voronoi caustics across the entire river, and creates distracting white 1-pixel specular speckles inside dark-green wet tree crowns.",
+        "Rain streaks are sparse, sub-pixel thin hairlines; distant rain curtains are faint and ground rain splashes sit 90 m below the camera out of frame.",
+        "Foreground soil reads as flat matte muddy brown with no visible sky-reflecting puddles or wet rock sheen.",
+        "Strong horizontal zebra-stripe sedimentary bands repeat uniformly across the background mountain slope.",
+        "Zero lightning bolts or thunderhead flash illumination appear despite storms: { chance: 1 }."
+      ]
+    }
+  },
+  "suggestions": [
+    {
+      "id": "sugg-weathering-731082f498",
+      "shotId": "weathering/env-plane-rain-storm",
+      "title": "Sync storm cloud cover and overcast darkening to Sky, sun, and WeatherClouds plane",
+      "category": "lighting",
+      "targetFiles": [
+        "example/weathering/vanilla/weathering.ts",
+        "packages/weathering/src/clouds.ts"
+      ],
+      "description": "Because Sky clouds are disabled, WeatherClouds fades out over distance (planeDistFade 5.5–17.5 km) at 1400 m altitude, and sky.sun is never dimmed by w.cloudCover or w.storm, the thunderstorm preset renders under bright calm blue sky and unoccluded midday sun.",
+      "codebaseChange": "In example/weathering/vanilla/weathering.ts, either enable Sky's volumetric storm clouds synced to w.cloudCover/w.storm or extend WeatherClouds planeDistFade out to 28_000 m at storm base altitude ~750 m, immediately update cloud coverage on weather.set() instead of waiting for the 2 s slow timer, attenuate sky.sun.intensity and sky.sun.color by (1 - 0.82 * w.cloudCover) * (1 - 0.55 * w.storm), darken Sky/fog tones during storms, and fix WeatherClouds.ts line 536 so plane mode uses planeDensity instead of spherical tex.b for lightning flashBoost.",
+      "expectedBenefit": 9,
+      "effort": 2,
+      "proposedByModels": [
+        "gemini-4-neon"
+      ],
+      "firstSeenRound": "round-001",
+      "lastSeenRound": "round-001",
+      "lastUpdated": "2026-12-07T05:25:28.750Z",
+      "seenCount": 1,
+      "status": "open",
+      "rank": 57,
+      "fileGroup": null,
+      "implementedInCommit": null,
+      "mergedIntoId": null
+    },
+    {
+      "id": "sugg-weathering-460a5ef944",
+      "shotId": "weathering/env-plane-rain-storm",
+      "title": "Scale Precipitation rain streak visibility, distant valley rain shafts, and ground splashes",
+      "category": "shader",
+      "targetFiles": [
+        "packages/weathering/src/precipitation.ts"
+      ],
+      "description": "From a 90 m elevated camera, 1.2 cm wide raindrops inside a 40 m box vanish into a few faint lines, splashes (16 m radius around camera) sit out of view on the valley floor below, and curtainMesh barely registers.",
+      "codebaseChange": "In packages/weathering/src/precipitation.ts, enforce a distance-scaled minimum streak width in rainMaterial (max(u.rainWidth, dist * 0.0014)) with grazing forward-scatter brightness so rain sheets read cleanly across midground terrain, expand createCurtainGeometry outer radii to ~150–600 m anchored down to terrain height for sweeping thunderstorm rain curtains, and allow splashes to center on the forward terrain intersection point when camera altitude exceeds splashes.radius.",
+      "expectedBenefit": 8,
+      "effort": 2,
+      "proposedByModels": [
+        "gemini-4-neon"
+      ],
+      "firstSeenRound": "round-001",
+      "lastSeenRound": "round-001",
+      "lastUpdated": "2026-12-07T05:25:28.750Z",
+      "seenCount": 1,
+      "status": "open",
+      "rank": 129,
+      "fileGroup": null,
+      "implementedInCommit": null,
+      "mergedIntoId": null
+    },
+    {
+      "id": "sugg-weathering-4c5d927c6e",
+      "shotId": "weathering/env-plane-rain-storm",
+      "title": "Make wet-ground puddles reflective on frame 1 and eliminate wet foliage white specular sparks",
+      "category": "material",
+      "targetFiles": [
+        "packages/trees/src/materials.ts",
+        "packages/weathering/src/state-field.ts",
+        "packages/weathering/src/states.ts"
+      ],
+      "description": "Foreground wet soil renders as flat matte brown without visible sky-mirroring puddles, while trees/materials.ts drops wet leaf roughness to 0.3 under bright sun, causing distracting 1-pixel white specular noise inside every canopy.",
+      "codebaseChange": "In packages/weathering/src/state-field.ts, invalidate and run an immediate synchronous row sweep when weather.version changes so preset switches wet terrain immediately; in packages/weathering/src/states.ts, lower the puddle depth offset (fill.sub(0.20).sub(low)) and widen slope tolerance (smoothstep(0.75, 0.92, up)) with micro-soil bump variation so wet ground shows glistening puddles and damp streaks; and in packages/trees/src/materials.ts raise wet leaf minimum roughness from 0.3 to 0.48 with grazing Fresnel clamping to prevent white leaf-card sparkle noise.",
+      "expectedBenefit": 8,
+      "effort": 3,
+      "proposedByModels": [
+        "gemini-4-neon"
+      ],
+      "firstSeenRound": "round-001",
+      "lastSeenRound": "round-001",
+      "lastUpdated": "2026-12-07T05:25:28.750Z",
+      "seenCount": 1,
+      "status": "open",
+      "rank": 133,
+      "fileGroup": null,
+      "implementedInCommit": null,
+      "mergedIntoId": null
+    },
+    {
+      "id": "sugg-weathering-6b0306f892",
+      "shotId": "weathering/env-plane-rain-storm",
+      "title": "Break up mountain strata banding, tone down storm river caustics, and frame active lightning",
+      "category": "shader",
+      "targetFiles": [
+        "packages/biomes/src/terrain-material.ts",
+        "packages/water/src/material.ts",
+        "scripts/photorealism/catalog.mjs"
+      ],
+      "description": "Horizontal sine strata bands streak uniformly across the distant mountain, the river gleams with bright daytime Voronoi caustics, and the storm snapshot misses an active lightning bolt.",
+      "codebaseChange": "In packages/biomes/src/terrain-material.ts, increase domain warp on warpedElev (farDetail.mul(45) + mid.mul(14)) and attenuate strata amplitude on smooth mid-slopes so mountain rock fractures organically instead of zebra-striping; in packages/water/src/material.ts (wired from example/weathering/vanilla/weathering.ts), scale causticAttenuation and shoreline foam down with cloudCover/storm so storm rivers look dark and choppy; and in scripts/photorealism/catalog.mjs set a deterministic storm clock/lightning rate in evalJs so a forked lightning bolt and sky flash are active at capture.",
+      "expectedBenefit": 7,
+      "effort": 2,
+      "proposedByModels": [
+        "gemini-4-neon"
+      ],
+      "firstSeenRound": "round-001",
+      "lastSeenRound": "round-001",
+      "lastUpdated": "2026-12-07T05:25:28.750Z",
+      "seenCount": 1,
+      "status": "open",
+      "rank": 219,
+      "fileGroup": null,
+      "implementedInCommit": null,
+      "mergedIntoId": null
+    }
+  ]
+}

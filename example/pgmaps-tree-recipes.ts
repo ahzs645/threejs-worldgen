@@ -2,6 +2,12 @@ import { species as presets, type TreeParams } from 'threejs-trees'
 const SNAG = 'snag'
 
 /** Adapter-specific species and bounded mature/young/shrub morphology. */
+/**
+ * Broadleaves: the generator puts no leaves on branches thicker than 3.5 tip radii (or a share of the base radius). A
+ * stem grown to an inventory's narrow crown has few, thick twigs, so at the birch preset's 8 mm tips it stood bare.
+ */
+const BROADLEAF = { tipRadius: 0.02 }
+
 export function recipe(
   name: string,
   h: number,
@@ -81,7 +87,15 @@ export function recipe(
     case 'cottonwood':
       return sized(
         presets.birch,
-        { tropism: [0, 0.08, 0], barkColor: '#716c53', leafColor: '#69873e', leafSize: 0.8 },
+        {
+          ...BROADLEAF,
+          tropism: [0, 0.08, 0],
+          barkColor: '#716c53',
+          leafColor: '#69873e',
+          leafSize: 0.8,
+          leafDensity: 1.8,
+          leafDepth: 3
+        },
         'ellipsoid'
       )
     case 'fir': // subalpine fir: a narrow spire, level branches, dark
@@ -109,6 +123,7 @@ export function recipe(
       return sized(
         presets.birch,
         {
+          ...BROADLEAF,
           tropism: [0, 0.06, 0],
           barkColor: '#c6cab5',
           barkMarks: 0.45,
@@ -121,7 +136,18 @@ export function recipe(
         'ellipsoid'
       )
     case 'birch':
-      return sized(presets.birch, { tropism: [0, -0.08, 0], barkColor: '#e0dbd0' }, 'ellipsoid')
+      return sized(
+        presets.birch,
+        {
+          ...BROADLEAF,
+          tropism: [0, -0.08, 0],
+          barkColor: '#e0dbd0',
+          leafSize: 0.55,
+          leafDensity: 1.8,
+          leafDepth: 3
+        },
+        'ellipsoid'
+      )
     case SNAG: // a fire-killed stem: a bare charred trunk, a few dead branch stubs, no foliage
       return sized(
         presets.deadSnag,

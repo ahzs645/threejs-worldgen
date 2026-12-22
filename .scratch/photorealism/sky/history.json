@@ -1,0 +1,149 @@
+{
+  "pkg": "sky",
+  "updatedAt": "2026-12-07T07:20:47.030Z",
+  "screenshots": [
+    {
+      "shotId": "sky/env-ground-day",
+      "latestRoundId": "round-002",
+      "latestReviewFile": "review-2026-12-07T06-45-48-516Z.json",
+      "latestPhotoFile": "review-2026-12-07T06-45-48-516Z-photo.jpg",
+      "latestScoreOutOf50": 20.5,
+      "openSuggestions": 7
+    },
+    {
+      "shotId": "sky/env-ground-night",
+      "latestRoundId": "round-001",
+      "latestReviewFile": "review-2026-12-07T05-25-28-751Z.json",
+      "latestPhotoFile": "review-2026-12-07T05-25-28-751Z-photo.jpg",
+      "latestScoreOutOf50": 15.5,
+      "openSuggestions": 3
+    },
+    {
+      "shotId": "sky/env-ground-sunset",
+      "latestRoundId": "round-001",
+      "latestReviewFile": "review-2026-12-07T05-25-28-752Z.json",
+      "latestPhotoFile": "review-2026-12-07T05-25-28-752Z-photo.jpg",
+      "latestScoreOutOf50": 16.2,
+      "openSuggestions": 4
+    },
+    {
+      "shotId": "sky/env-orbit-limb",
+      "latestRoundId": "round-002",
+      "latestReviewFile": "review-2026-12-07T06-46-11-160Z.json",
+      "latestPhotoFile": "review-2026-12-07T06-46-11-160Z-photo.jpg",
+      "latestScoreOutOf50": 17.8,
+      "openSuggestions": 8
+    }
+  ],
+  "reviews": [
+    {
+      "shotId": "sky/env-ground-day",
+      "roundId": "round-001",
+      "timestamp": "2026-12-07T05:25:28.750Z",
+      "reviewFile": "review-2026-12-07T05-25-28-750Z.json",
+      "photoFile": "review-2026-12-07T05-25-28-750Z-photo.jpg",
+      "scoreOutOf50": 22.4,
+      "models": [
+        "gemini-4-neon"
+      ],
+      "openSuggestions": 2,
+      "doneSuggestions": 2
+    },
+    {
+      "shotId": "sky/env-ground-night",
+      "roundId": "round-001",
+      "timestamp": "2026-12-07T05:25:28.750Z",
+      "reviewFile": "review-2026-12-07T05-25-28-751Z.json",
+      "photoFile": "review-2026-12-07T05-25-28-751Z-photo.jpg",
+      "scoreOutOf50": 15.5,
+      "models": [
+        "gemini-4-neon"
+      ],
+      "openSuggestions": 3,
+      "doneSuggestions": 1
+    },
+    {
+      "shotId": "sky/env-ground-sunset",
+      "roundId": "round-001",
+      "timestamp": "2026-12-07T05:25:28.750Z",
+      "reviewFile": "review-2026-12-07T05-25-28-752Z.json",
+      "photoFile": "review-2026-12-07T05-25-28-752Z-photo.jpg",
+      "scoreOutOf50": 16.2,
+      "models": [
+        "gemini-4-neon"
+      ],
+      "openSuggestions": 4,
+      "doneSuggestions": 0
+    },
+    {
+      "shotId": "sky/env-orbit-limb",
+      "roundId": "round-001",
+      "timestamp": "2026-12-07T05:25:28.750Z",
+      "reviewFile": "review-2026-12-07T05-25-28-753Z.json",
+      "photoFile": "review-2026-12-07T05-25-28-753Z-photo.jpg",
+      "scoreOutOf50": 13,
+      "models": [
+        "gemini-4-neon"
+      ],
+      "openSuggestions": 3,
+      "doneSuggestions": 1
+    },
+    {
+      "shotId": "sky/env-ground-day",
+      "roundId": "round-002",
+      "timestamp": "2026-12-07T06:56:46.939Z",
+      "reviewFile": "review-2026-12-07T06-45-48-516Z.json",
+      "photoFile": "review-2026-12-07T06-45-48-516Z-photo.jpg",
+      "scoreOutOf50": 20.5,
+      "models": [
+        "claude-opus-5-5",
+        "gemini-4-neon"
+      ],
+      "openSuggestions": 7,
+      "doneSuggestions": 0
+    },
+    {
+      "shotId": "sky/env-orbit-limb",
+      "roundId": "round-002",
+      "timestamp": "2026-12-07T06:56:46.939Z",
+      "reviewFile": "review-2026-12-07T06-46-11-160Z.json",
+      "photoFile": "review-2026-12-07T06-46-11-160Z-photo.jpg",
+      "scoreOutOf50": 17.8,
+      "models": [
+        "claude-opus-5-5",
+        "gemini-4-neon"
+      ],
+      "openSuggestions": 8,
+      "doneSuggestions": 0
+    }
+  ],
+  "rounds": [
+    {
+      "roundId": "round-001",
+      "timestamp": "2026-12-07T05:25:28.750Z",
+      "shotCount": 4,
+      "averageScoreOutOf50": 16.8,
+      "averageSpecificOutOf10": 2.5,
+      "averageTotalOutOf60": 19.3,
+      "averageByModel": {
+        "gemini-4-neon": 16.8
+      }
+    },
+    {
+      "roundId": "round-002",
+      "timestamp": "2026-12-07T06:56:46.939Z",
+      "shotCount": 2,
+      "averageScoreOutOf50": 19.2,
+      "averageSpecificOutOf10": 2.5,
+      "averageTotalOutOf60": 21.7,
+      "averageByModel": {
+        "claude-opus-5-5": 20,
+        "gemini-4-neon": 18.3
+      }
+    }
+  ],
+  "totals": {
+    "openSuggestions": 27,
+    "doneSuggestions": 4
+  }
+}
