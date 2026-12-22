@@ -430,7 +430,11 @@ export async function createAtmosphere(
         lightDistance: 220,
         sunIntensity: 3.4 * w.sun * w.light,
         shadows: w.shadows,
-        environmentIntensity: w.environment * w.light
+        environmentIntensity: w.environment * w.light,
+        // The clock is paused, so the image light is drawn again only when the environment changes: then follow the
+        // sun's every half degree (the sky's own 4 left the light of an earlier hour) and finish in three frames.
+        environmentThreshold: 0.5,
+        environmentFacesPerFrame: 2
       },
       shootingStars: { rate: 0, shower: 0 },
       clouds: { steps: 64, lightSteps: 6, ...clouds }
@@ -444,6 +448,11 @@ export async function createAtmosphere(
   })
   // Never night here (see DUSK_ELEVATION): no stars or planets over the daytime sky.
   sky.object.remove(sky.stars.object, sky.shootingStars.object)
+  // The image light stays the clear sky's. The sky also draws its clouds into it, but the clouds' light here is the fill
+  // below: with both, open ground got eight times the image light in red and drew a third brighter.
+  const { envScene } = sky.dayNight
+  envScene.remove(...envScene.children.filter((o) => o.name === 'Clouds'))
+  sky.dayNight.refreshEnvironment()
   const sun = sky.sun
   sun.shadow.mapSize.set(4096, 4096)
   Object.assign(sun.shadow.camera, { left: -55, right: 55, top: 55, bottom: -55, near: 1, far: 500 })
@@ -660,8 +669,8 @@ export async function createAtmosphere(
       precipitation.ground = ground
     },
     update(seconds, follow) {
-      sky.follow(follow)
       sky.update()
+      for (const light of [sky.sun, sky.dayNight.moon]) centreShadow(light, follow)
       updateLight()
       if (bakeSky || camera.position.distanceToSquared(bakedAt) > 250 * 250) {
         bakeSky = false
@@ -689,6 +698,20 @@ export async function createAtmosphere(
       scene.background = null
     }
   }
+}
+
+/**
+ * Centres a light's shadow box on `centre`, in whole shadow texels so shadows don't crawl. The sky centres it on its own
+ * point ahead along the view ray and `sky.follow` no longer does anything: the live view's box lay 25 m further out than
+ * asked, and a capture's was not on the frustum it is sized to hold (`fit` in pgmaps-scene.ts).
+ */
+export function centreShadow(light: THREE.DirectionalLight, centre: THREE.Vector3): void {
+  const box = light.shadow.camera
+  const texel = (box.right - box.left) / light.shadow.mapSize.x
+  const towards = light.position.clone().sub(light.target.position)
+  light.target.position.copy(centre).divideScalar(texel).round().multiplyScalar(texel)
+  light.position.copy(light.target.position).add(towards)
+  light.target.updateMatrixWorld()
 }
 
 /**
