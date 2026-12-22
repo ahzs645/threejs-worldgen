@@ -3,14 +3,15 @@
 // whatever other stems a harvest removes), drawn as
 // full, simplified and coarse meshes out to a few hundred metres and as baked impostors beyond.
 import * as THREE from 'three/webgpu'
-import { vec3, vec4 } from 'three/tsl'
+import { float, mix, normalViewGeometry, positionView, smoothstep, vec3, vec4 } from 'three/tsl'
 
 import { disposeLayers, FIXED_INSTANCE_STRIDE, hash, hashString, type ScatterLayer } from 'threejs-scatter'
-import { createVegetationLayers, generateTreeLevels, mergeTreeGeometry } from 'threejs-trees'
+import { createVegetationLayers, mergeTreeGeometry } from 'threejs-trees'
 import { binCrownWidth, binSeed, heightBin, TREE_HEIGHT_LADDER } from './pgmaps-tree-bins'
 import { cappedWidthScale } from './pgmaps-far-forest-math'
 import { snagForm, standingSnagShare } from './pgmaps-burn'
 import { keepStem, stemHash } from './pgmaps-nature'
+import { coarseTree, fullTree, TRIANGLES } from './pgmaps-tree-levels'
 import { recipe } from './pgmaps-tree-recipes'
 import { morphology, stemMetadata, type StandTable } from './pgmaps-stand-fields'
 import { farStandTiles, setFarCulling } from './pgmaps-far-cards'
@@ -26,6 +27,20 @@ function lightStand(material: THREE.Material | THREE.Material[]) {
     if (!(m instanceof THREE.MeshStandardNodeMaterial)) continue
     if (m.colorNode) m.colorNode = vec4(m.colorNode as THREE.Node<'vec4'>).mul(vec4(vec3(canopyGain), 1))
     if (m.emissiveNode) m.emissiveNode = vec3(m.emissiveNode as THREE.Node<'vec3'>).mul(canopyGain)
+  }
+}
+
+/**
+ * Calms the bark's bumps, which are screen derivatives of fine noise. Between 8 and 40 m from the eye they fade out:
+ * finer than a pixel by then, they drew a trunk as black and pale specks. On smooth bark (aspen, birch) a small share
+ * is kept even near: the material's least bump, made for furrowed bark, striped pale stems black.
+ */
+function calmBark(material: THREE.Material | THREE.Material[], contrast: number) {
+  for (const m of Array.isArray(material) ? material : [material]) {
+    if (!(m instanceof THREE.MeshStandardNodeMaterial) || m.name !== 'bark' || !m.normalNode) continue
+    const near = contrast < 0.3 ? 0.88 : 0
+    const smooth = mix(float(near), float(1), smoothstep(float(8), float(40), positionView.z.negate()))
+    m.normalNode = mix(m.normalNode as THREE.Node<'vec3'>, normalViewGeometry, smooth).normalize()
   }
 }
 
@@ -51,8 +66,12 @@ export interface StandInput {
  * (146 px a view); impostors beyond.
  */
 export const TREE_LOD_METRES = { full: 55, simplified: 120, coarse: 190 }
-/** Triangle budgets of the simplified and coarse meshes (see `TreeDetailOptions.maxTriangles`). */
-const TRIANGLES = { simplified: 2500, coarse: 1300 }
+/**
+ * The impostors' alpha cut-off. three's alpha to coverage ramps from the cut-off up over a pixel's change of alpha, so
+ * at the bake's 0.5 a trunk one to two pixels wide came out nearly transparent and stems stood on air; at 0.3 trunks
+ * are back and a crown covers about 5 % of its outline more.
+ */
+const CARD_ALPHA_TEST = 0.3
 
 /**
  * One species' grown height classes, kept between packages while its crown base, crown ratio and draw distance stay
@@ -304,9 +323,14 @@ async function buildBin(
   // A third, coarse mesh between the simplified one and the impostor: the same tree (the seed
   // createVegetationLayers gives its one variant) with fewer cards.
   const coarseSeed = hash(seed, hashString(id), 0)
-  const coarse = await cachedGeometry(JSON.stringify([params, coarseSeed, TRIANGLES.coarse]), () =>
-    mergeTreeGeometry(generateTreeLevels(params, coarseSeed, [{ maxTriangles: TRIANGLES.coarse }])[0])
+  const coarse = await cachedGeometry(JSON.stringify([params, coarseSeed, TRIANGLES.coarse, 'to the top']), () =>
+    mergeTreeGeometry(coarseTree(params, coarseSeed))
   )
+  const full = await cachedGeometry(JSON.stringify([params, coarseSeed, 'flat cards']), () =>
+    mergeTreeGeometry(fullTree(params, coarseSeed))
+  )
+  layer.lods[0].geometry.dispose()
+  layer.lods[0].geometry = full
   const material = layer.lods[0].material
   // Every class of a species has the same bark and leaves, so they share one set of materials (one pipeline).
   if (entry.material) {
@@ -314,9 +338,13 @@ async function buildBin(
     for (const lod of layer.lods) lod.material = entry.material
   } else {
     lightStand(material)
+    calmBark(material, params.barkContrast)
     entry.material = material
   }
-  if (layer.impostor) lightStand(layer.impostor.material)
+  if (layer.impostor) {
+    lightStand(layer.impostor.material)
+    ;(layer.impostor.material as THREE.Material).alphaTest = CARD_ALPHA_TEST
+  }
   layer.lods = [
     { ...layer.lods[0], distance: TREE_LOD_METRES.full },
     { ...layer.lods[1], distance: TREE_LOD_METRES.simplified, castShadow: false },

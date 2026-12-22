@@ -163,6 +163,20 @@ Known palettes supply local far-forest heights and mixtures while the existing c
 Measured crown widths are preserved for additive packages. Near-tree crown bases and DBH use bounded morphology
 classes; DBH is a visual approximation after crown scaling. Expansion is metadata, never extra visual stems.
 
+What the page does differently from the packages' defaults, so a merge from upstream does not change its forests:
+
+- **Trees** (`pgmaps-tree-recipes.ts`): every tree parameter is spelled out; nothing is spread from the `species` presets,
+  which upstream restyles (one merge made `birch` a weeping birch, and PGMaps' aspens lost a third of their leaves). A
+  parameter added upstream is a type error there. `pgmaps-tree-recipes.test.ts` draws nine species at 16, 22 and 31 m side
+  on, at every mesh level, and holds the leaf cover, width, top and triangles to bounds. If it fails after a merge, look at
+  the leaf images (`leaf-texture.ts`) and card shapes first, then retune the recipe, not the bound. `CROWNS=1` prints the
+  figures.
+- **Levels** (`pgmaps-tree-levels.ts`): the full mesh uses flat leaf cards (2 triangles, not 6); a coarse mesh that lost
+  its tip is grown again.
+- **Materials** (`pgmaps-trees.ts`): far bark loses its bumps, and impostors cut alpha at 0.3 so thin trunks stay solid.
+- **Light** (`pgmaps-environment.ts`): the sky's clouds stay out of the image light (the page's own fill stands for them),
+  and the sun's shadow box is centred where the page asks.
+
 The worker advertises `forest-light-v1`. The environment accepts a `forestLight` object with
 `canopyEV` and `groundEV` between −2 and +2 stops, and an optional `floor` holding `litter`, `moss`
 and `cut` as 24-bit sRGB integers. Send zero stops and a null floor to restore the defaults.
